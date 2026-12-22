@@ -136,6 +136,10 @@ export interface LandingPageData {
   ctaWhatsappNumber: string;
   ctaWhatsappMessage: string;
   ctaUrl?: string;
+  showAbout: boolean;
+  aboutTitle: string;
+  aboutDescription: string;
+  aboutHighlights: string[];
   seo: {
     title: string;
     description: string;

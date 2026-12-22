@@ -16,7 +16,10 @@ import {
   Smartphone,
   Sparkles,
 } from "lucide-react";
-import { FloatingRevisionWidget } from "@/components/FloatingRevisionWidget";
+import {
+  FloatingRevisionWidget,
+  type RevisionAgentStep,
+} from "@/components/FloatingRevisionWidget";
 import { LiveWebsiteView } from "@/components/LiveWebsiteView";
 import { PublishModal } from "@/components/PublishModal";
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
@@ -42,6 +45,29 @@ function formatShortTime(date: Date): string {
   });
 }
 
+function createIdleRevisionAgents(): RevisionAgentStep[] {
+  return [
+    {
+      id: "uiux",
+      name: "UI/UX Agent",
+      status: "idle",
+      message: "Siap menganalisis maksud instruksi klien",
+    },
+    {
+      id: "frontend",
+      name: "Frontend Agent",
+      status: "idle",
+      message: "Siap memperbarui komponen & section real-time",
+    },
+    {
+      id: "backend",
+      name: "Backend Agent",
+      status: "idle",
+      message: "Siap menyimpan perubahan ke localStorage",
+    },
+  ];
+}
+
 export function LiveSiteExperience() {
   const searchParams = useSearchParams();
   const slugParam = (searchParams.get("id") || "").trim();
@@ -58,6 +84,13 @@ export function LiveSiteExperience() {
   const [isPublishOpen, setIsPublishOpen] = useState(false);
   const [lastSavedLabel, setLastSavedLabel] = useState<string | null>(null);
   const [revisionFlash, setRevisionFlash] = useState(false);
+  const [highlightedSection, setHighlightedSection] = useState<string | null>(
+    null
+  );
+  const [isRevising, setIsRevising] = useState(false);
+  const [revisionAgents, setRevisionAgents] = useState<RevisionAgentStep[]>(
+    () => createIdleRevisionAgents()
+  );
   const [toastInfo, setToastInfo] = useState<{
     title: string;
     detail: string;
@@ -68,6 +101,8 @@ export function LiveSiteExperience() {
   const interactionModeRef = useRef<InteractionMode>(interactionMode);
   const flashTimerRef = useRef<number | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+  const pipelineTimersRef = useRef<number[]>([]);
+  const revisionRunIdRef = useRef<number>(0);
 
   useEffect(() => {
     siteRecordRef.current = siteRecord;
@@ -100,6 +135,8 @@ export function LiveSiteExperience() {
       if (toastTimerRef.current !== null) {
         window.clearTimeout(toastTimerRef.current);
       }
+      pipelineTimersRef.current.forEach((id) => window.clearTimeout(id));
+      pipelineTimersRef.current = [];
     };
   }, [slugParam]);
 
@@ -119,92 +156,215 @@ export function LiveSiteExperience() {
       const cleaned = instruction.trim();
       if (!currentRecord || !cleaned) return;
 
-      const { updated, summary, changes } = applyRevisionInstruction(
-        currentRecord.landingPage,
-        cleaned
-      );
+      pipelineTimersRef.current.forEach((id) => window.clearTimeout(id));
+      pipelineTimersRef.current = [];
+      revisionRunIdRef.current += 1;
+      const runId = revisionRunIdRef.current;
 
-      const nextPage: LandingPageData = {
-        ...updated,
-        layoutStyle: updated.layoutStyle ?? "standard",
-        promoBanner: { ...updated.promoBanner },
-        hero: {
-          ...updated.hero,
-          stats: updated.hero.stats.map((s) => ({ ...s })),
+      setIsRevising(true);
+      setRevisionAgents([
+        {
+          id: "uiux",
+          name: "UI/UX Agent",
+          status: "running",
+          message: `Menganalisis instruksi "${cleaned.slice(0, 34)}${cleaned.length > 34 ? "..." : ""}"`,
         },
-        challengeSolution: {
-          ...updated.challengeSolution,
-          challenges: [...updated.challengeSolution.challenges],
-          solutions: [...updated.challengeSolution.solutions],
+        {
+          id: "frontend",
+          name: "Frontend Agent",
+          status: "idle",
+          message: "Menunggu spesifikasi revisi...",
         },
-        features: {
-          ...updated.features,
-          items: updated.features.items.map((item) => ({ ...item })),
+        {
+          id: "backend",
+          name: "Backend Agent",
+          status: "idle",
+          message: "Menunggu pembaruan komponen...",
         },
-        testimonials: {
-          ...updated.testimonials,
-          items: updated.testimonials.items.map((item) => ({ ...item })),
-        },
-        cta: { ...updated.cta },
-        ctaText: updated.ctaText,
-        ctaWhatsappNumber: updated.ctaWhatsappNumber,
-        ctaWhatsappMessage: updated.ctaWhatsappMessage,
-        ctaUrl: updated.ctaUrl,
-        seo: { ...updated.seo, slug: currentRecord.slug },
-      };
+      ]);
 
-      const now = new Date();
-      const nowLabel = formatShortTime(now);
-      const newRevision: RevisionRecord = {
-        id: `rev-${Date.now()}`,
-        instruction: cleaned,
-        source,
-        appliedSummary: summary,
-        changes,
-        timestamp: nowLabel,
-      };
+      const t1 = window.setTimeout(() => {
+        if (revisionRunIdRef.current !== runId) return;
+        const latestRecord = siteRecordRef.current ?? currentRecord;
+        const { updated, summary, changes, scrollTargetId } =
+          applyRevisionInstruction(latestRecord.landingPage, cleaned);
 
-      const nextRecord: StoredSiteRecord = {
-        ...currentRecord,
-        brief:
-          nextPage.paletteId !== currentRecord.brief.paletteId
-            ? { ...currentRecord.brief, paletteId: nextPage.paletteId }
-            : currentRecord.brief,
-        landingPage: nextPage,
-        revisions: [newRevision, ...currentRecord.revisions],
-        updatedAt: now.toISOString(),
-      };
+        setRevisionAgents([
+          {
+            id: "uiux",
+            name: "UI/UX Agent",
+            status: "completed",
+            message: `${changes.length} maksud revisi teridentifikasi`,
+          },
+          {
+            id: "frontend",
+            name: "Frontend Agent",
+            status: "running",
+            message: "Memperbarui komponen & section di halaman...",
+          },
+          {
+            id: "backend",
+            name: "Backend Agent",
+            status: "idle",
+            message: "Siap menyimpan perubahan ke localStorage...",
+          },
+        ]);
 
-      siteRecordRef.current = nextRecord;
-      setPageHistory((prev) => [currentRecord.landingPage, ...prev].slice(0, 15));
-      setSiteRecord(() => ({ ...nextRecord }));
-      setLastSavedLabel(nowLabel);
-      saveSite(currentRecord.slug, nextRecord);
+        const t2 = window.setTimeout(() => {
+          if (revisionRunIdRef.current !== runId) return;
 
-      showToast(
-        "Perubahan diterapkan & tersimpan otomatis",
-        changes.length > 1
-          ? `${changes.length} penyesuaian diterapkan: ${changes[0]}`
-          : changes[0] || summary
-      );
+          const nextPage: LandingPageData = {
+            ...updated,
+            layoutStyle: updated.layoutStyle ?? "standard",
+            promoBanner: { ...updated.promoBanner },
+            hero: {
+              ...updated.hero,
+              stats: updated.hero.stats.map((s) => ({ ...s })),
+            },
+            challengeSolution: {
+              ...updated.challengeSolution,
+              challenges: [...updated.challengeSolution.challenges],
+              solutions: [...updated.challengeSolution.solutions],
+            },
+            features: {
+              ...updated.features,
+              items: updated.features.items.map((item) => ({ ...item })),
+            },
+            testimonials: {
+              ...updated.testimonials,
+              items: updated.testimonials.items.map((item) => ({ ...item })),
+            },
+            cta: { ...updated.cta },
+            ctaText: updated.ctaText,
+            ctaWhatsappNumber: updated.ctaWhatsappNumber,
+            ctaWhatsappMessage: updated.ctaWhatsappMessage,
+            ctaUrl: updated.ctaUrl,
+            showAbout: Boolean(updated.showAbout),
+            aboutTitle: updated.aboutTitle,
+            aboutDescription: updated.aboutDescription,
+            aboutHighlights: [...(updated.aboutHighlights ?? [])],
+            seo: { ...updated.seo, slug: latestRecord.slug },
+          };
 
-      const spokenList = changes.slice(0, 3).join(", ");
-      const confirmationSpeech =
-        changes.length > 1
-          ? `Siap! ${changes.length} perubahan sudah diterapkan dan tersimpan otomatis: ${spokenList}.`
-          : `Siap! ${spokenList || summary}. Perubahan sudah diterapkan dan tersimpan otomatis.`;
+          const now = new Date();
+          const nowLabel = formatShortTime(now);
+          const newRevision: RevisionRecord = {
+            id: `rev-${Date.now()}`,
+            instruction: cleaned,
+            source,
+            appliedSummary: summary,
+            changes,
+            timestamp: nowLabel,
+          };
 
-      if (interactionModeRef.current === "voice" || source === "voice") {
-        tts.speak(confirmationSpeech);
-      }
+          const nextRecord: StoredSiteRecord = {
+            ...latestRecord,
+            brief:
+              nextPage.paletteId !== latestRecord.brief.paletteId
+                ? { ...latestRecord.brief, paletteId: nextPage.paletteId }
+                : latestRecord.brief,
+            landingPage: nextPage,
+            revisions: [newRevision, ...latestRecord.revisions],
+            updatedAt: now.toISOString(),
+          };
 
-      setRevisionFlash(true);
-      if (flashTimerRef.current !== null) {
-        window.clearTimeout(flashTimerRef.current);
-      }
-      flashTimerRef.current = window.setTimeout(() => {
-        setRevisionFlash(false);
-      }, 950);
+          siteRecordRef.current = nextRecord;
+          setPageHistory((prev) =>
+            [latestRecord.landingPage, ...prev].slice(0, 15)
+          );
+          setSiteRecord(() => ({ ...nextRecord }));
+
+          setRevisionAgents([
+            {
+              id: "uiux",
+              name: "UI/UX Agent",
+              status: "completed",
+              message: `${changes.length} maksud revisi teridentifikasi`,
+            },
+            {
+              id: "frontend",
+              name: "Frontend Agent",
+              status: "completed",
+              message: "Komponen & navigasi diperbarui real-time",
+            },
+            {
+              id: "backend",
+              name: "Backend Agent",
+              status: "running",
+              message: `Menyimpan data ke ai_lp_sites (${latestRecord.slug})...`,
+            },
+          ]);
+
+          const t3 = window.setTimeout(() => {
+            if (revisionRunIdRef.current !== runId) return;
+
+            saveSite(latestRecord.slug, nextRecord);
+            setLastSavedLabel(nowLabel);
+            setIsRevising(false);
+            setRevisionAgents([
+              {
+                id: "uiux",
+                name: "UI/UX Agent",
+                status: "completed",
+                message: `${changes.length} maksud revisi teridentifikasi`,
+              },
+              {
+                id: "frontend",
+                name: "Frontend Agent",
+                status: "completed",
+                message: "Komponen & navigasi diperbarui real-time",
+              },
+              {
+                id: "backend",
+                name: "Backend Agent",
+                status: "completed",
+                message: "Tersimpan permanen di localStorage",
+              },
+            ]);
+
+            showToast(
+              "Perubahan diterapkan & tersimpan otomatis",
+              changes.length > 1
+                ? `${changes.length} penyesuaian diterapkan: ${changes[0]}`
+                : changes[0] || summary
+            );
+
+            if (scrollTargetId) {
+              setHighlightedSection(scrollTargetId);
+              const scrollTimer = window.setTimeout(() => {
+                const targetEl = document.getElementById(scrollTargetId);
+                targetEl?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }, 80);
+              pipelineTimersRef.current.push(scrollTimer);
+            }
+
+            const spokenList = changes.slice(0, 3).join(", ");
+            const confirmationSpeech =
+              changes.length > 1
+                ? `Siap! ${changes.length} perubahan sudah diterapkan dan tersimpan otomatis: ${spokenList}.`
+                : `Siap! ${spokenList || summary}. Perubahan sudah diterapkan dan tersimpan otomatis.`;
+
+            if (interactionModeRef.current === "voice" || source === "voice") {
+              tts.speak(confirmationSpeech);
+            }
+
+            setRevisionFlash(true);
+            if (flashTimerRef.current !== null) {
+              window.clearTimeout(flashTimerRef.current);
+            }
+            flashTimerRef.current = window.setTimeout(() => {
+              setRevisionFlash(false);
+              setHighlightedSection(null);
+            }, 2000);
+          }, 180);
+
+          pipelineTimersRef.current.push(t3);
+        }, 220);
+
+        pipelineTimersRef.current.push(t2);
+      }, 190);
+
+      pipelineTimersRef.current.push(t1);
     },
     [showToast, tts]
   );
@@ -478,6 +638,7 @@ export function LiveSiteExperience() {
         page={siteRecord.landingPage}
         viewport={viewport}
         revisionFlash={revisionFlash}
+        highlightedSection={highlightedSection}
       />
 
       {/* Floating AI Revision Widget (Mode Chat + Mode Voice 2 Arah) */}
@@ -486,6 +647,8 @@ export function LiveSiteExperience() {
         revisions={siteRecord.revisions}
         canUndo={pageHistory.length > 0}
         undoCount={pageHistory.length}
+        isRevising={isRevising}
+        revisionAgents={revisionAgents}
         isAiSpeaking={tts.isSpeaking}
         isSpeechSynthesisSupported={tts.isSupported}
         lastSpokenText={tts.lastSpokenText}

@@ -5,7 +5,9 @@ import {
   AlertCircle,
   AudioLines,
   Bot,
+  CheckCircle2,
   History,
+  Loader2,
   MessageSquareText,
   Mic,
   MicOff,
@@ -19,11 +21,20 @@ import {
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
 import type { InteractionMode, RevisionRecord } from "@/types/generator";
 
+export interface RevisionAgentStep {
+  id: "uiux" | "frontend" | "backend";
+  name: string;
+  status: "idle" | "running" | "completed";
+  message: string;
+}
+
 interface FloatingRevisionWidgetProps {
   interactionMode: InteractionMode;
   revisions: RevisionRecord[];
   canUndo: boolean;
   undoCount: number;
+  isRevising: boolean;
+  revisionAgents: RevisionAgentStep[];
   isAiSpeaking: boolean;
   isSpeechSynthesisSupported: boolean;
   lastSpokenText: string;
@@ -37,11 +48,11 @@ interface FloatingRevisionWidgetProps {
 }
 
 const FLOATING_QUICK_CHIPS = [
+  "Tambahkan halaman Tentang Kami (About)",
   "Ubah tema jadi gelap elegan, tambah promo diskon 25%, dan ganti nomor WA ke 081234567890",
   "Ubah warna jadi minimalis monokrom",
-  "Ubah badge jadi Terpercaya #1",
   "Ganti tombol WA jadi Pesan Sekarang via WA",
-  "Tampilkan lebih menonjol",
+  "Ubah badge jadi Terpercaya #1",
   "Hapus banner promo",
 ];
 
@@ -50,6 +61,8 @@ export function FloatingRevisionWidget({
   revisions,
   canUndo,
   undoCount,
+  isRevising,
+  revisionAgents,
   isAiSpeaking,
   isSpeechSynthesisSupported,
   lastSpokenText,
@@ -335,6 +348,53 @@ export function FloatingRevisionWidget({
                       ? "Browser belum mendukung SpeechRecognition. Gunakan Mode Chat atau quick chips di bawah."
                       : "SpeechSynthesis tidak tersedia di browser ini. Revisi tetap diterapkan langsung ke website.")}
                 </span>
+              </div>
+            )}
+
+            {/* Smart 3-Agent Revision Pipeline Indicator */}
+            {revisionAgents.some((step) => step.status !== "idle") && (
+              <div className="rounded-xl border border-cyan-500/30 bg-slate-900/90 p-2.5">
+                <div className="mb-1.5 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-cyan-300">
+                  <span>Multi-Agent Revision Pipeline</span>
+                  {isRevising ? (
+                    <span className="inline-flex items-center gap-1 text-amber-300">
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                      Memproses...
+                    </span>
+                  ) : (
+                    <span className="text-emerald-300">Selesai</span>
+                  )}
+                </div>
+                <div className="space-y-1">
+                  {revisionAgents.map((step) => (
+                    <div
+                      key={step.id}
+                      className="flex items-center gap-2 text-[10px]"
+                    >
+                      {step.status === "running" ? (
+                        <Loader2 className="h-3 w-3 shrink-0 animate-spin text-amber-400" />
+                      ) : step.status === "completed" ? (
+                        <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-400" />
+                      ) : (
+                        <span className="h-2.5 w-2.5 shrink-0 rounded-full border border-slate-600" />
+                      )}
+                      <span
+                        className={`font-semibold ${
+                          step.status === "running"
+                            ? "text-amber-200"
+                            : step.status === "completed"
+                              ? "text-white"
+                              : "text-slate-500"
+                        }`}
+                      >
+                        {step.name}:
+                      </span>
+                      <span className="truncate text-slate-400">
+                        {step.message}
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
 

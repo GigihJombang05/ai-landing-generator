@@ -78,6 +78,19 @@ function hydrateSiteRecord(record: StoredSiteRecord): StoredSiteRecord {
       ctaWhatsappMessage:
         page.ctaWhatsappMessage ||
         `Halo ${brand}, saya tertarik dengan penawaran Anda dan ingin berkonsultasi lebih lanjut.`,
+      showAbout: Boolean(page.showAbout),
+      aboutTitle: page.aboutTitle || `Tentang ${brand}`,
+      aboutDescription:
+        page.aboutDescription ||
+        `${brand} hadir untuk memberikan solusi terbaik di bidang ${page.categoryLabel || "layanan profesional"} dengan mengutamakan kualitas, kecepatan layanan, dan kepercayaan pelanggan.`,
+      aboutHighlights:
+        page.aboutHighlights && page.aboutHighlights.length > 0
+          ? page.aboutHighlights
+          : [
+              `Berfokus pada kebutuhan nyata pelanggan ${brand}`,
+              "Tim profesional dengan standar kerja rapi dan transparan",
+              "Layanan responsif & inovasi berkelanjutan untuk hasil optimal",
+            ],
     },
   };
 }

@@ -23,6 +23,7 @@ interface LiveWebsiteViewProps {
   page: LandingPageData;
   viewport: "desktop" | "mobile";
   revisionFlash: boolean;
+  highlightedSection?: string | null;
 }
 
 const FEATURE_ICONS: Record<FeatureIconKey, typeof Sparkles> = {
@@ -40,6 +41,7 @@ export function LiveWebsiteView({
   page,
   viewport,
   revisionFlash,
+  highlightedSection = null,
 }: LiveWebsiteViewProps) {
   const palette = THEME_PALETTES[page.paletteId] ?? THEME_PALETTES.matcha;
   const isMobile = viewport === "mobile";
@@ -116,6 +118,15 @@ export function LiveWebsiteView({
 
           {!isMobile && (
             <nav className="hidden items-center gap-6 text-xs font-semibold md:flex">
+              {page.showAbout && (
+                <a
+                  href="#about"
+                  className="transition hover:opacity-75"
+                  style={{ color: palette.primary }}
+                >
+                  Tentang Kami
+                </a>
+              )}
               <a
                 href="#solusi"
                 className="transition hover:opacity-75"
@@ -272,6 +283,103 @@ export function LiveWebsiteView({
           </div>
         </div>
       </section>
+
+      {/* Section About / Tentang Kami (Dynamic via AI Revision) */}
+      {page.showAbout && (
+        <section
+          id="about"
+          className={`scroll-mt-24 border-b transition-all duration-500 ${
+            highlightedSection === "about"
+              ? "ring-2 ring-inset ring-emerald-400/70"
+              : ""
+          }`}
+          style={{
+            backgroundColor: palette.surfaceBg,
+            borderColor: palette.borderColor,
+          }}
+        >
+          <div
+            className={`mx-auto px-5 py-16 ${
+              isMobile ? "max-w-full py-12" : "max-w-6xl sm:px-8 sm:py-20"
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span
+                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider"
+                style={{
+                  backgroundColor: palette.badgeBg,
+                  color: palette.badgeText,
+                }}
+              >
+                <Sparkles className="h-3 w-3" />
+                Tentang Kami • About
+              </span>
+              <span
+                className="text-xs font-semibold"
+                style={{ color: palette.mutedText }}
+              >
+                {page.categoryLabel}
+              </span>
+            </div>
+
+            <div
+              className={`mt-5 grid items-start gap-8 ${
+                isMobile ? "grid-cols-1" : "grid-cols-1 lg:grid-cols-12"
+              }`}
+            >
+              <div className={isMobile ? "" : "lg:col-span-6"}>
+                <h2
+                  className={`font-extrabold leading-tight ${
+                    isMobile ? "text-2xl" : "text-3xl sm:text-4xl"
+                  }`}
+                  style={{ color: palette.headingText }}
+                >
+                  {page.aboutTitle || `Tentang ${page.brandName}`}
+                </h2>
+                <p
+                  className="mt-4 text-sm leading-relaxed sm:text-base"
+                  style={{ color: palette.bodyText }}
+                >
+                  {page.aboutDescription}
+                </p>
+              </div>
+
+              <div
+                className={`grid gap-3.5 ${
+                  isMobile ? "grid-cols-1" : "grid-cols-1 lg:col-span-6"
+                }`}
+              >
+                {(page.aboutHighlights ?? []).map((highlight, idx) => (
+                  <div
+                    key={`about-hl-${idx}`}
+                    className="flex items-start gap-3.5 rounded-2xl border p-4 shadow-xs transition-transform duration-300 hover:-translate-y-0.5"
+                    style={{
+                      backgroundColor: palette.pageBg,
+                      borderColor: palette.borderColor,
+                    }}
+                  >
+                    <div
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold"
+                      style={{
+                        backgroundColor: palette.badgeBg,
+                        color: palette.badgeText,
+                      }}
+                    >
+                      0{idx + 1}
+                    </div>
+                    <p
+                      className="text-sm font-medium leading-relaxed"
+                      style={{ color: palette.headingText }}
+                    >
+                      {highlight}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Section Tantangan & Solusi */}
       <section id="solusi">

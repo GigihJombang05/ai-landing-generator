@@ -71,6 +71,33 @@ export function generateStandaloneHtml(page: LandingPageData): string {
   </div>`
     : "";
 
+  const aboutNavHtml = page.showAbout
+    ? `<a href="#about" class="nav-link nav-link-primary">Tentang Kami</a>`
+    : "";
+
+  const aboutHighlightsHtml = (page.aboutHighlights ?? [])
+    .map(
+      (item, idx) => `
+          <div class="about-card">
+            <span class="about-num">0${idx + 1}</span>
+            <p>${escapeHtml(item)}</p>
+          </div>`
+    )
+    .join("");
+
+  const aboutSectionHtml = page.showAbout
+    ? `
+    <section id="about" class="about-section">
+      <div class="container">
+        <div class="eyebrow">Tentang Kami • About</div>
+        <h2>${escapeHtml(page.aboutTitle || `Tentang ${page.brandName}`)}</h2>
+        <p class="about-desc">${escapeHtml(page.aboutDescription || "")}</p>
+        <div class="about-grid">${aboutHighlightsHtml}
+        </div>
+      </div>
+    </section>`
+    : "";
+
   return `<!DOCTYPE html>
 <html lang="id">
 <head>
@@ -145,6 +172,9 @@ export function generateStandaloneHtml(page: LandingPageData): string {
       gap: 16px;
     }
     .brand { font-size: 18px; font-weight: 800; color: var(--heading); }
+    .nav-links { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .nav-link { font-size: 13px; font-weight: 600; color: var(--body); text-decoration: none; }
+    .nav-link-primary { color: var(--primary); font-weight: 700; }
     .nav-cta {
       background: var(--primary);
       color: #ffffff;
@@ -232,6 +262,38 @@ export function generateStandaloneHtml(page: LandingPageData): string {
       line-height: 1.22;
     }
     .section-subtitle { color: var(--muted); max-width: 640px; margin-bottom: 32px; }
+    .about-section {
+      background: var(--surface-bg);
+      border-bottom: 1px solid var(--border);
+    }
+    .about-desc {
+      color: var(--body);
+      max-width: 740px;
+      margin-bottom: 28px;
+      font-size: 1.02rem;
+    }
+    .about-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+    }
+    .about-card {
+      background: var(--page-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .about-num {
+      display: inline-block;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    .about-card p { font-size: 0.94rem; color: var(--heading); font-weight: 500; }
     .compare-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
@@ -323,7 +385,12 @@ export function generateStandaloneHtml(page: LandingPageData): string {
   <header class="site-nav">
     <div class="container nav-inner">
       <div class="brand">${escapeHtml(page.brandName)}</div>
-      <a href="${escapeHtml(ctaHref)}" target="_blank" rel="noopener noreferrer" class="nav-cta">${escapeHtml(ctaLabel)}</a>
+      <div class="nav-links">
+        ${aboutNavHtml}
+        <a href="#solusi" class="nav-link">Tantangan &amp; Solusi</a>
+        <a href="#fitur" class="nav-link">Keunggulan</a>
+        <a href="${escapeHtml(ctaHref)}" target="_blank" rel="noopener noreferrer" class="nav-cta">${escapeHtml(ctaLabel)}</a>
+      </div>
     </div>
   </header>
 
@@ -340,7 +407,7 @@ export function generateStandaloneHtml(page: LandingPageData): string {
         <div class="stats-grid">${statsHtml}
         </div>
       </div>
-    </section>
+    </section>${aboutSectionHtml}
 
     <section id="solusi">
       <div class="container">

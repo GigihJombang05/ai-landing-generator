@@ -232,15 +232,26 @@ export function LandingPagePreview({
                   {page.categoryLabel}
                 </div>
               </div>
-              <a
-                href={ctaHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="shrink-0 rounded-full px-3.5 py-1.5 text-[11px] font-bold text-white shadow-sm transition hover:brightness-110"
-                style={{ backgroundColor: palette.primary }}
-              >
-                {isMobile ? "Hubungi" : ctaLabel}
-              </a>
+              <div className="flex items-center gap-3">
+                {page.showAbout && !isMobile && (
+                  <a
+                    href="#about"
+                    className="text-[11px] font-bold transition hover:opacity-75"
+                    style={{ color: palette.primary }}
+                  >
+                    Tentang Kami
+                  </a>
+                )}
+                <a
+                  href={ctaHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="shrink-0 rounded-full px-3.5 py-1.5 text-[11px] font-bold text-white shadow-sm transition hover:brightness-110"
+                  style={{ backgroundColor: palette.primary }}
+                >
+                  {isMobile ? "Hubungi" : ctaLabel}
+                </a>
+              </div>
             </div>
 
             {/* Hero Section */}
@@ -341,6 +352,71 @@ export function LandingPagePreview({
                 ))}
               </div>
             </div>
+
+            {/* Section About / Tentang Kami */}
+            {page.showAbout && (
+              <section
+                id="about"
+                className="scroll-mt-16 border-b px-6 py-10 sm:px-8"
+                style={{
+                  backgroundColor: palette.surfaceBg,
+                  borderColor: palette.borderColor,
+                }}
+              >
+                <div
+                  className="text-[11px] font-bold uppercase tracking-widest"
+                  style={{ color: palette.primary }}
+                >
+                  Tentang Kami • About
+                </div>
+                <h3
+                  className={`mt-1.5 font-extrabold leading-snug ${
+                    isMobile ? "text-xl" : "text-2xl"
+                  }`}
+                  style={{ color: palette.headingText }}
+                >
+                  {page.aboutTitle || `Tentang ${page.brandName}`}
+                </h3>
+                <p
+                  className="mt-2.5 text-xs leading-relaxed sm:text-sm"
+                  style={{ color: palette.bodyText }}
+                >
+                  {page.aboutDescription}
+                </p>
+                <div
+                  className={`mt-5 grid gap-3 ${
+                    isMobile ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-3"
+                  }`}
+                >
+                  {(page.aboutHighlights ?? []).map((item, idx) => (
+                    <div
+                      key={`preview-about-${idx}`}
+                      className="rounded-xl border p-3.5"
+                      style={{
+                        backgroundColor: palette.pageBg,
+                        borderColor: palette.borderColor,
+                      }}
+                    >
+                      <span
+                        className="inline-flex h-6 w-6 items-center justify-center rounded-lg text-[10px] font-extrabold"
+                        style={{
+                          backgroundColor: palette.badgeBg,
+                          color: palette.badgeText,
+                        }}
+                      >
+                        0{idx + 1}
+                      </span>
+                      <p
+                        className="mt-2 text-xs font-medium leading-relaxed"
+                        style={{ color: palette.headingText }}
+                      >
+                        {item}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
 
             {/* Section Tantangan & Solusi */}
             <div className="px-6 py-10 sm:px-8">

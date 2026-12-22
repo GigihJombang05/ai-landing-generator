@@ -729,6 +729,14 @@ export function runFrontendAgent(
     ctaWhatsappNumber: DEFAULT_WHATSAPP_NUMBER,
     ctaWhatsappMessage: `Halo ${brand}, saya tertarik dengan penawaran Anda dan ingin berkonsultasi lebih lanjut.`,
     ctaUrl: undefined,
+    showAbout: false,
+    aboutTitle: `Tentang ${brand}`,
+    aboutDescription: `${brand} lahir untuk membantu ${audience} mendapatkan solusi ${blueprint.categoryLabel.toLowerCase()} yang lebih cepat, transparan, dan terpercaya. Kami berkomitmen menghadirkan pengalaman terbaik di setiap tahap layanan.`,
+    aboutHighlights: [
+      `Dirancang khusus untuk kebutuhan ${audience.split(",")[0]}`,
+      "Standar kualitas terjaga dengan proses kerja transparan",
+      "Dukungan tim responsif yang siap mendampingi Anda",
+    ],
     seo: {
       title: `${brand} — ${industry.categoryLabel}`,
       description: industry.subheadlineTemplate(brand, audience).slice(0, 155),
@@ -988,6 +996,7 @@ export interface RevisionEngineResult {
   updated: LandingPageData;
   summary: string;
   changes: string[];
+  scrollTargetId?: string;
 }
 
 export function applyRevisionInstruction(
@@ -997,6 +1006,7 @@ export function applyRevisionInstruction(
   const instruction = rawInstruction.trim();
   const clauses = splitRevisionClauses(instruction);
   const changes: string[] = [];
+  let scrollTargetId: string | undefined;
 
   // Always construct a brand-new immutable object tree so React re-renders immediately
   let nextPaletteId: PaletteId = current.paletteId;
@@ -1033,11 +1043,89 @@ export function applyRevisionInstruction(
     current.ctaWhatsappMessage ||
     `Halo ${current.brandName}, saya tertarik dengan penawaran Anda dan ingin berkonsultasi lebih lanjut.`;
   let nextCtaUrl: string | undefined = current.ctaUrl;
+  let nextShowAbout = Boolean(current.showAbout);
+  let nextAboutTitle = current.aboutTitle || `Tentang ${current.brandName}`;
+  let nextAboutDescription =
+    current.aboutDescription ||
+    `${current.brandName} hadir untuk menghadirkan solusi terbaik di bidang ${current.categoryLabel.toLowerCase()} dengan standar kualitas tinggi, komunikasi transparan, dan hasil yang nyata bagi pelanggan.`;
+  let nextAboutHighlights =
+    current.aboutHighlights && current.aboutHighlights.length > 0
+      ? [...current.aboutHighlights]
+      : [
+          `Berfokus pada kualitas layanan dan kepuasan pelanggan ${current.brandName}`,
+          "Tim berpengalaman dengan proses kerja rapi dan transparan",
+          `Komitmen inovasi berkelanjutan di bidang ${current.categoryLabel}`,
+        ];
 
   for (const clause of clauses) {
     const lower = clause.toLowerCase();
 
-    // 1. Color / theme detection (supports dark, light, matcha, ocean, crimson/maroon, gold/mewah, royal, sunset/hangat, monochrome/minimalis, rose)
+    // 1. About / Tentang Kami Section Handler (add, update, or remove)
+    const mentionsAbout =
+      /\b(about|tentang(?:\s+kami)?|profil(?:\s+(?:kami|perusahaan|usaha|brand))?|sejarah|siapa\s+kami|kisah\s+kami)\b/i.test(
+        lower
+      );
+    if (mentionsAbout) {
+      const wantsHideAbout =
+        /(?:hapus|hilangkan|matikan|sembunyikan|tutup)\s+(?:halaman\s+|section\s+|bagian\s+|menu\s+)?(?:about|tentang(?:\s+kami)?|profil|sejarah)/i.test(
+          lower
+        );
+
+      if (wantsHideAbout) {
+        nextShowAbout = false;
+        changes.push(
+          "Menyembunyikan section Tentang Kami (About) & tautan navigasi #about"
+        );
+      } else {
+        const wasAlreadyVisible = nextShowAbout;
+        nextShowAbout = true;
+        scrollTargetId = "about";
+
+        const customAboutTitleMatch = clause.match(
+          /(?:judul\s+(?:about|tentang(?:\s+kami)?))\s*(?:jadi|menjadi|ke|:)\s*["“]?([^"”\n]+)["”]?$/i
+        );
+        if (
+          customAboutTitleMatch &&
+          customAboutTitleMatch[1].trim().length >= 3
+        ) {
+          nextAboutTitle = capitalizeFirst(customAboutTitleMatch[1].trim());
+        } else if (!nextAboutTitle.trim()) {
+          nextAboutTitle = `Tentang ${current.brandName}`;
+        }
+
+        const customAboutDescMatch = clause.match(
+          /(?:deskripsi|cerita|isi|teks)\s*(?:about|tentang(?:\s+kami)?|profil|sejarah)?\s*(?:jadi|menjadi|ke|:)\s*["“]?([^"”\n]+)["”]?$/i
+        );
+        if (
+          customAboutDescMatch &&
+          customAboutDescMatch[1].trim().length >= 8
+        ) {
+          nextAboutDescription = capitalizeFirst(
+            customAboutDescMatch[1].trim()
+          );
+        } else {
+          const focusSubtitle = current.features.sectionSubtitle
+            .replace(/^Fokus utama kami:\s*/i, "")
+            .replace(/\.$/, "");
+          nextAboutDescription = `${current.brandName} berdiri dengan visi menghadirkan solusi ${current.categoryLabel.toLowerCase()} yang modern, mudah diakses, dan berdampak nyata bagi ${current.features.sectionTitle.replace(/^Dirancang Khusus untuk\s*/i, "")}. ${focusSubtitle ? `Fokus utama kami adalah ${focusSubtitle.toLowerCase()}.` : "Kami menggabungkan keahlian tim, transparansi layanan, dan teknologi praktis agar setiap pelanggan merasa aman dan puas."}`;
+        }
+
+        nextAboutHighlights = [
+          `Spesialis ${current.categoryLabel} yang memahami kebutuhan lapangan pelanggan`,
+          "Proses kerja cepat, transparan, dan terukur dari konsultasi hingga hasil akhir",
+          `Didukung tim profesional ${current.brandName} dengan pendampingan penuh`,
+        ];
+
+        changes.push(
+          wasAlreadyVisible
+            ? "Memperbarui section Tentang Kami (About) & menyorot bagian #about"
+            : "Menambahkan section Tentang Kami (About) & tautan navigasi #about"
+        );
+      }
+      continue;
+    }
+
+    // 2. Color / theme detection (supports dark, light, matcha, ocean, crimson/maroon, gold/mewah, royal, sunset/hangat, monochrome/minimalis, rose)
     const wantsColorChange =
       /(warna|tema|nuansa|palet|hijau|matcha|biru|ocean|merah|red|crimson|maroon|pink|rose|oranye|orange|sunset|hangat|ungu|purple|violet|royal|gelap|dark|hitam|mewah|emas|gold|obsidian|terang|light|cerah|putih|minimalis|monokrom|monochrome)/i.test(
         lower
@@ -1427,8 +1515,8 @@ export function applyRevisionInstruction(
       }
     }
 
-    // 9. Guarantee / Trust Boost
-    if (/(garansi|jaminan|trusted|terpercaya|aman|puas)/i.test(lower) && !/(badge|label)/i.test(lower)) {
+    // 9. Guarantee / Trust Boost (strict keyword match — never matches substrings like "halaman")
+    if (/\b(garansi|jaminan|uang\s+kembali)\b/i.test(lower) && !/(badge|label)/i.test(lower)) {
       nextCta = {
         ...nextCta,
         guaranteeText:
@@ -1551,6 +1639,10 @@ export function applyRevisionInstruction(
     ctaWhatsappNumber: nextCtaWhatsappNumber,
     ctaWhatsappMessage: nextCtaWhatsappMessage,
     ctaUrl: nextCtaUrl,
+    showAbout: nextShowAbout,
+    aboutTitle: nextAboutTitle,
+    aboutDescription: nextAboutDescription,
+    aboutHighlights: nextAboutHighlights,
     seo: {
       ...current.seo,
       generatedAt: new Date().toISOString(),
@@ -1561,6 +1653,7 @@ export function applyRevisionInstruction(
     updated,
     summary: uniqueChanges.join(" • "),
     changes: uniqueChanges,
+    scrollTargetId,
   };
 }
 
