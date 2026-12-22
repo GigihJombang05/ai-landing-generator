@@ -31,6 +31,53 @@ interface IndustryTemplate {
   guaranteeText: string;
 }
 
+export const DEFAULT_WHATSAPP_NUMBER = "6281234567890";
+
+export function normalizeWhatsappNumber(raw: string): string {
+  const digits = raw.replace(/\D/g, "");
+  if (!digits) {
+    return DEFAULT_WHATSAPP_NUMBER;
+  }
+  if (digits.startsWith("0")) {
+    return `62${digits.slice(1)}`;
+  }
+  if (digits.startsWith("62")) {
+    return digits;
+  }
+  if (digits.startsWith("8")) {
+    return `62${digits}`;
+  }
+  return digits;
+}
+
+export function resolveCtaHref(page: LandingPageData): string {
+  const label = (
+    page.ctaText ||
+    page.cta.buttonText ||
+    page.hero.primaryCta ||
+    "Hubungi via WhatsApp"
+  ).trim();
+  const isWhatsappLabel = /(whatsapp|\bwa\b)/i.test(label);
+
+  if (!isWhatsappLabel && page.ctaUrl && page.ctaUrl.trim()) {
+    const rawUrl = page.ctaUrl.trim();
+    if (/^https?:\/\//i.test(rawUrl)) {
+      return rawUrl;
+    }
+    return `https://${rawUrl}`;
+  }
+
+  const normalizedNumber = normalizeWhatsappNumber(
+    page.ctaWhatsappNumber || DEFAULT_WHATSAPP_NUMBER
+  );
+  const message = (
+    page.ctaWhatsappMessage ||
+    `Halo ${page.brandName}, saya tertarik mengetahui informasi lebih lanjut dan penawaran terbaru.`
+  ).trim();
+
+  return `https://wa.me/${normalizedNumber}?text=${encodeURIComponent(message)}`;
+}
+
 function slugify(value: string): string {
   return (
     value
@@ -583,6 +630,10 @@ export function runFrontendAgent(
       buttonText: industry.primaryCta,
       guaranteeText: industry.guaranteeText,
     },
+    ctaText: industry.primaryCta,
+    ctaWhatsappNumber: DEFAULT_WHATSAPP_NUMBER,
+    ctaWhatsappMessage: `Halo ${brand}, saya tertarik dengan penawaran Anda dan ingin berkonsultasi lebih lanjut.`,
+    ctaUrl: undefined,
     seo: {
       title: `${brand} — ${industry.categoryLabel}`,
       description: industry.subheadlineTemplate(brand, audience).slice(0, 155),
@@ -669,23 +720,104 @@ function extractHeadlineText(instruction: string): string | null {
   return null;
 }
 
-function extractCtaText(instruction: string): string | null {
+function formatCtaLabel(raw: string): string {
+  const cleaned = raw
+    .trim()
+    .replace(/\s+(?:dan|dengan|,)\s+(?:nomor|no\.?|wa|whatsapp|pesan|link|url).*$/i, "")
+    .replace(/^(?:ke|jadi|menjadi|:)\s+/i, "")
+    .replace(/^["“]|["”]$/g, "")
+    .trim();
+
+  if (!cleaned) return "";
+
+  return cleaned
+    .split(/\s+/)
+    .map((word, index) => {
+      const lower = word.toLowerCase();
+      if (lower === "wa") return "WA";
+      if (lower === "whatsapp") return "WhatsApp";
+      if (lower === "via" && index > 0) return "via";
+      return word.charAt(0).toUpperCase() + word.slice(1);
+    })
+    .join(" ");
+}
+
+function extractPhoneNumber(instruction: string): string | null {
+  const matches = instruction.match(/(?:\+?62|0|8)[\d\s\-().]{7,18}/g);
+  if (!matches) return null;
+
+  for (const candidate of matches) {
+    const digits = candidate.replace(/\D/g, "");
+    if (digits.length >= 9 && digits.length <= 15) {
+      return normalizeWhatsappNumber(digits);
+    }
+  }
+  return null;
+}
+
+function extractWhatsappMessage(instruction: string): string | null {
   const cleaned = instruction.trim();
 
-  // Pattern 1: "... tombol/cta ... jadi/menjadi/ke/: <label>"
   const explicitMatch = cleaned.match(
-    /(?:tombol(?:nya)?|cta(?:nya)?|button(?:nya)?)\s*(?:utama\s*)?(?:jadi|menjadi|ke|:)\s*["“]?([^"”\n]+)["”]?$/i
+    /(?:teks\s+pesan|isi\s+pesan|pesan|sapaan)\s*(?:wa|whatsapp|otomatis)?\s*(?:jadi|menjadi|ke|:)\s*["“]?([^"”\n]+)["”]?$/i
   );
-  if (explicitMatch && explicitMatch[1].trim().length >= 2) {
+  if (explicitMatch && explicitMatch[1].trim().length >= 3) {
     return explicitMatch[1].trim();
   }
 
-  // Pattern 2: "ganti/ubah tombol/cta <label>"
   const directMatch = cleaned.match(
-    /(?:tolong\s+)?(?:ganti|ubah|rubah)\s+(?:teks\s+)?(?:tombol\s+cta|tombol\s+utama|tombol|cta|button)\s+(?:jadi\s+|menjadi\s+|ke\s+)?["“]?([^"”\n]+)["”]?$/i
+    /(?:tolong\s+)?(?:ubah|ganti|rubah|atur|set)\s+(?:teks\s+|isi\s+)?(?:pesan|sapaan)\s+(?:wa|whatsapp)\s+["“]?([^"”\n]+)["”]?$/i
+  );
+  if (directMatch && directMatch[1].trim().length >= 3) {
+    return directMatch[1].trim();
+  }
+
+  return null;
+}
+
+function extractCustomUrl(instruction: string): string | null {
+  const urlMatch = instruction.match(
+    /(https?:\/\/[^\s"'<>]+|www\.[^\s"'<>]+\.[a-z]{2,}[^\s"'<>]*)/i
+  );
+  if (!urlMatch) return null;
+  const raw = urlMatch[1].replace(/[.,;)]+$/, "");
+  return /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+}
+
+function extractCtaText(instruction: string): string | null {
+  const cleaned = instruction.trim();
+
+  // Do not confuse phone-number or message-only edits with button text edits
+  const isOnlyPhoneOrMessage =
+    /^(?:tolong\s+)?(?:ubah|ganti|rubah|atur|set)\s+(?:nomor|no\.?|kontak|pesan|sapaan|link|url)\b/i.test(
+      cleaned
+    );
+  if (isOnlyPhoneOrMessage) {
+    return null;
+  }
+
+  // Pattern 1: "... tombol/cta/button <anything> jadi/menjadi/ke/: <new label>"
+  // Handles: "ubah tombol hubungi via whatsapp jadi pesan sekarang via wa"
+  // Handles: "ganti tombol wa jadi konsultasi gratis"
+  const richExplicitMatch = cleaned.match(
+    /(?:tombol(?:nya)?|cta(?:nya)?|button(?:nya)?)(?:\s+[^:\n]{1,42}?)?\s+(?:jadi|menjadi|ke|:)\s*["“]?([^"”\n]+)["”]?$/i
+  );
+  if (richExplicitMatch && richExplicitMatch[1].trim().length >= 2) {
+    const formatted = formatCtaLabel(richExplicitMatch[1]);
+    if (formatted && !/^https?:\/\//i.test(formatted) && !/^\d{8,}$/.test(formatted.replace(/\D/g, ""))) {
+      return formatted;
+    }
+  }
+
+  // Pattern 2: "ganti/ubah teks tombol/cta <new label>"
+  const directMatch = cleaned.match(
+    /(?:tolong\s+)?(?:ganti|ubah|rubah)\s+(?:teks\s+|tulisan\s+|label\s+)?(?:tombol\s+cta|tombol\s+utama|tombol\s+whatsapp|tombol\s+wa|tombol|cta|button)\s+(?:jadi\s+|menjadi\s+|ke\s+)?["“]?([^"”\n]+)["”]?$/i
   );
   if (directMatch && directMatch[1].trim().length >= 2) {
-    return directMatch[1].trim();
+    const formatted = formatCtaLabel(directMatch[1]);
+    if (formatted && !/^https?:\/\//i.test(formatted) && !/^\d{8,}$/.test(formatted.replace(/\D/g, ""))) {
+      return formatted;
+    }
   }
 
   return null;
@@ -720,6 +852,18 @@ export function applyRevisionInstruction(
     items: current.testimonials.items.map((item) => ({ ...item })),
   };
   let nextCta = { ...current.cta };
+  let nextCtaText =
+    current.ctaText ||
+    current.cta.buttonText ||
+    current.hero.primaryCta ||
+    "Hubungi via WhatsApp";
+  let nextCtaWhatsappNumber = normalizeWhatsappNumber(
+    current.ctaWhatsappNumber || DEFAULT_WHATSAPP_NUMBER
+  );
+  let nextCtaWhatsappMessage =
+    current.ctaWhatsappMessage ||
+    `Halo ${current.brandName}, saya tertarik dengan penawaran Anda dan ingin berkonsultasi lebih lanjut.`;
+  let nextCtaUrl: string | undefined = current.ctaUrl;
 
   // 1. Color / theme detection (case-insensitive & flexible)
   const wantsColorChange =
@@ -751,7 +895,7 @@ export function applyRevisionInstruction(
 
   // 2. Promo / discount / free shipping / special offer banner
   if (
-    /(promo|diskon|potongan|voucher|cashback|gratis\s*ongkir|free\s*ongkir|ongkir|gratis|penawaran|hemat|flash\s*sale|bonus)/i.test(
+    /(promo|diskon|potongan|voucher|cashback|gratis\s*ongkir|free\s*ongkir|ongkir|penawaran|hemat|flash\s*sale|bonus)/i.test(
       lower
     )
   ) {
@@ -831,65 +975,107 @@ export function applyRevisionInstruction(
     }
   }
 
-  // 4. CTA / button updates
-  if (
-    /(cta|tombol|button|whatsapp|\bwa\b|booking|pesan|daftar|konsultasi|hubungi)/i.test(
+  // 4. WhatsApp, Contact, URL & CTA button updates
+  const wantsCtaOrWhatsappUpdate =
+    /(whatsapp|\bwa\b|hubungi|kontak|nomor|no\.?\s*hp|tombol|cta|button|booking|daftar|link|url|https?:\/\/|www\.)/i.test(
       lower
-    )
-  ) {
+    );
+
+  if (wantsCtaOrWhatsappUpdate) {
+    let handledCtaSection = false;
+
+    // 4a. Extract & normalize WhatsApp phone number (e.g., 0812... or +62 812... -> 62812...)
+    const extractedPhone = extractPhoneNumber(instruction);
+    if (extractedPhone) {
+      nextCtaWhatsappNumber = extractedPhone;
+      handledCtaSection = true;
+      changes.push(`Memperbarui nomor WhatsApp tujuan ke ${extractedPhone}`);
+    }
+
+    // 4b. Extract WhatsApp pre-filled message (e.g., "ubah pesan wa jadi ...")
+    const extractedWaMessage = extractWhatsappMessage(instruction);
+    if (extractedWaMessage) {
+      nextCtaWhatsappMessage = extractedWaMessage;
+      handledCtaSection = true;
+      changes.push(
+        `Memperbarui pesan otomatis WhatsApp menjadi "${extractedWaMessage}"`
+      );
+    }
+
+    // 4c. Extract optional custom non-WhatsApp URL
+    const extractedUrl = extractCustomUrl(instruction);
+    if (extractedUrl && !/wa\.me|whatsapp\.com/i.test(extractedUrl)) {
+      nextCtaUrl = extractedUrl;
+      handledCtaSection = true;
+      changes.push(`Mengarahkan tautan tombol CTA ke ${extractedUrl}`);
+    }
+
+    // 4d. Extract custom button label (e.g., "ubah tombol hubungi via whatsapp jadi pesan sekarang via wa")
     const extractedCta = extractCtaText(instruction);
-    if (extractedCta && !/(whatsapp|\bwa\b)/i.test(extractedCta)) {
-      const label =
-        extractedCta.charAt(0).toUpperCase() + extractedCta.slice(1);
+    if (extractedCta) {
+      nextCtaText = extractedCta;
       nextHero = {
         ...nextHero,
-        primaryCta: label,
+        primaryCta: extractedCta,
       };
       nextCta = {
         ...nextCta,
-        buttonText: label,
+        buttonText: extractedCta,
       };
-      changes.push(`Mengubah teks tombol CTA menjadi "${label}"`);
-    } else if (lower.includes("whatsapp") || /\bwa\b/i.test(lower)) {
-      nextHero = {
-        ...nextHero,
-        primaryCta: "Chat WhatsApp Sekarang",
-      };
-      nextCta = {
-        ...nextCta,
-        buttonText: "Hubungi via WhatsApp",
-      };
-      changes.push("Mengubah tombol CTA utama & penutup menjadi Chat WhatsApp");
-    } else if (lower.includes("booking") || lower.includes("jadwal")) {
-      nextHero = {
-        ...nextHero,
-        primaryCta: "Booking Jadwal Sekarang",
-      };
-      nextCta = {
-        ...nextCta,
-        buttonText: "Amankan Slot Jadwal",
-      };
-      changes.push("Menyesuaikan tombol CTA menjadi Booking Jadwal");
-    } else if (lower.includes("daftar")) {
-      nextHero = {
-        ...nextHero,
-        primaryCta: "Daftar Sekarang Gratis",
-      };
-      nextCta = {
-        ...nextCta,
-        buttonText: "Gabung Sekarang",
-      };
-      changes.push("Mengubah tombol CTA menjadi ajakan pendaftaran");
-    } else if (/(cta|tombol|button)/i.test(lower)) {
-      nextHero = {
-        ...nextHero,
-        primaryCta: "Mulai Sekarang — Respon Cepat",
-      };
-      nextCta = {
-        ...nextCta,
-        buttonText: "Dapatkan Penawaran Terbaik",
-      };
-      changes.push("Memperkuat teks tombol CTA utama & penutup");
+      if (/(whatsapp|\bwa\b)/i.test(extractedCta)) {
+        nextCtaUrl = undefined;
+      }
+      handledCtaSection = true;
+      changes.push(`Mengubah teks tombol CTA menjadi "${extractedCta}"`);
+    } else if (!handledCtaSection) {
+      if (lower.includes("whatsapp") || /\bwa\b/i.test(lower)) {
+        nextCtaText = "Hubungi via WhatsApp";
+        nextHero = {
+          ...nextHero,
+          primaryCta: nextCtaText,
+        };
+        nextCta = {
+          ...nextCta,
+          buttonText: nextCtaText,
+        };
+        nextCtaUrl = undefined;
+        changes.push(
+          `Mengaktifkan tombol "${nextCtaText}" ke nomor ${nextCtaWhatsappNumber}`
+        );
+      } else if (lower.includes("booking") || lower.includes("jadwal")) {
+        nextCtaText = "Booking Jadwal Sekarang";
+        nextHero = {
+          ...nextHero,
+          primaryCta: nextCtaText,
+        };
+        nextCta = {
+          ...nextCta,
+          buttonText: nextCtaText,
+        };
+        changes.push(`Menyesuaikan tombol CTA menjadi "${nextCtaText}"`);
+      } else if (lower.includes("daftar")) {
+        nextCtaText = "Daftar Sekarang Gratis";
+        nextHero = {
+          ...nextHero,
+          primaryCta: nextCtaText,
+        };
+        nextCta = {
+          ...nextCta,
+          buttonText: nextCtaText,
+        };
+        changes.push(`Mengubah tombol CTA menjadi "${nextCtaText}"`);
+      } else if (/(cta|tombol|button|hubungi|kontak)/i.test(lower)) {
+        nextCtaText = "Hubungi via WhatsApp";
+        nextHero = {
+          ...nextHero,
+          primaryCta: nextCtaText,
+        };
+        nextCta = {
+          ...nextCta,
+          buttonText: nextCtaText,
+        };
+        changes.push(`Memperbarui tombol CTA utama menjadi "${nextCtaText}"`);
+      }
     }
   }
 
@@ -965,6 +1151,10 @@ export function applyRevisionInstruction(
     features: nextFeatures,
     testimonials: nextTestimonials,
     cta: nextCta,
+    ctaText: nextCtaText,
+    ctaWhatsappNumber: nextCtaWhatsappNumber,
+    ctaWhatsappMessage: nextCtaWhatsappMessage,
+    ctaUrl: nextCtaUrl,
     seo: {
       ...current.seo,
       generatedAt: new Date().toISOString(),

@@ -1,4 +1,5 @@
 import { THEME_PALETTES } from "@/data/presets";
+import { resolveCtaHref } from "@/lib/agentEngine";
 import type { LandingPageData } from "@/types/generator";
 
 function escapeHtml(text: string): string {
@@ -12,6 +13,12 @@ function escapeHtml(text: string): string {
 
 export function generateStandaloneHtml(page: LandingPageData): string {
   const palette = THEME_PALETTES[page.paletteId];
+  const ctaLabel =
+    page.ctaText ||
+    page.cta.buttonText ||
+    page.hero.primaryCta ||
+    "Hubungi via WhatsApp";
+  const ctaHref = resolveCtaHref(page);
 
   const statsHtml = page.hero.stats
     .map(
@@ -316,7 +323,7 @@ export function generateStandaloneHtml(page: LandingPageData): string {
   <header class="site-nav">
     <div class="container nav-inner">
       <div class="brand">${escapeHtml(page.brandName)}</div>
-      <a href="#cta" class="nav-cta">${escapeHtml(page.hero.primaryCta)}</a>
+      <a href="${escapeHtml(ctaHref)}" target="_blank" rel="noopener noreferrer" class="nav-cta">${escapeHtml(ctaLabel)}</a>
     </div>
   </header>
 
@@ -327,7 +334,7 @@ export function generateStandaloneHtml(page: LandingPageData): string {
         <h1>${escapeHtml(page.hero.headline)}</h1>
         <p>${escapeHtml(page.hero.subheadline)}</p>
         <div class="hero-actions">
-          <a href="#cta" class="btn-primary">${escapeHtml(page.hero.primaryCta)}</a>
+          <a href="${escapeHtml(ctaHref)}" target="_blank" rel="noopener noreferrer" class="btn-primary">${escapeHtml(ctaLabel)}</a>
           <a href="#fitur" class="btn-secondary">${escapeHtml(page.hero.secondaryCta)}</a>
         </div>
         <div class="stats-grid">${statsHtml}
@@ -376,7 +383,7 @@ export function generateStandaloneHtml(page: LandingPageData): string {
         <div class="cta-box">
           <h2>${escapeHtml(page.cta.headline)}</h2>
           <p>${escapeHtml(page.cta.subheadline)}</p>
-          <a href="#cta" class="btn-light">${escapeHtml(page.cta.buttonText)}</a>
+          <a href="${escapeHtml(ctaHref)}" target="_blank" rel="noopener noreferrer" class="btn-light">${escapeHtml(ctaLabel)}</a>
           <div class="guarantee">${escapeHtml(page.cta.guaranteeText)}</div>
         </div>
       </div>

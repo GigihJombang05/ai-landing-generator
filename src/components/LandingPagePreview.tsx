@@ -19,6 +19,7 @@ import {
   Zap,
 } from "lucide-react";
 import { THEME_PALETTES } from "@/data/presets";
+import { resolveCtaHref } from "@/lib/agentEngine";
 import type { FeatureIconKey, LandingPageData } from "@/types/generator";
 
 interface LandingPagePreviewProps {
@@ -53,6 +54,10 @@ export function LandingPagePreview({
 }: LandingPagePreviewProps) {
   const palette = page ? THEME_PALETTES[page.paletteId] : null;
   const isMobile = viewport === "mobile";
+  const ctaLabel = page
+    ? page.ctaText || page.cta.buttonText || page.hero.primaryCta || "Hubungi via WhatsApp"
+    : "Hubungi via WhatsApp";
+  const ctaHref = page ? resolveCtaHref(page) : "#";
 
   return (
     <section className="flex flex-col overflow-hidden rounded-2xl border border-slate-800/90 bg-slate-900/80 shadow-2xl shadow-black/40">
@@ -223,12 +228,15 @@ export function LandingPagePreview({
                   {page.categoryLabel}
                 </div>
               </div>
-              <span
-                className="shrink-0 rounded-full px-3.5 py-1.5 text-[11px] font-bold text-white shadow-sm"
+              <a
+                href={ctaHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="shrink-0 rounded-full px-3.5 py-1.5 text-[11px] font-bold text-white shadow-sm transition hover:brightness-110"
                 style={{ backgroundColor: palette.primary }}
               >
-                {isMobile ? "Hubungi" : page.hero.primaryCta}
-              </span>
+                {isMobile ? "Hubungi" : ctaLabel}
+              </a>
             </div>
 
             {/* Hero Section */}
@@ -267,15 +275,19 @@ export function LandingPagePreview({
               </p>
 
               <div className="mt-6 flex flex-wrap gap-2.5">
-                <span
-                  className="inline-flex items-center gap-1.5 rounded-xl px-5 py-3 text-xs font-bold text-white shadow-md"
+                <a
+                  href={ctaHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-xl px-5 py-3 text-xs font-bold text-white shadow-md transition hover:brightness-110"
                   style={{ backgroundColor: palette.primary }}
                 >
-                  <span>{page.hero.primaryCta}</span>
+                  <span>{ctaLabel}</span>
                   <ArrowRight className="h-3.5 w-3.5" />
-                </span>
-                <span
-                  className="inline-flex items-center rounded-xl border px-4 py-3 text-xs font-semibold"
+                </a>
+                <a
+                  href="#preview-fitur"
+                  className="inline-flex items-center rounded-xl border px-4 py-3 text-xs font-semibold transition hover:opacity-85"
                   style={{
                     backgroundColor: palette.surfaceBg,
                     borderColor: palette.borderColor,
@@ -283,7 +295,7 @@ export function LandingPagePreview({
                   }}
                 >
                   {page.hero.secondaryCta}
-                </span>
+                </a>
               </div>
 
               {/* Hero Stats */}
@@ -401,6 +413,7 @@ export function LandingPagePreview({
 
             {/* Section Fitur Unggulan */}
             <div
+              id="preview-fitur"
               className="border-y px-6 py-10 sm:px-8"
               style={{
                 backgroundColor: palette.surfaceBg,
@@ -561,13 +574,16 @@ export function LandingPagePreview({
                   {page.cta.subheadline}
                 </p>
                 <div className="mt-5">
-                  <span
-                    className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-xs font-extrabold shadow-md"
+                  <a
+                    href={ctaHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-xs font-extrabold shadow-md transition hover:scale-[1.02] hover:brightness-95"
                     style={{ color: palette.primary }}
                   >
-                    <span>{page.cta.buttonText}</span>
+                    <span>{ctaLabel}</span>
                     <ArrowRight className="h-3.5 w-3.5" />
-                  </span>
+                  </a>
                 </div>
                 <p className="mt-3 text-[11px] text-white/85">
                   {page.cta.guaranteeText}

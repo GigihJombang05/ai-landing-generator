@@ -15,6 +15,8 @@ import {
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
 import {
   applyRevisionInstruction,
+  DEFAULT_WHATSAPP_NUMBER,
+  normalizeWhatsappNumber,
   processAssistantBriefMessage,
   runBackendAgent,
   runFrontendAgent,
@@ -121,8 +123,26 @@ export default function HomePage() {
     const hydrateTimer = window.setTimeout(() => {
       const draft = loadSavedDraft();
       if (draft) {
+        const normalizedPage = draft.landingPage
+          ? {
+              ...draft.landingPage,
+              ctaText:
+                draft.landingPage.ctaText ||
+                draft.landingPage.cta.buttonText ||
+                draft.landingPage.hero.primaryCta ||
+                "Hubungi via WhatsApp",
+              ctaWhatsappNumber: normalizeWhatsappNumber(
+                draft.landingPage.ctaWhatsappNumber || DEFAULT_WHATSAPP_NUMBER
+              ),
+              ctaWhatsappMessage:
+                draft.landingPage.ctaWhatsappMessage ||
+                `Halo ${draft.landingPage.brandName}, saya tertarik dengan penawaran Anda dan ingin berkonsultasi lebih lanjut.`,
+            }
+          : null;
         setBrief(draft.brief);
-        setLandingPage(draft.landingPage);
+        setLandingPage(normalizedPage);
+        landingPageRef.current = normalizedPage;
+        briefRef.current = draft.brief;
         if (draft.agentLogs && draft.agentLogs.length === 3) {
           setAgentLogs(draft.agentLogs);
         }
@@ -350,6 +370,10 @@ export default function HomePage() {
           items: updated.testimonials.items.map((item) => ({ ...item })),
         },
         cta: { ...updated.cta },
+        ctaText: updated.ctaText,
+        ctaWhatsappNumber: updated.ctaWhatsappNumber,
+        ctaWhatsappMessage: updated.ctaWhatsappMessage,
+        ctaUrl: updated.ctaUrl,
         seo: { ...updated.seo },
       };
 
@@ -443,7 +467,7 @@ export default function HomePage() {
       // If a landing page already exists and the client gives a direct revision command in Chat/Voice, apply it live!
       const looksLikeLiveRevision =
         Boolean(landingPageRef.current) &&
-        /(ubah|ganti|rubah|tambah(?:kan)?|warna|tema|hijau|matcha|biru|merah|gelap|dark|terang|light|emas|gold|ungu|judul|headline|promo|diskon|gratis\s*ongkir|penawaran|tombol|cta|garansi)/i.test(
+        /(ubah|ganti|rubah|tambah(?:kan)?|warna|tema|hijau|matcha|biru|merah|gelap|dark|terang|light|emas|gold|ungu|judul|headline|promo|diskon|gratis\s*ongkir|penawaran|tombol|cta|garansi|whatsapp|\bwa\b|hubungi|kontak|nomor|pesan\s+wa|sapaan|link|url|https?:\/\/)/i.test(
           cleaned
         ) &&
         !/(generate|buatkan sekarang|mulai bangun|jalankan agent)/i.test(

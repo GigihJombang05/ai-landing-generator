@@ -128,6 +128,10 @@ export interface LandingPageData {
     buttonText: string;
     guaranteeText: string;
   };
+  ctaText: string;
+  ctaWhatsappNumber: string;
+  ctaWhatsappMessage: string;
+  ctaUrl?: string;
   seo: {
     title: string;
     description: string;
