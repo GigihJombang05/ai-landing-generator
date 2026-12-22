@@ -58,11 +58,16 @@ export function LiveSiteExperience() {
   const [isPublishOpen, setIsPublishOpen] = useState(false);
   const [lastSavedLabel, setLastSavedLabel] = useState<string | null>(null);
   const [revisionFlash, setRevisionFlash] = useState(false);
+  const [toastInfo, setToastInfo] = useState<{
+    title: string;
+    detail: string;
+  } | null>(null);
 
   const tts = useSpeechSynthesis("id-ID");
   const siteRecordRef = useRef<StoredSiteRecord | null>(null);
   const interactionModeRef = useRef<InteractionMode>(interactionMode);
   const flashTimerRef = useRef<number | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     siteRecordRef.current = siteRecord;
@@ -92,8 +97,21 @@ export function LiveSiteExperience() {
       if (flashTimerRef.current !== null) {
         window.clearTimeout(flashTimerRef.current);
       }
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
     };
   }, [slugParam]);
+
+  const showToast = useCallback((title: string, detail: string) => {
+    setToastInfo({ title, detail });
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastInfo(null);
+    }, 3400);
+  }, []);
 
   const handleApplyRevision = useCallback(
     (instruction: string, source: "voice" | "text" | "chip") => {
@@ -101,13 +119,14 @@ export function LiveSiteExperience() {
       const cleaned = instruction.trim();
       if (!currentRecord || !cleaned) return;
 
-      const { updated, summary } = applyRevisionInstruction(
+      const { updated, summary, changes } = applyRevisionInstruction(
         currentRecord.landingPage,
         cleaned
       );
 
       const nextPage: LandingPageData = {
         ...updated,
+        layoutStyle: updated.layoutStyle ?? "standard",
         promoBanner: { ...updated.promoBanner },
         hero: {
           ...updated.hero,
@@ -141,6 +160,7 @@ export function LiveSiteExperience() {
         instruction: cleaned,
         source,
         appliedSummary: summary,
+        changes,
         timestamp: nowLabel,
       };
 
@@ -161,7 +181,19 @@ export function LiveSiteExperience() {
       setLastSavedLabel(nowLabel);
       saveSite(currentRecord.slug, nextRecord);
 
-      const confirmationSpeech = `Siap! Revisi sudah diterapkan pada website Anda: ${summary}.`;
+      showToast(
+        "Perubahan diterapkan & tersimpan otomatis",
+        changes.length > 1
+          ? `${changes.length} penyesuaian diterapkan: ${changes[0]}`
+          : changes[0] || summary
+      );
+
+      const spokenList = changes.slice(0, 3).join(", ");
+      const confirmationSpeech =
+        changes.length > 1
+          ? `Siap! ${changes.length} perubahan sudah diterapkan dan tersimpan otomatis: ${spokenList}.`
+          : `Siap! ${spokenList || summary}. Perubahan sudah diterapkan dan tersimpan otomatis.`;
+
       if (interactionModeRef.current === "voice" || source === "voice") {
         tts.speak(confirmationSpeech);
       }
@@ -172,9 +204,9 @@ export function LiveSiteExperience() {
       }
       flashTimerRef.current = window.setTimeout(() => {
         setRevisionFlash(false);
-      }, 900);
+      }, 950);
     },
-    [tts]
+    [showToast, tts]
   );
 
   const handleUndoRevision = () => {
@@ -197,9 +229,13 @@ export function LiveSiteExperience() {
     setPageHistory(restHistory);
     setLastSavedLabel(nowLabel);
     saveSite(currentRecord.slug, nextRecord);
+    showToast(
+      "Revisi terakhir dibatalkan",
+      "Tampilan dikembalikan ke versi sebelumnya & tersimpan otomatis."
+    );
 
     if (interactionMode === "voice") {
-      tts.speak("Revisi terakhir berhasil dibatalkan.");
+      tts.speak("Revisi terakhir berhasil dibatalkan dan tersimpan otomatis.");
     }
   };
 
@@ -418,6 +454,25 @@ export function LiveSiteExperience() {
         </button>
       )}
 
+      {/* Floating Revision Saved Toast */}
+      {toastInfo && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed left-1/2 top-16 z-50 flex w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 items-start gap-2.5 rounded-2xl border border-emerald-400/50 bg-slate-950/95 px-4 py-3 text-slate-100 shadow-[0_16px_50px_rgba(0,0,0,0.55)] backdrop-blur-xl"
+        >
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+          <div className="min-w-0">
+            <div className="text-xs font-extrabold text-emerald-300">
+              {toastInfo.title}
+            </div>
+            <div className="mt-0.5 truncate text-[11px] text-slate-300">
+              {toastInfo.detail}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Full-Screen Live Generated Website */}
       <LiveWebsiteView
         page={siteRecord.landingPage}
@@ -430,6 +485,7 @@ export function LiveSiteExperience() {
         interactionMode={interactionMode}
         revisions={siteRecord.revisions}
         canUndo={pageHistory.length > 0}
+        undoCount={pageHistory.length}
         isAiSpeaking={tts.isSpeaking}
         isSpeechSynthesisSupported={tts.isSupported}
         lastSpokenText={tts.lastSpokenText}

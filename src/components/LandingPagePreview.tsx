@@ -52,8 +52,12 @@ export function LandingPagePreview({
   onOpenPublish,
   onQuickGenerate,
 }: LandingPagePreviewProps) {
-  const palette = page ? THEME_PALETTES[page.paletteId] : null;
+  const palette = page
+    ? (THEME_PALETTES[page.paletteId] ?? THEME_PALETTES.matcha)
+    : null;
   const isMobile = viewport === "mobile";
+  const layoutStyle = page?.layoutStyle ?? "standard";
+  const isBold = layoutStyle === "bold";
   const ctaLabel = page
     ? page.ctaText || page.cta.buttonText || page.hero.primaryCta || "Hubungi via WhatsApp"
     : "Hubungi via WhatsApp";
@@ -260,7 +264,13 @@ export function LandingPagePreview({
 
               <h2
                 className={`mt-4 font-extrabold leading-tight tracking-tight ${
-                  isMobile ? "text-2xl" : "text-3xl sm:text-4xl"
+                  isMobile
+                    ? isBold
+                      ? "text-3xl"
+                      : "text-2xl"
+                    : isBold
+                      ? "text-4xl sm:text-5xl"
+                      : "text-3xl sm:text-4xl"
                 }`}
                 style={{ color: palette.headingText }}
               >
@@ -279,7 +289,9 @@ export function LandingPagePreview({
                   href={ctaHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl px-5 py-3 text-xs font-bold text-white shadow-md transition hover:brightness-110"
+                  className={`inline-flex items-center gap-1.5 rounded-xl font-bold text-white shadow-md transition hover:brightness-110 ${
+                    isBold ? "px-6 py-3.5 text-sm shadow-lg" : "px-5 py-3 text-xs"
+                  }`}
                   style={{ backgroundColor: palette.primary }}
                 >
                   <span>{ctaLabel}</span>

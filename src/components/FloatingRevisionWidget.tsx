@@ -23,6 +23,7 @@ interface FloatingRevisionWidgetProps {
   interactionMode: InteractionMode;
   revisions: RevisionRecord[];
   canUndo: boolean;
+  undoCount: number;
   isAiSpeaking: boolean;
   isSpeechSynthesisSupported: boolean;
   lastSpokenText: string;
@@ -36,18 +37,19 @@ interface FloatingRevisionWidgetProps {
 }
 
 const FLOATING_QUICK_CHIPS = [
-  "Ubah warna jadi hijau matcha",
-  "Ubah warna jadi merah",
-  "Tambahkan promo diskon 30%",
+  "Ubah tema jadi gelap elegan, tambah promo diskon 25%, dan ganti nomor WA ke 081234567890",
+  "Ubah warna jadi minimalis monokrom",
+  "Ubah badge jadi Terpercaya #1",
   "Ganti tombol WA jadi Pesan Sekarang via WA",
-  "Ubah nomor WA jadi 081234567890",
-  "Ubah tema jadi gelap elegan",
+  "Tampilkan lebih menonjol",
+  "Hapus banner promo",
 ];
 
 export function FloatingRevisionWidget({
   interactionMode,
   revisions,
   canUndo,
+  undoCount,
   isAiSpeaking,
   isSpeechSynthesisSupported,
   lastSpokenText,
@@ -133,10 +135,10 @@ export function FloatingRevisionWidget({
                   type="button"
                   onClick={onUndoRevision}
                   title="Batalkan revisi terakhir"
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2 py-1 text-[10px] font-semibold text-slate-200 transition hover:bg-slate-700"
+                  className="inline-flex items-center gap-1 rounded-lg border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-[10px] font-bold text-amber-200 transition hover:bg-amber-500/25"
                 >
                   <Undo2 className="h-3 w-3" />
-                  <span>Undo</span>
+                  <span>Undo ({undoCount})</span>
                 </button>
               )}
               <button
@@ -336,17 +338,28 @@ export function FloatingRevisionWidget({
               </div>
             )}
 
-            {/* Latest AI Confirmation */}
+            {/* Latest AI Confirmation with Specific Changes List */}
             {latestRevision && (
               <div className="flex items-start gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-2.5 text-[11px] text-emerald-100">
                 <Bot className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <div className="font-semibold text-emerald-300">
                     Revisi Diterapkan ({latestRevision.timestamp})
                   </div>
-                  <p className="mt-0.5 leading-relaxed">
-                    {latestRevision.appliedSummary}
-                  </p>
+                  {latestRevision.changes && latestRevision.changes.length > 0 ? (
+                    <ul className="mt-1 space-y-0.5 text-[11px] leading-relaxed">
+                      {latestRevision.changes.map((item, idx) => (
+                        <li key={`latest-chg-${idx}`} className="flex gap-1.5">
+                          <span className="font-bold text-emerald-300">✓</span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-0.5 leading-relaxed">
+                      {latestRevision.appliedSummary}
+                    </p>
+                  )}
                 </div>
               </div>
             )}

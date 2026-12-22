@@ -43,6 +43,9 @@ export function LiveWebsiteView({
 }: LiveWebsiteViewProps) {
   const palette = THEME_PALETTES[page.paletteId] ?? THEME_PALETTES.matcha;
   const isMobile = viewport === "mobile";
+  const layoutStyle = page.layoutStyle ?? "standard";
+  const isCompact = layoutStyle === "compact";
+  const isBold = layoutStyle === "bold";
   const ctaLabel =
     page.ctaText ||
     page.cta.buttonText ||
@@ -159,8 +162,16 @@ export function LiveWebsiteView({
         }}
       >
         <div
-          className={`mx-auto px-5 py-14 ${
-            isMobile ? "max-w-full py-10" : "max-w-6xl sm:px-8 sm:py-20 lg:py-24"
+          className={`mx-auto px-5 ${
+            isMobile
+              ? isCompact
+                ? "max-w-full py-7"
+                : "max-w-full py-10"
+              : isCompact
+                ? "max-w-5xl py-10 sm:px-8 sm:py-14"
+                : isBold
+                  ? "max-w-6xl py-16 sm:px-8 sm:py-24 lg:py-28"
+                  : "max-w-6xl py-14 sm:px-8 sm:py-20 lg:py-24"
           }`}
         >
           <span
@@ -176,7 +187,15 @@ export function LiveWebsiteView({
 
           <h1
             className={`mt-5 max-w-4xl font-extrabold leading-[1.12] tracking-tight ${
-              isMobile ? "text-3xl" : "text-4xl sm:text-5xl lg:text-6xl"
+              isMobile
+                ? isBold
+                  ? "text-3xl"
+                  : "text-2xl"
+                : isBold
+                  ? "text-5xl sm:text-6xl lg:text-7xl"
+                  : isCompact
+                    ? "text-3xl sm:text-4xl lg:text-5xl"
+                    : "text-4xl sm:text-5xl lg:text-6xl"
             }`}
             style={{ color: palette.headingText }}
           >
@@ -197,7 +216,11 @@ export function LiveWebsiteView({
               href={ctaHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold text-white shadow-lg transition hover:scale-[1.02] hover:brightness-110"
+              className={`inline-flex items-center gap-2 rounded-xl font-bold text-white shadow-lg transition hover:scale-[1.02] hover:brightness-110 ${
+                isBold
+                  ? "px-8 py-4 text-base shadow-xl ring-2 ring-white/25"
+                  : "px-6 py-3.5 text-sm"
+              }`}
               style={{ backgroundColor: palette.primary }}
             >
               {isWhatsapp && <MessageCircle className="h-4 w-4" />}

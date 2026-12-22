@@ -161,6 +161,28 @@ export const THEME_PALETTES: Record<PaletteId, ThemePalette> = {
       "linear-gradient(135deg, #121826 0%, #0B0F19 58%, #1F1B12 100%)",
     swatchColors: ["#0B0F19", "#D9A441", "#1A2337"],
   },
+  monochrome: {
+    id: "monochrome",
+    name: "Minimalis Monokrom",
+    mood: "Bersih, Editorial & Modern",
+    isDark: false,
+    primary: "#111827",
+    primaryHover: "#030712",
+    secondary: "#374151",
+    accent: "#6B7280",
+    pageBg: "#FAFAFA",
+    surfaceBg: "#FFFFFF",
+    subtleBg: "#F3F4F6",
+    borderColor: "#E5E7EB",
+    headingText: "#09090B",
+    bodyText: "#27272A",
+    mutedText: "#52525B",
+    badgeBg: "#F4F4F5",
+    badgeText: "#18181B",
+    heroGradient:
+      "linear-gradient(135deg, #F4F4F5 0%, #FFFFFF 55%, #F9FAFB 100%)",
+    swatchColors: ["#111827", "#6B7280", "#F3F4F6"],
+  },
 };
 
 export const PALETTE_LIST: ThemePalette[] = Object.values(THEME_PALETTES);

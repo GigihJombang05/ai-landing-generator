@@ -12,7 +12,7 @@ function escapeHtml(text: string): string {
 }
 
 export function generateStandaloneHtml(page: LandingPageData): string {
-  const palette = THEME_PALETTES[page.paletteId];
+  const palette = THEME_PALETTES[page.paletteId] ?? THEME_PALETTES.matcha;
   const ctaLabel =
     page.ctaText ||
     page.cta.buttonText ||

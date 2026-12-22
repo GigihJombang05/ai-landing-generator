@@ -5,7 +5,10 @@ export type PaletteId =
   | "sunset"
   | "rose"
   | "crimson"
-  | "obsidian";
+  | "obsidian"
+  | "monochrome";
+
+export type LayoutStyle = "standard" | "compact" | "bold";
 
 export interface ThemePalette {
   id: PaletteId;
@@ -90,6 +93,7 @@ export interface LandingPageData {
   tagline: string;
   categoryLabel: string;
   paletteId: PaletteId;
+  layoutStyle?: LayoutStyle;
   toneLabel: string;
   promoBanner: {
     enabled: boolean;
@@ -146,6 +150,7 @@ export interface RevisionRecord {
   instruction: string;
   source: "voice" | "text" | "chip";
   appliedSummary: string;
+  changes?: string[];
   timestamp: string;
 }
 

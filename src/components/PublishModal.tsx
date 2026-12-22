@@ -62,7 +62,7 @@ export function PublishModal({
     return null;
   }
 
-  const palette = THEME_PALETTES[page.paletteId];
+  const palette = THEME_PALETTES[page.paletteId] ?? THEME_PALETTES.matcha;
 
   const handleCopyHtml = async () => {
     try {

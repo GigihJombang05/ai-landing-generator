@@ -70,6 +70,7 @@ function hydrateSiteRecord(record: StoredSiteRecord): StoredSiteRecord {
     ...record,
     landingPage: {
       ...page,
+      layoutStyle: page.layoutStyle ?? "standard",
       ctaText,
       ctaWhatsappNumber: normalizeWhatsappNumber(
         page.ctaWhatsappNumber || DEFAULT_WHATSAPP_NUMBER

@@ -121,11 +121,36 @@ export function useSpeechRecognition({
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const onResultRef = useRef(onResult);
   const latestInterimRef = useRef<string>("");
-  const hasEmittedFinalRef = useRef<boolean>(false);
+  const sessionIdRef = useRef<number>(0);
+  const emittedSessionIdRef = useRef<number>(0);
+  const lastEmitRef = useRef<{ text: string; at: number }>({ text: "", at: 0 });
 
   useEffect(() => {
     onResultRef.current = onResult;
   }, [onResult]);
+
+  const emitOnce = useCallback((sessionId: number, rawText: string) => {
+    const cleaned = rawText.trim();
+    if (!cleaned) return;
+    if (emittedSessionIdRef.current === sessionId) {
+      return;
+    }
+
+    const now = Date.now();
+    if (
+      lastEmitRef.current.text.toLowerCase() === cleaned.toLowerCase() &&
+      now - lastEmitRef.current.at < 1500
+    ) {
+      emittedSessionIdRef.current = sessionId;
+      return;
+    }
+
+    emittedSessionIdRef.current = sessionId;
+    lastEmitRef.current = { text: cleaned, at: now };
+    latestInterimRef.current = "";
+    setInterimTranscript("");
+    onResultRef.current?.(cleaned);
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -170,7 +195,8 @@ export function useSpeechRecognition({
     setErrorMessage(null);
     setInterimTranscript("");
     latestInterimRef.current = "";
-    hasEmittedFinalRef.current = false;
+    sessionIdRef.current += 1;
+    const activeSessionId = sessionIdRef.current;
 
     if (recognitionRef.current) {
       try {
@@ -192,6 +218,8 @@ export function useSpeechRecognition({
       };
 
       recognition.onresult = (event: SpeechRecognitionEventLike) => {
+        if (sessionIdRef.current !== activeSessionId) return;
+
         let interim = "";
         let finalText = "";
 
@@ -213,14 +241,12 @@ export function useSpeechRecognition({
 
         const trimmedFinal = finalText.trim();
         if (trimmedFinal) {
-          hasEmittedFinalRef.current = true;
-          latestInterimRef.current = "";
-          setInterimTranscript("");
-          onResultRef.current?.(trimmedFinal);
+          emitOnce(activeSessionId, trimmedFinal);
         }
       };
 
       recognition.onerror = (event: SpeechRecognitionErrorEventLike) => {
+        if (sessionIdRef.current !== activeSessionId) return;
         const message = mapSpeechErrorToIndonesian(event.error);
         if (message) {
           setErrorMessage(message);
@@ -231,13 +257,11 @@ export function useSpeechRecognition({
       };
 
       recognition.onend = () => {
+        if (sessionIdRef.current !== activeSessionId) return;
         setIsListening(false);
         const fallbackInterim = latestInterimRef.current.trim();
-        if (!hasEmittedFinalRef.current && fallbackInterim) {
-          hasEmittedFinalRef.current = true;
-          latestInterimRef.current = "";
-          setInterimTranscript("");
-          onResultRef.current?.(fallbackInterim);
+        if (fallbackInterim) {
+          emitOnce(activeSessionId, fallbackInterim);
         } else {
           setInterimTranscript("");
         }
@@ -251,7 +275,7 @@ export function useSpeechRecognition({
         "Gagal mengaktifkan mikrofon. Pastikan tab tidak sedang menggunakan mikrofon lain."
       );
     }
-  }, [lang]);
+  }, [emitOnce, lang]);
 
   const toggleListening = useCallback(() => {
     if (isListening) {
