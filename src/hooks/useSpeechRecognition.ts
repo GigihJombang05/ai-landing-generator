@@ -120,6 +120,8 @@ export function useSpeechRecognition({
 
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const onResultRef = useRef(onResult);
+  const latestInterimRef = useRef<string>("");
+  const hasEmittedFinalRef = useRef<boolean>(false);
 
   useEffect(() => {
     onResultRef.current = onResult;
@@ -147,7 +149,6 @@ export function useSpeechRecognition({
       }
     }
     setIsListening(false);
-    setInterimTranscript("");
   }, []);
 
   const startListening = useCallback(() => {
@@ -168,6 +169,8 @@ export function useSpeechRecognition({
 
     setErrorMessage(null);
     setInterimTranscript("");
+    latestInterimRef.current = "";
+    hasEmittedFinalRef.current = false;
 
     if (recognitionRef.current) {
       try {
@@ -202,11 +205,18 @@ export function useSpeechRecognition({
           }
         }
 
-        setInterimTranscript(interim.trim());
+        const trimmedInterim = interim.trim();
+        if (trimmedInterim) {
+          latestInterimRef.current = trimmedInterim;
+        }
+        setInterimTranscript(trimmedInterim);
 
-        if (finalText.trim()) {
+        const trimmedFinal = finalText.trim();
+        if (trimmedFinal) {
+          hasEmittedFinalRef.current = true;
+          latestInterimRef.current = "";
           setInterimTranscript("");
-          onResultRef.current?.(finalText.trim());
+          onResultRef.current?.(trimmedFinal);
         }
       };
 
@@ -217,11 +227,20 @@ export function useSpeechRecognition({
         }
         setIsListening(false);
         setInterimTranscript("");
+        latestInterimRef.current = "";
       };
 
       recognition.onend = () => {
         setIsListening(false);
-        setInterimTranscript("");
+        const fallbackInterim = latestInterimRef.current.trim();
+        if (!hasEmittedFinalRef.current && fallbackInterim) {
+          hasEmittedFinalRef.current = true;
+          latestInterimRef.current = "";
+          setInterimTranscript("");
+          onResultRef.current?.(fallbackInterim);
+        } else {
+          setInterimTranscript("");
+        }
       };
 
       recognitionRef.current = recognition;

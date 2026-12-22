@@ -48,24 +48,36 @@ export function AiRevisionBar({
   onUndoRevision,
 }: AiRevisionBarProps) {
   const [inputText, setInputText] = useState("");
+  const [lastCapturedVoice, setLastCapturedVoice] = useState("");
 
   const speech = useSpeechRecognition({
     lang: "id-ID",
     onResult: (transcript) => {
-      setInputText(transcript);
+      const cleaned = transcript.trim();
+      if (!cleaned) return;
+      setLastCapturedVoice(cleaned);
+      setInputText("");
       if (!disabled) {
-        onApplyRevision(transcript, "voice");
+        onApplyRevision(cleaned, "voice");
       }
     },
   });
 
+  const effectiveInput =
+    speech.isListening && speech.interimTranscript
+      ? speech.interimTranscript
+      : inputText;
+
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    const trimmed = inputText.trim();
+    const trimmed = effectiveInput.trim();
     if (!trimmed || disabled) {
       return;
     }
-    onApplyRevision(trimmed, "text");
+    if (speech.isListening) {
+      speech.stopListening();
+    }
+    onApplyRevision(trimmed, interactionMode === "voice" ? "voice" : "text");
     setInputText("");
   };
 
@@ -194,7 +206,9 @@ export function AiRevisionBar({
               <div className="mt-0.5 text-[11px] text-slate-300">
                 {speech.isListening && speech.interimTranscript
                   ? `"${speech.interimTranscript}"`
-                  : 'Coba ucapkan: "ubah warna jadi hijau matcha" atau "tambahkan promo diskon 30%"'}
+                  : lastCapturedVoice
+                    ? `Terakhir diucapkan: "${lastCapturedVoice}"`
+                    : 'Coba ucapkan: "ubah warna jadi hijau matcha" atau "tambahkan promo diskon 30%"'}
               </div>
             </div>
           </div>
@@ -218,16 +232,12 @@ export function AiRevisionBar({
           <input
             type="text"
             disabled={disabled}
-            value={
-              speech.isListening && speech.interimTranscript
-                ? speech.interimTranscript
-                : inputText
-            }
+            value={effectiveInput}
             onChange={(e) => setInputText(e.target.value)}
             placeholder={
               disabled
                 ? "Generate landing page terlebih dahulu untuk mulai revisi..."
-                : 'Ketik instruksi revisi: "ubah warna jadi hijau matcha", "ganti judul hero", "tambahkan promo diskon"'
+                : 'Ketik instruksi revisi: "ubah warna jadi merah", "ganti judul ...", "tambah promo gratis ongkir"'
             }
             className="w-full rounded-xl border border-slate-700/80 bg-slate-950 px-3.5 py-2.5 pr-12 text-xs text-white placeholder-slate-500 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 disabled:cursor-not-allowed disabled:opacity-50"
           />
@@ -262,7 +272,7 @@ export function AiRevisionBar({
 
         <button
           type="submit"
-          disabled={disabled || !inputText.trim()}
+          disabled={disabled || !effectiveInput.trim()}
           className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-cyan-400 px-4 py-2.5 text-xs font-bold text-slate-950 transition hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-45"
         >
           <Send className="h-3.5 w-3.5" />

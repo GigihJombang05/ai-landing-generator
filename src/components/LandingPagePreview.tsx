@@ -70,6 +70,12 @@ export function LandingPagePreview({
               https://preview.local/{page ? page.seo.slug : "client-landing"}
             </span>
           </div>
+          {revisionFlash && (
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/50 bg-emerald-500/20 px-2.5 py-1 text-[11px] font-bold text-emerald-200 animate-pulse">
+              <CheckCircle2 className="h-3 w-3" />
+              <span>Revisi Diterapkan</span>
+            </span>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

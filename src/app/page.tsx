@@ -73,6 +73,12 @@ export default function HomePage() {
 
   const tts = useSpeechSynthesis("id-ID");
   const interactionModeRef = useRef<InteractionMode>(interactionMode);
+  const landingPageRef = useRef<LandingPageData | null>(landingPage);
+  const briefRef = useRef<ClientBrief>(brief);
+  const agentLogsRef = useRef<AgentLogEntry[]>(agentLogs);
+  const revisionsRef = useRef<RevisionRecord[]>(revisions);
+  const chatMessagesRef = useRef<ChatMessage[]>(chatMessages);
+  const publishedAtRef = useRef<string | null>(publishedAt);
   const runIdRef = useRef(0);
   const timersRef = useRef<number[]>([]);
   const hydratedRef = useRef(false);
@@ -80,6 +86,30 @@ export default function HomePage() {
   useEffect(() => {
     interactionModeRef.current = interactionMode;
   }, [interactionMode]);
+
+  useEffect(() => {
+    landingPageRef.current = landingPage;
+  }, [landingPage]);
+
+  useEffect(() => {
+    briefRef.current = brief;
+  }, [brief]);
+
+  useEffect(() => {
+    agentLogsRef.current = agentLogs;
+  }, [agentLogs]);
+
+  useEffect(() => {
+    revisionsRef.current = revisions;
+  }, [revisions]);
+
+  useEffect(() => {
+    chatMessagesRef.current = chatMessages;
+  }, [chatMessages]);
+
+  useEffect(() => {
+    publishedAtRef.current = publishedAt;
+  }, [publishedAt]);
 
   const clearTimers = useCallback(() => {
     timersRef.current.forEach((timerId) => window.clearTimeout(timerId));
@@ -202,11 +232,15 @@ export default function HomePage() {
               frontendResult.pageData
             );
 
-            setAgentLogs([
+            const finalLogs = [
               uxBlueprint.log,
               frontendResult.log,
               backendResult.log,
-            ]);
+            ];
+            agentLogsRef.current = finalLogs;
+            landingPageRef.current = backendResult.pageData;
+            revisionsRef.current = [];
+            setAgentLogs(finalLogs);
             setLandingPage(backendResult.pageData);
             setIsGenerating(false);
             setLastSavedAt(formatShortTime(new Date()));
@@ -269,18 +303,167 @@ export default function HomePage() {
     }
   };
 
+  const applyRevision = useCallback(
+    (instruction: string, source: "voice" | "text" | "chip") => {
+      const cleanedInstruction = instruction.trim();
+      if (!cleanedInstruction) return;
+
+      const currentBrief = briefRef.current;
+      let basePage = landingPageRef.current;
+      let nextLogs = agentLogsRef.current;
+
+      // Defensive safeguard: if user submits a revision before clicking Generate, build base page first
+      if (!basePage) {
+        const uxBlueprint = runUiUxAgent(currentBrief);
+        const feResult = runFrontendAgent(currentBrief, uxBlueprint);
+        const beResult = runBackendAgent(currentBrief, feResult.pageData);
+        basePage = beResult.pageData;
+        nextLogs = [uxBlueprint.log, feResult.log, beResult.log];
+        agentLogsRef.current = nextLogs;
+        setAgentLogs(nextLogs);
+      }
+
+      const { updated, summary } = applyRevisionInstruction(
+        basePage,
+        cleanedInstruction
+      );
+
+      // Always pass a brand-new immutable object reference so React re-renders Live Preview immediately
+      const nextLandingPage: LandingPageData = {
+        ...updated,
+        promoBanner: { ...updated.promoBanner },
+        hero: {
+          ...updated.hero,
+          stats: updated.hero.stats.map((s) => ({ ...s })),
+        },
+        challengeSolution: {
+          ...updated.challengeSolution,
+          challenges: [...updated.challengeSolution.challenges],
+          solutions: [...updated.challengeSolution.solutions],
+        },
+        features: {
+          ...updated.features,
+          items: updated.features.items.map((item) => ({ ...item })),
+        },
+        testimonials: {
+          ...updated.testimonials,
+          items: updated.testimonials.items.map((item) => ({ ...item })),
+        },
+        cta: { ...updated.cta },
+        seo: { ...updated.seo },
+      };
+
+      const now = new Date();
+      const nowLabel = formatShortTime(now);
+      const activeMode = interactionModeRef.current;
+
+      const nextBrief: ClientBrief =
+        nextLandingPage.paletteId !== currentBrief.paletteId
+          ? {
+              ...currentBrief,
+              paletteId: nextLandingPage.paletteId,
+            }
+          : currentBrief;
+
+      const newRevisionRecord: RevisionRecord = {
+        id: `rev-${Date.now()}`,
+        instruction: cleanedInstruction,
+        source,
+        appliedSummary: summary,
+        timestamp: nowLabel,
+      };
+      const nextRevisions = [newRevisionRecord, ...revisionsRef.current];
+
+      const voiceConfirmation = `Siap! Revisi sudah diterapkan pada Live Preview: ${summary}.`;
+      const nextMessages: ChatMessage[] = [
+        ...chatMessagesRef.current,
+        {
+          id: `rev-client-${Date.now()}`,
+          sender: "client",
+          text: `[Revisi] ${cleanedInstruction}`,
+          timestamp: nowLabel,
+          mode: activeMode,
+        },
+        {
+          id: `rev-ai-${Date.now() + 1}`,
+          sender: "ai",
+          text: voiceConfirmation,
+          timestamp: nowLabel,
+          mode: activeMode,
+        },
+      ];
+
+      // Update refs synchronously so chained rapid revisions always build on latest state
+      landingPageRef.current = nextLandingPage;
+      briefRef.current = nextBrief;
+      revisionsRef.current = nextRevisions;
+      chatMessagesRef.current = nextMessages;
+
+      const snapshotBeforeRevision = basePage;
+      setPageHistory((prev) => [snapshotBeforeRevision, ...prev].slice(0, 12));
+      setLandingPage(() => ({ ...nextLandingPage }));
+      if (nextBrief !== currentBrief) {
+        setBrief(nextBrief);
+      }
+      setRevisions(nextRevisions);
+      setChatMessages(nextMessages);
+      setLastSavedAt(nowLabel);
+      setMobileTab("preview");
+
+      // Immediately persist latest revision to localStorage (guarded with typeof window !== 'undefined' in storage.ts)
+      saveDraft({
+        brief: nextBrief,
+        landingPage: nextLandingPage,
+        agentLogs: nextLogs,
+        revisions: nextRevisions,
+        chatMessages: nextMessages,
+        interactionMode: activeMode,
+        publishedAt: publishedAtRef.current,
+        updatedAt: now.toISOString(),
+      });
+
+      if (activeMode === "voice" || source === "voice") {
+        tts.speak(voiceConfirmation);
+      }
+
+      setRevisionFlash(true);
+      const flashTimer = window.setTimeout(() => {
+        setRevisionFlash(false);
+      }, 900);
+      timersRef.current.push(flashTimer);
+    },
+    [tts]
+  );
+
   const handleSubmitAssistantMessage = useCallback(
     (rawMessage: string, mode: InteractionMode) => {
       const cleaned = rawMessage.trim();
       if (!cleaned) return;
 
-      const nowLabel = formatShortTime(new Date());
-      const result = processAssistantBriefMessage(cleaned, brief);
+      // If a landing page already exists and the client gives a direct revision command in Chat/Voice, apply it live!
+      const looksLikeLiveRevision =
+        Boolean(landingPageRef.current) &&
+        /(ubah|ganti|rubah|tambah(?:kan)?|warna|tema|hijau|matcha|biru|merah|gelap|dark|terang|light|emas|gold|ungu|judul|headline|promo|diskon|gratis\s*ongkir|penawaran|tombol|cta|garansi)/i.test(
+          cleaned
+        ) &&
+        !/(generate|buatkan sekarang|mulai bangun|jalankan agent)/i.test(
+          cleaned
+        );
 
+      if (looksLikeLiveRevision) {
+        applyRevision(cleaned, mode === "voice" ? "voice" : "text");
+        return;
+      }
+
+      const nowLabel = formatShortTime(new Date());
+      const result = processAssistantBriefMessage(cleaned, briefRef.current);
+
+      briefRef.current = result.updatedBrief;
       setBrief(result.updatedBrief);
       setLastSavedAt(nowLabel);
-      setChatMessages((prev) => [
-        ...prev,
+
+      const nextMessages: ChatMessage[] = [
+        ...chatMessagesRef.current,
         {
           id: `client-${Date.now()}`,
           sender: "client",
@@ -296,7 +479,9 @@ export default function HomePage() {
           mode,
           updatedFields: result.updatedFields,
         },
-      ]);
+      ];
+      chatMessagesRef.current = nextMessages;
+      setChatMessages(nextMessages);
 
       if (mode === "voice") {
         tts.speak(result.replyText);
@@ -306,72 +491,33 @@ export default function HomePage() {
         runGenerationPipeline(result.updatedBrief);
       }
     },
-    [brief, runGenerationPipeline, tts]
-  );
-
-  const handleApplyRevision = useCallback(
-    (instruction: string, source: "voice" | "text" | "chip") => {
-      if (!landingPage) return;
-
-      const { updated, summary } = applyRevisionInstruction(
-        landingPage,
-        instruction
-      );
-
-      const nowLabel = formatShortTime(new Date());
-      setPageHistory((prev) => [landingPage, ...prev].slice(0, 12));
-      setLandingPage(updated);
-      setLastSavedAt(nowLabel);
-      setRevisions((prev) => [
-        {
-          id: `rev-${Date.now()}`,
-          instruction,
-          source,
-          appliedSummary: summary,
-          timestamp: nowLabel,
-        },
-        ...prev,
-      ]);
-
-      const voiceConfirmation = `Siap! Revisi sudah diterapkan pada Live Preview: ${summary}.`;
-      setChatMessages((prev) => [
-        ...prev,
-        {
-          id: `rev-client-${Date.now()}`,
-          sender: "client",
-          text: `[Revisi] ${instruction}`,
-          timestamp: nowLabel,
-          mode: interactionMode,
-        },
-        {
-          id: `rev-ai-${Date.now() + 1}`,
-          sender: "ai",
-          text: voiceConfirmation,
-          timestamp: nowLabel,
-          mode: interactionMode,
-        },
-      ]);
-
-      if (interactionMode === "voice" || source === "voice") {
-        tts.speak(voiceConfirmation);
-      }
-
-      setRevisionFlash(true);
-      const flashTimer = window.setTimeout(() => {
-        setRevisionFlash(false);
-      }, 800);
-      timersRef.current.push(flashTimer);
-    },
-    [landingPage, interactionMode, tts]
+    [applyRevision, runGenerationPipeline, tts]
   );
 
   const handleUndoRevision = () => {
     if (pageHistory.length === 0) return;
     const [previousPage, ...rest] = pageHistory;
-    setLandingPage(previousPage);
+    const nextRevisions = revisionsRef.current.slice(1);
+    const now = new Date();
+
+    landingPageRef.current = previousPage;
+    revisionsRef.current = nextRevisions;
+    setLandingPage({ ...previousPage });
     setPageHistory(rest);
-    setRevisions((prev) => prev.slice(1));
-    setLastSavedAt(formatShortTime(new Date()));
+    setRevisions(nextRevisions);
+    setLastSavedAt(formatShortTime(now));
+
+    saveDraft({
+      brief: briefRef.current,
+      landingPage: previousPage,
+      agentLogs: agentLogsRef.current,
+      revisions: nextRevisions,
+      chatMessages: chatMessagesRef.current,
+      interactionMode: interactionModeRef.current,
+      publishedAt: publishedAtRef.current,
+      updatedAt: now.toISOString(),
+    });
+
     if (interactionMode === "voice") {
       tts.speak("Revisi terakhir telah dibatalkan.");
     }
@@ -506,7 +652,7 @@ export default function HomePage() {
               isSpeechSynthesisSupported={tts.isSupported}
               onChangeMode={setInteractionMode}
               onStopAiSpeaking={tts.stop}
-              onApplyRevision={handleApplyRevision}
+              onApplyRevision={applyRevision}
               onUndoRevision={handleUndoRevision}
             />
           </div>

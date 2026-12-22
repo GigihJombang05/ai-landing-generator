@@ -57,6 +57,14 @@ export function detectPaletteFromText(
     return "matcha";
   }
   if (
+    lower.includes("merah") ||
+    lower.includes("red") ||
+    lower.includes("crimson") ||
+    lower.includes("maroon")
+  ) {
+    return "crimson";
+  }
+  if (
     lower.includes("gelap") ||
     lower.includes("dark") ||
     lower.includes("hitam") ||
@@ -103,6 +111,14 @@ export function detectPaletteFromText(
     lower.includes("profesional")
   ) {
     return "ocean";
+  }
+  if (
+    lower.includes("terang") ||
+    lower.includes("light") ||
+    lower.includes("cerah") ||
+    lower.includes("putih")
+  ) {
+    return fallback === "obsidian" ? "ocean" : fallback;
   }
   return fallback;
 }
@@ -631,6 +647,50 @@ export function runBackendAgent(
   };
 }
 
+function extractHeadlineText(instruction: string): string | null {
+  const cleaned = instruction.trim();
+
+  // Pattern 1: "... jadi/menjadi/ke/: <new headline>"
+  const explicitMatch = cleaned.match(
+    /(?:judul(?:nya)?|headline(?:nya)?|hero|tagline)\s*(?:hero\s*)?(?:jadi|menjadi|ke|:)\s*["“]?([^"”\n]+)["”]?$/i
+  );
+  if (explicitMatch && explicitMatch[1].trim().length >= 3) {
+    return explicitMatch[1].trim();
+  }
+
+  // Pattern 2: "ganti/ubah/perbarui judul/headline <new headline>"
+  const directMatch = cleaned.match(
+    /(?:tolong\s+)?(?:ganti|ubah|rubah|perbarui|buat)\s+(?:judul\s+hero|judulnya|judul|headline\s+hero|headlinenya|headline)\s+(?:jadi\s+|menjadi\s+|ke\s+)?["“]?([^"”\n]+)["”]?$/i
+  );
+  if (directMatch && directMatch[1].trim().length >= 3) {
+    return directMatch[1].trim();
+  }
+
+  return null;
+}
+
+function extractCtaText(instruction: string): string | null {
+  const cleaned = instruction.trim();
+
+  // Pattern 1: "... tombol/cta ... jadi/menjadi/ke/: <label>"
+  const explicitMatch = cleaned.match(
+    /(?:tombol(?:nya)?|cta(?:nya)?|button(?:nya)?)\s*(?:utama\s*)?(?:jadi|menjadi|ke|:)\s*["“]?([^"”\n]+)["”]?$/i
+  );
+  if (explicitMatch && explicitMatch[1].trim().length >= 2) {
+    return explicitMatch[1].trim();
+  }
+
+  // Pattern 2: "ganti/ubah tombol/cta <label>"
+  const directMatch = cleaned.match(
+    /(?:tolong\s+)?(?:ganti|ubah|rubah)\s+(?:teks\s+)?(?:tombol\s+cta|tombol\s+utama|tombol|cta|button)\s+(?:jadi\s+|menjadi\s+|ke\s+)?["“]?([^"”\n]+)["”]?$/i
+  );
+  if (directMatch && directMatch[1].trim().length >= 2) {
+    return directMatch[1].trim();
+  }
+
+  return null;
+}
+
 export function applyRevisionInstruction(
   current: LandingPageData,
   rawInstruction: string
@@ -639,149 +699,277 @@ export function applyRevisionInstruction(
   const lower = instruction.toLowerCase();
   const changes: string[] = [];
 
-  const updated: LandingPageData = {
-    ...current,
-    promoBanner: { ...current.promoBanner },
-    hero: {
-      ...current.hero,
-      stats: [...current.hero.stats],
-    },
-    challengeSolution: {
-      ...current.challengeSolution,
-      challenges: [...current.challengeSolution.challenges],
-      solutions: [...current.challengeSolution.solutions],
-    },
-    features: {
-      ...current.features,
-      items: [...current.features.items],
-    },
-    testimonials: {
-      ...current.testimonials,
-      items: [...current.testimonials.items],
-    },
-    cta: { ...current.cta },
-    seo: {
-      ...current.seo,
-      generatedAt: new Date().toISOString(),
-    },
+  // Always construct a brand-new immutable object tree so React re-renders immediately
+  let nextPaletteId: PaletteId = current.paletteId;
+  let nextPromoBanner = { ...current.promoBanner };
+  let nextHero = {
+    ...current.hero,
+    stats: current.hero.stats.map((s) => ({ ...s })),
   };
+  const nextChallengeSolution = {
+    ...current.challengeSolution,
+    challenges: [...current.challengeSolution.challenges],
+    solutions: [...current.challengeSolution.solutions],
+  };
+  let nextFeatures = {
+    ...current.features,
+    items: current.features.items.map((item) => ({ ...item })),
+  };
+  const nextTestimonials = {
+    ...current.testimonials,
+    items: current.testimonials.items.map((item) => ({ ...item })),
+  };
+  let nextCta = { ...current.cta };
 
-  // 1. Color / theme detection
+  // 1. Color / theme detection (case-insensitive & flexible)
   const wantsColorChange =
-    /(warna|tema|nuansa|palet|hijau|matcha|biru|ocean|pink|rose|oranye|orange|sunset|ungu|royal|gelap|dark|mewah|emas|obsidian|terang|light)/i.test(
+    /(warna|tema|nuansa|palet|hijau|matcha|biru|ocean|merah|red|crimson|maroon|pink|rose|oranye|orange|sunset|ungu|purple|violet|royal|gelap|dark|hitam|mewah|emas|gold|obsidian|terang|light|cerah|putih)/i.test(
       lower
     );
+
   if (wantsColorChange) {
-    let targetPalette = detectPaletteFromText(lower, updated.paletteId);
-    if (lower.includes("terang") || lower.includes("light")) {
-      targetPalette =
-        updated.paletteId === "obsidian" ? "ocean" : updated.paletteId;
+    const isLightRequest = /(terang|light|cerah|putih)/i.test(lower);
+    let targetPalette = detectPaletteFromText(lower, current.paletteId);
+
+    if (
+      isLightRequest &&
+      !/(hijau|matcha|merah|crimson|pink|rose|oranye|sunset|ungu|royal|biru|ocean)/i.test(
+        lower
+      )
+    ) {
+      targetPalette = current.paletteId === "obsidian" ? "ocean" : "ocean";
     }
-    if (targetPalette !== updated.paletteId || lower.includes("matcha")) {
-      updated.paletteId = targetPalette;
-      const p = THEME_PALETTES[targetPalette];
-      changes.push(`Mengubah palet visual menjadi "${p.name}"`);
+
+    nextPaletteId = targetPalette;
+    const paletteObj = THEME_PALETTES[targetPalette];
+    if (targetPalette !== current.paletteId) {
+      changes.push(`Mengubah palet warna menjadi "${paletteObj.name}"`);
+    } else {
+      changes.push(`Memastikan tema warna "${paletteObj.name}" aktif`);
     }
   }
 
-  // 2. Promo / discount banner
-  if (/(promo|diskon|potongan|voucher|cashback|gratis|hemat)/i.test(lower)) {
+  // 2. Promo / discount / free shipping / special offer banner
+  if (
+    /(promo|diskon|potongan|voucher|cashback|gratis\s*ongkir|free\s*ongkir|ongkir|gratis|penawaran|hemat|flash\s*sale|bonus)/i.test(
+      lower
+    )
+  ) {
     const percentMatch = instruction.match(/(\d{1,2}\s?%)/);
-    const percentText = percentMatch ? percentMatch[1].replace(/\s+/g, "") : "25%";
-    updated.promoBanner = {
-      enabled: true,
-      badge: `PROMO ${percentText}`,
-      text: `Penawaran Terbatas: Dapatkan diskon ${percentText} khusus pemesanan pertama di ${updated.brandName} minggu ini!`,
-    };
-    changes.push(`Menambahkan banner promo diskon ${percentText} di bagian atas`);
+    const percentText = percentMatch
+      ? percentMatch[1].replace(/\s+/g, "")
+      : null;
+
+    if (/(gratis\s*ongkir|free\s*ongkir|ongkir)/i.test(lower)) {
+      nextPromoBanner = {
+        enabled: true,
+        badge: percentText ? `GRATIS ONGKIR + ${percentText}` : "GRATIS ONGKIR",
+        text: percentText
+          ? `Promo Spesial ${current.brandName}: Gratis Ongkir + Diskon ${percentText} untuk pemesanan hari ini!`
+          : `Promo Spesial ${current.brandName}: Nikmati Gratis Ongkir tanpa minimal order khusus minggu ini!`,
+      };
+      changes.push("Mengaktifkan banner promo Gratis Ongkir di bagian atas");
+    } else if (percentText) {
+      nextPromoBanner = {
+        enabled: true,
+        badge: `DISKON ${percentText}`,
+        text: `Penawaran Terbatas: Dapatkan diskon ${percentText} khusus pemesanan di ${current.brandName} minggu ini!`,
+      };
+      changes.push(`Menambahkan banner promo diskon ${percentText} di bagian atas`);
+    } else if (/(penawaran|bonus|voucher|cashback|promo|diskon)/i.test(lower)) {
+      const cleanedPromo = instruction
+        .replace(
+          /^(?:tolong\s+)?(?:tambahkan|tambah|pasang|buat|aktifkan)\s+(?:banner\s+)?/i,
+          ""
+        )
+        .trim();
+      const promoDisplay =
+        cleanedPromo.length >= 8
+          ? cleanedPromo.charAt(0).toUpperCase() + cleanedPromo.slice(1)
+          : `Penawaran Spesial: Diskon 25% untuk pemesanan pertama di ${current.brandName}!`;
+      nextPromoBanner = {
+        enabled: true,
+        badge: "PENAWARAN SPESIAL",
+        text: promoDisplay,
+      };
+      changes.push(`Menampilkan banner promo "${promoDisplay}"`);
+    }
   }
 
   // 3. Hero title / headline change
   if (/(judul|headline|hero|tagline)/i.test(lower)) {
-    const customMatch = instruction.match(
-      /(?:jadi|menjadi|:)\s*["“]?([^"”]+)["”]?$/i
-    );
-    if (
-      customMatch &&
-      customMatch[1].trim().length > 6 &&
-      !/(lebih persuasif|lebih menarik|lebih singkat|lebih keren)/i.test(
-        customMatch[1]
-      )
-    ) {
-      const newHeadline = customMatch[1].trim();
-      updated.hero.headline =
-        newHeadline.charAt(0).toUpperCase() + newHeadline.slice(1);
-      changes.push(`Mengganti judul hero menjadi "${updated.hero.headline}"`);
+    const extracted = extractHeadlineText(instruction);
+    const isStyleDirective =
+      extracted !== null &&
+      /^(?:lebih\s+)?(persuasif|menarik|singkat|pendek|keren|elegan|profesional|santai|tegas|mewah|bagus)$/i.test(
+        extracted
+      );
+
+    if (extracted && !isStyleDirective) {
+      const formatted =
+        extracted.charAt(0).toUpperCase() + extracted.slice(1);
+      nextHero = {
+        ...nextHero,
+        headline: formatted,
+      };
+      changes.push(`Mengganti judul hero menjadi "${formatted}"`);
     } else if (lower.includes("singkat") || lower.includes("pendek")) {
-      updated.hero.headline = `${updated.brandName}: Solusi Cepat, Hasil Maksimal.`;
-      changes.push("Mempersingkat judul hero agar lebih punchy");
+      const shortTitle = `${current.brandName}: Solusi Cepat, Hasil Maksimal.`;
+      nextHero = {
+        ...nextHero,
+        headline: shortTitle,
+      };
+      changes.push(`Mempersingkat judul hero menjadi "${shortTitle}"`);
     } else {
-      updated.hero.headline = `Wujudkan Hasil Nyata Lebih Cepat Bersama ${updated.brandName}`;
-      updated.hero.badge = "Pilihan #1 Pelanggan Cerdas";
-      changes.push("Meningkatkan daya tarik & persuasi judul Hero Section");
+      const persuasiveTitle = `Wujudkan Hasil Nyata Lebih Cepat Bersama ${current.brandName}`;
+      nextHero = {
+        ...nextHero,
+        headline: persuasiveTitle,
+        badge: "Pilihan #1 Pelanggan Cerdas",
+      };
+      changes.push("Memperbarui judul Hero Section agar lebih persuasif");
     }
   }
 
-  // 4. CTA button updates
-  if (/(cta|tombol|whatsapp|wa\b|booking|pesan|daftar|konsultasi)/i.test(lower)) {
-    if (lower.includes("whatsapp") || /\bwa\b/i.test(lower)) {
-      updated.hero.primaryCta = "Chat WhatsApp Sekarang";
-      updated.cta.buttonText = "Hubungi via WhatsApp";
-      changes.push("Mengubah tombol CTA utama menjadi arah Chat WhatsApp");
+  // 4. CTA / button updates
+  if (
+    /(cta|tombol|button|whatsapp|\bwa\b|booking|pesan|daftar|konsultasi|hubungi)/i.test(
+      lower
+    )
+  ) {
+    const extractedCta = extractCtaText(instruction);
+    if (extractedCta && !/(whatsapp|\bwa\b)/i.test(extractedCta)) {
+      const label =
+        extractedCta.charAt(0).toUpperCase() + extractedCta.slice(1);
+      nextHero = {
+        ...nextHero,
+        primaryCta: label,
+      };
+      nextCta = {
+        ...nextCta,
+        buttonText: label,
+      };
+      changes.push(`Mengubah teks tombol CTA menjadi "${label}"`);
+    } else if (lower.includes("whatsapp") || /\bwa\b/i.test(lower)) {
+      nextHero = {
+        ...nextHero,
+        primaryCta: "Chat WhatsApp Sekarang",
+      };
+      nextCta = {
+        ...nextCta,
+        buttonText: "Hubungi via WhatsApp",
+      };
+      changes.push("Mengubah tombol CTA utama & penutup menjadi Chat WhatsApp");
     } else if (lower.includes("booking") || lower.includes("jadwal")) {
-      updated.hero.primaryCta = "Booking Jadwal Sekarang";
-      updated.cta.buttonText = "Amankan Slot Jadwal";
-      changes.push("Menyesuaikan CTA menjadi Booking Jadwal");
+      nextHero = {
+        ...nextHero,
+        primaryCta: "Booking Jadwal Sekarang",
+      };
+      nextCta = {
+        ...nextCta,
+        buttonText: "Amankan Slot Jadwal",
+      };
+      changes.push("Menyesuaikan tombol CTA menjadi Booking Jadwal");
     } else if (lower.includes("daftar")) {
-      updated.hero.primaryCta = "Daftar Sekarang Gratis";
-      updated.cta.buttonText = "Gabung Sekarang";
+      nextHero = {
+        ...nextHero,
+        primaryCta: "Daftar Sekarang Gratis",
+      };
+      nextCta = {
+        ...nextCta,
+        buttonText: "Gabung Sekarang",
+      };
       changes.push("Mengubah tombol CTA menjadi ajakan pendaftaran");
-    } else {
-      updated.hero.primaryCta = "Mulai Sekarang — Respon Cepat";
-      updated.cta.buttonText = "Dapatkan Penawaran Terbaik";
+    } else if (/(cta|tombol|button)/i.test(lower)) {
+      nextHero = {
+        ...nextHero,
+        primaryCta: "Mulai Sekarang — Respon Cepat",
+      };
+      nextCta = {
+        ...nextCta,
+        buttonText: "Dapatkan Penawaran Terbaik",
+      };
       changes.push("Memperkuat teks tombol CTA utama & penutup");
     }
   }
 
   // 5. Guarantee / trust boost
-  if (/(garansi|jaminan|trusted|terpercaya|aman)/i.test(lower)) {
-    updated.cta.guaranteeText =
-      "Garansi 100% Kepuasan Klien — bebas revisi & dukungan penuh tanpa biaya tersembunyi.";
-    updated.hero.badge = "Bergaransi 100% Puas";
+  if (/(garansi|jaminan|trusted|terpercaya|aman|puas)/i.test(lower)) {
+    nextCta = {
+      ...nextCta,
+      guaranteeText:
+        "Garansi 100% Kepuasan Klien — bebas revisi & dukungan penuh tanpa biaya tersembunyi.",
+    };
+    nextHero = {
+      ...nextHero,
+      badge: "Bergaransi 100% Puas",
+    };
     changes.push("Menambahkan badge & teks garansi 100% kepuasan");
   }
 
   // 6. Add a new feature
-  if (/(tambah fitur|tambahkan fitur|tambah layanan|tambah keunggulan)/i.test(lower)) {
+  if (
+    /(tambah(?:kan)?\s+(?:fitur|layanan|keunggulan))/i.test(lower)
+  ) {
     const cleanFeatureText = instruction
-      .replace(/(tolong\s+)?(tambahkan|tambah)\s+(fitur|layanan|keunggulan)\s*/i, "")
+      .replace(
+        /(?:tolong\s+)?(?:tambahkan|tambah)\s+(?:fitur|layanan|keunggulan)\s*/i,
+        ""
+      )
       .trim();
     const title = cleanFeatureText
       ? cleanFeatureText.charAt(0).toUpperCase() + cleanFeatureText.slice(1)
       : "Layanan Prioritas Ekspres";
-    updated.features.items = [
-      ...updated.features.items,
-      {
-        id: `feat-custom-${Date.now()}`,
-        icon: "sparkles",
-        title: title.slice(0, 48),
-        description: `Keunggulan tambahan berdasarkan permintaan khusus klien untuk memperkuat nilai jual ${updated.brandName}.`,
-        metric: "Baru Ditambahkan",
-      },
-    ];
-    changes.push(`Menambahkan kartu fitur baru "${title.slice(0, 48)}"`);
+    nextFeatures = {
+      ...nextFeatures,
+      items: [
+        ...nextFeatures.items,
+        {
+          id: `feat-custom-${Date.now()}`,
+          icon: "sparkles",
+          title: title.slice(0, 52),
+          description: `Keunggulan tambahan berdasarkan permintaan khusus klien untuk memperkuat nilai jual ${current.brandName}.`,
+          metric: "Baru Ditambahkan",
+        },
+      ],
+    };
+    changes.push(`Menambahkan fitur baru "${title.slice(0, 52)}"`);
   }
 
-  // 7. Fallback smart adjustment if nothing specific matched
+  // 7. Guaranteed visible fallback if instruction did not match narrow rules
   if (changes.length === 0) {
-    updated.promoBanner = {
+    const formattedNote =
+      instruction.charAt(0).toUpperCase() + instruction.slice(1);
+    const baseSubheadline = current.hero.subheadline.replace(
+      /\s*\[Penyesuaian Klien:.*\]$/,
+      ""
+    );
+    nextPromoBanner = {
       enabled: true,
-      badge: "UPDATE KLIEN",
-      text: `${updated.brandName}: ${instruction.charAt(0).toUpperCase() + instruction.slice(1)}`,
+      badge: "CATATAN REVISI",
+      text: `${current.brandName}: ${formattedNote}`,
     };
-    updated.hero.subheadline = `${updated.hero.subheadline} Kini hadir dengan penyesuaian khusus: ${instruction}.`;
-    changes.push(`Menerapkan penyesuaian kustom: "${instruction}"`);
+    nextHero = {
+      ...nextHero,
+      subheadline: `${baseSubheadline} [Penyesuaian Klien: ${formattedNote}]`,
+    };
+    changes.push(`Menerapkan penyesuaian kustom: "${formattedNote}"`);
   }
+
+  const updated: LandingPageData = {
+    ...current,
+    paletteId: nextPaletteId,
+    promoBanner: nextPromoBanner,
+    hero: nextHero,
+    challengeSolution: nextChallengeSolution,
+    features: nextFeatures,
+    testimonials: nextTestimonials,
+    cta: nextCta,
+    seo: {
+      ...current.seo,
+      generatedAt: new Date().toISOString(),
+    },
+  };
 
   return {
     updated,

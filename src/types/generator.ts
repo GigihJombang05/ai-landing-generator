@@ -4,6 +4,7 @@ export type PaletteId =
   | "royal"
   | "sunset"
   | "rose"
+  | "crimson"
   | "obsidian";
 
 export interface ThemePalette {
