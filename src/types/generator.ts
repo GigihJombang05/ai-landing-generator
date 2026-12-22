@@ -1,0 +1,154 @@
+export type PaletteId =
+  | "matcha"
+  | "ocean"
+  | "royal"
+  | "sunset"
+  | "rose"
+  | "obsidian";
+
+export interface ThemePalette {
+  id: PaletteId;
+  name: string;
+  mood: string;
+  isDark: boolean;
+  primary: string;
+  primaryHover: string;
+  secondary: string;
+  accent: string;
+  pageBg: string;
+  surfaceBg: string;
+  subtleBg: string;
+  borderColor: string;
+  headingText: string;
+  bodyText: string;
+  mutedText: string;
+  badgeBg: string;
+  badgeText: string;
+  heroGradient: string;
+  swatchColors: [string, string, string];
+}
+
+export interface ClientBrief {
+  brandName: string;
+  businessChallenge: string;
+  targetAudience: string;
+  colorMood: string;
+  primaryGoal: string;
+  paletteId: PaletteId;
+}
+
+export interface DemoPreset {
+  id: string;
+  label: string;
+  shortTag: string;
+  brief: ClientBrief;
+}
+
+export type AgentId = "uiux" | "frontend" | "backend";
+
+export type AgentStatus = "idle" | "running" | "completed";
+
+export interface AgentLogEntry {
+  id: AgentId;
+  name: string;
+  role: string;
+  status: AgentStatus;
+  summary: string;
+  details: string[];
+  durationMs?: number;
+}
+
+export type FeatureIconKey =
+  | "sparkles"
+  | "zap"
+  | "shield"
+  | "heart"
+  | "award"
+  | "clock"
+  | "check"
+  | "trending";
+
+export interface LandingFeature {
+  id: string;
+  icon: FeatureIconKey;
+  title: string;
+  description: string;
+  metric: string;
+}
+
+export interface LandingTestimonial {
+  id: string;
+  name: string;
+  role: string;
+  quote: string;
+  rating: number;
+}
+
+export interface LandingPageData {
+  brandName: string;
+  tagline: string;
+  categoryLabel: string;
+  paletteId: PaletteId;
+  toneLabel: string;
+  promoBanner: {
+    enabled: boolean;
+    badge: string;
+    text: string;
+  };
+  hero: {
+    badge: string;
+    headline: string;
+    subheadline: string;
+    primaryCta: string;
+    secondaryCta: string;
+    stats: Array<{ value: string; label: string }>;
+  };
+  challengeSolution: {
+    sectionEyebrow: string;
+    sectionTitle: string;
+    challengeTitle: string;
+    challenges: string[];
+    solutionTitle: string;
+    solutions: string[];
+  };
+  features: {
+    sectionEyebrow: string;
+    sectionTitle: string;
+    sectionSubtitle: string;
+    items: LandingFeature[];
+  };
+  testimonials: {
+    sectionTitle: string;
+    items: LandingTestimonial[];
+  };
+  cta: {
+    headline: string;
+    subheadline: string;
+    buttonText: string;
+    guaranteeText: string;
+  };
+  seo: {
+    title: string;
+    description: string;
+    slug: string;
+    keywords: string[];
+    generatedAt: string;
+  };
+}
+
+export interface RevisionRecord {
+  id: string;
+  instruction: string;
+  source: "voice" | "text" | "chip";
+  appliedSummary: string;
+  timestamp: string;
+}
+
+export interface SavedDraft {
+  brief: ClientBrief;
+  landingPage: LandingPageData | null;
+  agentLogs: AgentLogEntry[];
+  revisions: RevisionRecord[];
+  publishedAt: string | null;
+  updatedAt: string;
+}

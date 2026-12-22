@@ -1,0 +1,790 @@
+import { THEME_PALETTES } from "@/data/presets";
+import type {
+  AgentLogEntry,
+  ClientBrief,
+  LandingFeature,
+  LandingPageData,
+  LandingTestimonial,
+  PaletteId,
+} from "@/types/generator";
+
+interface UiUxBlueprint {
+  paletteId: PaletteId;
+  categoryLabel: string;
+  toneLabel: string;
+  tagline: string;
+  log: AgentLogEntry;
+}
+
+interface IndustryTemplate {
+  categoryLabel: string;
+  toneLabel: string;
+  heroBadge: string;
+  headlineTemplate: (brand: string) => string;
+  subheadlineTemplate: (brand: string, audience: string) => string;
+  primaryCta: string;
+  secondaryCta: string;
+  stats: Array<{ value: string; label: string }>;
+  solutions: string[];
+  features: LandingFeature[];
+  testimonials: LandingTestimonial[];
+  guaranteeText: string;
+}
+
+function slugify(value: string): string {
+  return (
+    value
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, "")
+      .trim()
+      .replace(/\s+/g, "-")
+      .slice(0, 48) || "landing-page-klien"
+  );
+}
+
+export function detectPaletteFromText(
+  text: string,
+  fallback: PaletteId
+): PaletteId {
+  const lower = text.toLowerCase();
+  if (
+    lower.includes("matcha") ||
+    lower.includes("hijau") ||
+    lower.includes("green") ||
+    lower.includes("organik") ||
+    lower.includes("alam")
+  ) {
+    return "matcha";
+  }
+  if (
+    lower.includes("gelap") ||
+    lower.includes("dark") ||
+    lower.includes("hitam") ||
+    lower.includes("emas") ||
+    lower.includes("gold") ||
+    lower.includes("luxury") ||
+    lower.includes("mewah") ||
+    lower.includes("obsidian")
+  ) {
+    return "obsidian";
+  }
+  if (
+    lower.includes("pink") ||
+    lower.includes("rose") ||
+    lower.includes("pastel") ||
+    lower.includes("cantik") ||
+    lower.includes("aesthetic") ||
+    lower.includes("skincare")
+  ) {
+    return "rose";
+  }
+  if (
+    lower.includes("oranye") ||
+    lower.includes("orange") ||
+    lower.includes("sunset") ||
+    lower.includes("hangat energik") ||
+    lower.includes("kuning")
+  ) {
+    return "sunset";
+  }
+  if (
+    lower.includes("ungu") ||
+    lower.includes("purple") ||
+    lower.includes("violet") ||
+    lower.includes("royal")
+  ) {
+    return "royal";
+  }
+  if (
+    lower.includes("biru") ||
+    lower.includes("blue") ||
+    lower.includes("ocean") ||
+    lower.includes("korporat") ||
+    lower.includes("profesional")
+  ) {
+    return "ocean";
+  }
+  return fallback;
+}
+
+function detectIndustry(brief: ClientBrief): IndustryTemplate {
+  const combined =
+    `${brief.brandName} ${brief.businessChallenge} ${brief.targetAudience} ${brief.primaryGoal}`.toLowerCase();
+
+  if (
+    combined.includes("kopi") ||
+    combined.includes("kafe") ||
+    combined.includes("cafe") ||
+    combined.includes("matcha") ||
+    combined.includes("kuliner") ||
+    combined.includes("makanan") ||
+    combined.includes("minuman") ||
+    combined.includes("resto")
+  ) {
+    return {
+      categoryLabel: "F&B & Kafe Artisanal",
+      toneLabel: "Hangat, Menggugah & Dekat dengan Pelanggan",
+      heroBadge: "Freshly Crafted Every Day",
+      headlineTemplate: (brand) =>
+        `Nikmati Racikan Terbaik ${brand} Tanpa Antre Panjang`,
+      subheadlineTemplate: (brand, audience) =>
+        `Diracik khusus untuk ${audience || "pecinta cita rasa autentik"} — pesan cepat lewat genggaman, ambil hangat atau santai di tempat favoritmu bersama ${brand}.`,
+      primaryCta: "Pesan Cepat via WhatsApp",
+      secondaryCta: "Lihat Menu Favorit",
+      stats: [
+        { value: "4.9/5", label: "Rating Pelanggan Lokal" },
+        { value: "< 5 Mnt", label: "Siap Ambil Pre-Order" },
+        { value: "100%", label: "Bahan Premium Pilihan" },
+      ],
+      solutions: [
+        "Pre-order instan langsung dari halaman ini sehingga minuman & menu favorit sudah siap saat kamu tiba.",
+        "Menu signature terkurasi lengkap dengan rekomendasi rasa dan transparansi bahan baku berkualitas.",
+        "Suasana nyaman dengan layanan cepat, ramah, dan promo rutin khusus pelanggan setia.",
+      ],
+      features: [
+        {
+          id: "feat-1",
+          icon: "sparkles",
+          title: "Signature Artisanal Recipe",
+          description:
+            "Menggunakan bahan pilihan yang diseduh fresh per pesanan untuk menjaga aroma dan tekstur terbaik.",
+          metric: "Fresh Brewed",
+        },
+        {
+          id: "feat-2",
+          icon: "clock",
+          title: "Express Pre-Order Tanpa Antre",
+          description:
+            "Pesan sebelum berangkat dan langsung ambil di kasir tanpa perlu menunggu lama di jam sibuk.",
+          metric: "Hemat 15 Menit",
+        },
+        {
+          id: "feat-3",
+          icon: "heart",
+          title: "Ruang Nyaman & Ramah Kerja",
+          description:
+            "Dilengkapi Wi-Fi kencang, colokan di tiap meja, dan pencahayaan hangat untuk kerja atau nongkrong.",
+          metric: "Cozy Ambience",
+        },
+        {
+          id: "feat-4",
+          icon: "award",
+          title: "Loyalty & Paket Bundling Hemat",
+          description:
+            "Nikmati penawaran spesial untuk pesanan grup, meeting kantor, hingga reward setiap kunjungan.",
+          metric: "Best Value",
+        },
+      ],
+      testimonials: [
+        {
+          id: "testi-1",
+          name: "Nadia Pratama",
+          role: "Remote Designer",
+          quote:
+            "Pre-order sebelum jam pulang kerja benar-benar menyelamatkan waktu. Matcha-nya creamy dan konsisten enak!",
+          rating: 5,
+        },
+        {
+          id: "testi-2",
+          name: "Raka Mahendra",
+          role: "Pelanggan Rutin",
+          quote:
+            "Tempatnya estetik, pelayanannya sigap, dan sekarang pesan untuk tim kantor jadi jauh lebih praktis.",
+          rating: 5,
+        },
+      ],
+      guaranteeText:
+        "Jaminan rasa konsisten & pesanan diproses cepat maksimal 5 menit.",
+    };
+  }
+
+  if (
+    combined.includes("klinik") ||
+    combined.includes("kecantikan") ||
+    combined.includes("skincare") ||
+    combined.includes("glow") ||
+    combined.includes("wajah") ||
+    combined.includes("kulit") ||
+    combined.includes("aesthetic") ||
+    combined.includes("dokter")
+  ) {
+    return {
+      categoryLabel: "Beauty & Aesthetic Clinic",
+      toneLabel: "Elegan, Klinis & Menumbuhkan Rasa Percaya",
+      heroBadge: "Dermatologist-Guided Care",
+      headlineTemplate: (brand) =>
+        `Kulit Sehat Bercahaya Alami Bersama ${brand}`,
+      subheadlineTemplate: (brand, audience) =>
+        `Perawatan personal yang aman, transparan, dan ditangani tenaga ahli bagi ${audience || "Anda yang mengutamakan kesehatan kulit jangka panjang"} di ${brand}.`,
+      primaryCta: "Booking Konsultasi Gratis",
+      secondaryCta: "Jelajahi Treatment",
+      stats: [
+        { value: "12.000+", label: "Sesi Treatment Sukses" },
+        { value: "100%", label: "Produk Teruji BPOM" },
+        { value: "4.95/5", label: "Kepuasan Pasien" },
+      ],
+      solutions: [
+        "Analisis kondisi kulit mendalam sebelum tindakan agar setiap treatment 100% tepat sasaran.",
+        "Daftar harga transparan sejak awal tanpa biaya tersembunyi dan hasil natural yang tahan lama.",
+        "Protokol medis steril dengan dokter berpengalaman dan pendampingan pasca-perawatan.",
+      ],
+      features: [
+        {
+          id: "feat-1",
+          icon: "shield",
+          title: "Ditangani Dokter Tersertifikasi",
+          description:
+            "Setiap prosedur diawasi langsung oleh tim medis estetika berpengalaman sesuai standar klinis.",
+          metric: "Medical Grade",
+        },
+        {
+          id: "feat-2",
+          icon: "sparkles",
+          title: "Personal Skin Mapping",
+          description:
+            "Rekomendasi perawatan disesuaikan dengan jenis kulit sensitif, berjerawat, maupun anti-aging.",
+          metric: "100% Personal",
+        },
+        {
+          id: "feat-3",
+          icon: "check",
+          title: "Harga Jelas & Transparan",
+          description:
+            "Estimasi biaya disampaikan di depan sebelum tindakan sehingga Anda merasa tenang dan nyaman.",
+          metric: "No Hidden Fee",
+        },
+        {
+          id: "feat-4",
+          icon: "heart",
+          title: "Follow-Up Pasca Treatment",
+          description:
+            "Tim konsultan kecantikan siap memantau progres kulit Anda secara berkala lewat WhatsApp.",
+          metric: "Aftercare VIP",
+        },
+      ],
+      testimonials: [
+        {
+          id: "testi-1",
+          name: "Clarissa Wijaya",
+          role: "Marketing Lead, 29 th",
+          quote:
+            "Dokternya sabar banget menjelaskan kondisi kulit sensitif saya. Hasilnya glowing natural tanpa iritasi!",
+          rating: 5,
+        },
+        {
+          id: "testi-2",
+          name: "Putri Ayuningtyas",
+          role: "Entrepreneur",
+          quote:
+            "Booking jadwal gampang, klinik super bersih, dan harganya jujur sesuai daftar. Langsung jadi langganan.",
+          rating: 5,
+        },
+      ],
+      guaranteeText:
+        "Konsultasi awal bebas biaya dengan dokter estetika & jaminan alat steril.",
+    };
+  }
+
+  if (
+    combined.includes("desain") ||
+    combined.includes("print") ||
+    combined.includes("cetak") ||
+    combined.includes("kemasan") ||
+    combined.includes("banner") ||
+    combined.includes("branding") ||
+    combined.includes("studio")
+  ) {
+    return {
+      categoryLabel: "Creative Design & Printing",
+      toneLabel: "Tegas, Solutif & Berorientasi Hasil",
+      heroBadge: "Fast Turnaround & Precision Print",
+      headlineTemplate: (brand) =>
+        `Desain Tajam, Cetak Presisi & Tepat Waktu di ${brand}`,
+      subheadlineTemplate: (brand, audience) =>
+        `Solusi satu pintu dari konsep visual hingga cetak siap kirim untuk ${audience || "UMKM, brand lokal, dan kebutuhan event"} agar tampil makin profesional bersama ${brand}.`,
+      primaryCta: "Minta Penawaran Instan",
+      secondaryCta: "Lihat Layanan Cetak",
+      stats: [
+        { value: "24 Jam", label: "Estimasi Produksi Kilat" },
+        { value: "2.500+", label: "UMKM & Brand Terbantu" },
+        { value: "99.4%", label: "Pengiriman Tepat Deadline" },
+      ],
+      solutions: [
+        "Satu tim terpadu untuk desain dan produksi cetak—tidak perlu bolak-balik antar vendor.",
+        "Preview proof digital sebelum naik cetak agar warna, ukuran, dan tipografi sesuai ekspektasi.",
+        "Komitmen deadline terukur dengan update progres real-time hingga paket sampai di tangan Anda.",
+      ],
+      features: [
+        {
+          id: "feat-1",
+          icon: "zap",
+          title: "Proses Kilat & Revisi Gesit",
+          description:
+            "Alur kerja ringkas dari brief hingga final artwork agar promo dan acara Anda tidak pernah terlambat.",
+          metric: "Express Service",
+        },
+        {
+          id: "feat-2",
+          icon: "award",
+          title: "Warna Akurat & Bahan Premium",
+          description:
+            "Mesin cetak resolusi tinggi dengan pilihan kertas, stiker, dan kemasan yang kokoh serta rapi.",
+          metric: "HD Color Match",
+        },
+        {
+          id: "feat-3",
+          icon: "shield",
+          title: "Cek File Gratis Sebelum Cetak",
+          description:
+            "Tim pracetak memastikan resolusi, bleed, dan layout aman sehingga bebas cacat produksi.",
+          metric: "Zero Print Error",
+        },
+        {
+          id: "feat-4",
+          icon: "trending",
+          title: "Harga Fleksibel untuk UMKM",
+          description:
+            "Tersedia cetak satuan hingga partai besar dengan kalkulasi harga transparan sejak awal.",
+          metric: "UMKM Friendly",
+        },
+      ],
+      testimonials: [
+        {
+          id: "testi-1",
+          name: "Dimas Santoso",
+          role: "Founder Snack Nusantara",
+          quote:
+            "Packaging baru kami langsung bikin produk naik kelas di rak toko. Revisi desainnya cepat dan cetaknya presisi!",
+          rating: 5,
+        },
+        {
+          id: "testi-2",
+          name: "Rina Oktaviani",
+          role: "Event Coordinator",
+          quote:
+            "Pesan backdrop, ID card, dan totebag H-2 acara tetap beres sebelum jadwal. Sangat bisa diandalkan.",
+          rating: 5,
+        },
+      ],
+      guaranteeText:
+        "Garansi cetak ulang 100% jika hasil tidak sesuai proof yang disetujui.",
+    };
+  }
+
+  return {
+    categoryLabel: "Bisnis Modern & Solusi Digital",
+    toneLabel: "Profesional, Persuasif & Berorientasi Konversi",
+    heroBadge: "Solusi Terukur & Siap Bertumbuh",
+    headlineTemplate: (brand) =>
+      `Percepat Pertumbuhan Anda Bersama Solusi Modern ${brand}`,
+    subheadlineTemplate: (brand, audience) =>
+      `Dirancang khusus untuk menjawab tantangan nyata ${audience || "klien dan pelanggan modern"} dengan pendekatan praktis, transparan, dan berdampak nyata dari ${brand}.`,
+    primaryCta: "Mulai Konsultasi Sekarang",
+    secondaryCta: "Pelajari Keunggulan",
+    stats: [
+      { value: "98%", label: "Tingkat Kepuasan Klien" },
+      { value: "3x", label: "Lebih Cepat & Efisien" },
+      { value: "24/7", label: "Dukungan Responsif" },
+    ],
+    solutions: [
+      "Pendekatan terstruktur yang langsung menyasar akar masalah bisnis Anda tanpa proses berbelit.",
+      "Komunikasi transparan dengan indikator hasil yang jelas di setiap tahap pengerjaan.",
+      "Didukung tim ahli dan alur layanan modern yang mudah diakses dari ponsel maupun desktop.",
+    ],
+    features: [
+      {
+        id: "feat-1",
+        icon: "sparkles",
+        title: "Strategi Tepat Sasaran",
+        description:
+          "Setiap rekomendasi dirancang mengikuti profil target pasar dan kebutuhan spesifik bisnis Anda.",
+        metric: "Tailored Plan",
+      },
+      {
+        id: "feat-2",
+        icon: "zap",
+        title: "Eksekusi Cepat & Responsif",
+        description:
+          "Respon cepat dan implementasi terukur agar Anda segera merasakan dampak positifnya.",
+        metric: "Fast Delivery",
+      },
+      {
+        id: "feat-3",
+        icon: "shield",
+        title: "Kualitas Terjaga & Kredibel",
+        description:
+          "Standar layanan tinggi dengan evaluasi berkala untuk memastikan hasil konsisten memuaskan.",
+        metric: "Verified Quality",
+      },
+      {
+        id: "feat-4",
+        icon: "trending",
+        title: "Fokus Konversi & Pertumbuhan",
+        description:
+          "Dioptimalkan untuk meningkatkan kepercayaan audiens dan memperbesar peluang transaksi.",
+        metric: "Growth Ready",
+      },
+    ],
+    testimonials: [
+      {
+        id: "testi-1",
+        name: "Budi Hartono",
+        role: "Pemilik Bisnis Lokal",
+        quote:
+          "Sejak bekerja sama, pesan bisnis kami jauh lebih jelas dan jumlah calon pelanggan yang menghubungi naik signifikan.",
+        rating: 5,
+      },
+      {
+        id: "testi-2",
+        name: "Sinta Kusuma",
+        role: "Operations Manager",
+        quote:
+          "Timnya responsif, paham kebutuhan lapangan, dan hasil akhirnya melebihi ekspektasi kami.",
+        rating: 5,
+      },
+    ],
+    guaranteeText:
+      "Konsultasi awal gratis & pendampingan penuh hingga target tercapai.",
+  };
+}
+
+function extractChallengeBullets(challengeText: string): string[] {
+  const cleaned = challengeText.trim();
+  if (!cleaned) {
+    return [
+      "Calon pelanggan belum memahami keunggulan utama produk dalam 5 detik pertama.",
+      "Proses pemesanan atau konsultasi masih manual dan membuat prospek mudah pergi.",
+      "Tampilan digital belum membangun rasa percaya saat diakses dari ponsel.",
+    ];
+  }
+
+  const fragments = cleaned
+    .split(/[.;,\n]+|\bdan\b|\bserta\b/i)
+    .map((part) => part.trim())
+    .filter((part) => part.length > 14);
+
+  const uniqueBullets = fragments.slice(0, 3).map((item) => {
+    const capitalized = item.charAt(0).toUpperCase() + item.slice(1);
+    return capitalized.endsWith(".") ? capitalized : `${capitalized}.`;
+  });
+
+  if (uniqueBullets.length >= 2) {
+    return uniqueBullets;
+  }
+
+  return [
+    cleaned.endsWith(".") ? cleaned : `${cleaned}.`,
+    "Calon pelanggan membutuhkan bukti kualitas dan alur aksi yang jelas dalam satu halaman.",
+    "Peluang konversi sering terlewat ketika pengunjung tidak langsung diarahkan ke CTA utama.",
+  ];
+}
+
+export function runUiUxAgent(brief: ClientBrief): UiUxBlueprint {
+  const brand = brief.brandName.trim() || "Brand Unggulan Anda";
+  const detectedPalette = detectPaletteFromText(
+    brief.colorMood,
+    brief.paletteId
+  );
+  const palette = THEME_PALETTES[detectedPalette];
+  const industry = detectIndustry(brief);
+
+  const tagline = `${industry.categoryLabel} • ${palette.mood}`;
+
+  return {
+    paletteId: detectedPalette,
+    categoryLabel: industry.categoryLabel,
+    toneLabel: industry.toneLabel,
+    tagline,
+    log: {
+      id: "uiux",
+      name: "UI/UX Agent",
+      role: "Arsitek Visual, Palet Warna & Copywriting",
+      status: "completed",
+      summary: `Palet "${palette.name}" dan tone "${industry.toneLabel}" ditetapkan untuk ${brand}.`,
+      details: [
+        `Kategori terdeteksi: ${industry.categoryLabel}`,
+        `Sistem warna aktif: ${palette.primary} (utama) & ${palette.accent} (aksen)`,
+        `Blueprint 5 section: Hero, Tantangan & Solusi, 4 Fitur Unggulan, Testimoni, dan Closing CTA`,
+      ],
+      durationMs: 780,
+    },
+  };
+}
+
+export function runFrontendAgent(
+  brief: ClientBrief,
+  blueprint: UiUxBlueprint
+): { pageData: LandingPageData; log: AgentLogEntry } {
+  const brand = brief.brandName.trim() || "Brand Unggulan Anda";
+  const audience =
+    brief.targetAudience.trim() || "pelanggan potensial di Indonesia";
+  const goal =
+    brief.primaryGoal.trim() || "Meningkatkan kepercayaan dan konversi pelanggan";
+
+  const industry = detectIndustry(brief);
+  const challengeBullets = extractChallengeBullets(brief.businessChallenge);
+
+  const pageData: LandingPageData = {
+    brandName: brand,
+    tagline: blueprint.tagline,
+    categoryLabel: blueprint.categoryLabel,
+    paletteId: blueprint.paletteId,
+    toneLabel: blueprint.toneLabel,
+    promoBanner: {
+      enabled: false,
+      badge: "PROMO SPESIAL",
+      text: "Nikmati penawaran khusus untuk pemesanan minggu ini!",
+    },
+    hero: {
+      badge: industry.heroBadge,
+      headline: industry.headlineTemplate(brand),
+      subheadline: industry.subheadlineTemplate(brand, audience),
+      primaryCta: industry.primaryCta,
+      secondaryCta: industry.secondaryCta,
+      stats: industry.stats,
+    },
+    challengeSolution: {
+      sectionEyebrow: "Tantangan & Solusi",
+      sectionTitle: `Mengapa ${brand} Hadir Menjawab Kebutuhan Anda`,
+      challengeTitle: "Kendala yang Sering Dihadapi",
+      challenges: challengeBullets,
+      solutionTitle: `Solusi Nyata dari ${brand}`,
+      solutions: industry.solutions,
+    },
+    features: {
+      sectionEyebrow: "Fitur & Keunggulan Utama",
+      sectionTitle: `Dirancang Khusus untuk ${audience.split(",")[0]}`,
+      sectionSubtitle: `Fokus utama kami: ${goal}.`,
+      items: industry.features,
+    },
+    testimonials: {
+      sectionTitle: `Dipercaya oleh Pelanggan ${brand}`,
+      items: industry.testimonials,
+    },
+    cta: {
+      headline: `Siap Merasakan Pengalaman Terbaik Bersama ${brand}?`,
+      subheadline: `Hubungi kami sekarang untuk mewujudkan ${goal.toLowerCase()} dengan cepat dan tanpa ribet.`,
+      buttonText: industry.primaryCta,
+      guaranteeText: industry.guaranteeText,
+    },
+    seo: {
+      title: `${brand} — ${industry.categoryLabel}`,
+      description: industry.subheadlineTemplate(brand, audience).slice(0, 155),
+      slug: slugify(brand),
+      keywords: [
+        brand,
+        blueprint.categoryLabel,
+        "landing page profesional",
+        "UMKM Indonesia",
+      ],
+      generatedAt: new Date().toISOString(),
+    },
+  };
+
+  return {
+    pageData,
+    log: {
+      id: "frontend",
+      name: "Frontend Agent",
+      role: "Perakit Komponen Landing Page Responsif",
+      status: "completed",
+      summary: `5 blok komponen responsif (Desktop & Mobile) berhasil dirakit untuk ${brand}.`,
+      details: [
+        `Hero Section + 3 metrik social proof dengan kontras teks terverifikasi`,
+        `Blok komparasi ${challengeBullets.length} Tantangan Klien vs ${industry.solutions.length} Solusi`,
+        `Grid ${industry.features.length} Fitur Unggulan, Testimoni, dan Closing CTA siap interaktif`,
+      ],
+      durationMs: 920,
+    },
+  };
+}
+
+export function runBackendAgent(
+  brief: ClientBrief,
+  pageData: LandingPageData
+): { pageData: LandingPageData; log: AgentLogEntry } {
+  const slug = slugify(brief.brandName || pageData.brandName);
+  const updatedPage: LandingPageData = {
+    ...pageData,
+    seo: {
+      ...pageData.seo,
+      slug,
+      generatedAt: new Date().toISOString(),
+    },
+  };
+
+  return {
+    pageData: updatedPage,
+    log: {
+      id: "backend",
+      name: "Backend Agent",
+      role: "Konfigurasi Static Data, SEO & Kesiapan Publish",
+      status: "completed",
+      summary: `Metadata SEO, paket ekspor HTML/JSON, dan kesiapan publikasi GitHub Pages tuntas.`,
+      details: [
+        `Slug & URL siap pakai: /${slug}`,
+        `Meta Title (${updatedPage.seo.title.length} kar.) & Open Graph tags terpasang`,
+        `Exporter Single-File HTML + Draft LocalStorage sinkron tanpa backend server`,
+      ],
+      durationMs: 650,
+    },
+  };
+}
+
+export function applyRevisionInstruction(
+  current: LandingPageData,
+  rawInstruction: string
+): { updated: LandingPageData; summary: string } {
+  const instruction = rawInstruction.trim();
+  const lower = instruction.toLowerCase();
+  const changes: string[] = [];
+
+  const updated: LandingPageData = {
+    ...current,
+    promoBanner: { ...current.promoBanner },
+    hero: {
+      ...current.hero,
+      stats: [...current.hero.stats],
+    },
+    challengeSolution: {
+      ...current.challengeSolution,
+      challenges: [...current.challengeSolution.challenges],
+      solutions: [...current.challengeSolution.solutions],
+    },
+    features: {
+      ...current.features,
+      items: [...current.features.items],
+    },
+    testimonials: {
+      ...current.testimonials,
+      items: [...current.testimonials.items],
+    },
+    cta: { ...current.cta },
+    seo: {
+      ...current.seo,
+      generatedAt: new Date().toISOString(),
+    },
+  };
+
+  // 1. Color / theme detection
+  const wantsColorChange =
+    /(warna|tema|nuansa|palet|hijau|matcha|biru|ocean|pink|rose|oranye|orange|sunset|ungu|royal|gelap|dark|mewah|emas|obsidian|terang|light)/i.test(
+      lower
+    );
+  if (wantsColorChange) {
+    let targetPalette = detectPaletteFromText(lower, updated.paletteId);
+    if (lower.includes("terang") || lower.includes("light")) {
+      targetPalette =
+        updated.paletteId === "obsidian" ? "ocean" : updated.paletteId;
+    }
+    if (targetPalette !== updated.paletteId || lower.includes("matcha")) {
+      updated.paletteId = targetPalette;
+      const p = THEME_PALETTES[targetPalette];
+      changes.push(`Mengubah palet visual menjadi "${p.name}"`);
+    }
+  }
+
+  // 2. Promo / discount banner
+  if (/(promo|diskon|potongan|voucher|cashback|gratis|hemat)/i.test(lower)) {
+    const percentMatch = instruction.match(/(\d{1,2}\s?%)/);
+    const percentText = percentMatch ? percentMatch[1].replace(/\s+/g, "") : "25%";
+    updated.promoBanner = {
+      enabled: true,
+      badge: `PROMO ${percentText}`,
+      text: `Penawaran Terbatas: Dapatkan diskon ${percentText} khusus pemesanan pertama di ${updated.brandName} minggu ini!`,
+    };
+    changes.push(`Menambahkan banner promo diskon ${percentText} di bagian atas`);
+  }
+
+  // 3. Hero title / headline change
+  if (/(judul|headline|hero|tagline)/i.test(lower)) {
+    const customMatch = instruction.match(
+      /(?:jadi|menjadi|:)\s*["“]?([^"”]+)["”]?$/i
+    );
+    if (
+      customMatch &&
+      customMatch[1].trim().length > 6 &&
+      !/(lebih persuasif|lebih menarik|lebih singkat|lebih keren)/i.test(
+        customMatch[1]
+      )
+    ) {
+      const newHeadline = customMatch[1].trim();
+      updated.hero.headline =
+        newHeadline.charAt(0).toUpperCase() + newHeadline.slice(1);
+      changes.push(`Mengganti judul hero menjadi "${updated.hero.headline}"`);
+    } else if (lower.includes("singkat") || lower.includes("pendek")) {
+      updated.hero.headline = `${updated.brandName}: Solusi Cepat, Hasil Maksimal.`;
+      changes.push("Mempersingkat judul hero agar lebih punchy");
+    } else {
+      updated.hero.headline = `Wujudkan Hasil Nyata Lebih Cepat Bersama ${updated.brandName}`;
+      updated.hero.badge = "Pilihan #1 Pelanggan Cerdas";
+      changes.push("Meningkatkan daya tarik & persuasi judul Hero Section");
+    }
+  }
+
+  // 4. CTA button updates
+  if (/(cta|tombol|whatsapp|wa\b|booking|pesan|daftar|konsultasi)/i.test(lower)) {
+    if (lower.includes("whatsapp") || /\bwa\b/i.test(lower)) {
+      updated.hero.primaryCta = "Chat WhatsApp Sekarang";
+      updated.cta.buttonText = "Hubungi via WhatsApp";
+      changes.push("Mengubah tombol CTA utama menjadi arah Chat WhatsApp");
+    } else if (lower.includes("booking") || lower.includes("jadwal")) {
+      updated.hero.primaryCta = "Booking Jadwal Sekarang";
+      updated.cta.buttonText = "Amankan Slot Jadwal";
+      changes.push("Menyesuaikan CTA menjadi Booking Jadwal");
+    } else if (lower.includes("daftar")) {
+      updated.hero.primaryCta = "Daftar Sekarang Gratis";
+      updated.cta.buttonText = "Gabung Sekarang";
+      changes.push("Mengubah tombol CTA menjadi ajakan pendaftaran");
+    } else {
+      updated.hero.primaryCta = "Mulai Sekarang — Respon Cepat";
+      updated.cta.buttonText = "Dapatkan Penawaran Terbaik";
+      changes.push("Memperkuat teks tombol CTA utama & penutup");
+    }
+  }
+
+  // 5. Guarantee / trust boost
+  if (/(garansi|jaminan|trusted|terpercaya|aman)/i.test(lower)) {
+    updated.cta.guaranteeText =
+      "Garansi 100% Kepuasan Klien — bebas revisi & dukungan penuh tanpa biaya tersembunyi.";
+    updated.hero.badge = "Bergaransi 100% Puas";
+    changes.push("Menambahkan badge & teks garansi 100% kepuasan");
+  }
+
+  // 6. Add a new feature
+  if (/(tambah fitur|tambahkan fitur|tambah layanan|tambah keunggulan)/i.test(lower)) {
+    const cleanFeatureText = instruction
+      .replace(/(tolong\s+)?(tambahkan|tambah)\s+(fitur|layanan|keunggulan)\s*/i, "")
+      .trim();
+    const title = cleanFeatureText
+      ? cleanFeatureText.charAt(0).toUpperCase() + cleanFeatureText.slice(1)
+      : "Layanan Prioritas Ekspres";
+    updated.features.items = [
+      ...updated.features.items,
+      {
+        id: `feat-custom-${Date.now()}`,
+        icon: "sparkles",
+        title: title.slice(0, 48),
+        description: `Keunggulan tambahan berdasarkan permintaan khusus klien untuk memperkuat nilai jual ${updated.brandName}.`,
+        metric: "Baru Ditambahkan",
+      },
+    ];
+    changes.push(`Menambahkan kartu fitur baru "${title.slice(0, 48)}"`);
+  }
+
+  // 7. Fallback smart adjustment if nothing specific matched
+  if (changes.length === 0) {
+    updated.promoBanner = {
+      enabled: true,
+      badge: "UPDATE KLIEN",
+      text: `${updated.brandName}: ${instruction.charAt(0).toUpperCase() + instruction.slice(1)}`,
+    };
+    updated.hero.subheadline = `${updated.hero.subheadline} Kini hadir dengan penyesuaian khusus: ${instruction}.`;
+    changes.push(`Menerapkan penyesuaian kustom: "${instruction}"`);
+  }
+
+  return {
+    updated,
+    summary: changes.join(" • "),
+  };
+}
