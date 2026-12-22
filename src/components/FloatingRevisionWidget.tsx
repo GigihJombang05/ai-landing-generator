@@ -1,0 +1,425 @@
+"use client";
+
+import { useState } from "react";
+import {
+  AlertCircle,
+  AudioLines,
+  Bot,
+  History,
+  MessageSquareText,
+  Mic,
+  MicOff,
+  Send,
+  Sparkles,
+  Undo2,
+  Volume2,
+  VolumeX,
+  X,
+} from "lucide-react";
+import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
+import type { InteractionMode, RevisionRecord } from "@/types/generator";
+
+interface FloatingRevisionWidgetProps {
+  interactionMode: InteractionMode;
+  revisions: RevisionRecord[];
+  canUndo: boolean;
+  isAiSpeaking: boolean;
+  isSpeechSynthesisSupported: boolean;
+  lastSpokenText: string;
+  onChangeMode: (mode: InteractionMode) => void;
+  onStopAiSpeaking: () => void;
+  onApplyRevision: (
+    instruction: string,
+    source: "voice" | "text" | "chip"
+  ) => void;
+  onUndoRevision: () => void;
+}
+
+const FLOATING_QUICK_CHIPS = [
+  "Ubah warna jadi hijau matcha",
+  "Ubah warna jadi merah",
+  "Tambahkan promo diskon 30%",
+  "Ganti tombol WA jadi Pesan Sekarang via WA",
+  "Ubah nomor WA jadi 081234567890",
+  "Ubah tema jadi gelap elegan",
+];
+
+export function FloatingRevisionWidget({
+  interactionMode,
+  revisions,
+  canUndo,
+  isAiSpeaking,
+  isSpeechSynthesisSupported,
+  lastSpokenText,
+  onChangeMode,
+  onStopAiSpeaking,
+  onApplyRevision,
+  onUndoRevision,
+}: FloatingRevisionWidgetProps) {
+  const [isOpen, setIsOpen] = useState(true);
+  const [inputText, setInputText] = useState("");
+  const [lastVoiceCapture, setLastVoiceCapture] = useState("");
+
+  const speech = useSpeechRecognition({
+    lang: "id-ID",
+    onResult: (transcript) => {
+      const cleaned = transcript.trim();
+      if (!cleaned) return;
+      setLastVoiceCapture(cleaned);
+      setInputText("");
+      onApplyRevision(cleaned, "voice");
+    },
+  });
+
+  const effectiveInput =
+    speech.isListening && speech.interimTranscript
+      ? speech.interimTranscript
+      : inputText;
+
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    const trimmed = effectiveInput.trim();
+    if (!trimmed) return;
+    if (speech.isListening) {
+      speech.stopListening();
+    }
+    onApplyRevision(trimmed, interactionMode === "voice" ? "voice" : "text");
+    setInputText("");
+  };
+
+  const handleModeSwitch = (nextMode: InteractionMode) => {
+    if (nextMode === "chat") {
+      if (speech.isListening) speech.stopListening();
+      if (isAiSpeaking) onStopAiSpeaking();
+    }
+    onChangeMode(nextMode);
+  };
+
+  const handleOrbClick = () => {
+    if (isAiSpeaking) {
+      onStopAiSpeaking();
+    }
+    speech.toggleListening();
+  };
+
+  const latestRevision = revisions[0] ?? null;
+
+  return (
+    <div className="fixed bottom-4 right-4 z-40 flex flex-col items-end sm:bottom-6 sm:right-6">
+      {isOpen && (
+        <aside
+          aria-label="Floating AI Revision Widget"
+          className="mb-3 w-[calc(100vw-2rem)] max-w-[390px] overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-950/95 text-slate-100 shadow-[0_20px_70px_rgba(0,0,0,0.65)] backdrop-blur-xl"
+        >
+          {/* Widget Header */}
+          <div className="flex items-center justify-between gap-2 border-b border-slate-800 bg-slate-900/90 px-4 py-3">
+            <div className="flex items-center gap-2">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-400 text-slate-950 shadow-md">
+                <Sparkles className="h-4 w-4" />
+              </div>
+              <div>
+                <h2 className="text-xs font-extrabold text-white">
+                  AI Revision Assistant
+                </h2>
+                <p className="text-[10px] text-slate-400">
+                  Edit website secara real-time &amp; auto-save
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              {canUndo && (
+                <button
+                  type="button"
+                  onClick={onUndoRevision}
+                  title="Batalkan revisi terakhir"
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2 py-1 text-[10px] font-semibold text-slate-200 transition hover:bg-slate-700"
+                >
+                  <Undo2 className="h-3 w-3" />
+                  <span>Undo</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  if (speech.isListening) speech.stopListening();
+                  setIsOpen(false);
+                }}
+                aria-label="Tutup panel revisi"
+                className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* 2 Mode Tabs */}
+          <div className="border-b border-slate-800/80 bg-slate-950 px-3.5 py-2.5">
+            <div
+              className="grid grid-cols-2 gap-1 rounded-xl border border-slate-800 bg-slate-900 p-1"
+              role="tablist"
+              aria-label="Mode Revisi AI"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={interactionMode === "chat"}
+                onClick={() => handleModeSwitch("chat")}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-bold transition ${
+                  interactionMode === "chat"
+                    ? "bg-cyan-400 text-slate-950 shadow-sm"
+                    : "text-slate-400 hover:text-slate-200"
+                }`}
+              >
+                <MessageSquareText className="h-3.5 w-3.5" />
+                <span>Mode Chat</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={interactionMode === "voice"}
+                onClick={() => handleModeSwitch("voice")}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-bold transition ${
+                  interactionMode === "voice"
+                    ? "bg-emerald-400 text-slate-950 shadow-sm"
+                    : "text-slate-400 hover:text-slate-200"
+                }`}
+              >
+                <AudioLines className="h-3.5 w-3.5" />
+                <span>Mode Voice</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Widget Body */}
+          <div className="max-h-[65vh] space-y-3 overflow-y-auto p-3.5">
+            {interactionMode === "voice" ? (
+              /* TWO-WAY VOICE ORB PANEL */
+              <div className="flex flex-col items-center rounded-xl border border-emerald-500/25 bg-[radial-gradient(circle_at_center,_rgba(16,185,129,0.16),_rgba(2,6,23,0.95)_72%)] px-3.5 py-4 text-center">
+                <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-slate-700/80 bg-slate-900 px-3 py-1 text-[10px] font-semibold">
+                  {speech.isListening ? (
+                    <>
+                      <span className="h-2 w-2 animate-ping rounded-full bg-rose-400" />
+                      <span className="text-rose-300">
+                        Mendengarkan Revisi (id-ID)...
+                      </span>
+                    </>
+                  ) : isAiSpeaking ? (
+                    <>
+                      <Volume2 className="h-3.5 w-3.5 animate-pulse text-cyan-300" />
+                      <span className="text-cyan-200">
+                        AI Membalas via Suara...
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                      <span className="text-emerald-200">
+                        Ketuk Orb &amp; Ucapkan Revisi
+                      </span>
+                    </>
+                  )}
+                </div>
+
+                <div className="relative flex items-center justify-center py-2">
+                  {(speech.isListening || isAiSpeaking) && (
+                    <span
+                      className={`absolute h-20 w-20 animate-ping rounded-full opacity-25 ${
+                        speech.isListening ? "bg-rose-500" : "bg-cyan-400"
+                      }`}
+                    />
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleOrbClick}
+                    aria-label={
+                      speech.isListening
+                        ? "Berhenti mendengarkan"
+                        : "Mulai bicara instruksi revisi"
+                    }
+                    className={`relative z-10 flex h-16 w-16 items-center justify-center rounded-full border-2 shadow-xl transition active:scale-95 ${
+                      speech.isListening
+                        ? "border-rose-300 bg-rose-500 text-white shadow-rose-500/40"
+                        : isAiSpeaking
+                          ? "border-cyan-200 bg-cyan-400 text-slate-950 shadow-cyan-500/40"
+                          : "border-emerald-300/70 bg-gradient-to-br from-emerald-400 to-cyan-400 text-slate-950 hover:scale-105"
+                    }`}
+                  >
+                    {speech.isListening ? (
+                      <MicOff className="h-6 w-6" />
+                    ) : isAiSpeaking ? (
+                      <Volume2 className="h-6 w-6 animate-pulse" />
+                    ) : (
+                      <Mic className="h-6 w-6" />
+                    )}
+                  </button>
+                </div>
+
+                <div className="mt-3 flex h-5 items-end justify-center gap-1">
+                  {[0, 1, 2, 3, 4, 5].map((bar) => (
+                    <span
+                      key={`float-bar-${bar}`}
+                      className={`w-1 rounded-full transition-all ${
+                        speech.isListening
+                          ? "animate-bounce bg-rose-400"
+                          : isAiSpeaking
+                            ? "animate-bounce bg-cyan-400"
+                            : "bg-slate-700"
+                      }`}
+                      style={{
+                        height:
+                          speech.isListening || isAiSpeaking
+                            ? `${10 + ((bar * 5) % 10)}px`
+                            : "5px",
+                        animationDelay: `${bar * 85}ms`,
+                      }}
+                    />
+                  ))}
+                </div>
+
+                <p className="mt-2.5 text-[11px] leading-relaxed text-slate-300">
+                  {speech.isListening && speech.interimTranscript
+                    ? `"${speech.interimTranscript}"`
+                    : isAiSpeaking
+                      ? lastSpokenText || "AI mengonfirmasi revisi..."
+                      : lastVoiceCapture
+                        ? `Terakhir diucapkan: "${lastVoiceCapture}"`
+                        : 'Contoh: "ubah warna jadi merah", "ganti nomor WA 081234567890", "tambah promo diskon 30%"'}
+                </p>
+
+                {isAiSpeaking && (
+                  <button
+                    type="button"
+                    onClick={onStopAiSpeaking}
+                    className="mt-2.5 inline-flex items-center gap-1 rounded-lg border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 text-[10px] font-semibold text-rose-200 hover:bg-rose-500/25"
+                  >
+                    <VolumeX className="h-3 w-3" />
+                    <span>Hentikan Suara</span>
+                  </button>
+                )}
+              </div>
+            ) : (
+              /* MODE CHAT TEXT PANEL */
+              <div className="space-y-2.5">
+                <form onSubmit={handleSubmit} className="flex gap-2">
+                  <input
+                    type="text"
+                    value={effectiveInput}
+                    onChange={(e) => setInputText(e.target.value)}
+                    placeholder='Ketik revisi: "ubah warna merah", "ganti nomor wa 0812..."'
+                    className="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white placeholder-slate-500 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!effectiveInput.trim()}
+                    className="inline-flex items-center justify-center rounded-xl bg-cyan-400 px-3 py-2 text-xs font-bold text-slate-950 transition hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-45"
+                    aria-label="Terapkan revisi"
+                  >
+                    <Send className="h-3.5 w-3.5" />
+                  </button>
+                </form>
+              </div>
+            )}
+
+            {/* Friendly Fallback Alert */}
+            {(!speech.isSupported ||
+              (interactionMode === "voice" && !isSpeechSynthesisSupported) ||
+              speech.errorMessage) && (
+              <div className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-2 text-[11px] text-amber-200">
+                <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
+                <span>
+                  {speech.errorMessage ||
+                    (!speech.isSupported
+                      ? "Browser belum mendukung SpeechRecognition. Gunakan Mode Chat atau quick chips di bawah."
+                      : "SpeechSynthesis tidak tersedia di browser ini. Revisi tetap diterapkan langsung ke website.")}
+                </span>
+              </div>
+            )}
+
+            {/* Latest AI Confirmation */}
+            {latestRevision && (
+              <div className="flex items-start gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-2.5 text-[11px] text-emerald-100">
+                <Bot className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
+                <div className="min-w-0">
+                  <div className="font-semibold text-emerald-300">
+                    Revisi Diterapkan ({latestRevision.timestamp})
+                  </div>
+                  <p className="mt-0.5 leading-relaxed">
+                    {latestRevision.appliedSummary}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* Quick Revision Chips */}
+            <div>
+              <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                Revisi Cepat 1-Klik
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {FLOATING_QUICK_CHIPS.map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() => onApplyRevision(chip, "chip")}
+                    className="rounded-full border border-slate-800 bg-slate-900 px-2.5 py-1 text-[10px] font-medium text-slate-300 transition hover:border-cyan-400/60 hover:bg-cyan-500/10 hover:text-cyan-200"
+                  >
+                    + {chip}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Compact History */}
+            {revisions.length > 0 && (
+              <div className="border-t border-slate-800 pt-2.5">
+                <div className="mb-1.5 flex items-center gap-1.5 text-[10px] font-semibold text-slate-400">
+                  <History className="h-3 w-3 text-emerald-400" />
+                  <span>Riwayat Revisi ({revisions.length})</span>
+                </div>
+                <div className="max-h-24 space-y-1.5 overflow-y-auto pr-1">
+                  {revisions.slice(0, 4).map((rev) => (
+                    <div
+                      key={rev.id}
+                      className="rounded-lg border border-slate-800/80 bg-slate-900/80 px-2.5 py-1.5 text-[10px]"
+                    >
+                      <div className="font-semibold text-white">
+                        &ldquo;{rev.instruction}&rdquo;
+                      </div>
+                      <div className="text-emerald-300">
+                        → {rev.appliedSummary}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </aside>
+      )}
+
+      {/* Floating Toggle Button (FAB) */}
+      <button
+        type="button"
+        onClick={() => setIsOpen((prev) => !prev)}
+        className="group inline-flex items-center gap-2 rounded-full border border-emerald-300/40 bg-slate-950/95 px-4 py-3 text-xs font-extrabold text-white shadow-[0_12px_40px_rgba(0,0,0,0.5)] backdrop-blur-xl transition hover:scale-105 hover:border-emerald-400"
+      >
+        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-cyan-400 text-slate-950">
+          {isAiSpeaking ? (
+            <Volume2 className="h-4 w-4 animate-pulse" />
+          ) : speech.isListening ? (
+            <Mic className="h-4 w-4 animate-pulse" />
+          ) : (
+            <Sparkles className="h-4 w-4" />
+          )}
+        </span>
+        <span>{isOpen ? "Tutup Revisi AI" : "AI Revisi Instan"}</span>
+        {revisions.length > 0 && !isOpen && (
+          <span className="rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-bold text-slate-950">
+            {revisions.length}
+          </span>
+        )}
+      </button>
+    </div>
+  );
+}

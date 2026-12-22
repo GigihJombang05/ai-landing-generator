@@ -1,0 +1,410 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import {
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  Copy,
+  ExternalLink,
+  Eye,
+  FolderOpen,
+  Globe,
+  MessageCircle,
+  QrCode,
+  Rocket,
+  Sparkles,
+  Trash2,
+} from "lucide-react";
+import { THEME_PALETTES } from "@/data/presets";
+import { resolveCtaHref } from "@/lib/agentEngine";
+import {
+  buildSiteFullUrl,
+  buildSitePublicPath,
+  buildSiteRelativeHref,
+} from "@/lib/siteStorage";
+import type { StoredSiteRecord } from "@/types/generator";
+
+interface GeneratedSiteCardProps {
+  activeSite: StoredSiteRecord | null;
+  savedSites: StoredSiteRecord[];
+  isGenerating: boolean;
+  onQuickGenerate: () => void;
+  onOpenPublishModal: () => void;
+  onSelectSavedSite: (site: StoredSiteRecord) => void;
+  onDeleteSavedSite: (slug: string) => void;
+}
+
+export function GeneratedSiteCard({
+  activeSite,
+  savedSites,
+  isGenerating,
+  onQuickGenerate,
+  onOpenPublishModal,
+  onSelectSavedSite,
+  onDeleteSavedSite,
+}: GeneratedSiteCardProps) {
+  const [copied, setCopied] = useState(false);
+  const [showMiniPreview, setShowMiniPreview] = useState(true);
+
+  const handleCopyUrl = async (slug: string) => {
+    const fullUrl = buildSiteFullUrl(slug);
+    try {
+      await navigator.clipboard.writeText(fullUrl);
+    } catch {
+      const textarea = document.createElement("textarea");
+      textarea.value = fullUrl;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2200);
+  };
+
+  const palette = activeSite
+    ? (THEME_PALETTES[activeSite.landingPage.paletteId] ??
+      THEME_PALETTES.matcha)
+    : null;
+
+  return (
+    <section className="space-y-5">
+      {/* Main Publication Status Card */}
+      <div className="overflow-hidden rounded-2xl border border-slate-800/90 bg-slate-900/80 shadow-2xl shadow-black/40">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-950/90 px-5 py-3.5">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+              Tahap 3 • Status Publikasi &amp; Link Live
+            </span>
+            <h2 className="mt-1 text-base font-bold text-white">
+              Halaman Hasil Website Terpisah
+            </h2>
+          </div>
+
+          {activeSite && !isGenerating && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-300">
+              <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
+              LIVE READY
+            </span>
+          )}
+        </div>
+
+        <div className="p-5 sm:p-6">
+          {isGenerating ? (
+            <div className="flex flex-col items-center rounded-2xl border border-slate-800 bg-slate-950/80 px-6 py-10 text-center">
+              <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30">
+                <Sparkles className="h-7 w-7 animate-pulse" />
+              </div>
+              <h3 className="text-lg font-bold text-white">
+                Menyiapkan Halaman Website Live Anda...
+              </h3>
+              <p className="mt-2 max-w-md text-xs leading-relaxed text-slate-400">
+                Setelah UI/UX Agent, Frontend Agent, dan Backend Agent selesai,
+                link halaman website full-screen (`/ai-landing-generator/site/?id=...`)
+                akan langsung aktif di sini.
+              </p>
+              <div className="mt-6 w-full max-w-sm space-y-2.5">
+                <div className="h-3 w-3/4 animate-pulse rounded-full bg-slate-800" />
+                <div className="h-3 w-full animate-pulse rounded-full bg-slate-800/80" />
+                <div className="h-12 w-full animate-pulse rounded-xl bg-slate-800/60" />
+              </div>
+            </div>
+          ) : !activeSite || !palette ? (
+            <div className="flex flex-col items-center rounded-2xl border border-dashed border-slate-700/80 bg-slate-950/60 px-6 py-10 text-center">
+              <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 text-emerald-300 ring-1 ring-emerald-500/30">
+                <Globe className="h-7 w-7" />
+              </div>
+              <h3 className="text-lg font-bold text-white">
+                Siap Menghasilkan Link Website Full-Screen
+              </h3>
+              <p className="mt-2 max-w-md text-xs leading-relaxed text-slate-400">
+                Lengkapi brief klien di panel kiri (lewat Mode Chat, Mode Voice,
+                atau Preset Demo), lalu klik{" "}
+                <strong className="text-slate-200">Generate Landing Page</strong>.
+                Website akan terbuka pada halaman &amp; URL terpisah lengkap
+                dengan Floating AI Revision Widget.
+              </p>
+              <button
+                type="button"
+                onClick={onQuickGenerate}
+                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-5 py-3 text-xs font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:brightness-110"
+              >
+                <Sparkles className="h-4 w-4" />
+                <span>Jalankan 3 AI Agent Sekarang</span>
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-5">
+              {/* Success Banner */}
+              <div className="rounded-2xl border border-emerald-500/35 bg-gradient-to-br from-emerald-500/15 via-slate-950/90 to-cyan-500/10 p-5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="flex items-start gap-3">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/40">
+                      <CheckCircle2 className="h-6 w-6" />
+                    </div>
+                    <div>
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+                        Website Berhasil Dibangun &amp; Tersimpan
+                      </div>
+                      <h3 className="mt-0.5 text-xl font-extrabold text-white">
+                        {activeSite.landingPage.brandName}
+                      </h3>
+                      <p className="text-xs text-slate-300">
+                        {activeSite.landingPage.categoryLabel} • Palet{" "}
+                        {palette.name} • {activeSite.revisions.length} revisi
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    {palette.swatchColors.map((hex, i) => (
+                      <span
+                        key={`card-swatch-${i}`}
+                        className="h-5 w-5 rounded-full border border-white/30 shadow-sm"
+                        style={{ backgroundColor: hex }}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                {/* Live URL Display */}
+                <div className="mt-4 rounded-xl border border-slate-800 bg-slate-950/95 p-3.5">
+                  <div className="mb-1 flex items-center justify-between text-[11px] text-slate-400">
+                    <span className="font-semibold text-cyan-300">
+                      Link Online Website Hasil Generate
+                    </span>
+                    <span className="font-mono text-[10px] text-emerald-400">
+                      slug: {activeSite.slug}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <code className="break-all font-mono text-xs text-white">
+                      {buildSitePublicPath(activeSite.slug)}
+                    </code>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyUrl(activeSite.slug)}
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:bg-slate-800"
+                    >
+                      {copied ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-emerald-400" />
+                          <span className="text-emerald-300">Tersalin!</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5 text-cyan-400" />
+                          <span>Salin Link</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Primary & Secondary Actions */}
+                <div className="mt-4 flex flex-wrap gap-2.5">
+                  <Link
+                    href={buildSiteRelativeHref(activeSite.slug)}
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 px-5 py-3.5 text-xs font-extrabold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:brightness-110"
+                  >
+                    <span>Buka Website Live Full-Screen</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+
+                  <a
+                    href={buildSitePublicPath(activeSite.slug)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-4 py-3.5 text-xs font-bold text-white transition hover:border-slate-600 hover:bg-slate-800"
+                  >
+                    <ExternalLink className="h-4 w-4 text-cyan-400" />
+                    <span>Tab Baru</span>
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={onOpenPublishModal}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-3.5 text-xs font-bold text-emerald-200 transition hover:bg-emerald-500/25"
+                  >
+                    <Rocket className="h-4 w-4" />
+                    <span>Export HTML</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Toggle Mini Preview / Share Snapshot */}
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setShowMiniPreview((prev) => !prev)}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-300 transition hover:text-cyan-200"
+                >
+                  {showMiniPreview ? (
+                    <Eye className="h-3.5 w-3.5" />
+                  ) : (
+                    <QrCode className="h-3.5 w-3.5" />
+                  )}
+                  <span>
+                    {showMiniPreview
+                      ? "Sembunyikan Preview Singkat"
+                      : "Tampilkan Preview Singkat & Info Share"}
+                  </span>
+                </button>
+
+                {showMiniPreview && (
+                  <div
+                    className="mt-3 overflow-hidden rounded-2xl border shadow-lg transition-colors duration-300"
+                    style={{
+                      background: palette.heroGradient,
+                      borderColor: palette.borderColor,
+                    }}
+                  >
+                    {activeSite.landingPage.promoBanner.enabled && (
+                      <div
+                        className="px-4 py-1.5 text-center text-[11px] font-bold text-white"
+                        style={{ backgroundColor: palette.primary }}
+                      >
+                        {activeSite.landingPage.promoBanner.badge} •{" "}
+                        {activeSite.landingPage.promoBanner.text}
+                      </div>
+                    )}
+                    <div className="p-5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span
+                          className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold"
+                          style={{
+                            backgroundColor: palette.badgeBg,
+                            color: palette.badgeText,
+                          }}
+                        >
+                          <Sparkles className="h-3 w-3" />
+                          {activeSite.landingPage.hero.badge}
+                        </span>
+                        <span
+                          className="text-[10px] font-semibold"
+                          style={{ color: palette.mutedText }}
+                        >
+                          Preview Singkat Hero
+                        </span>
+                      </div>
+
+                      <h4
+                        className="mt-3 text-lg font-extrabold leading-snug sm:text-xl"
+                        style={{ color: palette.headingText }}
+                      >
+                        {activeSite.landingPage.hero.headline}
+                      </h4>
+                      <p
+                        className="mt-1.5 line-clamp-2 text-xs leading-relaxed"
+                        style={{ color: palette.mutedText }}
+                      >
+                        {activeSite.landingPage.hero.subheadline}
+                      </p>
+
+                      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                        <a
+                          href={resolveCtaHref(activeSite.landingPage)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-110"
+                          style={{ backgroundColor: palette.primary }}
+                        >
+                          <MessageCircle className="h-3.5 w-3.5" />
+                          <span>{activeSite.landingPage.ctaText}</span>
+                        </a>
+
+                        <Link
+                          href={buildSiteRelativeHref(activeSite.slug)}
+                          className="inline-flex items-center gap-1 text-xs font-bold underline"
+                          style={{ color: palette.primary }}
+                        >
+                          <span>Revisi &amp; Lihat Full-Screen</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Saved Sites Registry (ai_lp_sites) */}
+      {savedSites.length > 0 && (
+        <div className="rounded-2xl border border-slate-800/90 bg-slate-900/75 p-5 shadow-xl shadow-black/30">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <FolderOpen className="h-4 w-4 text-cyan-400" />
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-200">
+                Riwayat Website Tersimpan ({savedSites.length})
+              </h3>
+            </div>
+            <span className="font-mono text-[10px] text-slate-500">
+              localStorage: ai_lp_sites
+            </span>
+          </div>
+
+          <div className="space-y-2">
+            {savedSites.map((site) => {
+              const isSelected = activeSite?.slug === site.slug;
+              const sitePalette =
+                THEME_PALETTES[site.landingPage.paletteId] ??
+                THEME_PALETTES.matcha;
+              return (
+                <div
+                  key={site.slug}
+                  className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 transition ${
+                    isSelected
+                      ? "border-emerald-500/50 bg-emerald-500/10"
+                      : "border-slate-800 bg-slate-950/65 hover:border-slate-700"
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => onSelectSavedSite(site)}
+                    className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                  >
+                    <span
+                      className="h-3.5 w-3.5 shrink-0 rounded-full border border-white/30"
+                      style={{ backgroundColor: sitePalette.primary }}
+                    />
+                    <div className="min-w-0">
+                      <div className="truncate text-xs font-bold text-white">
+                        {site.landingPage.brandName}
+                      </div>
+                      <div className="truncate font-mono text-[10px] text-slate-400">
+                        /ai-landing-generator/site/?id={site.slug}
+                      </div>
+                    </div>
+                  </button>
+
+                  <div className="flex items-center gap-1.5">
+                    <Link
+                      href={buildSiteRelativeHref(site.slug)}
+                      className="inline-flex items-center gap-1 rounded-lg bg-slate-800 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-300 transition hover:bg-slate-700"
+                    >
+                      <span>Buka</span>
+                      <ExternalLink className="h-3 w-3" />
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => onDeleteSavedSite(site.slug)}
+                      aria-label={`Hapus ${site.landingPage.brandName}`}
+                      className="rounded-lg p-1.5 text-slate-500 transition hover:bg-rose-500/15 hover:text-rose-300"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

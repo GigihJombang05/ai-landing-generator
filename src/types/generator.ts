@@ -160,6 +160,18 @@ export interface ChatMessage {
   updatedFields?: string[];
 }
 
+export interface StoredSiteRecord {
+  slug: string;
+  brief: ClientBrief;
+  landingPage: LandingPageData;
+  agentLogs: AgentLogEntry[];
+  revisions: RevisionRecord[];
+  chatMessages?: ChatMessage[];
+  publishedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface SavedDraft {
   brief: ClientBrief;
   landingPage: LandingPageData | null;
@@ -167,6 +179,7 @@ export interface SavedDraft {
   revisions: RevisionRecord[];
   chatMessages?: ChatMessage[];
   interactionMode?: InteractionMode;
+  activeSiteSlug?: string | null;
   publishedAt: string | null;
   updatedAt: string;
 }

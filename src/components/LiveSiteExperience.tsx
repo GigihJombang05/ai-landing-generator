@@ -1,0 +1,454 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import {
+  ArrowLeft,
+  Check,
+  CheckCircle2,
+  Copy,
+  Eye,
+  EyeOff,
+  ExternalLink,
+  Monitor,
+  Rocket,
+  Smartphone,
+  Sparkles,
+} from "lucide-react";
+import { FloatingRevisionWidget } from "@/components/FloatingRevisionWidget";
+import { LiveWebsiteView } from "@/components/LiveWebsiteView";
+import { PublishModal } from "@/components/PublishModal";
+import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
+import { applyRevisionInstruction } from "@/lib/agentEngine";
+import {
+  buildSiteFullUrl,
+  buildSiteRelativeHref,
+  getSite,
+  listSites,
+  saveSite,
+} from "@/lib/siteStorage";
+import type {
+  InteractionMode,
+  LandingPageData,
+  RevisionRecord,
+  StoredSiteRecord,
+} from "@/types/generator";
+
+function formatShortTime(date: Date): string {
+  return date.toLocaleTimeString("id-ID", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+export function LiveSiteExperience() {
+  const searchParams = useSearchParams();
+  const slugParam = (searchParams.get("id") || "").trim();
+
+  const [siteRecord, setSiteRecord] = useState<StoredSiteRecord | null>(null);
+  const [availableSites, setAvailableSites] = useState<StoredSiteRecord[]>([]);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [viewport, setViewport] = useState<"desktop" | "mobile">("desktop");
+  const [showTopBar, setShowTopBar] = useState(true);
+  const [interactionMode, setInteractionMode] =
+    useState<InteractionMode>("chat");
+  const [pageHistory, setPageHistory] = useState<LandingPageData[]>([]);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [isPublishOpen, setIsPublishOpen] = useState(false);
+  const [lastSavedLabel, setLastSavedLabel] = useState<string | null>(null);
+  const [revisionFlash, setRevisionFlash] = useState(false);
+
+  const tts = useSpeechSynthesis("id-ID");
+  const siteRecordRef = useRef<StoredSiteRecord | null>(null);
+  const interactionModeRef = useRef<InteractionMode>(interactionMode);
+  const flashTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    siteRecordRef.current = siteRecord;
+  }, [siteRecord]);
+
+  useEffect(() => {
+    interactionModeRef.current = interactionMode;
+  }, [interactionMode]);
+
+  useEffect(() => {
+    const loadTimer = window.setTimeout(() => {
+      const found = slugParam ? getSite(slugParam) : null;
+      const allSites = listSites();
+
+      siteRecordRef.current = found;
+      setSiteRecord(found);
+      setAvailableSites(allSites);
+      setLastSavedLabel(
+        found?.updatedAt ? formatShortTime(new Date(found.updatedAt)) : null
+      );
+      setPageHistory([]);
+      setIsLoaded(true);
+    }, 0);
+
+    return () => {
+      window.clearTimeout(loadTimer);
+      if (flashTimerRef.current !== null) {
+        window.clearTimeout(flashTimerRef.current);
+      }
+    };
+  }, [slugParam]);
+
+  const handleApplyRevision = useCallback(
+    (instruction: string, source: "voice" | "text" | "chip") => {
+      const currentRecord = siteRecordRef.current;
+      const cleaned = instruction.trim();
+      if (!currentRecord || !cleaned) return;
+
+      const { updated, summary } = applyRevisionInstruction(
+        currentRecord.landingPage,
+        cleaned
+      );
+
+      const nextPage: LandingPageData = {
+        ...updated,
+        promoBanner: { ...updated.promoBanner },
+        hero: {
+          ...updated.hero,
+          stats: updated.hero.stats.map((s) => ({ ...s })),
+        },
+        challengeSolution: {
+          ...updated.challengeSolution,
+          challenges: [...updated.challengeSolution.challenges],
+          solutions: [...updated.challengeSolution.solutions],
+        },
+        features: {
+          ...updated.features,
+          items: updated.features.items.map((item) => ({ ...item })),
+        },
+        testimonials: {
+          ...updated.testimonials,
+          items: updated.testimonials.items.map((item) => ({ ...item })),
+        },
+        cta: { ...updated.cta },
+        ctaText: updated.ctaText,
+        ctaWhatsappNumber: updated.ctaWhatsappNumber,
+        ctaWhatsappMessage: updated.ctaWhatsappMessage,
+        ctaUrl: updated.ctaUrl,
+        seo: { ...updated.seo, slug: currentRecord.slug },
+      };
+
+      const now = new Date();
+      const nowLabel = formatShortTime(now);
+      const newRevision: RevisionRecord = {
+        id: `rev-${Date.now()}`,
+        instruction: cleaned,
+        source,
+        appliedSummary: summary,
+        timestamp: nowLabel,
+      };
+
+      const nextRecord: StoredSiteRecord = {
+        ...currentRecord,
+        brief:
+          nextPage.paletteId !== currentRecord.brief.paletteId
+            ? { ...currentRecord.brief, paletteId: nextPage.paletteId }
+            : currentRecord.brief,
+        landingPage: nextPage,
+        revisions: [newRevision, ...currentRecord.revisions],
+        updatedAt: now.toISOString(),
+      };
+
+      siteRecordRef.current = nextRecord;
+      setPageHistory((prev) => [currentRecord.landingPage, ...prev].slice(0, 15));
+      setSiteRecord(() => ({ ...nextRecord }));
+      setLastSavedLabel(nowLabel);
+      saveSite(currentRecord.slug, nextRecord);
+
+      const confirmationSpeech = `Siap! Revisi sudah diterapkan pada website Anda: ${summary}.`;
+      if (interactionModeRef.current === "voice" || source === "voice") {
+        tts.speak(confirmationSpeech);
+      }
+
+      setRevisionFlash(true);
+      if (flashTimerRef.current !== null) {
+        window.clearTimeout(flashTimerRef.current);
+      }
+      flashTimerRef.current = window.setTimeout(() => {
+        setRevisionFlash(false);
+      }, 900);
+    },
+    [tts]
+  );
+
+  const handleUndoRevision = () => {
+    const currentRecord = siteRecordRef.current;
+    if (!currentRecord || pageHistory.length === 0) return;
+
+    const [previousPage, ...restHistory] = pageHistory;
+    const now = new Date();
+    const nowLabel = formatShortTime(now);
+
+    const nextRecord: StoredSiteRecord = {
+      ...currentRecord,
+      landingPage: { ...previousPage },
+      revisions: currentRecord.revisions.slice(1),
+      updatedAt: now.toISOString(),
+    };
+
+    siteRecordRef.current = nextRecord;
+    setSiteRecord({ ...nextRecord });
+    setPageHistory(restHistory);
+    setLastSavedLabel(nowLabel);
+    saveSite(currentRecord.slug, nextRecord);
+
+    if (interactionMode === "voice") {
+      tts.speak("Revisi terakhir berhasil dibatalkan.");
+    }
+  };
+
+  const handleCopyLink = async () => {
+    if (!siteRecord) return;
+    const url = buildSiteFullUrl(siteRecord.slug);
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      const textarea = document.createElement("textarea");
+      textarea.value = url;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+    }
+    setCopiedLink(true);
+    window.setTimeout(() => setCopiedLink(false), 2200);
+  };
+
+  const handleOpenPublish = () => {
+    const currentRecord = siteRecordRef.current;
+    if (!currentRecord) return;
+    const now = new Date();
+    const nowLabel = formatShortTime(now);
+    const updatedRecord: StoredSiteRecord = {
+      ...currentRecord,
+      publishedAt: nowLabel,
+      updatedAt: now.toISOString(),
+    };
+    siteRecordRef.current = updatedRecord;
+    setSiteRecord(updatedRecord);
+    setLastSavedLabel(nowLabel);
+    saveSite(currentRecord.slug, updatedRecord);
+    setIsPublishOpen(true);
+
+    if (interactionMode === "voice") {
+      tts.speak(
+        `Selamat! Website ${currentRecord.landingPage.brandName} telah disetujui dan siap dipublikasikan.`
+      );
+    }
+  };
+
+  if (!isLoaded) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-950 p-6 text-slate-200">
+        <div className="flex items-center gap-3 rounded-2xl border border-slate-800 bg-slate-900/90 px-5 py-4 text-sm font-semibold">
+          <Sparkles className="h-5 w-5 animate-pulse text-emerald-400" />
+          <span>Memuat website hasil generate...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (!siteRecord) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-slate-950 px-4 py-12 text-slate-100">
+        <div className="w-full max-w-lg rounded-3xl border border-slate-800 bg-slate-900/85 p-8 text-center shadow-2xl">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/30">
+            <Sparkles className="h-7 w-7" />
+          </div>
+          <span className="rounded-full bg-slate-800 px-3 py-1 font-mono text-[11px] text-amber-300">
+            {slugParam ? `?id=${slugParam}` : "Parameter ?id kosong"}
+          </span>
+          <h1 className="mt-3 text-xl font-extrabold text-white">
+            Website Tidak Ditemukan di Browser Ini
+          </h1>
+          <p className="mt-2 text-xs leading-relaxed text-slate-400">
+            Website hasil generate disimpan di <code className="text-slate-200">localStorage</code>{" "}
+            browser lokal (<code className="text-slate-200">ai_lp_sites</code>).
+            Silakan buat website baru di Portal Generator atau pilih website yang
+            tersedia di bawah.
+          </p>
+
+          <Link
+            href="/"
+            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-5 py-3 text-xs font-bold text-slate-950 shadow-lg transition hover:brightness-110"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            <span>Kembali ke Portal Generator</span>
+          </Link>
+
+          {availableSites.length > 0 && (
+            <div className="mt-7 border-t border-slate-800 pt-5 text-left">
+              <div className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                Website Tersimpan di Browser Ini ({availableSites.length})
+              </div>
+              <div className="space-y-2">
+                {availableSites.map((item) => (
+                  <Link
+                    key={item.slug}
+                    href={buildSiteRelativeHref(item.slug)}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/75 px-3.5 py-2.5 transition hover:border-emerald-500/50 hover:bg-slate-900"
+                  >
+                    <div className="min-w-0">
+                      <div className="truncate text-xs font-bold text-white">
+                        {item.landingPage.brandName}
+                      </div>
+                      <div className="truncate font-mono text-[10px] text-slate-400">
+                        /site/?id={item.slug}
+                      </div>
+                    </div>
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative min-h-screen w-full">
+      {/* Minimalist Hideable Top Bar */}
+      {showTopBar ? (
+        <div className="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/92 px-3 py-2 text-slate-100 backdrop-blur-xl sm:px-5">
+          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-slate-700 hover:bg-slate-800 hover:text-white"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>Kembali ke Generator</span>
+              </Link>
+
+              <span className="hidden items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-300 md:inline-flex">
+                <CheckCircle2 className="h-3 w-3" />
+                <span>
+                  Tersimpan otomatis{lastSavedLabel ? ` • ${lastSavedLabel}` : ""}
+                </span>
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {/* Desktop / Mobile View Toggle */}
+              <div
+                className="inline-flex rounded-lg border border-slate-800 bg-slate-900 p-0.5"
+                role="group"
+                aria-label="Toggle tampilan Desktop atau Mobile"
+              >
+                <button
+                  type="button"
+                  onClick={() => setViewport("desktop")}
+                  className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+                    viewport === "desktop"
+                      ? "bg-slate-800 text-white"
+                      : "text-slate-400 hover:text-slate-200"
+                  }`}
+                >
+                  <Monitor className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Desktop</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewport("mobile")}
+                  className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+                    viewport === "mobile"
+                      ? "bg-slate-800 text-white"
+                      : "text-slate-400 hover:text-slate-200"
+                  }`}
+                >
+                  <Smartphone className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Mobile</span>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleCopyLink}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:bg-slate-800"
+              >
+                {copiedLink ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-emerald-400" />
+                    <span className="text-emerald-300">Link Tersalin</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5 text-cyan-400" />
+                    <span>Salin Link</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleOpenPublish}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-1.5 text-[11px] font-extrabold text-slate-950 shadow-sm transition hover:bg-emerald-400"
+              >
+                <Rocket className="h-3.5 w-3.5" />
+                <span>Setujui &amp; Publish</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowTopBar(false)}
+                title="Sembunyikan toolbar untuk tampilan full-screen penuh"
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-900 p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white"
+              >
+                <EyeOff className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setShowTopBar(true)}
+          className="fixed left-4 top-4 z-40 inline-flex items-center gap-1.5 rounded-full border border-slate-700/80 bg-slate-950/90 px-3 py-1.5 text-[11px] font-semibold text-slate-200 shadow-lg backdrop-blur-md transition hover:border-emerald-400 hover:text-white"
+        >
+          <Eye className="h-3.5 w-3.5 text-emerald-400" />
+          <span>Tampilkan Toolbar</span>
+        </button>
+      )}
+
+      {/* Full-Screen Live Generated Website */}
+      <LiveWebsiteView
+        page={siteRecord.landingPage}
+        viewport={viewport}
+        revisionFlash={revisionFlash}
+      />
+
+      {/* Floating AI Revision Widget (Mode Chat + Mode Voice 2 Arah) */}
+      <FloatingRevisionWidget
+        interactionMode={interactionMode}
+        revisions={siteRecord.revisions}
+        canUndo={pageHistory.length > 0}
+        isAiSpeaking={tts.isSpeaking}
+        isSpeechSynthesisSupported={tts.isSupported}
+        lastSpokenText={tts.lastSpokenText}
+        onChangeMode={setInteractionMode}
+        onStopAiSpeaking={tts.stop}
+        onApplyRevision={handleApplyRevision}
+        onUndoRevision={handleUndoRevision}
+      />
+
+      {/* Approval & Export HTML Modal */}
+      <PublishModal
+        isOpen={isPublishOpen}
+        brief={siteRecord.brief}
+        page={siteRecord.landingPage}
+        agentLogs={siteRecord.agentLogs}
+        revisions={siteRecord.revisions}
+        publishedAt={siteRecord.publishedAt}
+        onClose={() => setIsPublishOpen(false)}
+      />
+    </div>
+  );
+}

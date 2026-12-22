@@ -170,7 +170,7 @@ export function PublishModal({
                 Target Static Export URL (GitHub Pages Ready)
               </div>
               <div className="font-mono text-xs text-white">
-                https://gigihjombang05.github.io/ai-landing-generator/
+                https://gigihjombang05.github.io/ai-landing-generator/site/?id=
                 {page.seo.slug}
               </div>
             </div>
