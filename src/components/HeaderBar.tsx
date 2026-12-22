@@ -50,11 +50,14 @@ export function HeaderBar({
             <Sparkles className="h-5 w-5 stroke-[2.2]" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-base font-bold tracking-tight text-slate-900 dark:text-white sm:text-lg">
-                AI Landing Page Generator
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-base font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-lg">
+                Teras<span className="text-emerald-600 dark:text-emerald-400">Tech</span>
               </h1>
-              <span className="hidden rounded-full border border-emerald-600/25 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 sm:inline-flex">
+              <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700 dark:bg-slate-800/90 dark:text-slate-200">
+                AI Landing Page Generator
+              </span>
+              <span className="hidden rounded-full border border-emerald-600/25 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 md:inline-flex">
                 Multi-Agent Studio
               </span>
             </div>

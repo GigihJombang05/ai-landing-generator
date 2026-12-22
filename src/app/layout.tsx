@@ -15,9 +15,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AI Landing Page Generator — Multi-Agent System Studio",
+  title: "TerasTech | AI Landing Page Generator",
   description:
-    "Ubah tantangan bisnis klien menjadi landing page profesional melalui Voice & Text Input serta orkestrasi 3 AI Agent (UI/UX, Frontend, Backend).",
+    "TerasTech AI Landing Page Generator — Ubah tantangan bisnis klien menjadi landing page profesional melalui Mode Chat, Mode Voice dua arah, dan orkestrasi 3 AI Agent.",
 };
 
 export default function RootLayout({

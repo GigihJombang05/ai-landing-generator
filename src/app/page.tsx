@@ -615,6 +615,18 @@ export default function HomePage() {
         </div>
       </main>
 
+      <footer className="border-t border-slate-200/90 bg-white/75 px-4 py-4 text-center text-xs text-slate-500 backdrop-blur-sm transition-colors duration-300 dark:border-slate-800/80 dark:bg-slate-950/75 dark:text-slate-400">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-center gap-x-2 gap-y-1">
+          <span>
+            &copy; 2026{" "}
+            <strong className="font-bold text-slate-900 dark:text-white">
+              Teras<span className="text-emerald-600 dark:text-emerald-400">Tech</span>
+            </strong>{" "}
+            — AI Landing Page Generator
+          </span>
+        </div>
+      </footer>
+
       <PublishModal
         isOpen={isPublishOpen}
         brief={activeSite?.brief ?? brief}
