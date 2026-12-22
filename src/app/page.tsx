@@ -12,8 +12,10 @@ import {
   createIdleAgentLogs,
   INITIAL_BRIEF,
 } from "@/data/presets";
+import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
 import {
   applyRevisionInstruction,
+  processAssistantBriefMessage,
   runBackendAgent,
   runFrontendAgent,
   runUiUxAgent,
@@ -21,8 +23,10 @@ import {
 import { clearSavedDraft, loadSavedDraft, saveDraft } from "@/lib/storage";
 import type {
   AgentLogEntry,
+  ChatMessage,
   ClientBrief,
   DemoPreset,
+  InteractionMode,
   LandingPageData,
   RevisionRecord,
 } from "@/types/generator";
@@ -34,8 +38,25 @@ function formatShortTime(date: Date): string {
   });
 }
 
+function createWelcomeMessages(): ChatMessage[] {
+  return [
+    {
+      id: "welcome-ai",
+      sender: "ai",
+      text: "Halo! Saya AI Assistant Multi-Agent Anda. Ceritakan tantangan bisnis, nama brand, target pasar, atau nuansa warna yang diinginkan lewat Mode Chat maupun Mode Voice — saya akan langsung menyusunnya untuk 3 AI Agent.",
+      timestamp: "Siaga",
+      mode: "chat",
+    },
+  ];
+}
+
 export default function HomePage() {
   const [brief, setBrief] = useState<ClientBrief>(INITIAL_BRIEF);
+  const [interactionMode, setInteractionMode] =
+    useState<InteractionMode>("chat");
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>(() =>
+    createWelcomeMessages()
+  );
   const [landingPage, setLandingPage] = useState<LandingPageData | null>(null);
   const [pageHistory, setPageHistory] = useState<LandingPageData[]>([]);
   const [agentLogs, setAgentLogs] = useState<AgentLogEntry[]>(() =>
@@ -50,9 +71,15 @@ export default function HomePage() {
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
   const [revisionFlash, setRevisionFlash] = useState(false);
 
+  const tts = useSpeechSynthesis("id-ID");
+  const interactionModeRef = useRef<InteractionMode>(interactionMode);
   const runIdRef = useRef(0);
   const timersRef = useRef<number[]>([]);
   const hydratedRef = useRef(false);
+
+  useEffect(() => {
+    interactionModeRef.current = interactionMode;
+  }, [interactionMode]);
 
   const clearTimers = useCallback(() => {
     timersRef.current.forEach((timerId) => window.clearTimeout(timerId));
@@ -68,6 +95,12 @@ export default function HomePage() {
         setLandingPage(draft.landingPage);
         if (draft.agentLogs && draft.agentLogs.length === 3) {
           setAgentLogs(draft.agentLogs);
+        }
+        if (draft.chatMessages && draft.chatMessages.length > 0) {
+          setChatMessages(draft.chatMessages);
+        }
+        if (draft.interactionMode) {
+          setInteractionMode(draft.interactionMode);
         }
         setRevisions(draft.revisions ?? []);
         setPublishedAt(draft.publishedAt ?? null);
@@ -94,10 +127,122 @@ export default function HomePage() {
       landingPage,
       agentLogs,
       revisions,
+      chatMessages,
+      interactionMode,
       publishedAt,
       updatedAt: new Date().toISOString(),
     });
-  }, [isGenerating, brief, landingPage, agentLogs, revisions, publishedAt]);
+  }, [
+    isGenerating,
+    brief,
+    landingPage,
+    agentLogs,
+    revisions,
+    chatMessages,
+    interactionMode,
+    publishedAt,
+  ]);
+
+  const runGenerationPipeline = useCallback(
+    (targetBrief: ClientBrief) => {
+      clearTimers();
+      runIdRef.current += 1;
+      const currentRun = runIdRef.current;
+
+      setIsGenerating(true);
+      setPublishedAt(null);
+      setRevisions([]);
+      setPageHistory([]);
+
+      const baseLogs = createIdleAgentLogs();
+      setAgentLogs([
+        {
+          ...baseLogs[0],
+          status: "running",
+          summary: `Menganalisis tantangan bisnis "${targetBrief.brandName || "Brand Klien"}", memilih palet warna & tone copywriting...`,
+        },
+        baseLogs[1],
+        baseLogs[2],
+      ]);
+
+      const t1 = window.setTimeout(() => {
+        if (runIdRef.current !== currentRun) return;
+        const uxBlueprint = runUiUxAgent(targetBrief);
+
+        setAgentLogs([
+          uxBlueprint.log,
+          {
+            ...baseLogs[1],
+            status: "running",
+            summary:
+              "Menyusun Hero Section, Tantangan & Solusi, Fitur Unggulan, Testimoni, dan CTA responsif...",
+          },
+          baseLogs[2],
+        ]);
+
+        const t2 = window.setTimeout(() => {
+          if (runIdRef.current !== currentRun) return;
+          const frontendResult = runFrontendAgent(targetBrief, uxBlueprint);
+
+          setAgentLogs([
+            uxBlueprint.log,
+            frontendResult.log,
+            {
+              ...baseLogs[2],
+              status: "running",
+              summary:
+                "Menyiapkan konfigurasi data statis, metadata SEO, exporter HTML, dan kesiapan publikasi...",
+            },
+          ]);
+
+          const t3 = window.setTimeout(() => {
+            if (runIdRef.current !== currentRun) return;
+            const backendResult = runBackendAgent(
+              targetBrief,
+              frontendResult.pageData
+            );
+
+            setAgentLogs([
+              uxBlueprint.log,
+              frontendResult.log,
+              backendResult.log,
+            ]);
+            setLandingPage(backendResult.pageData);
+            setIsGenerating(false);
+            setLastSavedAt(formatShortTime(new Date()));
+            setMobileTab("preview");
+
+            const doneMessage = `Landing page untuk ${backendResult.pageData.brandName} selesai dirakit oleh 3 AI Agent! Silakan tinjau di Live Preview atau minta revisi kapan saja.`;
+            setChatMessages((prev) => [
+              ...prev,
+              {
+                id: `ai-done-${Date.now()}`,
+                sender: "ai",
+                text: doneMessage,
+                timestamp: formatShortTime(new Date()),
+                mode: interactionModeRef.current,
+              },
+            ]);
+
+            if (interactionModeRef.current === "voice") {
+              tts.speak(doneMessage);
+            }
+          }, 720);
+
+          timersRef.current.push(t3);
+        }, 880);
+
+        timersRef.current.push(t2);
+      }, 800);
+
+      timersRef.current.push(t1);
+    },
+    [clearTimers, tts]
+  );
+
+  const handleGenerate = useCallback(() => {
+    runGenerationPipeline(brief);
+  }, [brief, runGenerationPipeline]);
 
   const handleChangeBrief = (next: ClientBrief) => {
     setBrief(next);
@@ -107,82 +252,62 @@ export default function HomePage() {
   const handleSelectPreset = (preset: DemoPreset) => {
     setBrief(preset.brief);
     setLastSavedAt(formatShortTime(new Date()));
+    const presetReply = `Preset "${preset.label}" (${preset.brief.brandName}) sudah dimuat. Klik Generate Landing Page atau sampaikan penyesuaian tambahan.`;
+    setChatMessages((prev) => [
+      ...prev,
+      {
+        id: `preset-${Date.now()}`,
+        sender: "ai",
+        text: presetReply,
+        timestamp: formatShortTime(new Date()),
+        mode: interactionMode,
+        updatedFields: [preset.label],
+      },
+    ]);
+    if (interactionMode === "voice") {
+      tts.speak(presetReply);
+    }
   };
 
-  const handleGenerate = useCallback(() => {
-    clearTimers();
-    runIdRef.current += 1;
-    const currentRun = runIdRef.current;
+  const handleSubmitAssistantMessage = useCallback(
+    (rawMessage: string, mode: InteractionMode) => {
+      const cleaned = rawMessage.trim();
+      if (!cleaned) return;
 
-    setIsGenerating(true);
-    setPublishedAt(null);
-    setRevisions([]);
-    setPageHistory([]);
+      const nowLabel = formatShortTime(new Date());
+      const result = processAssistantBriefMessage(cleaned, brief);
 
-    const baseLogs = createIdleAgentLogs();
-    setAgentLogs([
-      {
-        ...baseLogs[0],
-        status: "running",
-        summary: `Menganalisis tantangan bisnis "${brief.brandName || "Brand Klien"}", memilih palet warna & tone copywriting...`,
-      },
-      baseLogs[1],
-      baseLogs[2],
-    ]);
-
-    const t1 = window.setTimeout(() => {
-      if (runIdRef.current !== currentRun) return;
-      const uxBlueprint = runUiUxAgent(brief);
-
-      setAgentLogs([
-        uxBlueprint.log,
+      setBrief(result.updatedBrief);
+      setLastSavedAt(nowLabel);
+      setChatMessages((prev) => [
+        ...prev,
         {
-          ...baseLogs[1],
-          status: "running",
-          summary:
-            "Menyusun Hero Section, Tantangan & Solusi, Fitur Unggulan, Testimoni, dan CTA responsif...",
+          id: `client-${Date.now()}`,
+          sender: "client",
+          text: cleaned,
+          timestamp: nowLabel,
+          mode,
         },
-        baseLogs[2],
+        {
+          id: `ai-${Date.now() + 1}`,
+          sender: "ai",
+          text: result.replyText,
+          timestamp: nowLabel,
+          mode,
+          updatedFields: result.updatedFields,
+        },
       ]);
 
-      const t2 = window.setTimeout(() => {
-        if (runIdRef.current !== currentRun) return;
-        const frontendResult = runFrontendAgent(brief, uxBlueprint);
+      if (mode === "voice") {
+        tts.speak(result.replyText);
+      }
 
-        setAgentLogs([
-          uxBlueprint.log,
-          frontendResult.log,
-          {
-            ...baseLogs[2],
-            status: "running",
-            summary:
-              "Menyiapkan konfigurasi data statis, metadata SEO, exporter HTML, dan kesiapan publikasi...",
-          },
-        ]);
-
-        const t3 = window.setTimeout(() => {
-          if (runIdRef.current !== currentRun) return;
-          const backendResult = runBackendAgent(brief, frontendResult.pageData);
-
-          setAgentLogs([
-            uxBlueprint.log,
-            frontendResult.log,
-            backendResult.log,
-          ]);
-          setLandingPage(backendResult.pageData);
-          setIsGenerating(false);
-          setLastSavedAt(formatShortTime(new Date()));
-          setMobileTab("preview");
-        }, 720);
-
-        timersRef.current.push(t3);
-      }, 880);
-
-      timersRef.current.push(t2);
-    }, 800);
-
-    timersRef.current.push(t1);
-  }, [brief, clearTimers]);
+      if (result.shouldGenerate) {
+        runGenerationPipeline(result.updatedBrief);
+      }
+    },
+    [brief, runGenerationPipeline, tts]
+  );
 
   const handleApplyRevision = useCallback(
     (instruction: string, source: "voice" | "text" | "chip") => {
@@ -193,19 +318,43 @@ export default function HomePage() {
         instruction
       );
 
+      const nowLabel = formatShortTime(new Date());
       setPageHistory((prev) => [landingPage, ...prev].slice(0, 12));
       setLandingPage(updated);
-      setLastSavedAt(formatShortTime(new Date()));
+      setLastSavedAt(nowLabel);
       setRevisions((prev) => [
         {
           id: `rev-${Date.now()}`,
           instruction,
           source,
           appliedSummary: summary,
-          timestamp: formatShortTime(new Date()),
+          timestamp: nowLabel,
         },
         ...prev,
       ]);
+
+      const voiceConfirmation = `Siap! Revisi sudah diterapkan pada Live Preview: ${summary}.`;
+      setChatMessages((prev) => [
+        ...prev,
+        {
+          id: `rev-client-${Date.now()}`,
+          sender: "client",
+          text: `[Revisi] ${instruction}`,
+          timestamp: nowLabel,
+          mode: interactionMode,
+        },
+        {
+          id: `rev-ai-${Date.now() + 1}`,
+          sender: "ai",
+          text: voiceConfirmation,
+          timestamp: nowLabel,
+          mode: interactionMode,
+        },
+      ]);
+
+      if (interactionMode === "voice" || source === "voice") {
+        tts.speak(voiceConfirmation);
+      }
 
       setRevisionFlash(true);
       const flashTimer = window.setTimeout(() => {
@@ -213,7 +362,7 @@ export default function HomePage() {
       }, 800);
       timersRef.current.push(flashTimer);
     },
-    [landingPage]
+    [landingPage, interactionMode, tts]
   );
 
   const handleUndoRevision = () => {
@@ -223,6 +372,9 @@ export default function HomePage() {
     setPageHistory(rest);
     setRevisions((prev) => prev.slice(1));
     setLastSavedAt(formatShortTime(new Date()));
+    if (interactionMode === "voice") {
+      tts.speak("Revisi terakhir telah dibatalkan.");
+    }
   };
 
   const handleOpenPublish = () => {
@@ -230,14 +382,22 @@ export default function HomePage() {
     const timestamp = formatShortTime(new Date());
     setPublishedAt(timestamp);
     setIsPublishOpen(true);
+    if (interactionMode === "voice") {
+      tts.speak(
+        `Selamat! Landing page ${landingPage.brandName} telah disetujui dan siap dipublikasikan. Anda dapat langsung menyalin atau mengunduh kode HTML-nya.`
+      );
+    }
   };
 
   const handleResetDraft = () => {
     clearTimers();
+    tts.stop();
     runIdRef.current += 1;
     clearSavedDraft();
     setIsGenerating(false);
     setBrief(INITIAL_BRIEF);
+    setInteractionMode("chat");
+    setChatMessages(createWelcomeMessages());
     setLandingPage(null);
     setPageHistory([]);
     setAgentLogs(createIdleAgentLogs());
@@ -250,10 +410,13 @@ export default function HomePage() {
   return (
     <div className="flex min-h-screen flex-col">
       <HeaderBar
+        interactionMode={interactionMode}
         isGenerating={isGenerating}
         isPublished={Boolean(publishedAt)}
+        isAiSpeaking={tts.isSpeaking}
         hasDraft={Boolean(lastSavedAt)}
         lastSavedAt={lastSavedAt}
+        onStopSpeaking={tts.stop}
         onResetDraft={handleResetDraft}
       />
 
@@ -298,7 +461,15 @@ export default function HomePage() {
           >
             <ClientChallengePortal
               brief={brief}
+              interactionMode={interactionMode}
+              chatMessages={chatMessages}
               isGenerating={isGenerating}
+              isAiSpeaking={tts.isSpeaking}
+              isSpeechSynthesisSupported={tts.isSupported}
+              lastSpokenText={tts.lastSpokenText}
+              onChangeMode={setInteractionMode}
+              onSubmitAssistantMessage={handleSubmitAssistantMessage}
+              onStopAiSpeaking={tts.stop}
               onChangeBrief={handleChangeBrief}
               onSelectPreset={handleSelectPreset}
               onGenerate={handleGenerate}
@@ -328,8 +499,13 @@ export default function HomePage() {
 
             <AiRevisionBar
               disabled={!landingPage || isGenerating}
+              interactionMode={interactionMode}
               revisions={revisions}
               canUndo={pageHistory.length > 0}
+              isAiSpeaking={tts.isSpeaking}
+              isSpeechSynthesisSupported={tts.isSupported}
+              onChangeMode={setInteractionMode}
+              onStopAiSpeaking={tts.stop}
               onApplyRevision={handleApplyRevision}
               onUndoRevision={handleUndoRevision}
             />

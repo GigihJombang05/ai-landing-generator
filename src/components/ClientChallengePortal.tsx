@@ -1,69 +1,85 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
+  AudioLines,
+  Bot,
   Loader2,
+  MessageSquareText,
   Mic,
   MicOff,
   Palette,
+  Send,
   Sparkles,
   Target,
+  User,
+  Volume2,
+  VolumeX,
   Wand2,
 } from "lucide-react";
 import { DEMO_PRESETS, PALETTE_LIST } from "@/data/presets";
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
-import type { ClientBrief, DemoPreset, PaletteId } from "@/types/generator";
+import type {
+  ChatMessage,
+  ClientBrief,
+  DemoPreset,
+  InteractionMode,
+  PaletteId,
+} from "@/types/generator";
 
 interface ClientChallengePortalProps {
   brief: ClientBrief;
+  interactionMode: InteractionMode;
+  chatMessages: ChatMessage[];
   isGenerating: boolean;
+  isAiSpeaking: boolean;
+  isSpeechSynthesisSupported: boolean;
+  lastSpokenText: string;
+  onChangeMode: (mode: InteractionMode) => void;
+  onSubmitAssistantMessage: (message: string, mode: InteractionMode) => void;
+  onStopAiSpeaking: () => void;
   onChangeBrief: (next: ClientBrief) => void;
   onSelectPreset: (preset: DemoPreset) => void;
   onGenerate: () => void;
 }
 
-type VoiceTargetField =
-  | "businessChallenge"
-  | "brandName"
-  | "targetAudience"
-  | "primaryGoal";
-
-const VOICE_TARGET_LABELS: Record<VoiceTargetField, string> = {
-  businessChallenge: "Tantangan Bisnis",
-  brandName: "Nama Brand/Produk",
-  targetAudience: "Target Pasar",
-  primaryGoal: "Kebutuhan Utama",
-};
+const CHAT_STARTER_PROMPTS = [
+  "Nama brand Kopi Nusantara, nuansa hijau matcha organik",
+  "Tantangan kami pelanggan sering antre lama dan susah pesan online",
+  "Target pasar wanita karier usia 24-40 tahun, tema rose elegan",
+];
 
 export function ClientChallengePortal({
   brief,
+  interactionMode,
+  chatMessages,
   isGenerating,
+  isAiSpeaking,
+  isSpeechSynthesisSupported,
+  lastSpokenText,
+  onChangeMode,
+  onSubmitAssistantMessage,
+  onStopAiSpeaking,
   onChangeBrief,
   onSelectPreset,
   onGenerate,
 }: ClientChallengePortalProps) {
-  const [voiceTarget, setVoiceTarget] =
-    useState<VoiceTargetField>("businessChallenge");
-  const [lastVoiceCapture, setLastVoiceCapture] = useState<string>("");
+  const [chatInput, setChatInput] = useState("");
+  const [lastVoiceUtterance, setLastVoiceUtterance] = useState("");
+  const chatEndRef = useRef<HTMLDivElement | null>(null);
 
   const speech = useSpeechRecognition({
     lang: "id-ID",
     onResult: (transcript) => {
-      setLastVoiceCapture(transcript);
-      const currentVal = brief[voiceTarget].trim();
-      const merged =
-        voiceTarget === "brandName"
-          ? transcript
-          : currentVal
-            ? `${currentVal} ${transcript}`
-            : transcript;
-      onChangeBrief({
-        ...brief,
-        [voiceTarget]: merged,
-      });
+      setLastVoiceUtterance(transcript);
+      onSubmitAssistantMessage(transcript, "voice");
     },
   });
+
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [chatMessages.length]);
 
   const handleFieldChange = (
     field: keyof ClientBrief,
@@ -75,7 +91,34 @@ export function ClientChallengePortal({
     });
   };
 
-  const handleSubmit = (event: React.FormEvent) => {
+  const handleChatSend = (event: React.FormEvent) => {
+    event.preventDefault();
+    const trimmed = chatInput.trim();
+    if (!trimmed) return;
+    onSubmitAssistantMessage(trimmed, "chat");
+    setChatInput("");
+  };
+
+  const handleVoiceOrbClick = () => {
+    if (isAiSpeaking) {
+      onStopAiSpeaking();
+    }
+    speech.toggleListening();
+  };
+
+  const handleModeSwitch = (nextMode: InteractionMode) => {
+    if (nextMode === "chat") {
+      if (speech.isListening) {
+        speech.stopListening();
+      }
+      if (isAiSpeaking) {
+        onStopAiSpeaking();
+      }
+    }
+    onChangeMode(nextMode);
+  };
+
+  const handleSubmitForm = (event: React.FormEvent) => {
     event.preventDefault();
     if (speech.isListening) {
       speech.stopListening();
@@ -83,21 +126,318 @@ export function ClientChallengePortal({
     onGenerate();
   };
 
+  const latestAiMessage = [...chatMessages]
+    .reverse()
+    .find((msg) => msg.sender === "ai");
+
   return (
     <section className="rounded-2xl border border-slate-800/90 bg-slate-900/75 p-5 shadow-2xl shadow-black/30 backdrop-blur-sm">
-      <div className="mb-4 flex items-start justify-between gap-3">
-        <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-cyan-300">
-            Tahap 1 • Client Challenge Portal
-          </span>
-          <h2 className="mt-1.5 text-lg font-bold text-white">
-            Ceritakan Tantangan Bisnis Klien
-          </h2>
-          <p className="mt-0.5 text-xs leading-relaxed text-slate-400">
-            Gunakan Voice Input (Bahasa Indonesia), ketik langsung, atau pilih
-            preset demo di bawah untuk simulasi cepat di depan klien.
-          </p>
+      {/* Header */}
+      <div className="mb-4">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-cyan-300">
+          Tahap 1 • Client Challenge Portal
+        </span>
+        <h2 className="mt-1.5 text-lg font-bold text-white">
+          AI Assistant &amp; Brief Bisnis Klien
+        </h2>
+        <p className="mt-0.5 text-xs leading-relaxed text-slate-400">
+          Pilih <strong>Mode Chat</strong> untuk percakapan teks atau{" "}
+          <strong>Mode Voice</strong> untuk ngobrol dua arah (AI mendengarkan
+          &amp; membalas dengan suara).
+        </p>
+      </div>
+
+      {/* Mode Interaction Toggle Tabs */}
+      <div className="mb-4 rounded-2xl border border-slate-800 bg-slate-950/90 p-3.5">
+        <div
+          className="grid grid-cols-2 gap-1.5 rounded-xl border border-slate-800 bg-slate-900/90 p-1"
+          role="tablist"
+          aria-label="Pilih mode interaksi AI Assistant"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={interactionMode === "chat"}
+            onClick={() => handleModeSwitch("chat")}
+            className={`inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-bold transition ${
+              interactionMode === "chat"
+                ? "bg-gradient-to-r from-cyan-500 to-teal-400 text-slate-950 shadow-md shadow-cyan-500/20"
+                : "text-slate-400 hover:text-slate-200"
+            }`}
+          >
+            <MessageSquareText className="h-3.5 w-3.5" />
+            <span>Mode Chat (Teks)</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={interactionMode === "voice"}
+            onClick={() => handleModeSwitch("voice")}
+            className={`inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-bold transition ${
+              interactionMode === "voice"
+                ? "bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 shadow-md shadow-emerald-500/20"
+                : "text-slate-400 hover:text-slate-200"
+            }`}
+          >
+            <AudioLines className="h-3.5 w-3.5" />
+            <span>Mode Voice (2 Arah)</span>
+          </button>
         </div>
+
+        {/* MODE CHAT VIEW */}
+        {interactionMode === "chat" ? (
+          <div className="mt-3.5 space-y-3">
+            <div className="max-h-52 space-y-2.5 overflow-y-auto rounded-xl border border-slate-800/80 bg-slate-900/60 p-3">
+              {chatMessages.map((msg) => {
+                const isAi = msg.sender === "ai";
+                return (
+                  <div
+                    key={msg.id}
+                    className={`flex items-start gap-2 ${
+                      isAi ? "justify-start" : "justify-end"
+                    }`}
+                  >
+                    {isAi && (
+                      <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-cyan-500/15 text-cyan-300">
+                        <Bot className="h-3.5 w-3.5" />
+                      </div>
+                    )}
+                    <div
+                      className={`max-w-[85%] rounded-xl px-3 py-2 text-xs leading-relaxed ${
+                        isAi
+                          ? "border border-slate-800 bg-slate-950 text-slate-200"
+                          : "bg-emerald-500/20 text-emerald-100 ring-1 ring-emerald-500/30"
+                      }`}
+                    >
+                      <p>{msg.text}</p>
+                      {msg.updatedFields && msg.updatedFields.length > 0 && (
+                        <div className="mt-1.5 flex flex-wrap gap-1">
+                          {msg.updatedFields.map((field) => (
+                            <span
+                              key={`${msg.id}-${field}`}
+                              className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300"
+                            >
+                              ✓ {field}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                      <div className="mt-1 text-[10px] text-slate-500">
+                        {msg.timestamp}
+                      </div>
+                    </div>
+                    {!isAi && (
+                      <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-emerald-500/20 text-emerald-300">
+                        <User className="h-3.5 w-3.5" />
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+              <div ref={chatEndRef} />
+            </div>
+
+            {/* Quick Chat Starters */}
+            <div className="flex flex-wrap gap-1.5">
+              {CHAT_STARTER_PROMPTS.map((starter) => (
+                <button
+                  key={starter}
+                  type="button"
+                  onClick={() => onSubmitAssistantMessage(starter, "chat")}
+                  className="rounded-full border border-slate-800 bg-slate-900 px-2.5 py-1 text-[10px] font-medium text-slate-300 transition hover:border-cyan-500/50 hover:text-cyan-200"
+                >
+                  + {starter.slice(0, 38)}...
+                </button>
+              ))}
+            </div>
+
+            {/* Chat Text Input */}
+            <form onSubmit={handleChatSend} className="flex gap-2">
+              <input
+                type="text"
+                value={chatInput}
+                onChange={(e) => setChatInput(e.target.value)}
+                placeholder="Ceritakan tantangan bisnis, brand, atau warna yang diinginkan..."
+                className="flex-1 rounded-xl border border-slate-800 bg-slate-900 px-3 py-2 text-xs text-white placeholder-slate-500 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
+              />
+              <button
+                type="submit"
+                disabled={!chatInput.trim()}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-cyan-400 px-3.5 py-2 text-xs font-bold text-slate-950 transition hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                <Send className="h-3.5 w-3.5" />
+                <span>Kirim</span>
+              </button>
+            </form>
+          </div>
+        ) : (
+          /* MODE VOICE TWO-WAY ORB VIEW */
+          <div className="mt-3.5 flex flex-col items-center rounded-xl border border-slate-800/80 bg-[radial-gradient(circle_at_center,_rgba(16,185,129,0.14),_rgba(2,6,23,0.92)_70%)] px-4 py-5 text-center">
+            {/* Status Pill */}
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-slate-700/80 bg-slate-900/90 px-3 py-1 text-[11px] font-semibold">
+              {speech.isListening ? (
+                <>
+                  <span className="h-2 w-2 animate-ping rounded-full bg-rose-400" />
+                  <span className="text-rose-300">
+                    Mendengarkan Klien (id-ID)...
+                  </span>
+                </>
+              ) : isAiSpeaking ? (
+                <>
+                  <Volume2 className="h-3.5 w-3.5 animate-pulse text-cyan-300" />
+                  <span className="text-cyan-200">
+                    AI Sedang Membalas via Suara (id-ID)...
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                  <span className="text-emerald-200">
+                    Siaga • Ketuk Orb untuk Bicara
+                  </span>
+                </>
+              )}
+            </div>
+
+            {/* Interactive Voice Orb */}
+            <div className="relative flex items-center justify-center py-2">
+              {(speech.isListening || isAiSpeaking) && (
+                <>
+                  <span
+                    className={`absolute h-28 w-28 animate-ping rounded-full opacity-25 ${
+                      speech.isListening ? "bg-rose-500" : "bg-cyan-400"
+                    }`}
+                  />
+                  <span
+                    className={`absolute h-24 w-24 animate-pulse rounded-full opacity-35 ${
+                      speech.isListening ? "bg-rose-400" : "bg-emerald-400"
+                    }`}
+                  />
+                </>
+              )}
+
+              <button
+                type="button"
+                onClick={handleVoiceOrbClick}
+                aria-label={
+                  speech.isListening
+                    ? "Hentikan mendengarkan"
+                    : "Mulai berbicara dengan AI Assistant"
+                }
+                className={`relative z-10 flex h-20 w-20 items-center justify-center rounded-full border-2 shadow-2xl transition-all duration-300 active:scale-95 ${
+                  speech.isListening
+                    ? "border-rose-300 bg-gradient-to-br from-rose-500 via-pink-500 to-amber-500 text-white shadow-rose-500/40"
+                    : isAiSpeaking
+                      ? "border-cyan-200 bg-gradient-to-br from-cyan-400 via-teal-400 to-emerald-500 text-slate-950 shadow-cyan-500/40"
+                      : "border-emerald-300/60 bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-500 text-slate-950 shadow-emerald-500/30 hover:scale-105 hover:brightness-110"
+                }`}
+              >
+                {speech.isListening ? (
+                  <MicOff className="h-7 w-7" />
+                ) : isAiSpeaking ? (
+                  <Volume2 className="h-7 w-7 animate-pulse" />
+                ) : (
+                  <Mic className="h-7 w-7" />
+                )}
+              </button>
+            </div>
+
+            {/* Waveform Bars */}
+            <div className="mt-4 flex h-6 items-end justify-center gap-1.5">
+              {[0, 1, 2, 3, 4, 5, 6].map((bar) => {
+                const active = speech.isListening || isAiSpeaking;
+                return (
+                  <span
+                    key={`orb-bar-${bar}`}
+                    className={`w-1 rounded-full transition-all duration-300 ${
+                      speech.isListening
+                        ? "animate-bounce bg-rose-400"
+                        : isAiSpeaking
+                          ? "animate-bounce bg-cyan-400"
+                          : "bg-slate-700"
+                    }`}
+                    style={{
+                      height: active
+                        ? `${12 + ((bar * 7) % 14)}px`
+                        : `${6 + ((bar * 3) % 8)}px`,
+                      animationDelay: `${bar * 90}ms`,
+                    }}
+                  />
+                );
+              })}
+            </div>
+
+            {/* Live Transcript or AI Voice Caption */}
+            <div className="mt-3 w-full space-y-2 text-left">
+              {speech.isListening && (
+                <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-100">
+                  <span className="font-semibold text-rose-300">Anda: </span>
+                  {speech.interimTranscript ||
+                    "Silakan ucapkan nama brand, tantangan bisnis, atau warna yang diinginkan..."}
+                </div>
+              )}
+
+              {!speech.isListening && lastVoiceUtterance && (
+                <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-[11px] text-emerald-100">
+                  <span className="font-semibold text-emerald-300">
+                    Suara Anda:{" "}
+                  </span>
+                  &ldquo;{lastVoiceUtterance}&rdquo;
+                </div>
+              )}
+
+              {(isAiSpeaking || latestAiMessage) && (
+                <div className="rounded-lg border border-cyan-500/25 bg-slate-900/90 px-3 py-2 text-[11px] leading-relaxed text-slate-200">
+                  <div className="mb-1 flex items-center justify-between gap-2">
+                    <span className="font-semibold text-cyan-300">
+                      Balasan AI Assistant:
+                    </span>
+                    {isAiSpeaking && (
+                      <button
+                        type="button"
+                        onClick={onStopAiSpeaking}
+                        className="inline-flex items-center gap-1 rounded-md bg-rose-500/20 px-2 py-0.5 text-[10px] font-semibold text-rose-200 hover:bg-rose-500/30"
+                      >
+                        <VolumeX className="h-3 w-3" />
+                        <span>Stop Suara</span>
+                      </button>
+                    )}
+                  </div>
+                  <p>
+                    {isAiSpeaking
+                      ? lastSpokenText || latestAiMessage?.text
+                      : latestAiMessage?.text}
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* Friendly Fallback Warnings */}
+            {(!speech.isSupported ||
+              !isSpeechSynthesisSupported ||
+              speech.errorMessage) && (
+              <div className="mt-3 flex w-full items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-left text-[11px] leading-relaxed text-amber-200">
+                <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
+                <div className="flex-1">
+                  <p>
+                    {speech.errorMessage ||
+                      (!speech.isSupported
+                        ? "Browser Anda belum mendukung SpeechRecognition (Web Speech API). Gunakan Chrome/Edge terbaru atau beralih ke Mode Chat."
+                        : "Fitur suara balasan (SpeechSynthesis) tidak tersedia di browser ini. AI akan tetap membalas lewat teks.")}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => handleModeSwitch("chat")}
+                    className="mt-1.5 font-semibold text-amber-300 underline hover:text-amber-100"
+                  >
+                    Beralih ke Mode Chat (Teks)
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Demo Presets */}
@@ -132,102 +472,8 @@ export function ClientChallengePortal({
         </div>
       </div>
 
-      {/* Interactive Voice Input Card */}
-      <div className="mb-5 rounded-xl border border-slate-800 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400">
-              <Mic className="h-4 w-4" />
-            </span>
-            <div>
-              <div className="text-xs font-semibold text-white">
-                AI Voice Assistant (id-ID)
-              </div>
-              <div className="text-[11px] text-slate-400">
-                Ucapkan brief langsung ke kolom pilihan
-              </div>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={speech.toggleListening}
-            className={`relative inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-semibold transition ${
-              speech.isListening
-                ? "bg-rose-500 text-white shadow-lg shadow-rose-500/30"
-                : "bg-emerald-500 text-slate-950 hover:bg-emerald-400"
-            }`}
-          >
-            {speech.isListening ? (
-              <>
-                <span className="h-2 w-2 animate-ping rounded-full bg-white" />
-                <MicOff className="h-3.5 w-3.5" />
-                <span>Stop Mendengarkan</span>
-              </>
-            ) : (
-              <>
-                <Mic className="h-3.5 w-3.5" />
-                <span>Mulai Bicara</span>
-              </>
-            )}
-          </button>
-        </div>
-
-        {/* Target field chips for voice */}
-        <div className="mt-3 flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-[11px] text-slate-500">Isi ke:</span>
-          {(Object.keys(VOICE_TARGET_LABELS) as VoiceTargetField[]).map(
-            (key) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setVoiceTarget(key)}
-                className={`rounded-md px-2 py-1 text-[11px] font-medium transition ${
-                  voiceTarget === key
-                    ? "bg-cyan-500/20 text-cyan-200 ring-1 ring-cyan-500/40"
-                    : "bg-slate-800/80 text-slate-400 hover:text-slate-200"
-                }`}
-              >
-                {VOICE_TARGET_LABELS[key]}
-              </button>
-            )
-          )}
-        </div>
-
-        {speech.isListening && (
-          <div className="mt-3 flex items-center gap-2.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
-            <span className="flex gap-1">
-              <span className="h-3 w-1 animate-bounce rounded-full bg-rose-400 [animation-delay:-0.2s]" />
-              <span className="h-3 w-1 animate-bounce rounded-full bg-rose-400 [animation-delay:-0.1s]" />
-              <span className="h-3 w-1 animate-bounce rounded-full bg-rose-400" />
-            </span>
-            <span className="truncate">
-              {speech.interimTranscript
-                ? `Mendengarkan: "${speech.interimTranscript}"`
-                : `Silakan bicara untuk mengisi ${VOICE_TARGET_LABELS[voiceTarget]}...`}
-            </span>
-          </div>
-        )}
-
-        {!speech.isListening && lastVoiceCapture && !speech.errorMessage && (
-          <div className="mt-2.5 rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5 text-[11px] text-emerald-200">
-            Tangkapan suara terakhir: &ldquo;{lastVoiceCapture}&rdquo;
-          </div>
-        )}
-
-        {(!speech.isSupported || speech.errorMessage) && (
-          <div className="mt-2.5 flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] leading-relaxed text-amber-200">
-            <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
-            <span>
-              {speech.errorMessage ||
-                "Browser Anda belum mendukung Web Speech API (Voice Input). Gunakan Chrome/Edge terbaru atau lanjutkan dengan Text Input di bawah."}
-            </span>
-          </div>
-        )}
-      </div>
-
-      {/* Form Inputs */}
-      <form onSubmit={handleSubmit} className="space-y-4">
+      {/* Structured Client Brief Form */}
+      <form onSubmit={handleSubmitForm} className="space-y-3.5">
         <div>
           <label
             htmlFor="brandName"

@@ -788,3 +788,105 @@ export function applyRevisionInstruction(
     summary: changes.join(" • "),
   };
 }
+
+export interface AssistantBriefResult {
+  updatedBrief: ClientBrief;
+  replyText: string;
+  updatedFields: string[];
+  shouldGenerate: boolean;
+}
+
+export function processAssistantBriefMessage(
+  rawMessage: string,
+  currentBrief: ClientBrief
+): AssistantBriefResult {
+  const message = rawMessage.trim();
+  const lower = message.toLowerCase();
+
+  const updatedBrief: ClientBrief = { ...currentBrief };
+  const updatedFields: string[] = [];
+
+  // Check if user asks to generate immediately
+  const shouldGenerate =
+    /(generate|buatkan sekarang|mulai bangun|eksekusi sekarang|jalankan agent)/i.test(
+      lower
+    );
+
+  // 1. Extract Brand Name if mentioned
+  const brandMatch = message.match(
+    /(?:nama\s+(?:brand|usaha|produk|toko|bisnis)|brand\s+(?:saya|kami)|produk\s+(?:saya|kami)|namanya)\s*(?:adalah|:|-)?\s*["“]?([^.,;\n"”]{2,48})["”]?/i
+  );
+  if (brandMatch && brandMatch[1].trim().length >= 2) {
+    updatedBrief.brandName = brandMatch[1].trim();
+    updatedFields.push("Nama Brand");
+  }
+
+  // 2. Extract Target Audience if mentioned
+  const targetMatch = message.match(
+    /(?:target\s+(?:pasar|audiens|pelanggan|market)|audiens\s+(?:kami|saya)|untuk\s+kalangan)\s*(?:adalah|:|-)?\s*([^.;\n]{4,90})/i
+  );
+  if (targetMatch && targetMatch[1].trim().length >= 4) {
+    updatedBrief.targetAudience = targetMatch[1].trim();
+    updatedFields.push("Target Pasar");
+  }
+
+  // 3. Extract Color / Vibe & Palette
+  const hasColorIntent =
+    /(warna|nuansa|tema|palet|matcha|hijau|biru|ocean|pink|rose|oranye|orange|sunset|ungu|royal|gelap|dark|mewah|emas|obsidian|elegan|minimalis)/i.test(
+      lower
+    );
+  if (hasColorIntent) {
+    const nextPalette = detectPaletteFromText(lower, updatedBrief.paletteId);
+    const paletteObj = THEME_PALETTES[nextPalette];
+    updatedBrief.paletteId = nextPalette;
+    updatedBrief.colorMood = `${paletteObj.name} — ${paletteObj.mood}`;
+    updatedFields.push(`Nuansa (${paletteObj.name})`);
+  }
+
+  // 4. Extract Primary Goal if mentioned
+  const goalMatch = message.match(
+    /(?:tujuan(?:nya)?|kebutuhan\s+utama|target\s+utama|ingin\s+meningkatkan|agar\s+bisa)\s*(?:adalah|:|-)?\s*([^.;\n]{5,100})/i
+  );
+  if (goalMatch && goalMatch[1].trim().length >= 5) {
+    updatedBrief.primaryGoal = goalMatch[1].trim();
+    updatedFields.push("Kebutuhan Utama");
+  }
+
+  // 5. Extract / Update Business Challenge
+  const looksLikeChallenge =
+    /(tantangan|kendala|masalah|kesulitan|susah|kurang|belum|antre|sepi|bingung|ragu|kewalahan|penjualan|promosi)/i.test(
+      lower
+    );
+  if (looksLikeChallenge || (updatedFields.length === 0 && !shouldGenerate)) {
+    const cleanedChallenge = message
+      .replace(
+        /^(?:tantangan\s+bisnis(?:nya)?|masalah(?:nya)?|kendala(?:nya)?)\s*(?:adalah|:|-)?\s*/i,
+        ""
+      )
+      .trim();
+    if (cleanedChallenge.length >= 8) {
+      updatedBrief.businessChallenge =
+        cleanedChallenge.charAt(0).toUpperCase() + cleanedChallenge.slice(1);
+      updatedFields.push("Tantangan Bisnis");
+    }
+  }
+
+  // Craft natural Indonesian conversational reply (suitable for both Chat & SpeechSynthesis!)
+  let replyText = "";
+  if (shouldGenerate) {
+    replyText = `Siap! Saya langsung mengaktifkan UI/UX Agent, Frontend Agent, dan Backend Agent untuk membangun landing page ${updatedBrief.brandName || "bisnis Anda"}.`;
+  } else if (updatedFields.length > 0) {
+    const fieldsLabel = updatedFields.join(", ");
+    replyText = `Terima kasih! Saya sudah mencatat ${fieldsLabel} untuk ${updatedBrief.brandName || "proyek Anda"}. Anda bisa melengkapi detail lain, atau langsung tekan tombol Generate Landing Page sekarang.`;
+  } else {
+    replyText = `Baik, saya sudah memahami konteks Anda untuk ${updatedBrief.brandName || "bisnis ini"}. Silakan ceritakan tantangan bisnis, target pasar, atau nuansa warna yang diinginkan, lalu klik Generate Landing Page.`;
+  }
+
+  return {
+    updatedBrief,
+    replyText,
+    updatedFields,
+    shouldGenerate,
+  };
+}
+

@@ -144,11 +144,24 @@ export interface RevisionRecord {
   timestamp: string;
 }
 
+export type InteractionMode = "chat" | "voice";
+
+export interface ChatMessage {
+  id: string;
+  sender: "client" | "ai";
+  text: string;
+  timestamp: string;
+  mode: InteractionMode;
+  updatedFields?: string[];
+}
+
 export interface SavedDraft {
   brief: ClientBrief;
   landingPage: LandingPageData | null;
   agentLogs: AgentLogEntry[];
   revisions: RevisionRecord[];
+  chatMessages?: ChatMessage[];
+  interactionMode?: InteractionMode;
   publishedAt: string | null;
   updatedAt: string;
 }
