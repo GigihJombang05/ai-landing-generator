@@ -35,31 +35,31 @@ export function AgentOrchestrationPanel({
         );
 
   return (
-    <section className="rounded-2xl border border-slate-800/90 bg-slate-900/75 p-5 shadow-2xl shadow-black/30 backdrop-blur-sm">
+    <section className="rounded-2xl border border-slate-200 bg-white/95 p-5 shadow-xl shadow-slate-200/60 backdrop-blur-sm transition-colors duration-300 dark:border-slate-800/90 dark:bg-slate-900/75 dark:shadow-2xl dark:shadow-black/30">
       <div className="mb-3 flex items-center justify-between gap-2">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/25 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
             Tahap 2 • Orkestrasi 3 AI Agent
           </span>
-          <h2 className="mt-1.5 text-base font-bold text-white">
+          <h2 className="mt-1.5 text-base font-bold text-slate-900 dark:text-white">
             Pipeline Multi-Agent Real-Time
           </h2>
         </div>
 
         <div className="text-right">
-          <div className="font-mono text-sm font-bold text-emerald-400">
+          <div className="font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400">
             {progressPercent}%
           </div>
-          <div className="text-[11px] text-slate-400">
+          <div className="text-[11px] text-slate-500 dark:text-slate-400">
             {completedCount}/{logs.length} selesai
           </div>
         </div>
       </div>
 
       {/* Progress Bar */}
-      <div className="mb-4 h-2 w-full overflow-hidden rounded-full bg-slate-800">
+      <div className="mb-4 h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
         <div
-          className={`h-full rounded-full bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 transition-all duration-500 ${
+          className={`h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 transition-all duration-500 dark:from-emerald-400 dark:via-teal-400 dark:to-cyan-400 ${
             isGenerating ? "animate-pulse" : ""
           }`}
           style={{ width: `${progressPercent}%` }}
@@ -78,10 +78,10 @@ export function AgentOrchestrationPanel({
               key={agent.id}
               className={`rounded-xl border p-3.5 transition-all duration-300 ${
                 isRunning
-                  ? "border-amber-400/60 bg-amber-500/10 shadow-lg shadow-amber-500/10"
+                  ? "border-amber-400 bg-amber-50/80 shadow-md shadow-amber-500/10 dark:border-amber-400/60 dark:bg-amber-500/10"
                   : isCompleted
-                    ? "border-emerald-500/35 bg-slate-950/70"
-                    : "border-slate-800/80 bg-slate-950/40"
+                    ? "border-emerald-500/40 bg-emerald-50/35 dark:border-emerald-500/35 dark:bg-slate-950/70"
+                    : "border-slate-200 bg-slate-50/70 dark:border-slate-800/80 dark:bg-slate-950/40"
               }`}
             >
               <div className="flex items-start justify-between gap-2">
@@ -89,57 +89,59 @@ export function AgentOrchestrationPanel({
                   <div
                     className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
                       isRunning
-                        ? "bg-amber-400/20 text-amber-300"
+                        ? "bg-amber-100 text-amber-700 dark:bg-amber-400/20 dark:text-amber-300"
                         : isCompleted
-                          ? "bg-emerald-500/20 text-emerald-300"
-                          : "bg-slate-800 text-slate-400"
+                          ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
+                          : "bg-slate-200/80 text-slate-600 dark:bg-slate-800 dark:text-slate-400"
                     }`}
                   >
                     <Icon className="h-4 w-4" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-white">
+                      <span className="text-xs font-bold text-slate-900 dark:text-white">
                         {index + 1}. {agent.name}
                       </span>
                       {agent.durationMs && isCompleted && (
-                        <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-400">
+                        <span className="rounded bg-slate-200/80 px-1.5 py-0.5 font-mono text-[10px] text-slate-600 dark:bg-slate-800 dark:text-slate-400">
                           {(agent.durationMs / 1000).toFixed(2)}s
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] text-slate-400">{agent.role}</p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      {agent.role}
+                    </p>
                   </div>
                 </div>
 
                 <div className="shrink-0">
                   {isRunning ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/20 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-400/20 dark:text-amber-300">
                       <Loader2 className="h-3 w-3 animate-spin" />
                       Proses
                     </span>
                   ) : isCompleted ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
                       <CheckCircle2 className="h-3 w-3" />
                       Selesai
                     </span>
                   ) : (
-                    <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-slate-400">
+                    <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-400">
                       Siaga
                     </span>
                   )}
                 </div>
               </div>
 
-              <p className="mt-2.5 text-xs leading-relaxed text-slate-300">
+              <p className="mt-2.5 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
                 {agent.summary}
               </p>
 
               {agent.details.length > 0 && (
-                <ul className="mt-2 space-y-1 rounded-lg border border-slate-800/80 bg-slate-950/80 p-2.5 font-mono text-[11px] text-slate-300">
+                <ul className="mt-2 space-y-1 rounded-lg border border-slate-200 bg-white/90 p-2.5 font-mono text-[11px] text-slate-700 dark:border-slate-800/80 dark:bg-slate-950/80 dark:text-slate-300">
                   {agent.details.map((line, i) => (
                     <li key={`${agent.id}-log-${i}`} className="flex gap-1.5">
-                      <Terminal className="mt-0.5 h-3 w-3 shrink-0 text-emerald-400" />
+                      <Terminal className="mt-0.5 h-3 w-3 shrink-0 text-emerald-600 dark:text-emerald-400" />
                       <span>{line}</span>
                     </li>
                   ))}

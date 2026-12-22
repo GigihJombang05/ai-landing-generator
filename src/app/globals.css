@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
   --font-sans: var(--font-plus-jakarta), "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -12,7 +13,13 @@
 
 body {
   background-image:
+    radial-gradient(circle at 12% 0%, rgba(16, 185, 129, 0.09), transparent 36%),
+    radial-gradient(circle at 88% 8%, rgba(6, 182, 212, 0.08), transparent 34%);
+  background-attachment: fixed;
+}
+
+.dark body {
+  background-image:
     radial-gradient(circle at 12% 0%, rgba(16, 185, 129, 0.12), transparent 36%),
     radial-gradient(circle at 88% 8%, rgba(6, 182, 212, 0.1), transparent 34%);
-  background-attachment: fixed;
 }

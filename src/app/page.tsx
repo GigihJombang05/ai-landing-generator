@@ -32,6 +32,8 @@ import type {
   StoredSiteRecord,
 } from "@/types/generator";
 
+const THEME_STORAGE_KEY = "ai_lp_theme";
+
 function formatShortTime(date: Date): string {
   return date.toLocaleTimeString("id-ID", {
     hour: "2-digit",
@@ -52,6 +54,7 @@ function createWelcomeMessages(): ChatMessage[] {
 }
 
 export default function HomePage() {
+  const [theme, setTheme] = useState<"light" | "dark">("dark");
   const [brief, setBrief] = useState<ClientBrief>(INITIAL_BRIEF);
   const [interactionMode, setInteractionMode] =
     useState<InteractionMode>("chat");
@@ -93,9 +96,24 @@ export default function HomePage() {
     timersRef.current = [];
   }, []);
 
-  // Load persisted draft & saved sites safely on client mount
+  // Load persisted theme, draft & saved sites safely on client mount
   useEffect(() => {
     const hydrateTimer = window.setTimeout(() => {
+      if (typeof window !== "undefined") {
+        try {
+          const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
+          const resolvedTheme: "light" | "dark" =
+            savedTheme === "light" ? "light" : "dark";
+          document.documentElement.classList.toggle(
+            "dark",
+            resolvedTheme === "dark"
+          );
+          setTheme(resolvedTheme);
+        } catch {
+          document.documentElement.classList.add("dark");
+        }
+      }
+
       const sites = listSites();
       setSavedSites(sites);
 
@@ -404,6 +422,21 @@ export default function HomePage() {
     setIsPublishOpen(true);
   };
 
+  const handleToggleTheme = useCallback(() => {
+    setTheme((prev) => {
+      const next: "light" | "dark" = prev === "dark" ? "light" : "dark";
+      if (typeof window !== "undefined") {
+        document.documentElement.classList.toggle("dark", next === "dark");
+        try {
+          window.localStorage.setItem(THEME_STORAGE_KEY, next);
+        } catch {
+          // Ignore localStorage quota/privacy errors
+        }
+      }
+      return next;
+    });
+  }, []);
+
   const handleResetDraft = () => {
     clearTimers();
     tts.stop();
@@ -425,26 +458,28 @@ export default function HomePage() {
   return (
     <div className="flex min-h-screen flex-col">
       <HeaderBar
+        theme={theme}
         interactionMode={interactionMode}
         isGenerating={isGenerating}
         isPublished={Boolean(activeSite?.publishedAt)}
         isAiSpeaking={tts.isSpeaking}
         hasDraft={Boolean(lastSavedAt)}
         lastSavedAt={lastSavedAt}
+        onToggleTheme={handleToggleTheme}
         onStopSpeaking={tts.stop}
         onResetDraft={handleResetDraft}
       />
 
       {/* Mobile View Switcher */}
-      <div className="sticky top-[69px] z-20 border-b border-slate-800/80 bg-slate-950/90 px-4 py-2 backdrop-blur-md lg:hidden">
-        <div className="mx-auto grid max-w-md grid-cols-2 gap-2 rounded-xl border border-slate-800 bg-slate-900 p-1">
+      <div className="sticky top-[69px] z-20 border-b border-slate-200/90 bg-white/90 px-4 py-2 backdrop-blur-md transition-colors duration-300 dark:border-slate-800/80 dark:bg-slate-950/90 lg:hidden">
+        <div className="mx-auto grid max-w-md grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-800 dark:bg-slate-900">
           <button
             type="button"
             onClick={() => setMobileTab("portal")}
             className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition ${
               mobileTab === "portal"
-                ? "bg-emerald-500 text-slate-950"
-                : "text-slate-400"
+                ? "bg-emerald-500 text-white dark:text-slate-950"
+                : "text-slate-600 dark:text-slate-400"
             }`}
           >
             <Layers className="h-3.5 w-3.5" />
@@ -455,8 +490,8 @@ export default function HomePage() {
             onClick={() => setMobileTab("status")}
             className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition ${
               mobileTab === "status"
-                ? "bg-emerald-500 text-slate-950"
-                : "text-slate-400"
+                ? "bg-emerald-500 text-white dark:text-slate-950"
+                : "text-slate-600 dark:text-slate-400"
             }`}
           >
             <Sparkles className="h-3.5 w-3.5" />

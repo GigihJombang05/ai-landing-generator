@@ -131,26 +131,26 @@ export function ClientChallengePortal({
     .find((msg) => msg.sender === "ai");
 
   return (
-    <section className="rounded-2xl border border-slate-800/90 bg-slate-900/75 p-5 shadow-2xl shadow-black/30 backdrop-blur-sm">
+    <section className="rounded-2xl border border-slate-200 bg-white/95 p-5 shadow-xl shadow-slate-200/60 backdrop-blur-sm transition-colors duration-300 dark:border-slate-800/90 dark:bg-slate-900/75 dark:shadow-2xl dark:shadow-black/30">
       {/* Header */}
       <div className="mb-4">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-cyan-300">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-600/25 bg-cyan-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-cyan-700 dark:border-cyan-500/30 dark:bg-cyan-500/10 dark:text-cyan-300">
           Tahap 1 • Client Challenge Portal
         </span>
-        <h2 className="mt-1.5 text-lg font-bold text-white">
+        <h2 className="mt-1.5 text-lg font-bold text-slate-900 dark:text-white">
           AI Assistant &amp; Brief Bisnis Klien
         </h2>
-        <p className="mt-0.5 text-xs leading-relaxed text-slate-400">
-          Pilih <strong>Mode Chat</strong> untuk percakapan teks atau{" "}
-          <strong>Mode Voice</strong> untuk ngobrol dua arah (AI mendengarkan
+        <p className="mt-0.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+          Pilih <strong className="text-slate-900 dark:text-slate-200">Mode Chat</strong> untuk percakapan teks atau{" "}
+          <strong className="text-slate-900 dark:text-slate-200">Mode Voice</strong> untuk ngobrol dua arah (AI mendengarkan
           &amp; membalas dengan suara).
         </p>
       </div>
 
       {/* Mode Interaction Toggle Tabs */}
-      <div className="mb-4 rounded-2xl border border-slate-800 bg-slate-950/90 p-3.5">
+      <div className="mb-4 rounded-2xl border border-slate-200 bg-slate-50/90 p-3.5 transition-colors duration-300 dark:border-slate-800 dark:bg-slate-950/90">
         <div
-          className="grid grid-cols-2 gap-1.5 rounded-xl border border-slate-800 bg-slate-900/90 p-1"
+          className="grid grid-cols-2 gap-1.5 rounded-xl border border-slate-200 bg-slate-200/70 p-1 dark:border-slate-800 dark:bg-slate-900/90"
           role="tablist"
           aria-label="Pilih mode interaksi AI Assistant"
         >
@@ -161,8 +161,8 @@ export function ClientChallengePortal({
             onClick={() => handleModeSwitch("chat")}
             className={`inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-bold transition ${
               interactionMode === "chat"
-                ? "bg-gradient-to-r from-cyan-500 to-teal-400 text-slate-950 shadow-md shadow-cyan-500/20"
-                : "text-slate-400 hover:text-slate-200"
+                ? "bg-gradient-to-r from-cyan-500 to-teal-500 text-white shadow-md shadow-cyan-500/20 dark:from-cyan-500 dark:to-teal-400 dark:text-slate-950"
+                : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
             }`}
           >
             <MessageSquareText className="h-3.5 w-3.5" />
@@ -176,8 +176,8 @@ export function ClientChallengePortal({
             onClick={() => handleModeSwitch("voice")}
             className={`inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-bold transition ${
               interactionMode === "voice"
-                ? "bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 shadow-md shadow-emerald-500/20"
-                : "text-slate-400 hover:text-slate-200"
+                ? "bg-gradient-to-r from-emerald-500 to-cyan-500 text-white shadow-md shadow-emerald-500/20 dark:from-emerald-400 dark:to-cyan-400 dark:text-slate-950"
+                : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
             }`}
           >
             <AudioLines className="h-3.5 w-3.5" />
@@ -188,7 +188,7 @@ export function ClientChallengePortal({
         {/* MODE CHAT VIEW */}
         {interactionMode === "chat" ? (
           <div className="mt-3.5 space-y-3">
-            <div className="max-h-52 space-y-2.5 overflow-y-auto rounded-xl border border-slate-800/80 bg-slate-900/60 p-3">
+            <div className="max-h-52 space-y-2.5 overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800/80 dark:bg-slate-900/60">
               {chatMessages.map((msg) => {
                 const isAi = msg.sender === "ai";
                 return (
@@ -199,15 +199,15 @@ export function ClientChallengePortal({
                     }`}
                   >
                     {isAi && (
-                      <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-cyan-500/15 text-cyan-300">
+                      <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-cyan-100 text-cyan-700 dark:bg-cyan-500/15 dark:text-cyan-300">
                         <Bot className="h-3.5 w-3.5" />
                       </div>
                     )}
                     <div
                       className={`max-w-[85%] rounded-xl px-3 py-2 text-xs leading-relaxed ${
                         isAi
-                          ? "border border-slate-800 bg-slate-950 text-slate-200"
-                          : "bg-emerald-500/20 text-emerald-100 ring-1 ring-emerald-500/30"
+                          ? "border border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200"
+                          : "bg-emerald-50 text-emerald-950 ring-1 ring-emerald-500/30 dark:bg-emerald-500/20 dark:text-emerald-100"
                       }`}
                     >
                       <p>{msg.text}</p>
@@ -216,19 +216,19 @@ export function ClientChallengePortal({
                           {msg.updatedFields.map((field) => (
                             <span
                               key={`${msg.id}-${field}`}
-                              className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300"
+                              className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300"
                             >
                               ✓ {field}
                             </span>
                           ))}
                         </div>
                       )}
-                      <div className="mt-1 text-[10px] text-slate-500">
+                      <div className="mt-1 text-[10px] text-slate-400 dark:text-slate-500">
                         {msg.timestamp}
                       </div>
                     </div>
                     {!isAi && (
-                      <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-emerald-500/20 text-emerald-300">
+                      <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
                         <User className="h-3.5 w-3.5" />
                       </div>
                     )}
@@ -245,7 +245,7 @@ export function ClientChallengePortal({
                   key={starter}
                   type="button"
                   onClick={() => onSubmitAssistantMessage(starter, "chat")}
-                  className="rounded-full border border-slate-800 bg-slate-900 px-2.5 py-1 text-[10px] font-medium text-slate-300 transition hover:border-cyan-500/50 hover:text-cyan-200"
+                  className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[10px] font-medium text-slate-600 transition hover:border-cyan-500/60 hover:bg-cyan-50 hover:text-cyan-800 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-cyan-500/50 dark:hover:bg-slate-800 dark:hover:text-cyan-200"
                 >
                   + {starter.slice(0, 38)}...
                 </button>
@@ -259,12 +259,12 @@ export function ClientChallengePortal({
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
                 placeholder="Ceritakan tantangan bisnis, brand, atau warna yang diinginkan..."
-                className="flex-1 rounded-xl border border-slate-800 bg-slate-900 px-3 py-2 text-xs text-white placeholder-slate-500 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
+                className="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder-slate-400 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 dark:border-slate-800 dark:bg-slate-900 dark:text-white dark:placeholder-slate-500 dark:focus:border-cyan-400 dark:focus:ring-cyan-400/20"
               />
               <button
                 type="submit"
                 disabled={!chatInput.trim()}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-cyan-400 px-3.5 py-2 text-xs font-bold text-slate-950 transition hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-45"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-cyan-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-45 dark:bg-cyan-400 dark:text-slate-950 dark:hover:bg-cyan-300"
               >
                 <Send className="h-3.5 w-3.5" />
                 <span>Kirim</span>
@@ -273,27 +273,27 @@ export function ClientChallengePortal({
           </div>
         ) : (
           /* MODE VOICE TWO-WAY ORB VIEW */
-          <div className="mt-3.5 flex flex-col items-center rounded-xl border border-slate-800/80 bg-[radial-gradient(circle_at_center,_rgba(16,185,129,0.14),_rgba(2,6,23,0.92)_70%)] px-4 py-5 text-center">
+          <div className="mt-3.5 flex flex-col items-center rounded-xl border border-slate-200 bg-gradient-to-b from-emerald-50/80 via-white to-cyan-50/60 px-4 py-5 text-center dark:border-slate-800/80 dark:bg-[radial-gradient(circle_at_center,_rgba(16,185,129,0.14),_rgba(2,6,23,0.92)_70%)]">
             {/* Status Pill */}
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-slate-700/80 bg-slate-900/90 px-3 py-1 text-[11px] font-semibold">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-semibold shadow-xs dark:border-slate-700/80 dark:bg-slate-900/90">
               {speech.isListening ? (
                 <>
-                  <span className="h-2 w-2 animate-ping rounded-full bg-rose-400" />
-                  <span className="text-rose-300">
+                  <span className="h-2 w-2 animate-ping rounded-full bg-rose-500 dark:bg-rose-400" />
+                  <span className="text-rose-600 dark:text-rose-300">
                     Mendengarkan Klien (id-ID)...
                   </span>
                 </>
               ) : isAiSpeaking ? (
                 <>
-                  <Volume2 className="h-3.5 w-3.5 animate-pulse text-cyan-300" />
-                  <span className="text-cyan-200">
+                  <Volume2 className="h-3.5 w-3.5 animate-pulse text-cyan-600 dark:text-cyan-300" />
+                  <span className="text-cyan-700 dark:text-cyan-200">
                     AI Sedang Membalas via Suara (id-ID)...
                   </span>
                 </>
               ) : (
                 <>
-                  <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                  <span className="text-emerald-200">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500 dark:bg-emerald-400" />
+                  <span className="text-emerald-700 dark:text-emerald-200">
                     Siaga • Ketuk Orb untuk Bicara
                   </span>
                 </>
@@ -329,8 +329,8 @@ export function ClientChallengePortal({
                   speech.isListening
                     ? "border-rose-300 bg-gradient-to-br from-rose-500 via-pink-500 to-amber-500 text-white shadow-rose-500/40"
                     : isAiSpeaking
-                      ? "border-cyan-200 bg-gradient-to-br from-cyan-400 via-teal-400 to-emerald-500 text-slate-950 shadow-cyan-500/40"
-                      : "border-emerald-300/60 bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-500 text-slate-950 shadow-emerald-500/30 hover:scale-105 hover:brightness-110"
+                      ? "border-cyan-200 bg-gradient-to-br from-cyan-500 via-teal-500 to-emerald-500 text-white shadow-cyan-500/40 dark:from-cyan-400 dark:via-teal-400 dark:to-emerald-500 dark:text-slate-950"
+                      : "border-emerald-300 bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-500 text-white shadow-emerald-500/30 hover:scale-105 hover:brightness-110 dark:border-emerald-300/60 dark:text-slate-950"
                 }`}
               >
                 {speech.isListening ? (
@@ -352,10 +352,10 @@ export function ClientChallengePortal({
                     key={`orb-bar-${bar}`}
                     className={`w-1 rounded-full transition-all duration-300 ${
                       speech.isListening
-                        ? "animate-bounce bg-rose-400"
+                        ? "animate-bounce bg-rose-500 dark:bg-rose-400"
                         : isAiSpeaking
-                          ? "animate-bounce bg-cyan-400"
-                          : "bg-slate-700"
+                          ? "animate-bounce bg-cyan-500 dark:bg-cyan-400"
+                          : "bg-slate-300 dark:bg-slate-700"
                     }`}
                     style={{
                       height: active
@@ -371,16 +371,18 @@ export function ClientChallengePortal({
             {/* Live Transcript or AI Voice Caption */}
             <div className="mt-3 w-full space-y-2 text-left">
               {speech.isListening && (
-                <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-100">
-                  <span className="font-semibold text-rose-300">Anda: </span>
+                <div className="rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-xs text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-100">
+                  <span className="font-semibold text-rose-600 dark:text-rose-300">
+                    Anda:{" "}
+                  </span>
                   {speech.interimTranscript ||
                     "Silakan ucapkan nama brand, tantangan bisnis, atau warna yang diinginkan..."}
                 </div>
               )}
 
               {!speech.isListening && lastVoiceUtterance && (
-                <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-[11px] text-emerald-100">
-                  <span className="font-semibold text-emerald-300">
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] text-emerald-900 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-100">
+                  <span className="font-semibold text-emerald-700 dark:text-emerald-300">
                     Suara Anda:{" "}
                   </span>
                   &ldquo;{lastVoiceUtterance}&rdquo;
@@ -388,16 +390,16 @@ export function ClientChallengePortal({
               )}
 
               {(isAiSpeaking || latestAiMessage) && (
-                <div className="rounded-lg border border-cyan-500/25 bg-slate-900/90 px-3 py-2 text-[11px] leading-relaxed text-slate-200">
+                <div className="rounded-lg border border-cyan-200 bg-white px-3 py-2 text-[11px] leading-relaxed text-slate-700 dark:border-cyan-500/25 dark:bg-slate-900/90 dark:text-slate-200">
                   <div className="mb-1 flex items-center justify-between gap-2">
-                    <span className="font-semibold text-cyan-300">
+                    <span className="font-semibold text-cyan-700 dark:text-cyan-300">
                       Balasan AI Assistant:
                     </span>
                     {isAiSpeaking && (
                       <button
                         type="button"
                         onClick={onStopAiSpeaking}
-                        className="inline-flex items-center gap-1 rounded-md bg-rose-500/20 px-2 py-0.5 text-[10px] font-semibold text-rose-200 hover:bg-rose-500/30"
+                        className="inline-flex items-center gap-1 rounded-md bg-rose-100 px-2 py-0.5 text-[10px] font-semibold text-rose-700 hover:bg-rose-200 dark:bg-rose-500/20 dark:text-rose-200 dark:hover:bg-rose-500/30"
                       >
                         <VolumeX className="h-3 w-3" />
                         <span>Stop Suara</span>
@@ -417,8 +419,8 @@ export function ClientChallengePortal({
             {(!speech.isSupported ||
               !isSpeechSynthesisSupported ||
               speech.errorMessage) && (
-              <div className="mt-3 flex w-full items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-left text-[11px] leading-relaxed text-amber-200">
-                <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
+              <div className="mt-3 flex w-full items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-left text-[11px] leading-relaxed text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+                <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
                 <div className="flex-1">
                   <p>
                     {speech.errorMessage ||
@@ -429,7 +431,7 @@ export function ClientChallengePortal({
                   <button
                     type="button"
                     onClick={() => handleModeSwitch("chat")}
-                    className="mt-1.5 font-semibold text-amber-300 underline hover:text-amber-100"
+                    className="mt-1.5 font-semibold text-amber-800 underline hover:text-amber-950 dark:text-amber-300 dark:hover:text-amber-100"
                   >
                     Beralih ke Mode Chat (Teks)
                   </button>
@@ -443,10 +445,12 @@ export function ClientChallengePortal({
       {/* Demo Presets */}
       <div className="mb-5">
         <div className="mb-2 flex items-center justify-between">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             Preset Contoh Demo Cepat
           </span>
-          <span className="text-[11px] text-slate-500">1-Klik Isi Otomatis</span>
+          <span className="text-[11px] text-slate-400 dark:text-slate-500">
+            1-Klik Isi Otomatis
+          </span>
         </div>
         <div className="grid grid-cols-2 gap-2">
           {DEMO_PRESETS.map((preset) => {
@@ -458,12 +462,18 @@ export function ClientChallengePortal({
                 onClick={() => onSelectPreset(preset)}
                 className={`group rounded-xl border px-3 py-2 text-left transition ${
                   isSelected
-                    ? "border-emerald-400/70 bg-emerald-500/15 text-white shadow-sm shadow-emerald-500/10"
-                    : "border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700 hover:bg-slate-800/70"
+                    ? "border-emerald-500 bg-emerald-50 text-emerald-950 shadow-xs dark:border-emerald-400/70 dark:bg-emerald-500/15 dark:text-white"
+                    : "border-slate-200 bg-slate-50/70 text-slate-700 hover:border-slate-300 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800/70"
                 }`}
               >
                 <div className="text-xs font-semibold">{preset.label}</div>
-                <div className="text-[11px] text-slate-400 group-hover:text-slate-300">
+                <div
+                  className={`text-[11px] ${
+                    isSelected
+                      ? "text-emerald-700 dark:text-emerald-200"
+                      : "text-slate-500 group-hover:text-slate-700 dark:text-slate-400 dark:group-hover:text-slate-300"
+                  }`}
+                >
                   {preset.shortTag}
                 </div>
               </button>
@@ -477,7 +487,7 @@ export function ClientChallengePortal({
         <div>
           <label
             htmlFor="brandName"
-            className="mb-1.5 block text-xs font-semibold text-slate-200"
+            className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-200"
           >
             Nama Brand / Produk
           </label>
@@ -488,14 +498,14 @@ export function ClientChallengePortal({
             value={brief.brandName}
             onChange={(e) => handleFieldChange("brandName", e.target.value)}
             placeholder="Contoh: Kopi Senja & Matcha Bar"
-            className="w-full rounded-xl border border-slate-800 bg-slate-950/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20"
+            className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-800 dark:bg-slate-950/80 dark:text-white dark:placeholder-slate-500 dark:focus:border-emerald-400 dark:focus:ring-emerald-400/20"
           />
         </div>
 
         <div>
           <label
             htmlFor="businessChallenge"
-            className="mb-1.5 block text-xs font-semibold text-slate-200"
+            className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-200"
           >
             Tantangan Bisnis Klien
           </label>
@@ -508,7 +518,7 @@ export function ClientChallengePortal({
               handleFieldChange("businessChallenge", e.target.value)
             }
             placeholder="Jelaskan kendala utama bisnis saat ini yang ingin dipecahkan lewat landing page..."
-            className="w-full resize-none rounded-xl border border-slate-800 bg-slate-950/80 px-3.5 py-2.5 text-sm leading-relaxed text-white placeholder-slate-500 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20"
+            className="w-full resize-none rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm leading-relaxed text-slate-900 placeholder-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-800 dark:bg-slate-950/80 dark:text-white dark:placeholder-slate-500 dark:focus:border-emerald-400 dark:focus:ring-emerald-400/20"
           />
         </div>
 
@@ -516,9 +526,9 @@ export function ClientChallengePortal({
           <div>
             <label
               htmlFor="targetAudience"
-              className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-slate-200"
+              className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200"
             >
-              <Target className="h-3.5 w-3.5 text-cyan-400" />
+              <Target className="h-3.5 w-3.5 text-cyan-600 dark:text-cyan-400" />
               <span>Target Pasar</span>
             </label>
             <input
@@ -530,16 +540,16 @@ export function ClientChallengePortal({
                 handleFieldChange("targetAudience", e.target.value)
               }
               placeholder="Contoh: Pekerja muda & UMKM usia 22–40 th"
-              className="w-full rounded-xl border border-slate-800 bg-slate-950/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20"
+              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-800 dark:bg-slate-950/80 dark:text-white dark:placeholder-slate-500 dark:focus:border-emerald-400 dark:focus:ring-emerald-400/20"
             />
           </div>
 
           <div>
             <label
               htmlFor="primaryGoal"
-              className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-slate-200"
+              className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200"
             >
-              <Wand2 className="h-3.5 w-3.5 text-emerald-400" />
+              <Wand2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
               <span>Kebutuhan Utama</span>
             </label>
             <input
@@ -548,7 +558,7 @@ export function ClientChallengePortal({
               value={brief.primaryGoal}
               onChange={(e) => handleFieldChange("primaryGoal", e.target.value)}
               placeholder="Contoh: Booking konsultasi via WhatsApp"
-              className="w-full rounded-xl border border-slate-800 bg-slate-950/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20"
+              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-800 dark:bg-slate-950/80 dark:text-white dark:placeholder-slate-500 dark:focus:border-emerald-400 dark:focus:ring-emerald-400/20"
             />
           </div>
         </div>
@@ -557,9 +567,9 @@ export function ClientChallengePortal({
         <div>
           <label
             htmlFor="colorMood"
-            className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-slate-200"
+            className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200"
           >
-            <Palette className="h-3.5 w-3.5 text-amber-400" />
+            <Palette className="h-3.5 w-3.5 text-amber-500 dark:text-amber-400" />
             <span>Nuansa &amp; Palet Warna</span>
           </label>
           <input
@@ -568,7 +578,7 @@ export function ClientChallengePortal({
             value={brief.colorMood}
             onChange={(e) => handleFieldChange("colorMood", e.target.value)}
             placeholder="Contoh: Hijau matcha organik, hangat & elegan"
-            className="mb-2.5 w-full rounded-xl border border-slate-800 bg-slate-950/80 px-3.5 py-2 text-sm text-white placeholder-slate-500 outline-none transition focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20"
+            className="mb-2.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-800 dark:bg-slate-950/80 dark:text-white dark:placeholder-slate-500 dark:focus:border-emerald-400 dark:focus:ring-emerald-400/20"
           />
 
           <div className="grid grid-cols-3 gap-2">
@@ -587,15 +597,15 @@ export function ClientChallengePortal({
                   }
                   className={`flex items-center gap-2 rounded-xl border px-2.5 py-2 text-left transition ${
                     active
-                      ? "border-emerald-400 bg-emerald-500/15 text-white"
-                      : "border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700"
+                      ? "border-emerald-500 bg-emerald-50 text-emerald-950 dark:border-emerald-400 dark:bg-emerald-500/15 dark:text-white"
+                      : "border-slate-200 bg-slate-50/70 text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300 dark:hover:border-slate-700"
                   }`}
                 >
                   <span className="flex shrink-0 -space-x-1">
                     {palette.swatchColors.slice(0, 2).map((hex, index) => (
                       <span
                         key={`${palette.id}-${index}`}
-                        className="h-4 w-4 rounded-full border border-white/25"
+                        className="h-4 w-4 rounded-full border border-black/15 dark:border-white/25"
                         style={{ backgroundColor: hex }}
                       />
                     ))}
@@ -612,7 +622,7 @@ export function ClientChallengePortal({
         <button
           type="submit"
           disabled={isGenerating}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 px-5 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-500 to-cyan-500 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-500/25 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70 dark:from-emerald-500 dark:via-teal-500 dark:to-cyan-500 dark:text-slate-950"
         >
           {isGenerating ? (
             <>

@@ -72,20 +72,20 @@ export function GeneratedSiteCard({
   return (
     <section className="space-y-5">
       {/* Main Publication Status Card */}
-      <div className="overflow-hidden rounded-2xl border border-slate-800/90 bg-slate-900/80 shadow-2xl shadow-black/40">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-950/90 px-5 py-3.5">
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white/95 shadow-xl shadow-slate-200/60 transition-colors duration-300 dark:border-slate-800/90 dark:bg-slate-900/80 dark:shadow-2xl dark:shadow-black/40">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/90 px-5 py-3.5 dark:border-slate-800 dark:bg-slate-950/90">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/25 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
               Tahap 3 • Status Publikasi &amp; Link Live
             </span>
-            <h2 className="mt-1 text-base font-bold text-white">
+            <h2 className="mt-1 text-base font-bold text-slate-900 dark:text-white">
               Halaman Hasil Website Terpisah
             </h2>
           </div>
 
           {activeSite && !isGenerating && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-300">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300">
+              <span className="h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)] dark:bg-emerald-400" />
               LIVE READY
             </span>
           )}
@@ -93,43 +93,45 @@ export function GeneratedSiteCard({
 
         <div className="p-5 sm:p-6">
           {isGenerating ? (
-            <div className="flex flex-col items-center rounded-2xl border border-slate-800 bg-slate-950/80 px-6 py-10 text-center">
-              <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30">
+            <div className="flex flex-col items-center rounded-2xl border border-slate-200 bg-slate-50 px-6 py-10 text-center dark:border-slate-800 dark:bg-slate-950/80">
+              <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600 ring-1 ring-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-400">
                 <Sparkles className="h-7 w-7 animate-pulse" />
               </div>
-              <h3 className="text-lg font-bold text-white">
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
                 Menyiapkan Halaman Website Live Anda...
               </h3>
-              <p className="mt-2 max-w-md text-xs leading-relaxed text-slate-400">
+              <p className="mt-2 max-w-md text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                 Setelah UI/UX Agent, Frontend Agent, dan Backend Agent selesai,
                 link halaman website full-screen (`/ai-landing-generator/site/?id=...`)
                 akan langsung aktif di sini.
               </p>
               <div className="mt-6 w-full max-w-sm space-y-2.5">
-                <div className="h-3 w-3/4 animate-pulse rounded-full bg-slate-800" />
-                <div className="h-3 w-full animate-pulse rounded-full bg-slate-800/80" />
-                <div className="h-12 w-full animate-pulse rounded-xl bg-slate-800/60" />
+                <div className="h-3 w-3/4 animate-pulse rounded-full bg-slate-200 dark:bg-slate-800" />
+                <div className="h-3 w-full animate-pulse rounded-full bg-slate-200/80 dark:bg-slate-800/80" />
+                <div className="h-12 w-full animate-pulse rounded-xl bg-slate-200/70 dark:bg-slate-800/60" />
               </div>
             </div>
           ) : !activeSite || !palette ? (
-            <div className="flex flex-col items-center rounded-2xl border border-dashed border-slate-700/80 bg-slate-950/60 px-6 py-10 text-center">
-              <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 text-emerald-300 ring-1 ring-emerald-500/30">
+            <div className="flex flex-col items-center rounded-2xl border border-dashed border-slate-300 bg-slate-50/80 px-6 py-10 text-center dark:border-slate-700/80 dark:bg-slate-950/60">
+              <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-100 to-cyan-100 text-emerald-700 ring-1 ring-emerald-500/25 dark:from-emerald-500/20 dark:to-cyan-500/20 dark:text-emerald-300">
                 <Globe className="h-7 w-7" />
               </div>
-              <h3 className="text-lg font-bold text-white">
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
                 Siap Menghasilkan Link Website Full-Screen
               </h3>
-              <p className="mt-2 max-w-md text-xs leading-relaxed text-slate-400">
+              <p className="mt-2 max-w-md text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                 Lengkapi brief klien di panel kiri (lewat Mode Chat, Mode Voice,
                 atau Preset Demo), lalu klik{" "}
-                <strong className="text-slate-200">Generate Landing Page</strong>.
-                Website akan terbuka pada halaman &amp; URL terpisah lengkap
+                <strong className="text-slate-900 dark:text-slate-200">
+                  Generate Landing Page
+                </strong>
+                . Website akan terbuka pada halaman &amp; URL terpisah lengkap
                 dengan Floating AI Revision Widget.
               </p>
               <button
                 type="button"
                 onClick={onQuickGenerate}
-                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-5 py-3 text-xs font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:brightness-110"
+                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-cyan-500 px-5 py-3 text-xs font-bold text-white shadow-lg shadow-emerald-500/20 transition hover:brightness-110 dark:from-emerald-500 dark:to-cyan-500 dark:text-slate-950"
               >
                 <Sparkles className="h-4 w-4" />
                 <span>Jalankan 3 AI Agent Sekarang</span>
@@ -138,20 +140,20 @@ export function GeneratedSiteCard({
           ) : (
             <div className="space-y-5">
               {/* Success Banner */}
-              <div className="rounded-2xl border border-emerald-500/35 bg-gradient-to-br from-emerald-500/15 via-slate-950/90 to-cyan-500/10 p-5">
+              <div className="rounded-2xl border border-emerald-500/35 bg-gradient-to-br from-emerald-50 via-white to-cyan-50 p-5 dark:from-emerald-500/15 dark:via-slate-950/90 dark:to-cyan-500/10">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex items-start gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/40">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 ring-1 ring-emerald-500/30 dark:bg-emerald-500/20 dark:text-emerald-300 dark:ring-emerald-400/40">
                       <CheckCircle2 className="h-6 w-6" />
                     </div>
                     <div>
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                         Website Berhasil Dibangun &amp; Tersimpan
                       </div>
-                      <h3 className="mt-0.5 text-xl font-extrabold text-white">
+                      <h3 className="mt-0.5 text-xl font-extrabold text-slate-900 dark:text-white">
                         {activeSite.landingPage.brandName}
                       </h3>
-                      <p className="text-xs text-slate-300">
+                      <p className="text-xs text-slate-600 dark:text-slate-300">
                         {activeSite.landingPage.categoryLabel} • Palet{" "}
                         {palette.name} • {activeSite.revisions.length} revisi
                       </p>
@@ -162,7 +164,7 @@ export function GeneratedSiteCard({
                     {palette.swatchColors.map((hex, i) => (
                       <span
                         key={`card-swatch-${i}`}
-                        className="h-5 w-5 rounded-full border border-white/30 shadow-sm"
+                        className="h-5 w-5 rounded-full border border-black/15 shadow-sm dark:border-white/30"
                         style={{ backgroundColor: hex }}
                       />
                     ))}
@@ -170,32 +172,34 @@ export function GeneratedSiteCard({
                 </div>
 
                 {/* Live URL Display */}
-                <div className="mt-4 rounded-xl border border-slate-800 bg-slate-950/95 p-3.5">
-                  <div className="mb-1 flex items-center justify-between text-[11px] text-slate-400">
-                    <span className="font-semibold text-cyan-300">
+                <div className="mt-4 rounded-xl border border-slate-200 bg-white/95 p-3.5 dark:border-slate-800 dark:bg-slate-950/95">
+                  <div className="mb-1 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                    <span className="font-semibold text-cyan-700 dark:text-cyan-300">
                       Link Online Website Hasil Generate
                     </span>
-                    <span className="font-mono text-[10px] text-emerald-400">
+                    <span className="font-mono text-[10px] text-emerald-600 dark:text-emerald-400">
                       slug: {activeSite.slug}
                     </span>
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <code className="break-all font-mono text-xs text-white">
+                    <code className="break-all font-mono text-xs text-slate-900 dark:text-white">
                       {buildSitePublicPath(activeSite.slug)}
                     </code>
                     <button
                       type="button"
                       onClick={() => handleCopyUrl(activeSite.slug)}
-                      className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:bg-slate-800"
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
                       {copied ? (
                         <>
-                          <Check className="h-3.5 w-3.5 text-emerald-400" />
-                          <span className="text-emerald-300">Tersalin!</span>
+                          <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                          <span className="text-emerald-700 dark:text-emerald-300">
+                            Tersalin!
+                          </span>
                         </>
                       ) : (
                         <>
-                          <Copy className="h-3.5 w-3.5 text-cyan-400" />
+                          <Copy className="h-3.5 w-3.5 text-cyan-600 dark:text-cyan-400" />
                           <span>Salin Link</span>
                         </>
                       )}
@@ -207,7 +211,7 @@ export function GeneratedSiteCard({
                 <div className="mt-4 flex flex-wrap gap-2.5">
                   <Link
                     href={buildSiteRelativeHref(activeSite.slug)}
-                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 px-5 py-3.5 text-xs font-extrabold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:brightness-110"
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-500 to-cyan-500 px-5 py-3.5 text-xs font-extrabold text-white shadow-lg shadow-emerald-500/25 transition hover:brightness-110 dark:from-emerald-500 dark:via-teal-500 dark:to-cyan-500 dark:text-slate-950"
                   >
                     <span>Buka Website Live Full-Screen</span>
                     <ArrowRight className="h-4 w-4" />
@@ -217,16 +221,16 @@ export function GeneratedSiteCard({
                     href={buildSitePublicPath(activeSite.slug)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-4 py-3.5 text-xs font-bold text-white transition hover:border-slate-600 hover:bg-slate-800"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-xs font-bold text-slate-800 transition hover:border-slate-400 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:hover:border-slate-600 dark:hover:bg-slate-800"
                   >
-                    <ExternalLink className="h-4 w-4 text-cyan-400" />
+                    <ExternalLink className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
                     <span>Tab Baru</span>
                   </a>
 
                   <button
                     type="button"
                     onClick={onOpenPublishModal}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-3.5 text-xs font-bold text-emerald-200 transition hover:bg-emerald-500/25"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-50 px-4 py-3.5 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100 dark:bg-emerald-500/15 dark:text-emerald-200 dark:hover:bg-emerald-500/25"
                   >
                     <Rocket className="h-4 w-4" />
                     <span>Export HTML</span>
@@ -239,7 +243,7 @@ export function GeneratedSiteCard({
                 <button
                   type="button"
                   onClick={() => setShowMiniPreview((prev) => !prev)}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-300 transition hover:text-cyan-200"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-700 transition hover:text-cyan-600 dark:text-cyan-300 dark:hover:text-cyan-200"
                 >
                   {showMiniPreview ? (
                     <Eye className="h-3.5 w-3.5" />
@@ -335,15 +339,15 @@ export function GeneratedSiteCard({
 
       {/* Saved Sites Registry (ai_lp_sites) */}
       {savedSites.length > 0 && (
-        <div className="rounded-2xl border border-slate-800/90 bg-slate-900/75 p-5 shadow-xl shadow-black/30">
+        <div className="rounded-2xl border border-slate-200 bg-white/95 p-5 shadow-xl shadow-slate-200/50 transition-colors duration-300 dark:border-slate-800/90 dark:bg-slate-900/75 dark:shadow-black/30">
           <div className="mb-3 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <FolderOpen className="h-4 w-4 text-cyan-400" />
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-200">
+              <FolderOpen className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
                 Riwayat Website Tersimpan ({savedSites.length})
               </h3>
             </div>
-            <span className="font-mono text-[10px] text-slate-500">
+            <span className="font-mono text-[10px] text-slate-400 dark:text-slate-500">
               localStorage: ai_lp_sites
             </span>
           </div>
@@ -359,8 +363,8 @@ export function GeneratedSiteCard({
                   key={site.slug}
                   className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 transition ${
                     isSelected
-                      ? "border-emerald-500/50 bg-emerald-500/10"
-                      : "border-slate-800 bg-slate-950/65 hover:border-slate-700"
+                      ? "border-emerald-500/60 bg-emerald-50/80 dark:border-emerald-500/50 dark:bg-emerald-500/10"
+                      : "border-slate-200 bg-slate-50/80 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950/65 dark:hover:border-slate-700"
                   }`}
                 >
                   <button
@@ -369,14 +373,14 @@ export function GeneratedSiteCard({
                     className="flex min-w-0 flex-1 items-center gap-3 text-left"
                   >
                     <span
-                      className="h-3.5 w-3.5 shrink-0 rounded-full border border-white/30"
+                      className="h-3.5 w-3.5 shrink-0 rounded-full border border-black/15 dark:border-white/30"
                       style={{ backgroundColor: sitePalette.primary }}
                     />
                     <div className="min-w-0">
-                      <div className="truncate text-xs font-bold text-white">
+                      <div className="truncate text-xs font-bold text-slate-900 dark:text-white">
                         {site.landingPage.brandName}
                       </div>
-                      <div className="truncate font-mono text-[10px] text-slate-400">
+                      <div className="truncate font-mono text-[10px] text-slate-500 dark:text-slate-400">
                         /ai-landing-generator/site/?id={site.slug}
                       </div>
                     </div>
@@ -385,7 +389,7 @@ export function GeneratedSiteCard({
                   <div className="flex items-center gap-1.5">
                     <Link
                       href={buildSiteRelativeHref(site.slug)}
-                      className="inline-flex items-center gap-1 rounded-lg bg-slate-800 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-300 transition hover:bg-slate-700"
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-emerald-700 transition hover:bg-emerald-50 dark:border-slate-700 dark:bg-slate-800 dark:text-emerald-300 dark:hover:bg-slate-700"
                     >
                       <span>Buka</span>
                       <ExternalLink className="h-3 w-3" />
@@ -394,7 +398,7 @@ export function GeneratedSiteCard({
                       type="button"
                       onClick={() => onDeleteSavedSite(site.slug)}
                       aria-label={`Hapus ${site.landingPage.brandName}`}
-                      className="rounded-lg p-1.5 text-slate-500 transition hover:bg-rose-500/15 hover:text-rose-300"
+                      className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-100 hover:text-rose-600 dark:text-slate-500 dark:hover:bg-rose-500/15 dark:hover:text-rose-300"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
