@@ -134,7 +134,7 @@ export function HeaderBar({
             type="button"
             onClick={onResetDraft}
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800 dark:hover:text-white"
-            title="Reset proyek ke preset awal"
+            title="Reset semua form, pilihan preset, dan sesi generator"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reset</span>

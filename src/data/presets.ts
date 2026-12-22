@@ -241,6 +241,15 @@ export const QUICK_REVISION_CHIPS: string[] = [
   "Ganti tombol CTA ke Chat WhatsApp",
 ];
 
+export const EMPTY_BRIEF: ClientBrief = {
+  brandName: "",
+  businessChallenge: "",
+  targetAudience: "",
+  colorMood: "",
+  primaryGoal: "",
+  paletteId: "ocean",
+};
+
 export const INITIAL_BRIEF: ClientBrief = DEMO_PRESETS[0].brief;
 
 export function createIdleAgentLogs(): AgentLogEntry[] {

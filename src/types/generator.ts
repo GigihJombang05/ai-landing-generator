@@ -179,6 +179,7 @@ export interface SavedDraft {
   revisions: RevisionRecord[];
   chatMessages?: ChatMessage[];
   interactionMode?: InteractionMode;
+  selectedPresetId?: string | null;
   activeSiteSlug?: string | null;
   publishedAt: string | null;
   updatedAt: string;

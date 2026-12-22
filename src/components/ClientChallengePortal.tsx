@@ -30,6 +30,8 @@ import type {
 
 interface ClientChallengePortalProps {
   brief: ClientBrief;
+  selectedPresetId: string | null;
+  resetSignal: number;
   interactionMode: InteractionMode;
   chatMessages: ChatMessage[];
   isGenerating: boolean;
@@ -45,13 +47,15 @@ interface ClientChallengePortalProps {
 }
 
 const CHAT_STARTER_PROMPTS = [
-  "Nama brand Kopi Nusantara, nuansa hijau matcha organik",
-  "Tantangan kami pelanggan sering antre lama dan susah pesan online",
-  "Target pasar wanita karier usia 24-40 tahun, tema rose elegan",
+  "Saya mau buat aplikasi kasir untuk toko bangunan bernama Maju Jaya, masalahnya stok sering selisih, targetnya pemilik toko dan mandor, butuh fitur cetak struk dan laporan harian",
+  "Nama brand Kopi Nusantara, masalahnya antre lama saat jam pulang kerja, targetnya pekerja muda, butuh pre-order WhatsApp, nuansa hijau matcha",
+  "Saya mau buat website klinik skincare bernama GlowCare, targetnya wanita karier 24-40 tahun, butuh booking konsultasi gratis, tema rose elegan",
 ];
 
 export function ClientChallengePortal({
   brief,
+  selectedPresetId,
+  resetSignal,
   interactionMode,
   chatMessages,
   isGenerating,
@@ -76,6 +80,25 @@ export function ClientChallengePortal({
       onSubmitAssistantMessage(transcript, "voice");
     },
   });
+
+  const stopListeningRef = useRef(speech.stopListening);
+  const clearSpeechErrorRef = useRef(speech.clearError);
+
+  useEffect(() => {
+    stopListeningRef.current = speech.stopListening;
+    clearSpeechErrorRef.current = speech.clearError;
+  }, [speech.stopListening, speech.clearError]);
+
+  useEffect(() => {
+    if (resetSignal === 0) return;
+    stopListeningRef.current();
+    clearSpeechErrorRef.current();
+    const clearTimer = window.setTimeout(() => {
+      setChatInput("");
+      setLastVoiceUtterance("");
+    }, 0);
+    return () => window.clearTimeout(clearTimer);
+  }, [resetSignal]);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -454,7 +477,7 @@ export function ClientChallengePortal({
         </div>
         <div className="grid grid-cols-2 gap-2">
           {DEMO_PRESETS.map((preset) => {
-            const isSelected = brief.brandName === preset.brief.brandName;
+            const isSelected = selectedPresetId === preset.id;
             return (
               <button
                 key={preset.id}

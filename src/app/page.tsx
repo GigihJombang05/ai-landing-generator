@@ -7,7 +7,12 @@ import { ClientChallengePortal } from "@/components/ClientChallengePortal";
 import { GeneratedSiteCard } from "@/components/GeneratedSiteCard";
 import { HeaderBar } from "@/components/HeaderBar";
 import { PublishModal } from "@/components/PublishModal";
-import { createIdleAgentLogs, INITIAL_BRIEF } from "@/data/presets";
+import {
+  createIdleAgentLogs,
+  DEMO_PRESETS,
+  EMPTY_BRIEF,
+  INITIAL_BRIEF,
+} from "@/data/presets";
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
 import {
   processAssistantBriefMessage,
@@ -56,6 +61,10 @@ function createWelcomeMessages(): ChatMessage[] {
 export default function HomePage() {
   const [theme, setTheme] = useState<"light" | "dark">("dark");
   const [brief, setBrief] = useState<ClientBrief>(INITIAL_BRIEF);
+  const [selectedPresetId, setSelectedPresetId] = useState<string | null>(
+    DEMO_PRESETS[0].id
+  );
+  const [resetSignal, setResetSignal] = useState(0);
   const [interactionMode, setInteractionMode] =
     useState<InteractionMode>("chat");
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>(() =>
@@ -78,6 +87,7 @@ export default function HomePage() {
   const runIdRef = useRef(0);
   const timersRef = useRef<number[]>([]);
   const hydratedRef = useRef(false);
+  const skipNextDraftSaveRef = useRef(false);
 
   useEffect(() => {
     interactionModeRef.current = interactionMode;
@@ -121,6 +131,14 @@ export default function HomePage() {
       if (draft) {
         setBrief(draft.brief);
         briefRef.current = draft.brief;
+        if (typeof draft.selectedPresetId !== "undefined") {
+          setSelectedPresetId(draft.selectedPresetId);
+        } else {
+          const matchedPreset = DEMO_PRESETS.find(
+            (p) => p.brief.brandName === draft.brief.brandName
+          );
+          setSelectedPresetId(matchedPreset ? matchedPreset.id : null);
+        }
         if (draft.agentLogs && draft.agentLogs.length === 3) {
           setAgentLogs(draft.agentLogs);
         }
@@ -159,6 +177,10 @@ export default function HomePage() {
     if (!hydratedRef.current || isGenerating) {
       return;
     }
+    if (skipNextDraftSaveRef.current) {
+      skipNextDraftSaveRef.current = false;
+      return;
+    }
     saveDraft({
       brief,
       landingPage: activeSite?.landingPage ?? null,
@@ -166,6 +188,7 @@ export default function HomePage() {
       revisions: activeSite?.revisions ?? [],
       chatMessages,
       interactionMode,
+      selectedPresetId,
       activeSiteSlug: activeSite?.slug ?? null,
       publishedAt: activeSite?.publishedAt ?? null,
       updatedAt: new Date().toISOString(),
@@ -177,6 +200,7 @@ export default function HomePage() {
     agentLogs,
     chatMessages,
     interactionMode,
+    selectedPresetId,
   ]);
 
   const runGenerationPipeline = useCallback(
@@ -313,18 +337,45 @@ export default function HomePage() {
   );
 
   const handleGenerate = useCallback(() => {
-    runGenerationPipeline(briefRef.current);
-  }, [runGenerationPipeline]);
+    const current = briefRef.current;
+    if (!current.brandName.trim() && !current.businessChallenge.trim()) {
+      setMobileTab("portal");
+      const nowLabel = formatShortTime(new Date());
+      const reminder =
+        "Form brief masih kosong. Silakan ceritakan proyek Anda lewat Mode Chat / Mode Voice, isi form manual, atau pilih salah satu Preset Contoh Demo terlebih dahulu.";
+      const nextMessages: ChatMessage[] = [
+        ...chatMessagesRef.current,
+        {
+          id: `ai-empty-${Date.now()}`,
+          sender: "ai",
+          text: reminder,
+          timestamp: nowLabel,
+          mode: interactionModeRef.current,
+        },
+      ];
+      chatMessagesRef.current = nextMessages;
+      setChatMessages(nextMessages);
+      if (interactionModeRef.current === "voice") {
+        tts.speak(reminder);
+      }
+      return;
+    }
+    runGenerationPipeline(current);
+  }, [runGenerationPipeline, tts]);
 
   const handleChangeBrief = (next: ClientBrief) => {
-    briefRef.current = next;
-    setBrief(next);
+    const nextBrief = { ...next };
+    briefRef.current = nextBrief;
+    setBrief(nextBrief);
+    setSelectedPresetId(null);
     setLastSavedAt(formatShortTime(new Date()));
   };
 
   const handleSelectPreset = (preset: DemoPreset) => {
-    briefRef.current = preset.brief;
-    setBrief(preset.brief);
+    const presetBrief = { ...preset.brief };
+    briefRef.current = presetBrief;
+    setBrief(presetBrief);
+    setSelectedPresetId(preset.id);
     setLastSavedAt(formatShortTime(new Date()));
     const presetReply = `Preset "${preset.label}" (${preset.brief.brandName}) sudah dimuat. Klik Generate Landing Page untuk membangun halaman website live.`;
     const nextMessages: ChatMessage[] = [
@@ -352,9 +403,11 @@ export default function HomePage() {
 
       const nowLabel = formatShortTime(new Date());
       const result = processAssistantBriefMessage(cleaned, briefRef.current);
+      const nextBrief: ClientBrief = { ...result.updatedBrief };
 
-      briefRef.current = result.updatedBrief;
-      setBrief(result.updatedBrief);
+      briefRef.current = nextBrief;
+      setBrief(nextBrief);
+      setSelectedPresetId(null);
       setLastSavedAt(nowLabel);
 
       const nextMessages: ChatMessage[] = [
@@ -383,7 +436,7 @@ export default function HomePage() {
       }
 
       if (result.shouldGenerate) {
-        runGenerationPipeline(result.updatedBrief);
+        runGenerationPipeline(nextBrief);
       }
     },
     [runGenerationPipeline, tts]
@@ -391,8 +444,13 @@ export default function HomePage() {
 
   const handleSelectSavedSite = (site: StoredSiteRecord) => {
     setActiveSite(site);
-    setBrief(site.brief);
-    briefRef.current = site.brief;
+    const loadedBrief = { ...site.brief };
+    setBrief(loadedBrief);
+    briefRef.current = loadedBrief;
+    const matchedPreset = DEMO_PRESETS.find(
+      (p) => p.brief.brandName === loadedBrief.brandName
+    );
+    setSelectedPresetId(matchedPreset ? matchedPreset.id : null);
     if (site.agentLogs && site.agentLogs.length === 3) {
       setAgentLogs(site.agentLogs);
     }
@@ -438,19 +496,24 @@ export default function HomePage() {
   }, []);
 
   const handleResetDraft = () => {
+    skipNextDraftSaveRef.current = true;
     clearTimers();
     tts.stop();
     runIdRef.current += 1;
     clearSavedDraft();
+    setResetSignal((prev) => prev + 1);
     setIsGenerating(false);
-    setBrief(INITIAL_BRIEF);
-    briefRef.current = INITIAL_BRIEF;
+    setSelectedPresetId(null);
+    const emptyBrief = { ...EMPTY_BRIEF };
+    setBrief(emptyBrief);
+    briefRef.current = emptyBrief;
     setInteractionMode("chat");
     const welcome = createWelcomeMessages();
     setChatMessages(welcome);
     chatMessagesRef.current = welcome;
     setAgentLogs(createIdleAgentLogs());
     setActiveSite(null);
+    setIsPublishOpen(false);
     setLastSavedAt(null);
     setMobileTab("portal");
   };
@@ -511,6 +574,8 @@ export default function HomePage() {
           >
             <ClientChallengePortal
               brief={brief}
+              selectedPresetId={selectedPresetId}
+              resetSignal={resetSignal}
               interactionMode={interactionMode}
               chatMessages={chatMessages}
               isGenerating={isGenerating}

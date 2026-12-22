@@ -434,6 +434,93 @@ function detectIndustry(brief: ClientBrief): IndustryTemplate {
     };
   }
 
+  if (
+    combined.includes("kasir") ||
+    combined.includes("pos") ||
+    combined.includes("stok") ||
+    combined.includes("struk") ||
+    combined.includes("toko bangunan") ||
+    combined.includes("inventori") ||
+    combined.includes("gudang") ||
+    combined.includes("aplikasi")
+  ) {
+    return {
+      categoryLabel: "Aplikasi Bisnis & Sistem Kasir",
+      toneLabel: "Praktis, Akurat & Siap Skala Bisnis",
+      heroBadge: "Otomatisasi Transaksi & Stok Real-Time",
+      headlineTemplate: (brand) =>
+        `Kelola Kasir, Stok & Laporan Harian Lebih Akurat dengan ${brand}`,
+      subheadlineTemplate: (brand, audience) =>
+        `Dirancang khusus bagi ${audience || "pemilik usaha dan tim operasional"} agar pencatatan transaksi lebih cepat, stok anti-selisih, dan laporan keuangan selalu rapi di ${brand}.`,
+      primaryCta: "Coba Demo via WhatsApp",
+      secondaryCta: "Lihat Fitur Utama",
+      stats: [
+        { value: "99.8%", label: "Akurasi Pencatatan Stok" },
+        { value: "3 Detik", label: "Proses Cetak Struk" },
+        { value: "Otomatis", label: "Rekap Laporan Harian" },
+      ],
+      solutions: [
+        "Stok barang berkurang otomatis di setiap transaksi sehingga bebas selisih dan mudah diaudit.",
+        "Cetak struk cepat lewat printer thermal maupun kirim nota digital langsung ke WhatsApp pelanggan.",
+        "Dashboard laporan penjualan, laba rugi, dan barang terlaris tersedia instan kapan saja.",
+      ],
+      features: [
+        {
+          id: "feat-1",
+          icon: "zap",
+          title: "Kasir Cepat & Cetak Struk Instan",
+          description:
+            "Antarmuka kasir ringan untuk melayani banyak transaksi harian tanpa antrean panjang.",
+          metric: "3 Detik/Transaksi",
+        },
+        {
+          id: "feat-2",
+          icon: "shield",
+          title: "Kontrol Stok Real-Time Anti Selisih",
+          description:
+            "Peringatan stok menipis otomatis dan riwayat keluar-masuk barang yang transparan.",
+          metric: "Zero Selisih",
+        },
+        {
+          id: "feat-3",
+          icon: "trending",
+          title: "Laporan Harian & Omzet Otomatis",
+          description:
+            "Pantau pemasukan, piutang, dan performa produk terlaris langsung dari HP atau laptop.",
+          metric: "Real-Time Report",
+        },
+        {
+          id: "feat-4",
+          icon: "check",
+          title: "Mudah Dipakai Pemilik & Karyawan",
+          description:
+            "Hak akses terpisah antara kasir dan pemilik usaha dengan panduan penggunaan singkat.",
+          metric: "Siap Pakai",
+        },
+      ],
+      testimonials: [
+        {
+          id: "testi-1",
+          name: "Hendra Wijaya",
+          role: "Pemilik Toko Material",
+          quote:
+            "Dulu tiap tutup toko selalu pusing hitung stok dan nota manual. Sekarang rekap harian langsung beres dalam hitungan detik!",
+          rating: 5,
+        },
+        {
+          id: "testi-2",
+          name: "Agus Pratama",
+          role: "Mandor & Mitra Proyek",
+          quote:
+            "Nota belanja langsung tercetak rapi dan jelas rinciannya, jadi klaim belanja proyek ke pemilik jauh lebih transparan.",
+          rating: 5,
+        },
+      ],
+      guaranteeText:
+        "Gratis sesi demo langsung & pendampingan setup awal sampai siap dipakai.",
+    };
+  }
+
   return {
     categoryLabel: "Bisnis Modern & Solusi Digital",
     toneLabel: "Profesional, Persuasif & Berorientasi Konversi",
@@ -1167,11 +1254,322 @@ export function applyRevisionInstruction(
   };
 }
 
+export interface ExtractedBriefResult {
+  brief: ClientBrief;
+  updatedFields: string[];
+  isNewProjectIntent: boolean;
+}
+
 export interface AssistantBriefResult {
   updatedBrief: ClientBrief;
   replyText: string;
   updatedFields: string[];
   shouldGenerate: boolean;
+}
+
+interface DomainFallbackProfile {
+  brandName: string;
+  businessChallenge: string;
+  targetAudience: string;
+  primaryGoal: string;
+  paletteId: PaletteId;
+}
+
+function capitalizeFirst(value: string): string {
+  const trimmed = value.trim();
+  if (!trimmed) return "";
+  return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+}
+
+function cleanExtractedPhrase(value: string): string {
+  return value
+    .trim()
+    .replace(/^["“'`:;\-\s]+/, "")
+    .replace(/["”'`,;.\s]+$/, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function formatBrandName(raw: string): string {
+  const cleaned = cleanExtractedPhrase(raw);
+  if (!cleaned) return "";
+  return cleaned
+    .split(/\s+/)
+    .map((word) => {
+      if (word.length <= 3 && word === word.toUpperCase()) return word;
+      return word.charAt(0).toUpperCase() + word.slice(1);
+    })
+    .join(" ");
+}
+
+function inferDomainProfile(lowerText: string): DomainFallbackProfile {
+  if (/(toko\s+bangunan|material|semen|besi|proyek|mandor)/i.test(lowerText)) {
+    return {
+      brandName: "BangunJaya POS",
+      businessChallenge:
+        "Pencatatan stok material dan transaksi harian masih manual sehingga sering terjadi selisih stok dan laporan lambat.",
+      targetAudience: "Pemilik toko bangunan, kasir, dan mandor proyek",
+      primaryGoal:
+        "Sistem kasir cepat dengan cetak struk, kontrol stok real-time, dan laporan harian otomatis",
+      paletteId: "ocean",
+    };
+  }
+  if (/(kasir|pos\b|point\s+of\s+sale|stok|inventori|gudang)/i.test(lowerText)) {
+    return {
+      brandName: "KasirKilat Pro",
+      businessChallenge:
+        "Pencatatan penjualan dan stok barang masih manual sehingga rawan selisih serta sulit memantau omzet harian.",
+      targetAudience: "Pemilik UMKM, kasir toko, dan pengelola usaha retail",
+      primaryGoal:
+        "Transaksi kasir cepat, cetak struk otomatis, pemantauan stok, dan rekap laporan harian",
+      paletteId: "ocean",
+    };
+  }
+  if (/(kopi|kafe|cafe|matcha|kedai|boba|minuman)/i.test(lowerText)) {
+    return {
+      brandName: "Kopi Nusantara Bar",
+      businessChallenge:
+        "Pelanggan sering antre di jam sibuk dan belum mengenal menu signature secara online.",
+      targetAudience: "Anak muda, mahasiswa, dan pekerja kantoran usia 19–35 tahun",
+      primaryGoal: "Meningkatkan pesanan pre-order WhatsApp dan kunjungan harian",
+      paletteId: "matcha",
+    };
+  }
+  if (/(klinik|kecantikan|skincare|salon|spa|glow|wajah|dokter|apotek)/i.test(lowerText)) {
+    return {
+      brandName: "Aura Care Clinic",
+      businessChallenge:
+        "Calon pasien masih ragu memilih perawatan yang aman, transparan, dan sesuai kebutuhan mereka.",
+      targetAudience: "Wanita & pria usia 22–45 tahun yang mengutamakan perawatan terpercaya",
+      primaryGoal: "Mempermudah booking konsultasi dan jadwal layanan via WhatsApp",
+      paletteId: "rose",
+    };
+  }
+  if (/(desain|print|cetak|kemasan|sablon|konveksi|percetakan)/i.test(lowerText)) {
+    return {
+      brandName: "KaryaPrima Print",
+      businessChallenge:
+        "Klien kesulitan mendapatkan hasil desain dan cetak yang presisi, cepat, serta tepat deadline.",
+      targetAudience: "Pemilik UMKM, brand lokal, panitia event, dan perusahaan",
+      primaryGoal: "Permintaan penawaran harga cepat dan pemesanan cetak online",
+      paletteId: "sunset",
+    };
+  }
+  if (/(laundry|cuci|setrika)/i.test(lowerText)) {
+    return {
+      brandName: "KilatWash Laundry",
+      businessChallenge:
+        "Pelanggan sering menanyakan status cucian dan kesulitan menjadwalkan layanan antar-jemput.",
+      targetAudience: "Karyawan, keluarga muda, dan mahasiswa sibuk di area kota",
+      primaryGoal: "Booking antar-jemput cepat via WhatsApp dan pelacakan status cucian",
+      paletteId: "ocean",
+    };
+  }
+  if (/(bengkel|servis|motor|mobil|otomotif)/i.test(lowerText)) {
+    return {
+      brandName: "AutoPrime Servis",
+      businessChallenge:
+        "Pelanggan khawatir antre lama dan kurang mengetahui estimasi biaya servis kendaraan sejak awal.",
+      targetAudience: "Pemilik kendaraan motor & mobil harian",
+      primaryGoal: "Booking antrean servis online dan estimasi biaya transparan",
+      paletteId: "crimson",
+    };
+  }
+  if (/(kursus|bimbel|akademi|pelatihan|kelas|edukasi|belajar)/i.test(lowerText)) {
+    return {
+      brandName: "Cerdas Digital Academy",
+      businessChallenge:
+        "Calon peserta kesulitan menemukan program belajar praktis dengan bimbingan mentor berpengalaman.",
+      targetAudience: "Pelajar, mahasiswa, fresh graduate, dan profesional muda",
+      primaryGoal: "Meningkatkan pendaftaran kelas batch terbaru dan konsultasi kurikulum",
+      paletteId: "royal",
+    };
+  }
+  if (/(catering|kuliner|makanan|resto|warung|bakery|kue)/i.test(lowerText)) {
+    return {
+      brandName: "Dapur Rasa Nusantara",
+      businessChallenge:
+        "Calon pembeli belum mudah melihat daftar paket menu dan memesan cepat untuk acara atau harian.",
+      targetAudience: "Keluarga, pekerja kantoran, dan penyelenggara acara",
+      primaryGoal: "Katalog menu jelas dan pemesanan cepat langsung ke WhatsApp",
+      paletteId: "sunset",
+    };
+  }
+  if (/(properti|rumah|kost|kontrakan|perumahan|villa)/i.test(lowerText)) {
+    return {
+      brandName: "HunianAsri Properti",
+      businessChallenge:
+        "Calon penyewa atau pembeli kesulitan membandingkan tipe unit, fasilitas, dan jadwal survei lokasi.",
+      targetAudience: "Keluarga muda, karyawan perantau, dan investor properti",
+      primaryGoal: "Menampilkan katalog unit lengkap dan penjadwalan survei via WhatsApp",
+      paletteId: "obsidian",
+    };
+  }
+
+  return {
+    brandName: "Solusi Digital Nusantara",
+    businessChallenge:
+      "Proses layanan dan informasi bisnis belum tersaji secara modern sehingga calon pelanggan sulit mengambil keputusan cepat.",
+    targetAudience: "Pemilik usaha, UMKM, dan pelanggan digital di Indonesia",
+    primaryGoal:
+      "Meningkatkan kepercayaan pelanggan, memperjelas fitur unggulan, dan mempercepat konversi WhatsApp",
+    paletteId: "ocean",
+  };
+}
+
+export function extractBriefFromInput(
+  rawText: string,
+  currentBrief?: ClientBrief
+): ExtractedBriefResult {
+  const message = rawText.trim();
+  const lower = message.toLowerCase();
+  const domain = inferDomainProfile(lower);
+
+  const isNewProjectIntent =
+    /(?:saya\s+)?(?:mau|ingin|pengen|butuh|tolong|hendak)\s+(?:buat(?:kan)?|bikin(?:kan)?|bangun(?:kan)?|pesan)|(?:aplikasi|website|web|landing\s+page|sistem|toko|usaha|bisnis)\s+(?:untuk|bernama|buat)/i.test(
+      lower
+    );
+
+  const base: ClientBrief = currentBrief
+    ? { ...currentBrief }
+    : {
+        brandName: "",
+        businessChallenge: "",
+        targetAudience: "",
+        colorMood: "",
+        primaryGoal: "",
+        paletteId: domain.paletteId,
+      };
+
+  const nextBrief: ClientBrief = isNewProjectIntent
+    ? {
+        brandName: "",
+        businessChallenge: "",
+        targetAudience: "",
+        colorMood: "",
+        primaryGoal: "",
+        paletteId: domain.paletteId,
+      }
+    : { ...base };
+
+  const updatedFields: string[] = [];
+
+  // Boundary lookahead so comma/keyword-separated clauses don't bleed into each other
+  const clauseStop =
+    "(?=\\s*(?:,|;|\\.|\\n|(?:dan\\s+)?(?:masalah(?:nya)?|tantangan(?:nya)?|kendala(?:nya)?|problem(?:nya)?|target(?:nya|\\s+pasar|\\s+audiens|\\s+pelanggan)?|sasaran(?:nya)?|butuh(?:\\s+fitur)?|membutuhkan|kebutuhan(?:nya|\\s+utama)?|fitur(?:nya|\\s+utama)?|tujuan(?:nya)?|warna(?:nya)?|nuansa(?:nya)?|tema(?:nya)?)\\b|$))";
+
+  // 1. Brand / Product Name
+  const brandRegex = new RegExp(
+    `(?:bernama|namanya|nama\\s+(?:brand|usaha|produk|toko|bisnis|aplikasi|website|platform)|brand\\s+(?:saya|kami)|produk\\s+(?:saya|kami)|toko\\s+bernama)\\s*(?:adalah|yaitu|:|-)?\\s*["“]?([^.,;\\n"”]{2,60}?)["”]?${clauseStop}`,
+    "i"
+  );
+  const brandMatch = message.match(brandRegex);
+  if (brandMatch && cleanExtractedPhrase(brandMatch[1]).length >= 2) {
+    nextBrief.brandName = formatBrandName(brandMatch[1]);
+    updatedFields.push("Nama Brand / Produk");
+  } else if (isNewProjectIntent || !nextBrief.brandName.trim()) {
+    nextBrief.brandName = domain.brandName;
+    updatedFields.push("Nama Brand / Produk");
+  }
+
+  // 2. Business Challenge
+  const challengeRegex = new RegExp(
+    `(?:masalah(?:\\s+utama)?(?:nya)?|tantangan(?:\\s+bisnis)?(?:nya)?|kendala(?:nya)?|problem(?:nya)?|hambatan(?:nya)?)\\s*(?:adalah|yaitu|:|-)?\\s*([^.;\\n]{4,180}?)${clauseStop}`,
+    "i"
+  );
+  const challengeMatch = message.match(challengeRegex);
+  if (challengeMatch && cleanExtractedPhrase(challengeMatch[1]).length >= 4) {
+    nextBrief.businessChallenge = capitalizeFirst(
+      cleanExtractedPhrase(challengeMatch[1])
+    );
+    updatedFields.push("Tantangan Bisnis");
+  } else if (
+    !isNewProjectIntent &&
+    /(kesulitan|susah|kurang|belum|antre|sepi|selisih|bingung|ragu|kewalahan|lambat|manual)/i.test(
+      lower
+    )
+  ) {
+    nextBrief.businessChallenge = capitalizeFirst(cleanExtractedPhrase(message));
+    updatedFields.push("Tantangan Bisnis");
+  } else if (isNewProjectIntent || !nextBrief.businessChallenge.trim()) {
+    nextBrief.businessChallenge = domain.businessChallenge;
+    updatedFields.push("Tantangan Bisnis");
+  }
+
+  // 3. Target Audience (prioritize explicit target/sasaran/audiens before generic "untuk")
+  const explicitTargetRegex = new RegExp(
+    `(?:target(?:\\s+(?:pasar|audiens|pelanggan|market|pengguna|user))?(?:nya)?|sasaran(?:\\s+pasar)?(?:nya)?|audiens(?:nya)?|ditujukan\\s+(?:untuk|bagi)|untuk\\s+kalangan)\\s*(?:adalah|yaitu|:|-)?\\s*([^.;\\n]{3,120}?)${clauseStop}`,
+    "i"
+  );
+  const explicitTargetMatch = message.match(explicitTargetRegex);
+  if (
+    explicitTargetMatch &&
+    cleanExtractedPhrase(explicitTargetMatch[1]).length >= 3
+  ) {
+    nextBrief.targetAudience = capitalizeFirst(
+      cleanExtractedPhrase(explicitTargetMatch[1])
+    );
+    updatedFields.push("Target Pasar");
+  } else {
+    const genericForRegex = new RegExp(
+      `\\buntuk\\s+([^.,;\\n]{3,70}?)${clauseStop}`,
+      "i"
+    );
+    const genericForMatch = message.match(genericForRegex);
+    const candidateFor = genericForMatch
+      ? cleanExtractedPhrase(
+          genericForMatch[1].replace(/\s+bernama\s+.*$/i, "")
+        )
+      : "";
+    if (
+      candidateFor.length >= 3 &&
+      !/(membuat|bikin|meningkatkan|mengatasi|menyelesaikan)/i.test(candidateFor)
+    ) {
+      nextBrief.targetAudience = capitalizeFirst(candidateFor);
+      updatedFields.push("Target Pasar");
+    } else if (isNewProjectIntent || !nextBrief.targetAudience.trim()) {
+      nextBrief.targetAudience = domain.targetAudience;
+      updatedFields.push("Target Pasar");
+    }
+  }
+
+  // 4. Primary Goal / Needed Features
+  const goalRegex = new RegExp(
+    `(?:butuh(?:\\s+fitur)?|membutuhkan(?:\\s+fitur)?|kebutuhan(?:\\s+utama)?(?:nya)?|fitur(?:\\s+utama)?(?:nya)?|perlu(?:\\s+fitur)?|tujuan(?:nya)?|ingin\\s+(?:fitur|meningkatkan|punya|ada))\\s*(?:adalah|yaitu|:|-)?\\s*([^.;\\n]{4,160}?)${clauseStop}`,
+    "i"
+  );
+  const goalMatch = message.match(goalRegex);
+  if (goalMatch && cleanExtractedPhrase(goalMatch[1]).length >= 4) {
+    const cleanedGoal = cleanExtractedPhrase(goalMatch[1]);
+    nextBrief.primaryGoal = capitalizeFirst(cleanedGoal);
+    updatedFields.push("Kebutuhan Utama");
+  } else if (isNewProjectIntent || !nextBrief.primaryGoal.trim()) {
+    nextBrief.primaryGoal = domain.primaryGoal;
+    updatedFields.push("Kebutuhan Utama");
+  }
+
+  // 5. Color / Mood & Palette
+  const hasColorIntent =
+    /(warna|nuansa|tema|palet|matcha|hijau|biru|ocean|merah|crimson|pink|rose|oranye|orange|sunset|ungu|royal|gelap|dark|mewah|emas|gold|obsidian|elegan|minimalis)/i.test(
+      lower
+    );
+  if (hasColorIntent) {
+    const nextPalette = detectPaletteFromText(lower, nextBrief.paletteId);
+    const paletteObj = THEME_PALETTES[nextPalette];
+    nextBrief.paletteId = nextPalette;
+    nextBrief.colorMood = `${paletteObj.name} — ${paletteObj.mood}`;
+    updatedFields.push(`Nuansa (${paletteObj.name})`);
+  } else if (isNewProjectIntent || !nextBrief.colorMood.trim()) {
+    const paletteObj = THEME_PALETTES[domain.paletteId];
+    nextBrief.paletteId = domain.paletteId;
+    nextBrief.colorMood = `${paletteObj.name} — ${paletteObj.mood}`;
+  }
+
+  return {
+    brief: { ...nextBrief },
+    updatedFields: Array.from(new Set(updatedFields)),
+    isNewProjectIntent,
+  };
 }
 
 export function processAssistantBriefMessage(
@@ -1181,83 +1579,24 @@ export function processAssistantBriefMessage(
   const message = rawMessage.trim();
   const lower = message.toLowerCase();
 
-  const updatedBrief: ClientBrief = { ...currentBrief };
-  const updatedFields: string[] = [];
-
-  // Check if user asks to generate immediately
+  // Check if user explicitly asks to trigger generation right away
   const shouldGenerate =
     /(generate|buatkan sekarang|mulai bangun|eksekusi sekarang|jalankan agent)/i.test(
       lower
     );
 
-  // 1. Extract Brand Name if mentioned
-  const brandMatch = message.match(
-    /(?:nama\s+(?:brand|usaha|produk|toko|bisnis)|brand\s+(?:saya|kami)|produk\s+(?:saya|kami)|namanya)\s*(?:adalah|:|-)?\s*["“]?([^.,;\n"”]{2,48})["”]?/i
-  );
-  if (brandMatch && brandMatch[1].trim().length >= 2) {
-    updatedBrief.brandName = brandMatch[1].trim();
-    updatedFields.push("Nama Brand");
-  }
+  const extracted = extractBriefFromInput(message, currentBrief);
+  const updatedBrief = { ...extracted.brief };
+  const updatedFields = extracted.updatedFields;
 
-  // 2. Extract Target Audience if mentioned
-  const targetMatch = message.match(
-    /(?:target\s+(?:pasar|audiens|pelanggan|market)|audiens\s+(?:kami|saya)|untuk\s+kalangan)\s*(?:adalah|:|-)?\s*([^.;\n]{4,90})/i
-  );
-  if (targetMatch && targetMatch[1].trim().length >= 4) {
-    updatedBrief.targetAudience = targetMatch[1].trim();
-    updatedFields.push("Target Pasar");
-  }
-
-  // 3. Extract Color / Vibe & Palette
-  const hasColorIntent =
-    /(warna|nuansa|tema|palet|matcha|hijau|biru|ocean|pink|rose|oranye|orange|sunset|ungu|royal|gelap|dark|mewah|emas|obsidian|elegan|minimalis)/i.test(
-      lower
-    );
-  if (hasColorIntent) {
-    const nextPalette = detectPaletteFromText(lower, updatedBrief.paletteId);
-    const paletteObj = THEME_PALETTES[nextPalette];
-    updatedBrief.paletteId = nextPalette;
-    updatedBrief.colorMood = `${paletteObj.name} — ${paletteObj.mood}`;
-    updatedFields.push(`Nuansa (${paletteObj.name})`);
-  }
-
-  // 4. Extract Primary Goal if mentioned
-  const goalMatch = message.match(
-    /(?:tujuan(?:nya)?|kebutuhan\s+utama|target\s+utama|ingin\s+meningkatkan|agar\s+bisa)\s*(?:adalah|:|-)?\s*([^.;\n]{5,100})/i
-  );
-  if (goalMatch && goalMatch[1].trim().length >= 5) {
-    updatedBrief.primaryGoal = goalMatch[1].trim();
-    updatedFields.push("Kebutuhan Utama");
-  }
-
-  // 5. Extract / Update Business Challenge
-  const looksLikeChallenge =
-    /(tantangan|kendala|masalah|kesulitan|susah|kurang|belum|antre|sepi|bingung|ragu|kewalahan|penjualan|promosi)/i.test(
-      lower
-    );
-  if (looksLikeChallenge || (updatedFields.length === 0 && !shouldGenerate)) {
-    const cleanedChallenge = message
-      .replace(
-        /^(?:tantangan\s+bisnis(?:nya)?|masalah(?:nya)?|kendala(?:nya)?)\s*(?:adalah|:|-)?\s*/i,
-        ""
-      )
-      .trim();
-    if (cleanedChallenge.length >= 8) {
-      updatedBrief.businessChallenge =
-        cleanedChallenge.charAt(0).toUpperCase() + cleanedChallenge.slice(1);
-      updatedFields.push("Tantangan Bisnis");
-    }
-  }
-
-  // Craft natural Indonesian conversational reply (suitable for both Chat & SpeechSynthesis!)
+  // Craft clear Indonesian summary reply suitable for both Chat bubble and SpeechSynthesis
   let replyText = "";
   if (shouldGenerate) {
-    replyText = `Siap! Saya langsung mengaktifkan UI/UX Agent, Frontend Agent, dan Backend Agent untuk membangun landing page ${updatedBrief.brandName || "bisnis Anda"}.`;
+    replyText = `Siap! Data untuk ${updatedBrief.brandName || "proyek Anda"} sudah saya lengkapi, dan saya langsung mengaktifkan 3 AI Agent untuk membangun landing page-nya.`;
   } else if (updatedFields.length > 0) {
-    const fieldsLabel = updatedFields.join(", ");
-    replyText = `Terima kasih! Saya sudah mencatat ${fieldsLabel} untuk ${updatedBrief.brandName || "proyek Anda"}. Anda bisa melengkapi detail lain, atau langsung tekan tombol Generate Landing Page sekarang.`;
+    replyText = `Siap! Saya sudah mengisi otomatis form brief Anda — Brand: ${updatedBrief.brandName}, Tantangan: ${updatedBrief.businessChallenge}, Target Pasar: ${updatedBrief.targetAudience}, dan Kebutuhan Utama: ${updatedBrief.primaryGoal}. Silakan cek kembali di form, lalu klik tombol "Generate Landing Page" jika sudah sesuai.`;
   } else {
-    replyText = `Baik, saya sudah memahami konteks Anda untuk ${updatedBrief.brandName || "bisnis ini"}. Silakan ceritakan tantangan bisnis, target pasar, atau nuansa warna yang diinginkan, lalu klik Generate Landing Page.`;
+    replyText = `Baik, saya siap membantu menyusun brief Anda. Ceritakan nama usaha, kendala bisnis, target pasar, dan fitur yang dibutuhkan, lalu klik Generate Landing Page.`;
   }
 
   return {
