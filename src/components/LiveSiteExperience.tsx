@@ -707,6 +707,7 @@ export function LiveSiteExperience() {
         viewport={viewport}
         revisionFlash={revisionFlash}
         highlightedSection={highlightedSection}
+        stickyTopOffsetClass={showTopBar ? "top-[49px]" : "top-0"}
       />
 
       {/* Floating AI Revision Widget (Mode Chat + Mode Voice 2 Arah) */}

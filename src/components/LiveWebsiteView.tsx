@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  AlertCircle,
   ArrowRight,
   Award,
   Check,
@@ -8,11 +9,11 @@ import {
   Clock,
   Heart,
   MessageCircle,
+  Quote,
   Shield,
   Sparkles,
   Star,
   TrendingUp,
-  XCircle,
   Zap,
 } from "lucide-react";
 import { THEME_PALETTES } from "@/data/presets";
@@ -24,6 +25,7 @@ interface LiveWebsiteViewProps {
   viewport: "desktop" | "mobile";
   revisionFlash: boolean;
   highlightedSection?: string | null;
+  stickyTopOffsetClass?: string;
 }
 
 const FEATURE_ICONS: Record<FeatureIconKey, typeof Sparkles> = {
@@ -37,17 +39,46 @@ const FEATURE_ICONS: Record<FeatureIconKey, typeof Sparkles> = {
   trending: TrendingUp,
 };
 
+const ABOUT_ICONS = [Award, Shield, Sparkles];
+
+function getInitials(name: string): string {
+  return (
+    name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() || "")
+      .join("") || "CL"
+  );
+}
+
+function getBentoSpanClass(total: number, index: number): string {
+  if (total === 4) {
+    if (index === 0 || index === 3) return "md:col-span-7";
+    return "md:col-span-5";
+  }
+  if (total === 3) {
+    return "md:col-span-4";
+  }
+  if (total === 5) {
+    return index < 2 ? "md:col-span-6" : "md:col-span-4";
+  }
+  return "md:col-span-6";
+}
+
 export function LiveWebsiteView({
   page,
   viewport,
   revisionFlash,
   highlightedSection = null,
+  stickyTopOffsetClass = "top-0",
 }: LiveWebsiteViewProps) {
   const palette = THEME_PALETTES[page.paletteId] ?? THEME_PALETTES.matcha;
   const isMobile = viewport === "mobile";
   const layoutStyle = page.layoutStyle ?? "standard";
   const isCompact = layoutStyle === "compact";
   const isBold = layoutStyle === "bold";
+
   const ctaLabel =
     page.ctaText ||
     page.cta.buttonText ||
@@ -56,11 +87,46 @@ export function LiveWebsiteView({
   const ctaHref = resolveCtaHref(page);
   const isWhatsapp = ctaHref.startsWith("https://wa.me/");
 
+  const glassNavBg = palette.isDark
+    ? "rgba(11, 15, 25, 0.84)"
+    : "rgba(255, 255, 255, 0.84)";
+  const glassCardBg = palette.isDark
+    ? "rgba(19, 26, 42, 0.82)"
+    : "rgba(255, 255, 255, 0.86)";
+  const mutedChallengeCardBg = palette.isDark
+    ? "rgba(15, 23, 42, 0.62)"
+    : "rgba(241, 245, 249, 0.85)";
+  const mutedChallengeBorder = palette.isDark
+    ? "rgba(148, 163, 184, 0.24)"
+    : "rgba(148, 163, 184, 0.4)";
+
+  const brandGradient = `linear-gradient(135deg, ${palette.primary} 0%, ${palette.secondary} 100%)`;
+  const heroMeshBackground = palette.isDark
+    ? `radial-gradient(circle at 12% 18%, ${palette.primary}38 0%, transparent 44%), radial-gradient(circle at 86% 20%, ${palette.accent}2E 0%, transparent 42%), radial-gradient(circle at 54% 92%, ${palette.secondary}26 0%, transparent 46%), ${palette.heroGradient}`
+    : `radial-gradient(circle at 10% 15%, ${palette.primary}29 0%, transparent 42%), radial-gradient(circle at 88% 18%, ${palette.accent}2E 0%, transparent 42%), radial-gradient(circle at 52% 95%, ${palette.secondary}24 0%, transparent 46%), ${palette.heroGradient}`;
+  const gridOverlayBg = palette.isDark
+    ? "linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px)"
+    : "linear-gradient(to right, rgba(15,23,42,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(15,23,42,0.045) 1px, transparent 1px)";
+
+  const closingCtaGradient = palette.isDark
+    ? `radial-gradient(circle at 85% 20%, ${palette.primary}40 0%, transparent 48%), linear-gradient(135deg, #172033 0%, #0B1120 60%, #261E10 100%)`
+    : `radial-gradient(circle at 88% 18%, ${palette.accent}42 0%, transparent 48%), linear-gradient(135deg, #0F172A 0%, ${palette.primaryHover} 56%, ${palette.primary} 100%)`;
+
+  const sectionSpacing = isMobile
+    ? isCompact
+      ? "py-12 px-5"
+      : "py-14 px-5"
+    : isCompact
+      ? "py-16 md:py-20 px-6"
+      : "py-20 md:py-28 px-6";
+
+  const previewFeatureHighlights = page.features.items.slice(0, 3);
+
   const content = (
     <div
       className={`min-h-screen w-full transition-colors duration-300 ${
         isMobile
-          ? "mx-auto my-6 min-h-[760px] max-w-[395px] overflow-hidden rounded-[34px] border-[6px] border-slate-800 shadow-[0_24px_80px_rgba(0,0,0,0.55)]"
+          ? "mx-auto my-6 min-h-[780px] max-w-[395px] overflow-hidden rounded-[36px] border-[6px] border-slate-800 shadow-[0_28px_90px_rgba(0,0,0,0.58)]"
           : ""
       } ${revisionFlash ? "ring-4 ring-emerald-400/70" : ""}`}
       style={{
@@ -75,86 +141,125 @@ export function LiveWebsiteView({
         </div>
       )}
 
-      {/* Promo Banner */}
+      {/* Promo Banner (Brand Gradient + Direct WhatsApp Claim CTA) */}
       {page.promoBanner.enabled && (
         <div
-          className="flex flex-wrap items-center justify-center gap-2.5 px-4 py-3 text-center text-xs font-semibold transition-colors duration-300 sm:text-sm"
+          className="px-4 py-3 transition-all duration-300"
           style={{
-            backgroundColor: palette.primary,
+            background: brandGradient,
             color: palette.onPrimaryText,
           }}
         >
-          <span
-            className="rounded-full px-3 py-0.5 text-[11px] font-extrabold tracking-wider"
-            style={{
-              backgroundColor:
-                palette.onPrimaryText === "#FFFFFF"
-                  ? "rgba(255,255,255,0.2)"
-                  : "rgba(11,15,25,0.14)",
-            }}
-          >
-            {page.promoBanner.badge}
-          </span>
-          <span>{page.promoBanner.text}</span>
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-2.5 text-center text-xs font-semibold sm:text-sm">
+            <span
+              className="rounded-full px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider"
+              style={{
+                backgroundColor:
+                  palette.onPrimaryText === "#FFFFFF"
+                    ? "rgba(255,255,255,0.22)"
+                    : "rgba(11,15,25,0.15)",
+              }}
+            >
+              {page.promoBanner.badge}
+            </span>
+            <span>{page.promoBanner.text}</span>
+            <a
+              href={ctaHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 rounded-full px-3.5 py-1 text-[11px] font-extrabold shadow-sm transition hover:scale-[1.03]"
+              style={{
+                backgroundColor:
+                  palette.onPrimaryText === "#FFFFFF" ? "#FFFFFF" : "#0B0F19",
+                color: palette.primary,
+              }}
+            >
+              <span>Klaim via WA</span>
+              <ArrowRight className="h-3 w-3" />
+            </a>
+          </div>
         </div>
       )}
 
-      {/* Website Navigation */}
+      {/* Sticky Glassmorphism Navbar */}
       <header
-        className="sticky top-0 z-10 border-b backdrop-blur-md transition-colors duration-300"
+        className={`sticky z-20 border-b backdrop-blur-md transition-colors duration-300 ${
+          isMobile ? "top-0" : stickyTopOffsetClass
+        }`}
         style={{
-          backgroundColor: `${palette.surfaceBg}EB`,
+          backgroundColor: glassNavBg,
           borderColor: palette.borderColor,
         }}
       >
         <div
-          className={`mx-auto flex items-center justify-between gap-4 px-5 py-4 ${
-            isMobile ? "max-w-full" : "max-w-6xl sm:px-8"
+          className={`mx-auto flex items-center justify-between gap-4 px-5 py-3.5 ${
+            isMobile ? "max-w-full" : "max-w-6xl sm:px-6"
           }`}
         >
-          <div className="min-w-0">
-            <div
-              className="truncate text-base font-extrabold tracking-tight sm:text-lg"
-              style={{ color: palette.headingText }}
+          <a href="#top" className="flex min-w-0 items-center gap-3">
+            <span
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold shadow-md"
+              style={{
+                background: brandGradient,
+                color: palette.onPrimaryText,
+                boxShadow: `0 8px 20px -6px ${palette.primary}70`,
+              }}
             >
-              {page.brandName}
+              {getInitials(page.brandName)}
+            </span>
+            <div className="min-w-0">
+              <div
+                className="truncate text-sm font-extrabold tracking-tight sm:text-base"
+                style={{ color: palette.headingText }}
+              >
+                {page.brandName}
+              </div>
+              <div
+                className="truncate text-[10px] font-semibold"
+                style={{ color: palette.mutedText }}
+              >
+                {page.categoryLabel}
+              </div>
             </div>
-            <div
-              className="truncate text-[11px]"
-              style={{ color: palette.mutedText }}
-            >
-              {page.categoryLabel}
-            </div>
-          </div>
+          </a>
 
           {!isMobile && (
-            <nav className="hidden items-center gap-6 text-xs font-semibold md:flex">
+            <nav
+              className="hidden items-center gap-1 rounded-full border px-2 py-1.5 text-xs font-semibold md:flex"
+              style={{
+                backgroundColor: palette.surfaceBg,
+                borderColor: palette.borderColor,
+              }}
+            >
               {page.showAbout && (
                 <a
                   href="#about"
-                  className="transition hover:opacity-75"
-                  style={{ color: palette.primary }}
+                  className="rounded-full px-3.5 py-1.5 transition hover:opacity-80"
+                  style={{
+                    color: palette.primary,
+                    backgroundColor: palette.badgeBg,
+                  }}
                 >
                   Tentang Kami
                 </a>
               )}
               <a
-                href="#solusi"
-                className="transition hover:opacity-75"
+                href="#tentang"
+                className="rounded-full px-3.5 py-1.5 transition hover:opacity-75"
                 style={{ color: palette.bodyText }}
               >
                 Tantangan &amp; Solusi
               </a>
               <a
                 href="#fitur"
-                className="transition hover:opacity-75"
+                className="rounded-full px-3.5 py-1.5 transition hover:opacity-75"
                 style={{ color: palette.bodyText }}
               >
                 Keunggulan
               </a>
               <a
                 href="#testimoni"
-                className="transition hover:opacity-75"
+                className="rounded-full px-3.5 py-1.5 transition hover:opacity-75"
                 style={{ color: palette.bodyText }}
               >
                 Testimoni
@@ -166,10 +271,11 @@ export function LiveWebsiteView({
             href={ctaHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold shadow-sm transition hover:scale-[1.02] hover:brightness-110"
+            className="inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-xs font-extrabold transition-all duration-300 hover:-translate-y-0.5 hover:brightness-110"
             style={{
               backgroundColor: palette.primary,
               color: palette.onPrimaryText,
+              boxShadow: `0 10px 26px -6px ${palette.primary}75`,
             }}
           >
             {isWhatsapp && <MessageCircle className="h-3.5 w-3.5" />}
@@ -178,135 +284,304 @@ export function LiveWebsiteView({
         </div>
       </header>
 
-      {/* Hero Section */}
+      {/* Modern 2-Column Hero Section with Mesh Glow + Glassmorphism Showcase Card */}
       <section
+        id="top"
         className="relative overflow-hidden border-b transition-all duration-300"
         style={{
-          background: palette.heroGradient,
+          background: heroMeshBackground,
           borderColor: palette.borderColor,
         }}
       >
+        {/* Subtle Architectural Grid Overlay */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-15 blur-3xl"
+          className="pointer-events-none absolute inset-0 opacity-75"
+          style={{
+            backgroundImage: gridOverlayBg,
+            backgroundSize: "40px 40px",
+          }}
+        />
+
+        {/* Ambient Glowing Mesh Orbs */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-24 -top-24 h-[420px] w-[420px] rounded-full opacity-30 blur-3xl"
           style={{ backgroundColor: palette.primary }}
         />
         <div
-          className={`mx-auto px-5 ${
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-28 -left-24 h-[360px] w-[360px] rounded-full opacity-25 blur-3xl"
+          style={{ backgroundColor: palette.accent }}
+        />
+
+        <div
+          className={`relative mx-auto ${
             isMobile
-              ? isCompact
-                ? "max-w-full py-7"
-                : "max-w-full py-10"
+              ? "max-w-full px-5 py-12"
               : isCompact
-                ? "max-w-5xl py-10 sm:px-8 sm:py-14"
-                : isBold
-                  ? "max-w-6xl py-16 sm:px-8 sm:py-24 lg:py-28"
-                  : "max-w-6xl py-14 sm:px-8 sm:py-20 lg:py-24"
+                ? "max-w-6xl px-6 py-16 md:py-20"
+                : "max-w-6xl px-6 py-20 md:py-28"
           }`}
         >
-          <span
-            className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold"
-            style={{
-              backgroundColor: palette.badgeBg,
-              color: palette.badgeText,
-            }}
-          >
-            <Sparkles className="h-3.5 w-3.5" />
-            {page.hero.badge}
-          </span>
-
-          <h1
-            className={`mt-5 max-w-4xl font-extrabold leading-[1.12] tracking-tight ${
-              isMobile
-                ? isBold
-                  ? "text-3xl"
-                  : "text-2xl"
-                : isBold
-                  ? "text-5xl sm:text-6xl lg:text-7xl"
-                  : isCompact
-                    ? "text-3xl sm:text-4xl lg:text-5xl"
-                    : "text-4xl sm:text-5xl lg:text-6xl"
-            }`}
-            style={{ color: palette.headingText }}
-          >
-            {page.hero.headline}
-          </h1>
-
-          <p
-            className={`mt-5 max-w-2xl leading-relaxed ${
-              isMobile ? "text-sm" : "text-base sm:text-lg"
-            }`}
-            style={{ color: palette.mutedText }}
-          >
-            {page.hero.subheadline}
-          </p>
-
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a
-              href={ctaHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`inline-flex items-center gap-2 rounded-xl font-bold shadow-lg transition hover:scale-[1.02] hover:brightness-110 ${
-                isBold
-                  ? "px-8 py-4 text-base shadow-xl ring-2 ring-white/25"
-                  : "px-6 py-3.5 text-sm"
-              }`}
-              style={{
-                backgroundColor: palette.primary,
-                color: palette.onPrimaryText,
-              }}
-            >
-              {isWhatsapp && <MessageCircle className="h-4 w-4" />}
-              <span>{ctaLabel}</span>
-              <ArrowRight className="h-4 w-4" />
-            </a>
-            <a
-              href="#fitur"
-              className="inline-flex items-center rounded-xl border px-5 py-3.5 text-sm font-semibold transition hover:opacity-85"
-              style={{
-                backgroundColor: palette.surfaceBg,
-                borderColor: palette.borderColor,
-                color: palette.headingText,
-              }}
-            >
-              {page.hero.secondaryCta}
-            </a>
-          </div>
-
-          {/* Stats */}
           <div
-            className={`mt-12 grid gap-4 ${
-              isMobile ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-3"
+            className={`grid items-center gap-10 ${
+              isMobile ? "grid-cols-1" : "grid-cols-1 lg:grid-cols-12 lg:gap-12"
             }`}
           >
-            {page.hero.stats.map((stat, idx) => (
+            {/* Left Column: Pill Badge + Headline + Subheadline + 2 CTA Buttons */}
+            <div className={isMobile ? "" : "lg:col-span-7"}>
               <div
-                key={`live-stat-${idx}`}
-                className="rounded-2xl border p-5 shadow-sm transition-transform duration-300 hover:-translate-y-0.5"
+                className="inline-flex items-center gap-2.5 rounded-full border px-4 py-1.5 text-xs font-bold shadow-sm backdrop-blur-md"
                 style={{
-                  backgroundColor: palette.surfaceBg,
+                  backgroundColor: palette.badgeBg,
+                  color: palette.badgeText,
                   borderColor: palette.borderColor,
                 }}
               >
-                <div
-                  className="text-2xl font-extrabold sm:text-3xl"
-                  style={{ color: palette.primary }}
+                <span
+                  className="h-2 w-2 rounded-full"
+                  style={{ backgroundColor: palette.primary }}
+                />
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>{page.hero.badge}</span>
+              </div>
+
+              <h1
+                className={`mt-6 font-extrabold tracking-tight leading-[1.08] ${
+                  isMobile
+                    ? isBold
+                      ? "text-4xl"
+                      : "text-3xl"
+                    : isBold
+                      ? "text-5xl md:text-6xl lg:text-[4rem]"
+                      : "text-4xl md:text-6xl"
+                }`}
+                style={{ color: palette.headingText }}
+              >
+                {page.hero.headline}
+              </h1>
+
+              <p
+                className={`mt-5 max-w-2xl leading-relaxed ${
+                  isMobile ? "text-sm" : "text-base md:text-lg"
+                }`}
+                style={{ color: palette.mutedText }}
+              >
+                {page.hero.subheadline}
+              </p>
+
+              {/* Dual CTA Buttons */}
+              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                <a
+                  href={ctaHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`inline-flex items-center gap-2.5 rounded-full font-extrabold transition-all duration-300 hover:-translate-y-0.5 hover:scale-[1.02] hover:brightness-110 ${
+                    isBold ? "px-8 py-4 text-base" : "px-7 py-4 text-sm"
+                  }`}
+                  style={{
+                    background: brandGradient,
+                    color: palette.onPrimaryText,
+                    boxShadow: `0 16px 36px -10px ${palette.primary}85`,
+                  }}
                 >
-                  {stat.value}
+                  {isWhatsapp && <MessageCircle className="h-4 w-4" />}
+                  <span>{ctaLabel}</span>
+                  <ArrowRight className="h-4 w-4" />
+                </a>
+
+                <a
+                  href="#fitur"
+                  className="inline-flex items-center gap-2 rounded-full border px-6 py-4 text-sm font-bold backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
+                  style={{
+                    backgroundColor: glassCardBg,
+                    borderColor: palette.borderColor,
+                    color: palette.headingText,
+                  }}
+                >
+                  <span>{page.hero.secondaryCta}</span>
+                </a>
+              </div>
+
+              {/* Trust Badges */}
+              <div
+                className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs font-semibold"
+                style={{ color: palette.mutedText }}
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2
+                    className="h-4 w-4"
+                    style={{ color: palette.primary }}
+                  />
+                  Respon Cepat via WhatsApp
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Shield
+                    className="h-4 w-4"
+                    style={{ color: palette.primary }}
+                  />
+                  {page.toneLabel.split("&")[0].trim()}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                  Rating 4.9/5 Pelanggan
+                </span>
+              </div>
+            </div>
+
+            {/* Right Column: Glassmorphism Visual Showcase Card */}
+            <div className={`relative ${isMobile ? "" : "lg:col-span-5"}`}>
+              {/* Outer Ambient Brand Glow Behind Card */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-2 rounded-[32px] opacity-35 blur-2xl"
+                style={{ background: brandGradient }}
+              />
+
+              <div
+                className="relative overflow-hidden rounded-3xl border p-6 shadow-2xl backdrop-blur-xl transition-all duration-300"
+                style={{
+                  backgroundColor: glassCardBg,
+                  borderColor: palette.borderColor,
+                }}
+              >
+                {/* Top Status Header */}
+                <div className="mb-4 flex items-center justify-between gap-2">
+                  <span
+                    className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-bold"
+                    style={{
+                      backgroundColor: palette.surfaceBg,
+                      borderColor: palette.borderColor,
+                      color: palette.headingText,
+                    }}
+                  >
+                    <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+                    <span>Siap Melayani Hari Ini</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/15 px-2.5 py-1 text-[11px] font-extrabold text-amber-500">
+                    <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                    <span>4.9</span>
+                  </span>
                 </div>
+
+                {/* Featured Brand Spotlight Panel */}
                 <div
-                  className="mt-1 text-xs font-medium sm:text-sm"
-                  style={{ color: palette.mutedText }}
+                  className="relative overflow-hidden rounded-2xl p-5"
+                  style={{
+                    background: brandGradient,
+                    color: palette.onPrimaryText,
+                  }}
                 >
-                  {stat.label}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-white/15 blur-2xl"
+                  />
+                  <div className="relative flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="text-[10px] font-extrabold uppercase tracking-widest opacity-85">
+                        {page.categoryLabel}
+                      </div>
+                      <div className="mt-1 truncate text-lg font-extrabold tracking-tight">
+                        {page.brandName}
+                      </div>
+                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed opacity-90">
+                        {page.tagline}
+                      </p>
+                    </div>
+                    <span
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl backdrop-blur-sm"
+                      style={{
+                        backgroundColor:
+                          palette.onPrimaryText === "#FFFFFF"
+                            ? "rgba(255,255,255,0.2)"
+                            : "rgba(11,15,25,0.14)",
+                      }}
+                    >
+                      <TrendingUp className="h-5 w-5" />
+                    </span>
+                  </div>
+                </div>
+
+                {/* 3-Column Bento Stats Strip */}
+                <div className="mt-4 grid grid-cols-3 gap-2.5">
+                  {page.hero.stats.slice(0, 3).map((stat, idx) => (
+                    <div
+                      key={`hero-stat-${idx}`}
+                      className="rounded-2xl border p-3 text-center transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
+                      style={{
+                        backgroundColor: palette.surfaceBg,
+                        borderColor: palette.borderColor,
+                      }}
+                    >
+                      <div
+                        className="text-lg font-extrabold tracking-tight sm:text-xl"
+                        style={{ color: palette.primary }}
+                      >
+                        {stat.value}
+                      </div>
+                      <div
+                        className="mt-0.5 line-clamp-2 text-[10px] font-semibold leading-snug"
+                        style={{ color: palette.mutedText }}
+                      >
+                        {stat.label}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Highlight Layanan List */}
+                <div
+                  className="mt-4 rounded-2xl border p-4"
+                  style={{
+                    backgroundColor: palette.subtleBg,
+                    borderColor: palette.borderColor,
+                  }}
+                >
+                  <div
+                    className="mb-2.5 text-[10px] font-extrabold uppercase tracking-widest"
+                    style={{ color: palette.primary }}
+                  >
+                    Highlight Layanan Utama
+                  </div>
+                  <div className="space-y-2">
+                    {previewFeatureHighlights.map((feat) => (
+                      <div
+                        key={`hero-hl-${feat.id}`}
+                        className="flex items-center justify-between gap-2 text-xs"
+                      >
+                        <div className="flex min-w-0 items-center gap-2">
+                          <CheckCircle2
+                            className="h-4 w-4 shrink-0"
+                            style={{ color: palette.primary }}
+                          />
+                          <span
+                            className="truncate font-bold"
+                            style={{ color: palette.headingText }}
+                          >
+                            {feat.title}
+                          </span>
+                        </div>
+                        <span
+                          className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold"
+                          style={{
+                            backgroundColor: palette.surfaceBg,
+                            color: palette.primary,
+                          }}
+                        >
+                          {feat.metric}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
-            ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Section About / Tentang Kami (Dynamic via AI Revision) */}
+      {/* Section About / Tentang Kami (#about — dynamic via AI Revision) */}
       {page.showAbout && (
         <section
           id="about"
@@ -320,175 +595,238 @@ export function LiveWebsiteView({
             borderColor: palette.borderColor,
           }}
         >
-          <div
-            className={`mx-auto px-5 py-16 ${
-              isMobile ? "max-w-full py-12" : "max-w-6xl sm:px-8 sm:py-20"
-            }`}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span
-                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider"
-                style={{
-                  backgroundColor: palette.badgeBg,
-                  color: palette.badgeText,
-                }}
-              >
-                <Sparkles className="h-3 w-3" />
-                Tentang Kami • About
-              </span>
-              <span
-                className="text-xs font-semibold"
-                style={{ color: palette.mutedText }}
-              >
-                {page.categoryLabel}
-              </span>
-            </div>
-
+          <div className={`mx-auto max-w-6xl ${sectionSpacing}`}>
             <div
-              className={`mt-5 grid items-start gap-8 ${
+              className={`grid items-start gap-10 ${
                 isMobile ? "grid-cols-1" : "grid-cols-1 lg:grid-cols-12"
               }`}
             >
               <div className={isMobile ? "" : "lg:col-span-6"}>
+                <div
+                  className="text-xs font-extrabold uppercase tracking-widest"
+                  style={{ color: palette.primary }}
+                >
+                  Tentang Kami &bull; About
+                </div>
                 <h2
-                  className={`font-extrabold leading-tight ${
-                    isMobile ? "text-2xl" : "text-3xl sm:text-4xl"
+                  className={`mt-2.5 font-extrabold leading-tight tracking-tight ${
+                    isMobile ? "text-2xl" : "text-3xl md:text-4xl"
                   }`}
                   style={{ color: palette.headingText }}
                 >
                   {page.aboutTitle || `Tentang ${page.brandName}`}
                 </h2>
+                <div
+                  className="mt-4 h-1.5 w-16 rounded-full"
+                  style={{ background: brandGradient }}
+                />
                 <p
-                  className="mt-4 text-sm leading-relaxed sm:text-base"
+                  className="mt-5 text-sm leading-relaxed md:text-base"
                   style={{ color: palette.bodyText }}
                 >
                   {page.aboutDescription}
                 </p>
               </div>
 
-              <div
-                className={`grid gap-3.5 ${
-                  isMobile ? "grid-cols-1" : "grid-cols-1 lg:col-span-6"
-                }`}
-              >
-                {(page.aboutHighlights ?? []).map((highlight, idx) => (
-                  <div
-                    key={`about-hl-${idx}`}
-                    className="flex items-start gap-3.5 rounded-2xl border p-4 shadow-xs transition-transform duration-300 hover:-translate-y-0.5"
-                    style={{
-                      backgroundColor: palette.pageBg,
-                      borderColor: palette.borderColor,
-                    }}
-                  >
+              <div className={`space-y-4 ${isMobile ? "" : "lg:col-span-6"}`}>
+                {(page.aboutHighlights ?? []).map((highlight, idx) => {
+                  const Icon = ABOUT_ICONS[idx % ABOUT_ICONS.length];
+                  return (
                     <div
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold"
+                      key={`about-hl-${idx}`}
+                      className="flex items-start gap-4 rounded-2xl border p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
                       style={{
-                        backgroundColor: palette.badgeBg,
-                        color: palette.badgeText,
+                        backgroundColor: palette.pageBg,
+                        borderColor: palette.borderColor,
                       }}
                     >
-                      0{idx + 1}
+                      <div
+                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl"
+                        style={{
+                          backgroundColor: palette.badgeBg,
+                          color: palette.badgeText,
+                        }}
+                      >
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <div className="min-w-0">
+                        <div
+                          className="text-[10px] font-extrabold uppercase tracking-widest"
+                          style={{ color: palette.primary }}
+                        >
+                          Nilai Utama 0{idx + 1}
+                        </div>
+                        <p
+                          className="mt-1 text-sm font-semibold leading-relaxed"
+                          style={{ color: palette.headingText }}
+                        >
+                          {highlight}
+                        </p>
+                      </div>
                     </div>
-                    <p
-                      className="text-sm font-medium leading-relaxed"
-                      style={{ color: palette.headingText }}
-                    >
-                      {highlight}
-                    </p>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </div>
         </section>
       )}
 
-      {/* Section Tantangan & Solusi */}
-      <section id="solusi" className="scroll-mt-24">
-        <div
-          className={`mx-auto px-5 py-16 ${
-            isMobile ? "max-w-full py-12" : "max-w-6xl sm:px-8 sm:py-20"
-          }`}
-        >
-          <div
-            className="text-xs font-bold uppercase tracking-widest"
-            style={{ color: palette.primary }}
-          >
-            {page.challengeSolution.sectionEyebrow}
+      {/* Section Tantangan & Solusi (#tentang — 2 Contrasting Side-by-Side Cards) */}
+      <section id="tentang" className="scroll-mt-24">
+        <div className={`mx-auto max-w-6xl ${sectionSpacing}`}>
+          <div className="max-w-3xl">
+            <div
+              className="text-xs font-extrabold uppercase tracking-widest"
+              style={{ color: palette.primary }}
+            >
+              {page.challengeSolution.sectionEyebrow}
+            </div>
+            <h2
+              className={`mt-2.5 font-extrabold leading-tight tracking-tight ${
+                isMobile ? "text-2xl" : "text-3xl md:text-4xl"
+              }`}
+              style={{ color: palette.headingText }}
+            >
+              {page.challengeSolution.sectionTitle}
+            </h2>
           </div>
-          <h2
-            className={`mt-2 max-w-3xl font-extrabold leading-snug ${
-              isMobile ? "text-2xl" : "text-3xl sm:text-4xl"
-            }`}
-            style={{ color: palette.headingText }}
-          >
-            {page.challengeSolution.sectionTitle}
-          </h2>
 
           <div
-            className={`mt-8 grid gap-6 ${
+            className={`mt-10 grid gap-6 lg:gap-8 ${
               isMobile ? "grid-cols-1" : "grid-cols-1 md:grid-cols-2"
             }`}
           >
+            {/* Left Card: Sebelum / Tantangan (Muted Neutral Accent) */}
             <div
-              className="rounded-2xl border p-6 sm:p-7"
+              className="flex flex-col justify-between rounded-3xl border border-dashed p-7 sm:p-8"
               style={{
-                backgroundColor: palette.surfaceBg,
-                borderColor: palette.borderColor,
+                backgroundColor: mutedChallengeCardBg,
+                borderColor: mutedChallengeBorder,
               }}
             >
-              <h3
-                className="mb-4 text-base font-bold sm:text-lg"
-                style={{ color: palette.headingText }}
-              >
-                {page.challengeSolution.challengeTitle}
-              </h3>
-              <ul className="space-y-3.5">
-                {page.challengeSolution.challenges.map((item, idx) => (
-                  <li
-                    key={`live-ch-${idx}`}
-                    className="flex items-start gap-3 text-sm leading-relaxed"
+              <div>
+                <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-500/12 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-rose-500">
+                    <AlertCircle className="h-3.5 w-3.5" />
+                    <span>Sebelum &bull; Tantangan</span>
+                  </span>
+                  <span
+                    className="text-xs font-semibold"
+                    style={{ color: palette.mutedText }}
                   >
-                    <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-500" />
-                    <span style={{ color: palette.bodyText }}>{item}</span>
-                  </li>
-                ))}
-              </ul>
+                    Cara Lama
+                  </span>
+                </div>
+
+                <h3
+                  className="text-lg font-bold sm:text-xl"
+                  style={{ color: palette.headingText }}
+                >
+                  {page.challengeSolution.challengeTitle}
+                </h3>
+
+                <ul className="mt-6 space-y-4">
+                  {page.challengeSolution.challenges.map((item, idx) => (
+                    <li
+                      key={`live-ch-${idx}`}
+                      className="flex items-start gap-3 text-sm leading-relaxed"
+                    >
+                      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-rose-500/12 text-rose-500">
+                        <AlertCircle className="h-4 w-4" />
+                      </span>
+                      <span style={{ color: palette.mutedText }}>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
 
+            {/* Right Card: Solusi Bersama Brand (Brand Accent + Border Glow + CheckCircle2) */}
             <div
-              className="rounded-2xl border-2 p-6 sm:p-7"
+              className="relative flex flex-col justify-between overflow-hidden rounded-3xl border-2 p-7 transition-all duration-300 hover:-translate-y-1 sm:p-8"
               style={{
                 backgroundColor: palette.subtleBg,
                 borderColor: palette.primary,
+                boxShadow: `0 24px 56px -18px ${palette.primary}45`,
               }}
             >
-              <h3
-                className="mb-4 text-base font-bold sm:text-lg"
-                style={{ color: palette.headingText }}
-              >
-                {page.challengeSolution.solutionTitle}
-              </h3>
-              <ul className="space-y-3.5">
-                {page.challengeSolution.solutions.map((item, idx) => (
-                  <li
-                    key={`live-sol-${idx}`}
-                    className="flex items-start gap-3 text-sm leading-relaxed"
+              {/* Soft Inner Glow */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-14 -top-14 h-44 w-44 rounded-full opacity-20 blur-3xl"
+                style={{ backgroundColor: palette.primary }}
+              />
+
+              <div className="relative">
+                <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
+                  <span
+                    className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wider shadow-sm"
+                    style={{
+                      background: brandGradient,
+                      color: palette.onPrimaryText,
+                    }}
                   >
-                    <CheckCircle2
-                      className="mt-0.5 h-5 w-5 shrink-0"
-                      style={{ color: palette.primary }}
-                    />
-                    <span style={{ color: palette.bodyText }}>{item}</span>
-                  </li>
-                ))}
-              </ul>
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    <span>Solusi Bersama {page.brandName}</span>
+                  </span>
+                  <span
+                    className="text-xs font-extrabold"
+                    style={{ color: palette.primary }}
+                  >
+                    Direkomendasikan
+                  </span>
+                </div>
+
+                <h3
+                  className="text-lg font-extrabold sm:text-xl"
+                  style={{ color: palette.headingText }}
+                >
+                  {page.challengeSolution.solutionTitle}
+                </h3>
+
+                <ul className="mt-6 space-y-4">
+                  {page.challengeSolution.solutions.map((item, idx) => (
+                    <li
+                      key={`live-sol-${idx}`}
+                      className="flex items-start gap-3 text-sm font-semibold leading-relaxed"
+                    >
+                      <span
+                        className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full"
+                        style={{
+                          backgroundColor: palette.badgeBg,
+                          color: palette.primary,
+                        }}
+                      >
+                        <CheckCircle2 className="h-4 w-4" />
+                      </span>
+                      <span style={{ color: palette.headingText }}>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div
+                className="relative mt-7 border-t pt-5"
+                style={{ borderColor: palette.borderColor }}
+              >
+                <a
+                  href={ctaHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-xs font-extrabold transition hover:opacity-80"
+                  style={{ color: palette.primary }}
+                >
+                  <span>Konsultasikan solusi terbaik untuk Anda</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </a>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Section Fitur Unggulan */}
+      {/* Section Fitur Unggulan (#fitur — Modern Bento Card Grid) */}
       <section
         id="fitur"
         className="scroll-mt-24 border-y transition-colors duration-300"
@@ -497,51 +835,80 @@ export function LiveWebsiteView({
           borderColor: palette.borderColor,
         }}
       >
-        <div
-          className={`mx-auto px-5 py-16 ${
-            isMobile ? "max-w-full py-12" : "max-w-6xl sm:px-8 sm:py-20"
-          }`}
-        >
-          <div
-            className="text-xs font-bold uppercase tracking-widest"
-            style={{ color: palette.primary }}
-          >
-            {page.features.sectionEyebrow}
-          </div>
-          <h2
-            className={`mt-2 max-w-3xl font-extrabold leading-snug ${
-              isMobile ? "text-2xl" : "text-3xl sm:text-4xl"
-            }`}
-            style={{ color: palette.headingText }}
-          >
-            {page.features.sectionTitle}
-          </h2>
-          <p
-            className="mt-2.5 max-w-2xl text-sm leading-relaxed sm:text-base"
-            style={{ color: palette.mutedText }}
-          >
-            {page.features.sectionSubtitle}
-          </p>
+        <div className={`mx-auto max-w-6xl ${sectionSpacing}`}>
+          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div className="max-w-2xl">
+              <div
+                className="text-xs font-extrabold uppercase tracking-widest"
+                style={{ color: palette.primary }}
+              >
+                {page.features.sectionEyebrow}
+              </div>
+              <h2
+                className={`mt-2.5 font-extrabold leading-tight tracking-tight ${
+                  isMobile ? "text-2xl" : "text-3xl md:text-4xl"
+                }`}
+                style={{ color: palette.headingText }}
+              >
+                {page.features.sectionTitle}
+              </h2>
+              <p
+                className="mt-3 text-sm leading-relaxed md:text-base"
+                style={{ color: palette.mutedText }}
+              >
+                {page.features.sectionSubtitle}
+              </p>
+            </div>
 
+            <span
+              className="inline-flex w-fit items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-bold"
+              style={{
+                backgroundColor: palette.subtleBg,
+                borderColor: palette.borderColor,
+                color: palette.primary,
+              }}
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>{page.features.items.length} Keunggulan Utama</span>
+            </span>
+          </div>
+
+          {/* Bento Grid */}
           <div
-            className={`mt-8 grid gap-5 ${
-              isMobile ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-2"
+            className={`mt-10 grid gap-6 ${
+              isMobile ? "grid-cols-1" : "grid-cols-1 md:grid-cols-12"
             }`}
           >
-            {page.features.items.map((feat) => {
+            {page.features.items.map((feat, idx) => {
               const Icon = FEATURE_ICONS[feat.icon] ?? Sparkles;
+              const bentoSpan = isMobile
+                ? ""
+                : getBentoSpanClass(page.features.items.length, idx);
+              const isSpotlight = idx === 0 && !isMobile;
+
               return (
                 <article
                   key={feat.id}
-                  className="rounded-2xl border p-6 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
+                  className={`group relative overflow-hidden rounded-2xl border p-7 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${bentoSpan}`}
                   style={{
-                    backgroundColor: palette.pageBg,
-                    borderColor: palette.borderColor,
+                    backgroundColor: isSpotlight
+                      ? palette.subtleBg
+                      : palette.pageBg,
+                    borderColor: isSpotlight
+                      ? palette.primary
+                      : palette.borderColor,
                   }}
                 >
-                  <div className="mb-4 flex items-center justify-between gap-3">
+                  {/* Subtle Bento Top Accent Bar */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-x-0 top-0 h-1 opacity-80 transition-opacity duration-300 group-hover:opacity-100"
+                    style={{ background: brandGradient }}
+                  />
+
+                  <div className="mb-5 flex items-center justify-between gap-3">
                     <div
-                      className="flex h-11 w-11 items-center justify-center rounded-xl"
+                      className="flex h-12 w-12 items-center justify-center rounded-2xl shadow-sm transition-transform duration-300 group-hover:scale-105"
                       style={{
                         backgroundColor: palette.badgeBg,
                         color: palette.badgeText,
@@ -550,7 +917,7 @@ export function LiveWebsiteView({
                       <Icon className="h-5 w-5" />
                     </div>
                     <span
-                      className="rounded-full px-3 py-1 text-[11px] font-bold"
+                      className="rounded-full px-3 py-1 text-[11px] font-extrabold"
                       style={{
                         backgroundColor: palette.badgeBg,
                         color: palette.badgeText,
@@ -559,14 +926,24 @@ export function LiveWebsiteView({
                       {feat.metric}
                     </span>
                   </div>
-                  <h3
-                    className="text-base font-bold sm:text-lg"
-                    style={{ color: palette.headingText }}
-                  >
-                    {feat.title}
-                  </h3>
+
+                  <div className="flex items-start justify-between gap-3">
+                    <h3
+                      className="text-lg font-extrabold tracking-tight sm:text-xl"
+                      style={{ color: palette.headingText }}
+                    >
+                      {feat.title}
+                    </h3>
+                    <span
+                      className="font-mono text-xs font-bold opacity-35"
+                      style={{ color: palette.primary }}
+                    >
+                      0{idx + 1}
+                    </span>
+                  </div>
+
                   <p
-                    className="mt-2 text-sm leading-relaxed"
+                    className="mt-2.5 text-sm leading-relaxed"
                     style={{ color: palette.mutedText }}
                   >
                     {feat.description}
@@ -578,151 +955,285 @@ export function LiveWebsiteView({
         </div>
       </section>
 
-      {/* Section Testimoni */}
+      {/* Section Testimoni (#testimoni — Editorial Modern Cards with 5 Amber Stars) */}
       <section id="testimoni" className="scroll-mt-24">
-        <div
-          className={`mx-auto px-5 py-16 ${
-            isMobile ? "max-w-full py-12" : "max-w-6xl sm:px-8 sm:py-20"
-          }`}
-        >
-          <div
-            className="text-xs font-bold uppercase tracking-widest"
-            style={{ color: palette.primary }}
-          >
-            Testimoni Pelanggan
+        <div className={`mx-auto max-w-6xl ${sectionSpacing}`}>
+          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div className="max-w-2xl">
+              <div
+                className="text-xs font-extrabold uppercase tracking-widest"
+                style={{ color: palette.primary }}
+              >
+                Bukti Sosial &bull; Testimoni
+              </div>
+              <h2
+                className={`mt-2.5 font-extrabold leading-tight tracking-tight ${
+                  isMobile ? "text-2xl" : "text-3xl md:text-4xl"
+                }`}
+                style={{ color: palette.headingText }}
+              >
+                {page.testimonials.sectionTitle}
+              </h2>
+            </div>
+
+            <div
+              className="inline-flex w-fit items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold shadow-sm"
+              style={{
+                backgroundColor: palette.surfaceBg,
+                borderColor: palette.borderColor,
+                color: palette.headingText,
+              }}
+            >
+              <div className="flex items-center gap-0.5 text-amber-400">
+                <Star className="h-3.5 w-3.5 fill-amber-400" />
+                <Star className="h-3.5 w-3.5 fill-amber-400" />
+                <Star className="h-3.5 w-3.5 fill-amber-400" />
+                <Star className="h-3.5 w-3.5 fill-amber-400" />
+                <Star className="h-3.5 w-3.5 fill-amber-400" />
+              </div>
+              <span>5.0 Kepuasan Klien</span>
+            </div>
           </div>
-          <h2
-            className={`mt-2 font-extrabold ${
-              isMobile ? "text-2xl" : "text-3xl"
-            }`}
-            style={{ color: palette.headingText }}
-          >
-            {page.testimonials.sectionTitle}
-          </h2>
 
           <div
-            className={`mt-7 grid gap-5 ${
+            className={`mt-10 grid gap-6 ${
               isMobile ? "grid-cols-1" : "grid-cols-1 md:grid-cols-2"
             }`}
           >
-            {page.testimonials.items.map((item) => (
-              <blockquote
-                key={item.id}
-                className="rounded-2xl border p-6 shadow-sm"
-                style={{
-                  backgroundColor: palette.surfaceBg,
-                  borderColor: palette.borderColor,
-                }}
-              >
-                <div className="mb-3 flex gap-1 text-amber-400">
-                  {Array.from({ length: item.rating }).map((_, idx) => (
-                    <Star
-                      key={`${item.id}-star-${idx}`}
-                      className="h-4 w-4 fill-amber-400"
-                    />
-                  ))}
-                </div>
-                <p
-                  className="text-sm leading-relaxed sm:text-base"
-                  style={{ color: palette.bodyText }}
+            {page.testimonials.items.map((item) => {
+              const starCount = Math.max(5, item.rating || 5);
+              return (
+                <blockquote
+                  key={item.id}
+                  className="relative flex flex-col justify-between rounded-2xl border p-7 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+                  style={{
+                    backgroundColor: palette.surfaceBg,
+                    borderColor: palette.borderColor,
+                  }}
                 >
-                  &ldquo;{item.quote}&rdquo;
-                </p>
-                <footer className="mt-4 flex items-center gap-3">
-                  <div
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-extrabold"
-                    style={{
-                      backgroundColor: palette.badgeBg,
-                      color: palette.badgeText,
-                    }}
-                  >
-                    {item.name
-                      .split(/\s+/)
-                      .slice(0, 2)
-                      .map((part) => part[0]?.toUpperCase() || "")
-                      .join("")}
-                  </div>
                   <div>
-                    <div
-                      className="text-sm font-bold"
+                    <div className="mb-5 flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1 text-amber-400">
+                        {Array.from({ length: starCount }).map((_, idx) => (
+                          <Star
+                            key={`${item.id}-star-${idx}`}
+                            className="h-4 w-4 fill-amber-400 text-amber-400"
+                          />
+                        ))}
+                      </div>
+                      <Quote
+                        className="h-7 w-7 opacity-25"
+                        style={{ color: palette.primary }}
+                      />
+                    </div>
+
+                    <p
+                      className="text-base font-medium leading-relaxed md:text-lg"
                       style={{ color: palette.headingText }}
                     >
-                      {item.name}
-                    </div>
-                    <div
-                      className="text-xs"
-                      style={{ color: palette.mutedText }}
-                    >
-                      {item.role}
-                    </div>
+                      &ldquo;{item.quote}&rdquo;
+                    </p>
                   </div>
-                </footer>
-              </blockquote>
-            ))}
+
+                  <footer
+                    className="mt-7 flex items-center justify-between gap-3 border-t pt-5"
+                    style={{ borderColor: palette.borderColor }}
+                  >
+                    <div className="flex items-center gap-3.5">
+                      <div
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xs font-extrabold shadow-sm"
+                        style={{
+                          background: brandGradient,
+                          color: palette.onPrimaryText,
+                        }}
+                      >
+                        {getInitials(item.name)}
+                      </div>
+                      <div>
+                        <div
+                          className="text-sm font-extrabold"
+                          style={{ color: palette.headingText }}
+                        >
+                          {item.name}
+                        </div>
+                        <div
+                          className="text-xs font-medium"
+                          style={{ color: palette.mutedText }}
+                        >
+                          {item.role}
+                        </div>
+                      </div>
+                    </div>
+
+                    <span
+                      className="hidden rounded-full px-2.5 py-1 text-[10px] font-bold sm:inline-flex"
+                      style={{
+                        backgroundColor: palette.badgeBg,
+                        color: palette.badgeText,
+                      }}
+                    >
+                      Terverifikasi
+                    </span>
+                  </footer>
+                </blockquote>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* Closing CTA */}
-      <section id="cta" className="scroll-mt-24 pb-20">
-        <div
-          className={`mx-auto px-5 ${
-            isMobile ? "max-w-full" : "max-w-5xl sm:px-8"
-          }`}
-        >
+      {/* Closing CTA Section (High-Contrast Dark/Brand Gradient rounded-3xl Block) */}
+      <section id="cta" className="scroll-mt-24 px-5 pb-20 md:px-6 md:pb-28">
+        <div className="mx-auto max-w-6xl">
           <div
-            className="rounded-3xl p-8 text-center shadow-xl sm:p-12"
+            className="relative overflow-hidden rounded-3xl px-7 py-14 text-center text-white shadow-2xl sm:px-12 md:py-20"
             style={{
-              backgroundColor: palette.primary,
-              color: palette.onPrimaryText,
+              background: closingCtaGradient,
             }}
           >
-            <h2
-              className={`font-extrabold leading-tight ${
-                isMobile ? "text-2xl" : "text-3xl sm:text-4xl"
-              }`}
-            >
-              {page.cta.headline}
-            </h2>
-            <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed opacity-90 sm:text-base">
-              {page.cta.subheadline}
-            </p>
-            <div className="mt-7">
-              <a
-                href={ctaHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl px-7 py-4 text-sm font-extrabold shadow-lg transition hover:scale-[1.03] hover:brightness-95"
-                style={{
-                  backgroundColor:
-                    palette.onPrimaryText === "#FFFFFF" ? "#FFFFFF" : "#0B0F19",
-                  color:
-                    palette.onPrimaryText === "#FFFFFF"
-                      ? palette.primary
-                      : palette.primary,
-                }}
+            {/* Subtle Decorative Grid & Glows */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 opacity-20"
+              style={{
+                backgroundImage:
+                  "linear-gradient(to right, rgba(255,255,255,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.12) 1px, transparent 1px)",
+                backgroundSize: "36px 36px",
+              }}
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full bg-white/15 blur-3xl"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-24 -left-16 h-72 w-72 rounded-full bg-black/25 blur-3xl"
+            />
+
+            <div className="relative mx-auto max-w-3xl">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-bold text-white backdrop-blur-md">
+                <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+                <span>Konsultasi Cepat &bull; Tanpa Ribet</span>
+              </span>
+
+              <h2
+                className={`mt-6 font-extrabold leading-tight tracking-tight text-white ${
+                  isMobile ? "text-2xl" : "text-3xl md:text-5xl"
+                }`}
               >
-                {isWhatsapp && <MessageCircle className="h-4 w-4" />}
-                <span>{ctaLabel}</span>
-                <ArrowRight className="h-4 w-4" />
-              </a>
+                {page.cta.headline}
+              </h2>
+              <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-white/85 md:text-base">
+                {page.cta.subheadline}
+              </p>
+
+              <div className="mt-9">
+                <a
+                  href={ctaHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-3 rounded-full px-9 py-4 text-sm font-extrabold shadow-2xl transition-all duration-300 hover:-translate-y-1 hover:scale-[1.03] md:text-base"
+                  style={{
+                    backgroundColor: palette.isDark
+                      ? palette.primary
+                      : "#FFFFFF",
+                    color: palette.isDark
+                      ? palette.onPrimaryText
+                      : palette.primary,
+                  }}
+                >
+                  {isWhatsapp && <MessageCircle className="h-5 w-5" />}
+                  <span>{ctaLabel}</span>
+                  <ArrowRight className="h-4 w-4" />
+                </a>
+              </div>
+
+              <p className="mt-6 text-xs font-semibold text-white/80">
+                {page.cta.guaranteeText}
+              </p>
             </div>
-            <p className="mt-4 text-xs opacity-85">
-              {page.cta.guaranteeText}
-            </p>
           </div>
         </div>
       </section>
 
-      {/* Footer */}
+      {/* Clean Client-Only Footer (No TerasTech Branding) */}
       <footer
-        className="border-t px-5 py-7 text-center text-xs"
+        className="border-t px-6 py-10"
         style={{
+          backgroundColor: palette.surfaceBg,
           borderColor: palette.borderColor,
           color: palette.mutedText,
         }}
       >
-        © {new Date().getFullYear()} {page.brandName} • {page.tagline}
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-5 text-center md:flex-row md:text-left">
+          <div className="flex items-center gap-3">
+            <span
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold"
+              style={{
+                background: brandGradient,
+                color: palette.onPrimaryText,
+              }}
+            >
+              {getInitials(page.brandName)}
+            </span>
+            <div>
+              <div
+                className="text-base font-extrabold"
+                style={{ color: palette.headingText }}
+              >
+                {page.brandName}
+              </div>
+              <div className="text-xs">{page.tagline}</div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-5 text-xs font-semibold">
+            {page.showAbout && (
+              <a
+                href="#about"
+                className="transition hover:opacity-75"
+                style={{ color: palette.bodyText }}
+              >
+                Tentang Kami
+              </a>
+            )}
+            <a
+              href="#tentang"
+              className="transition hover:opacity-75"
+              style={{ color: palette.bodyText }}
+            >
+              Tantangan &amp; Solusi
+            </a>
+            <a
+              href="#fitur"
+              className="transition hover:opacity-75"
+              style={{ color: palette.bodyText }}
+            >
+              Keunggulan
+            </a>
+            <a
+              href="#testimoni"
+              className="transition hover:opacity-75"
+              style={{ color: palette.bodyText }}
+            >
+              Testimoni
+            </a>
+            <a
+              href={ctaHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition hover:opacity-75"
+              style={{ color: palette.primary }}
+            >
+              Kontak
+            </a>
+          </div>
+
+          <div className="text-xs">
+            &copy; {new Date().getFullYear()} {page.brandName}. Hak cipta
+            dilindungi.
+          </div>
+        </div>
       </footer>
     </div>
   );
