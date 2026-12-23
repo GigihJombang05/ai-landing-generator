@@ -35,6 +35,8 @@ interface ClientChallengePortalProps {
   selectedPresetId: string | null;
   resetSignal: number;
   generateCount: number;
+  hasGeminiKey: boolean;
+  isUnderstandingBrief: boolean;
   interactionMode: InteractionMode;
   chatMessages: ChatMessage[];
   isGenerating: boolean;
@@ -60,6 +62,8 @@ export function ClientChallengePortal({
   selectedPresetId,
   resetSignal,
   generateCount,
+  hasGeminiKey,
+  isUnderstandingBrief,
   interactionMode,
   chatMessages,
   isGenerating,
@@ -265,6 +269,18 @@ export function ClientChallengePortal({
                   </div>
                 );
               })}
+              {isUnderstandingBrief && (
+                <div className="flex items-start gap-2">
+                  <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-cyan-100 text-cyan-700 dark:bg-cyan-500/15 dark:text-cyan-300">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  </div>
+                  <div className="rounded-xl border border-cyan-200 bg-cyan-50/80 px-3 py-2 text-xs font-medium text-cyan-800 dark:border-cyan-500/30 dark:bg-cyan-500/10 dark:text-cyan-200">
+                    {hasGeminiKey
+                      ? "AI (Gemini) sedang memahami permintaan..."
+                      : "AI sedang memahami permintaan..."}
+                  </div>
+                </div>
+              )}
               <div ref={chatEndRef} />
             </div>
 
@@ -293,11 +309,15 @@ export function ClientChallengePortal({
               />
               <button
                 type="submit"
-                disabled={!chatInput.trim()}
+                disabled={!chatInput.trim() || isUnderstandingBrief}
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-cyan-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-45 dark:bg-cyan-400 dark:text-slate-950 dark:hover:bg-cyan-300"
               >
-                <Send className="h-3.5 w-3.5" />
-                <span>Kirim</span>
+                {isUnderstandingBrief ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Send className="h-3.5 w-3.5" />
+                )}
+                <span>{isUnderstandingBrief ? "Proses" : "Kirim"}</span>
               </button>
             </form>
           </div>
@@ -311,6 +331,15 @@ export function ClientChallengePortal({
                   <span className="h-2 w-2 animate-ping rounded-full bg-rose-500 dark:bg-rose-400" />
                   <span className="text-rose-600 dark:text-rose-300">
                     Mendengarkan Klien (id-ID)...
+                  </span>
+                </>
+              ) : isUnderstandingBrief ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-cyan-600 dark:text-cyan-300" />
+                  <span className="text-cyan-700 dark:text-cyan-200">
+                    {hasGeminiKey
+                      ? "AI (Gemini) sedang memahami permintaan..."
+                      : "AI sedang memahami permintaan..."}
                   </span>
                 </>
               ) : isAiSpeaking ? (

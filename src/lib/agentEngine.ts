@@ -701,6 +701,93 @@ function detectIndustry(brief: ClientBrief): IndustryTemplate {
     };
   }
 
+  if (
+    combined.includes("bulu tangkis") ||
+    combined.includes("badminton") ||
+    combined.includes("futsal") ||
+    combined.includes("lapangan") ||
+    combined.includes("padel") ||
+    combined.includes("gor ") ||
+    combined.includes("olahraga") ||
+    combined.includes("mini soccer")
+  ) {
+    return {
+      categoryLabel: "Sewa Lapangan & Arena Olahraga",
+      toneLabel: "Energik, Praktis & Siap Booking Cepat",
+      heroBadge: "Booking Lapangan Real-Time • Tanpa Ribet",
+      headlineTemplate: (brand) =>
+        `Booking Lapangan Favoritmu Lebih Cepat di ${brand}`,
+      subheadlineTemplate: (brand, audience) =>
+        `Nikmati fasilitas arena berkualitas standar turnamen untuk ${audience || "komunitas olahraga, pemain rutin, dan klub lokal"} — cek jadwal kosong & amankan jam mainmu langsung di ${brand}.`,
+      primaryCta: "Booking Lapangan via WA",
+      secondaryCta: "Lihat Fasilitas & Tarif",
+      stats: [
+        { value: "6+ Court", label: "Karpet Standar Turnamen" },
+        { value: "06–23", label: "Jam Operasional Harian" },
+        { value: "Instan", label: "Konfirmasi Slot via WA" },
+      ],
+      solutions: [
+        "Jadwal slot jam main tersaji rapi dan langsung bisa diamankan via WhatsApp tanpa tunggu lama.",
+        "Lapangan berkarpet anti-slip dengan pencahayaan LED merata, parkir luas, dan ruang tunggu nyaman.",
+        "Tersedia paket member rutin bulanan, sewa raket/shuttlecock, hingga paket turnamen komunitas.",
+      ],
+      features: [
+        {
+          id: "feat-1",
+          icon: "clock",
+          title: "Cek Slot & Booking Cepat",
+          description:
+            "Pesan jadwal main harian maupun rutin mingguan hanya dalam hitungan detik langsung ke admin.",
+          metric: "Fast Booking",
+        },
+        {
+          id: "feat-2",
+          icon: "award",
+          title: "Karpet & Pencahayaan Standar Pro",
+          description:
+            "Lantai empuk anti-cedera dan lampu LED anti-silau untuk pengalaman bermain lebih maksimal.",
+          metric: "Pro Court",
+        },
+        {
+          id: "feat-3",
+          icon: "sparkles",
+          title: "Fasilitas Lengkap & Bersih",
+          description:
+            "Dilengkapi ruang ganti bersih, mushola, kantin minuman dingin, dan area parkir aman.",
+          metric: "Full Facility",
+        },
+        {
+          id: "feat-4",
+          icon: "trending",
+          title: "Paket Member & Komunitas Hemat",
+          description:
+            "Tarif spesial untuk member rutin, sparing klub, hingga penyewaan event atau turnamen kantor.",
+          metric: "Member Deal",
+        },
+      ],
+      testimonials: [
+        {
+          id: "testi-1",
+          name: "Rizky Fadillah",
+          role: "Ketua Komunitas Badminton Lokal",
+          quote:
+            "Karpet lapangannya enak banget dipakai main, pencahayaan terang tanpa silau, dan booking jadwal rutin lewat WA super cepat!",
+          rating: 5,
+        },
+        {
+          id: "testi-2",
+          name: "Andi Saputra",
+          role: "Member Rutin Mingguan",
+          quote:
+            "Sekarang nggak pernah bentrok jadwal lagi. Parkiran luas, kantin lengkap, cocok buat main bareng teman kantor.",
+          rating: 5,
+        },
+      ],
+      guaranteeText:
+        "Konfirmasi slot instan & fleksibel reschedule jadwal sesuai ketentuan arena.",
+    };
+  }
+
   return {
     categoryLabel: "Bisnis Modern & Solusi Digital",
     toneLabel: "Profesional, Persuasif & Berorientasi Konversi",
@@ -2006,6 +2093,24 @@ function formatBrandName(raw: string): string {
 }
 
 function inferDomainProfile(lowerText: string): DomainFallbackProfile {
+  if (
+    /(bulu\s*tangkis|badminton|futsal|lapangan|padel|mini\s+soccer|olahraga|\bgor\b)/i.test(
+      lowerText
+    )
+  ) {
+    const isBadminton = /(bulu\s*tangkis|badminton)/i.test(lowerText);
+    return {
+      brandName: isBadminton ? "SmashPro Badminton Hall" : "ArenaJuara Sport Center",
+      businessChallenge:
+        "Pemain sering kesulitan mengecek jadwal lapangan yang kosong, rawan bentrok jam sewa, dan harus menunggu lama untuk konfirmasi booking manual.",
+      targetAudience: isBadminton
+        ? "Komunitas bulu tangkis, pemain rekreasional, pelajar, dan karyawan pecinta olahraga"
+        : "Komunitas olahraga, klub lokal, pelajar, dan tim kantor",
+      primaryGoal:
+        "Booking jadwal lapangan cepat via WhatsApp, informasi tarif transparan, dan paket member rutin",
+      paletteId: "ocean",
+    };
+  }
   if (/(toko\s+bangunan|material|semen|besi|proyek|mandor)/i.test(lowerText)) {
     return {
       brandName: "BangunJaya POS",
@@ -2226,7 +2331,9 @@ export function extractBriefFromInput(
       : "";
     if (
       candidateFor.length >= 3 &&
-      !/(membuat|bikin|meningkatkan|mengatasi|menyelesaikan)/i.test(candidateFor)
+      !/(membuat|bikin|meningkatkan|mengatasi|menyelesaikan|detail|tolong|anda|buatkan|sisanya|lengkapi|selengkapnya|informasi|lainnya)/i.test(
+        candidateFor
+      )
     ) {
       nextBrief.targetAudience = capitalizeFirst(candidateFor);
       updatedFields.push("Target Pasar");

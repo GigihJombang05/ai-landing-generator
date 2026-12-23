@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Layers, Sparkles } from "lucide-react";
 import { AgentOrchestrationPanel } from "@/components/AgentOrchestrationPanel";
+import { AiSettingsModal } from "@/components/AiSettingsModal";
 import { ClientChallengePortal } from "@/components/ClientChallengePortal";
 import { GeneratedSiteCard } from "@/components/GeneratedSiteCard";
 import { HeaderBar } from "@/components/HeaderBar";
@@ -16,11 +17,11 @@ import {
 } from "@/data/presets";
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
 import {
-  processAssistantBriefMessage,
   runBackendAgent,
   runFrontendAgent,
   runUiUxAgent,
 } from "@/lib/agentEngine";
+import { extractBriefWithAI, hasGeminiApiKey } from "@/lib/aiClient";
 import {
   canGenerateMore,
   getGenerateCount,
@@ -74,6 +75,9 @@ export default function HomePage() {
   );
   const [resetSignal, setResetSignal] = useState(0);
   const [generateCount, setGenerateCount] = useState(0);
+  const [hasGeminiKey, setHasGeminiKey] = useState(false);
+  const [isAiSettingsOpen, setIsAiSettingsOpen] = useState(false);
+  const [isUnderstandingBrief, setIsUnderstandingBrief] = useState(false);
   const [interactionMode, setInteractionMode] =
     useState<InteractionMode>("chat");
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>(() =>
@@ -136,6 +140,7 @@ export default function HomePage() {
       const sites = listSites();
       setSavedSites(sites);
       setGenerateCount(getGenerateCount());
+      setHasGeminiKey(hasGeminiApiKey());
 
       const draft = loadSavedDraft();
       if (draft) {
@@ -428,46 +433,56 @@ export default function HomePage() {
   };
 
   const handleSubmitAssistantMessage = useCallback(
-    (rawMessage: string, mode: InteractionMode) => {
+    async (rawMessage: string, mode: InteractionMode) => {
       const cleaned = rawMessage.trim();
       if (!cleaned) return;
 
       const nowLabel = formatShortTime(new Date());
-      const result = processAssistantBriefMessage(cleaned, briefRef.current);
-      const nextBrief: ClientBrief = { ...result.updatedBrief };
+      const clientMessage: ChatMessage = {
+        id: `client-${Date.now()}`,
+        sender: "client",
+        text: cleaned,
+        timestamp: nowLabel,
+        mode,
+      };
+      const withClientMsg = [...chatMessagesRef.current, clientMessage];
+      chatMessagesRef.current = withClientMsg;
+      setChatMessages(withClientMsg);
+      setIsUnderstandingBrief(true);
 
-      briefRef.current = nextBrief;
-      setBrief(nextBrief);
-      setSelectedPresetId(null);
-      setLastSavedAt(nowLabel);
+      try {
+        const result = await extractBriefWithAI(cleaned, briefRef.current);
+        const nextBrief: ClientBrief = { ...result.brief };
 
-      const nextMessages: ChatMessage[] = [
-        ...chatMessagesRef.current,
-        {
-          id: `client-${Date.now()}`,
-          sender: "client",
-          text: cleaned,
-          timestamp: nowLabel,
-          mode,
-        },
-        {
+        briefRef.current = nextBrief;
+        setBrief(nextBrief);
+        setSelectedPresetId(null);
+        setLastSavedAt(formatShortTime(new Date()));
+
+        const aiMessage: ChatMessage = {
           id: `ai-${Date.now() + 1}`,
           sender: "ai",
-          text: result.replyText,
-          timestamp: nowLabel,
+          text: result.summaryReply,
+          timestamp: formatShortTime(new Date()),
           mode,
-          updatedFields: result.updatedFields,
-        },
-      ];
-      chatMessagesRef.current = nextMessages;
-      setChatMessages(nextMessages);
+          updatedFields: [
+            result.usedGemini ? "Gemini AI" : "Mode Lokal",
+            ...result.updatedFields,
+          ],
+        };
+        const nextMessages = [...chatMessagesRef.current, aiMessage];
+        chatMessagesRef.current = nextMessages;
+        setChatMessages(nextMessages);
 
-      if (mode === "voice") {
-        tts.speak(result.replyText);
-      }
+        if (mode === "voice") {
+          tts.speak(result.summaryReply);
+        }
 
-      if (result.shouldGenerate) {
-        runGenerationPipeline(nextBrief);
+        if (result.shouldGenerate) {
+          runGenerationPipeline(nextBrief);
+        }
+      } finally {
+        setIsUnderstandingBrief(false);
       }
     },
     [runGenerationPipeline, tts]
@@ -566,12 +581,14 @@ export default function HomePage() {
       <HeaderBar
         theme={theme}
         generateCount={generateCount}
+        hasGeminiKey={hasGeminiKey}
         interactionMode={interactionMode}
         isGenerating={isGenerating}
         isPublished={Boolean(activeSite?.publishedAt)}
         isAiSpeaking={tts.isSpeaking}
         hasDraft={Boolean(lastSavedAt)}
         lastSavedAt={lastSavedAt}
+        onOpenAiSettings={() => setIsAiSettingsOpen(true)}
         onToggleTheme={handleToggleTheme}
         onStopSpeaking={tts.stop}
         onResetDraft={handleResetDraft}
@@ -621,6 +638,8 @@ export default function HomePage() {
               selectedPresetId={selectedPresetId}
               resetSignal={resetSignal}
               generateCount={generateCount}
+              hasGeminiKey={hasGeminiKey}
+              isUnderstandingBrief={isUnderstandingBrief}
               interactionMode={interactionMode}
               chatMessages={chatMessages}
               isGenerating={isGenerating}
@@ -671,6 +690,12 @@ export default function HomePage() {
           </span>
         </div>
       </footer>
+
+      <AiSettingsModal
+        isOpen={isAiSettingsOpen}
+        onClose={() => setIsAiSettingsOpen(false)}
+        onStatusChange={setHasGeminiKey}
+      />
 
       <PublishModal
         isOpen={isPublishOpen}

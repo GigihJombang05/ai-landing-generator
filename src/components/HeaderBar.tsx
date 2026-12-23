@@ -9,6 +9,7 @@ import {
   MessageSquareText,
   Moon,
   RotateCcw,
+  Settings,
   Sparkles,
   Sun,
   Volume2,
@@ -21,12 +22,14 @@ import type { InteractionMode } from "@/types/generator";
 interface HeaderBarProps {
   theme: "light" | "dark";
   generateCount: number;
+  hasGeminiKey: boolean;
   interactionMode: InteractionMode;
   isGenerating: boolean;
   isPublished: boolean;
   isAiSpeaking: boolean;
   hasDraft: boolean;
   lastSavedAt: string | null;
+  onOpenAiSettings: () => void;
   onToggleTheme: () => void;
   onStopSpeaking: () => void;
   onResetDraft: () => void;
@@ -35,12 +38,14 @@ interface HeaderBarProps {
 export function HeaderBar({
   theme,
   generateCount,
+  hasGeminiKey,
   interactionMode,
   isGenerating,
   isPublished,
   isAiSpeaking,
   hasDraft,
   lastSavedAt,
+  onOpenAiSettings,
   onToggleTheme,
   onStopSpeaking,
   onResetDraft,
@@ -167,6 +172,27 @@ export function HeaderBar({
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reset</span>
+          </button>
+
+          {/* AI Settings (BYOK Gemini API Key) */}
+          <button
+            type="button"
+            onClick={onOpenAiSettings}
+            title={
+              hasGeminiKey
+                ? "AI Aktif (Gemini) — Klik untuk kelola API Key"
+                : "Mode Lokal (Fallback) — Klik untuk masukkan Gemini API Key"
+            }
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
+              hasGeminiKey
+                ? "border-emerald-500/40 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-200 dark:hover:bg-emerald-500/25"
+                : "border-slate-200 bg-white text-slate-700 hover:border-cyan-400/70 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-cyan-500/50 dark:hover:bg-slate-800"
+            }`}
+          >
+            <Settings className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">
+              {hasGeminiKey ? "AI Aktif (Gemini)" : "Mode Lokal"}
+            </span>
           </button>
 
           {/* Dark Mode / Light Mode Toggle Button */}

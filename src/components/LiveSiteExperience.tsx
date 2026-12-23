@@ -23,7 +23,7 @@ import {
 import { LiveWebsiteView } from "@/components/LiveWebsiteView";
 import { PublishModal } from "@/components/PublishModal";
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
-import { applyRevisionInstruction } from "@/lib/agentEngine";
+import { applyRevisionWithAI, hasGeminiApiKey } from "@/lib/aiClient";
 import {
   buildSiteFullUrl,
   buildSiteRelativeHref,
@@ -92,6 +92,7 @@ export function LiveSiteExperience() {
     null
   );
   const [isRevising, setIsRevising] = useState(false);
+  const [hasGeminiKey, setHasGeminiKey] = useState(false);
   const [revisionAgents, setRevisionAgents] = useState<RevisionAgentStep[]>(
     () => createIdleRevisionAgents()
   );
@@ -134,6 +135,7 @@ export function LiveSiteExperience() {
       siteRecordRef.current = found;
       setSiteRecord(found);
       setAvailableSites(allSites);
+      setHasGeminiKey(hasGeminiApiKey());
       setLastSavedLabel(
         found?.updatedAt ? formatShortTime(new Date(found.updatedAt)) : null
       );
@@ -165,7 +167,7 @@ export function LiveSiteExperience() {
   }, []);
 
   const handleApplyRevision = useCallback(
-    (instruction: string, source: "voice" | "text" | "chip") => {
+    async (instruction: string, source: "voice" | "text" | "chip") => {
       const currentRecord = siteRecordRef.current;
       const cleaned = instruction.trim();
       if (!currentRecord || !cleaned) return;
@@ -175,13 +177,17 @@ export function LiveSiteExperience() {
       revisionRunIdRef.current += 1;
       const runId = revisionRunIdRef.current;
 
+      const geminiActive = hasGeminiApiKey();
+      setHasGeminiKey(geminiActive);
       setIsRevising(true);
       setRevisionAgents([
         {
           id: "uiux",
           name: "UI/UX Agent",
           status: "running",
-          message: `Menganalisis instruksi "${cleaned.slice(0, 34)}${cleaned.length > 34 ? "..." : ""}"`,
+          message: geminiActive
+            ? `Memahami instruksi via Gemini AI: "${cleaned.slice(0, 28)}${cleaned.length > 28 ? "..." : ""}"`
+            : `Menganalisis instruksi "${cleaned.slice(0, 32)}${cleaned.length > 32 ? "..." : ""}"`,
         },
         {
           id: "frontend",
@@ -197,18 +203,24 @@ export function LiveSiteExperience() {
         },
       ]);
 
-      const t1 = window.setTimeout(() => {
-        if (revisionRunIdRef.current !== runId) return;
+      try {
         const latestRecord = siteRecordRef.current ?? currentRecord;
-        const { updated, summary, changes, scrollTargetId } =
-          applyRevisionInstruction(latestRecord.landingPage, cleaned);
+        const aiResult = await applyRevisionWithAI(
+          latestRecord.landingPage,
+          cleaned
+        );
+        if (revisionRunIdRef.current !== runId) return;
+
+        const { updatedSite, changes, reply, scrollTargetId, usedGemini } =
+          aiResult;
+        const summary = changes.join(" • ");
 
         setRevisionAgents([
           {
             id: "uiux",
             name: "UI/UX Agent",
             status: "completed",
-            message: `${changes.length} maksud revisi teridentifikasi`,
+            message: `${changes.length} perubahan teridentifikasi (${usedGemini ? "Gemini AI" : "Mode Lokal"})`,
           },
           {
             id: "frontend",
@@ -228,36 +240,36 @@ export function LiveSiteExperience() {
           if (revisionRunIdRef.current !== runId) return;
 
           const nextPage: LandingPageData = {
-            ...updated,
-            layoutStyle: updated.layoutStyle ?? "standard",
-            promoBanner: { ...updated.promoBanner },
+            ...updatedSite,
+            layoutStyle: updatedSite.layoutStyle ?? "standard",
+            promoBanner: { ...updatedSite.promoBanner },
             hero: {
-              ...updated.hero,
-              stats: updated.hero.stats.map((s) => ({ ...s })),
+              ...updatedSite.hero,
+              stats: updatedSite.hero.stats.map((s) => ({ ...s })),
             },
             challengeSolution: {
-              ...updated.challengeSolution,
-              challenges: [...updated.challengeSolution.challenges],
-              solutions: [...updated.challengeSolution.solutions],
+              ...updatedSite.challengeSolution,
+              challenges: [...updatedSite.challengeSolution.challenges],
+              solutions: [...updatedSite.challengeSolution.solutions],
             },
             features: {
-              ...updated.features,
-              items: updated.features.items.map((item) => ({ ...item })),
+              ...updatedSite.features,
+              items: updatedSite.features.items.map((item) => ({ ...item })),
             },
             testimonials: {
-              ...updated.testimonials,
-              items: updated.testimonials.items.map((item) => ({ ...item })),
+              ...updatedSite.testimonials,
+              items: updatedSite.testimonials.items.map((item) => ({ ...item })),
             },
-            cta: { ...updated.cta },
-            ctaText: updated.ctaText,
-            ctaWhatsappNumber: updated.ctaWhatsappNumber,
-            ctaWhatsappMessage: updated.ctaWhatsappMessage,
-            ctaUrl: updated.ctaUrl,
-            showAbout: Boolean(updated.showAbout),
-            aboutTitle: updated.aboutTitle,
-            aboutDescription: updated.aboutDescription,
-            aboutHighlights: [...(updated.aboutHighlights ?? [])],
-            seo: { ...updated.seo, slug: latestRecord.slug },
+            cta: { ...updatedSite.cta },
+            ctaText: updatedSite.ctaText,
+            ctaWhatsappNumber: updatedSite.ctaWhatsappNumber,
+            ctaWhatsappMessage: updatedSite.ctaWhatsappMessage,
+            ctaUrl: updatedSite.ctaUrl,
+            showAbout: Boolean(updatedSite.showAbout),
+            aboutTitle: updatedSite.aboutTitle,
+            aboutDescription: updatedSite.aboutDescription,
+            aboutHighlights: [...(updatedSite.aboutHighlights ?? [])],
+            seo: { ...updatedSite.seo, slug: latestRecord.slug },
           };
 
           const now = new Date();
@@ -293,7 +305,7 @@ export function LiveSiteExperience() {
               id: "uiux",
               name: "UI/UX Agent",
               status: "completed",
-              message: `${changes.length} maksud revisi teridentifikasi`,
+              message: `${changes.length} perubahan teridentifikasi (${usedGemini ? "Gemini AI" : "Mode Lokal"})`,
             },
             {
               id: "frontend",
@@ -320,7 +332,7 @@ export function LiveSiteExperience() {
                 id: "uiux",
                 name: "UI/UX Agent",
                 status: "completed",
-                message: `${changes.length} maksud revisi teridentifikasi`,
+                message: `${changes.length} perubahan teridentifikasi (${usedGemini ? "Gemini AI" : "Mode Lokal"})`,
               },
               {
                 id: "frontend",
@@ -337,29 +349,34 @@ export function LiveSiteExperience() {
             ]);
 
             showToast(
-              "Perubahan diterapkan & tersimpan otomatis",
+              usedGemini
+                ? "Revisi Gemini AI diterapkan & tersimpan"
+                : "Perubahan diterapkan & tersimpan otomatis",
               changes.length > 1
                 ? `${changes.length} penyesuaian diterapkan: ${changes[0]}`
                 : changes[0] || summary
             );
 
-            if (scrollTargetId) {
-              setHighlightedSection(scrollTargetId);
+            const targetSection =
+              scrollTargetId ||
+              (nextPage.showAbout && !latestRecord.landingPage.showAbout
+                ? "about"
+                : undefined);
+
+            if (targetSection) {
+              setHighlightedSection(targetSection);
               const scrollTimer = window.setTimeout(() => {
-                const targetEl = document.getElementById(scrollTargetId);
-                targetEl?.scrollIntoView({ behavior: "smooth", block: "start" });
+                const targetEl = document.getElementById(targetSection);
+                targetEl?.scrollIntoView({
+                  behavior: "smooth",
+                  block: "start",
+                });
               }, 80);
               pipelineTimersRef.current.push(scrollTimer);
             }
 
-            const spokenList = changes.slice(0, 3).join(", ");
-            const confirmationSpeech =
-              changes.length > 1
-                ? `Siap! ${changes.length} perubahan sudah diterapkan dan tersimpan otomatis: ${spokenList}.`
-                : `Siap! ${spokenList || summary}. Perubahan sudah diterapkan dan tersimpan otomatis.`;
-
             if (interactionModeRef.current === "voice" || source === "voice") {
-              tts.speak(confirmationSpeech);
+              tts.speak(reply);
             }
 
             setRevisionFlash(true);
@@ -370,15 +387,15 @@ export function LiveSiteExperience() {
               setRevisionFlash(false);
               setHighlightedSection(null);
             }, 2000);
-          }, 180);
+          }, 160);
 
           pipelineTimersRef.current.push(t3);
-        }, 220);
+        }, 180);
 
         pipelineTimersRef.current.push(t2);
-      }, 190);
-
-      pipelineTimersRef.current.push(t1);
+      } catch {
+        setIsRevising(false);
+      }
     },
     [showToast, tts]
   );
@@ -699,6 +716,7 @@ export function LiveSiteExperience() {
         canUndo={pageHistory.length > 0}
         undoCount={pageHistory.length}
         isRevising={isRevising}
+        hasGeminiKey={hasGeminiKey}
         revisionAgents={revisionAgents}
         isAiSpeaking={tts.isSpeaking}
         isSpeechSynthesisSupported={tts.isSupported}

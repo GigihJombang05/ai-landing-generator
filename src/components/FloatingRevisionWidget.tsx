@@ -34,6 +34,7 @@ interface FloatingRevisionWidgetProps {
   canUndo: boolean;
   undoCount: number;
   isRevising: boolean;
+  hasGeminiKey: boolean;
   revisionAgents: RevisionAgentStep[];
   isAiSpeaking: boolean;
   isSpeechSynthesisSupported: boolean;
@@ -62,6 +63,7 @@ export function FloatingRevisionWidget({
   canUndo,
   undoCount,
   isRevising,
+  hasGeminiKey,
   revisionAgents,
   isAiSpeaking,
   isSpeechSynthesisSupported,
@@ -133,9 +135,20 @@ export function FloatingRevisionWidget({
                 <Sparkles className="h-4 w-4" />
               </div>
               <div>
-                <h2 className="text-xs font-extrabold text-white">
-                  AI Revision Assistant
-                </h2>
+                <div className="flex items-center gap-1.5">
+                  <h2 className="text-xs font-extrabold text-white">
+                    AI Revision Assistant
+                  </h2>
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${
+                      hasGeminiKey
+                        ? "bg-emerald-500/20 text-emerald-300"
+                        : "bg-slate-800 text-slate-400"
+                    }`}
+                  >
+                    {hasGeminiKey ? "Gemini AI" : "Lokal"}
+                  </span>
+                </div>
                 <p className="text-[10px] text-slate-400">
                   Edit website secara real-time &amp; auto-save
                 </p>
@@ -326,11 +339,15 @@ export function FloatingRevisionWidget({
                   />
                   <button
                     type="submit"
-                    disabled={!effectiveInput.trim()}
+                    disabled={!effectiveInput.trim() || isRevising}
                     className="inline-flex items-center justify-center rounded-xl bg-cyan-400 px-3 py-2 text-xs font-bold text-slate-950 transition hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-45"
                     aria-label="Terapkan revisi"
                   >
-                    <Send className="h-3.5 w-3.5" />
+                    {isRevising ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Send className="h-3.5 w-3.5" />
+                    )}
                   </button>
                 </form>
               </div>
