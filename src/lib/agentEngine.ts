@@ -841,6 +841,106 @@ export function runUiUxAgent(brief: ClientBrief): UiUxBlueprint {
   };
 }
 
+function buildTailoredCtaLabel(goal: string, fallbackCta: string): string {
+  const lower = goal.toLowerCase();
+  if (/(pre-?order|pesan\s+cepat|order)/i.test(lower)) {
+    return "Pesan Cepat via WhatsApp";
+  }
+  if (/(booking|jadwal|survei|reservasi)/i.test(lower)) {
+    return "Booking Jadwal via WhatsApp";
+  }
+  if (/(konsultasi|tanya|diskusi)/i.test(lower)) {
+    return "Konsultasi Gratis via WA";
+  }
+  if (/(penawaran|harga|katalog|daftar\s+harga)/i.test(lower)) {
+    return "Minta Penawaran via WA";
+  }
+  if (/(demo|coba|trial|kasir|aplikasi|sistem)/i.test(lower)) {
+    return "Coba Demo via WhatsApp";
+  }
+  if (/(daftar|registrasi|batch|kelas)/i.test(lower)) {
+    return "Daftar Sekarang via WA";
+  }
+  return fallbackCta;
+}
+
+function buildTailoredFeatures(
+  brand: string,
+  goal: string,
+  audience: string,
+  templateFeatures: LandingFeature[]
+): LandingFeature[] {
+  const cleanedGoal = goal.trim();
+  if (!cleanedGoal || cleanedGoal.length < 6) {
+    return templateFeatures;
+  }
+
+  const rawItems = cleanedGoal
+    .split(/[,;+\n]+|\bdan\b|\bserta\b/i)
+    .map((item) =>
+      item
+        .replace(
+          /^(?:meningkatkan|mempermudah|membantu|fitur|sistem|butuh|ingin|kebutuhan|layanan)\s+/i,
+          ""
+        )
+        .trim()
+    )
+    .filter((item) => item.length >= 5 && item.length <= 68);
+
+  if (rawItems.length === 0) {
+    return templateFeatures;
+  }
+
+  const iconPool: LandingFeature["icon"][] = [
+    "zap",
+    "sparkles",
+    "shield",
+    "trending",
+  ];
+  const metricPool = [
+    "Prioritas Utama",
+    "Siap Pakai",
+    "Terintegrasi",
+    "Unggulan",
+  ];
+
+  const customFeatures: LandingFeature[] = rawItems
+    .slice(0, 2)
+    .map((item, idx) => {
+      const title = item.charAt(0).toUpperCase() + item.slice(1);
+      return {
+        id: `feat-brief-${idx + 1}`,
+        icon: iconPool[idx % iconPool.length],
+        title: title.slice(0, 52),
+        description: `Dirancang khusus di ${brand} untuk mendukung ${item.toLowerCase()} secara cepat, rapi, dan nyaman bagi ${audience.split(",")[0].toLowerCase()}.`,
+        metric: metricPool[idx % metricPool.length],
+      };
+    });
+
+  const existingTitles = new Set(
+    customFeatures.map((f) => f.title.toLowerCase())
+  );
+  const complementary = templateFeatures.filter(
+    (feat) => !existingTitles.has(feat.title.toLowerCase())
+  );
+
+  return [...customFeatures, ...complementary].slice(0, 4);
+}
+
+function buildTailoredSolutions(
+  brand: string,
+  goal: string,
+  templateSolutions: string[]
+): string[] {
+  const cleanedGoal = goal.trim();
+  if (!cleanedGoal || cleanedGoal.length < 8) {
+    return templateSolutions;
+  }
+
+  const tailoredLead = `${brand} menghadirkan alur terpadu untuk ${cleanedGoal.charAt(0).toLowerCase() + cleanedGoal.slice(1).replace(/\.$/, "")} tanpa proses manual yang rumit.`;
+  return [tailoredLead, ...templateSolutions.slice(0, 2)];
+}
+
 export function runFrontendAgent(
   brief: ClientBrief,
   blueprint: UiUxBlueprint
@@ -853,6 +953,28 @@ export function runFrontendAgent(
 
   const industry = detectIndustry(brief);
   const challengeBullets = extractChallengeBullets(brief.businessChallenge);
+  const tailoredFeatures = buildTailoredFeatures(
+    brand,
+    goal,
+    audience,
+    industry.features
+  );
+  const tailoredSolutions = buildTailoredSolutions(
+    brand,
+    goal,
+    industry.solutions
+  );
+  const tailoredCta = buildTailoredCtaLabel(goal, industry.primaryCta);
+  const detectedPhone =
+    extractPhoneNumber(
+      `${brief.businessChallenge} ${brief.primaryGoal} ${brief.brandName}`
+    ) || DEFAULT_WHATSAPP_NUMBER;
+
+  const baseSubheadline = industry.subheadlineTemplate(brand, audience);
+  const enrichedSubheadline =
+    brief.primaryGoal.trim().length >= 8
+      ? `${baseSubheadline} Fokus solusi: ${goal.replace(/\.$/, "")}.`
+      : baseSubheadline;
 
   const wantsInitialAbout =
     /\b(about|tentang\s+kami|profil\s+(?:kami|perusahaan|usaha)|sejarah)\b/i.test(
@@ -874,8 +996,8 @@ export function runFrontendAgent(
     hero: {
       badge: industry.heroBadge,
       headline: industry.headlineTemplate(brand),
-      subheadline: industry.subheadlineTemplate(brand, audience),
-      primaryCta: industry.primaryCta,
+      subheadline: enrichedSubheadline,
+      primaryCta: tailoredCta,
       secondaryCta: industry.secondaryCta,
       stats: industry.stats,
     },
@@ -885,13 +1007,13 @@ export function runFrontendAgent(
       challengeTitle: "Kendala yang Sering Dihadapi",
       challenges: challengeBullets,
       solutionTitle: `Solusi Nyata dari ${brand}`,
-      solutions: industry.solutions,
+      solutions: tailoredSolutions,
     },
     features: {
       sectionEyebrow: "Fitur & Keunggulan Utama",
       sectionTitle: `Dirancang Khusus untuk ${audience.split(",")[0]}`,
       sectionSubtitle: `Fokus utama kami: ${goal}.`,
-      items: industry.features,
+      items: tailoredFeatures,
     },
     testimonials: {
       sectionTitle: `Dipercaya oleh Pelanggan ${brand}`,
@@ -899,25 +1021,25 @@ export function runFrontendAgent(
     },
     cta: {
       headline: `Siap Merasakan Pengalaman Terbaik Bersama ${brand}?`,
-      subheadline: `Hubungi kami sekarang untuk mewujudkan ${goal.toLowerCase()} dengan cepat dan tanpa ribet.`,
-      buttonText: industry.primaryCta,
+      subheadline: `Hubungi kami sekarang untuk mewujudkan ${goal.toLowerCase().replace(/\.$/, "")} dengan cepat dan tanpa ribet.`,
+      buttonText: tailoredCta,
       guaranteeText: industry.guaranteeText,
     },
-    ctaText: industry.primaryCta,
-    ctaWhatsappNumber: DEFAULT_WHATSAPP_NUMBER,
-    ctaWhatsappMessage: `Halo ${brand}, saya tertarik dengan penawaran Anda dan ingin berkonsultasi lebih lanjut.`,
+    ctaText: tailoredCta,
+    ctaWhatsappNumber: detectedPhone,
+    ctaWhatsappMessage: `Halo ${brand}, saya tertarik dengan ${goal.toLowerCase().replace(/\.$/, "")}. Boleh minta informasi lengkapnya?`,
     ctaUrl: undefined,
     showAbout: wantsInitialAbout,
     aboutTitle: `Tentang ${brand}`,
-    aboutDescription: `${brand} lahir untuk membantu ${audience} mendapatkan solusi ${blueprint.categoryLabel.toLowerCase()} yang lebih cepat, transparan, dan terpercaya. Kami berkomitmen menghadirkan pengalaman terbaik di setiap tahap layanan.`,
+    aboutDescription: `${brand} lahir untuk membantu ${audience} mendapatkan solusi ${blueprint.categoryLabel.toLowerCase()} yang lebih cepat, transparan, dan terpercaya. Kami berkomitmen menghadirkan ${goal.toLowerCase().replace(/\.$/, "")} dengan standar terbaik.`,
     aboutHighlights: [
       `Dirancang khusus untuk kebutuhan ${audience.split(",")[0]}`,
-      "Standar kualitas terjaga dengan proses kerja transparan",
-      "Dukungan tim responsif yang siap mendampingi Anda",
+      `Fokus menghadirkan ${goal.toLowerCase().replace(/\.$/, "")}`,
+      "Dukungan tim responsif dengan standar layanan transparan",
     ],
     seo: {
       title: `${brand} — ${industry.categoryLabel}`,
-      description: industry.subheadlineTemplate(brand, audience).slice(0, 155),
+      description: enrichedSubheadline.slice(0, 155),
       slug: slugify(brand),
       keywords: [
         brand,
@@ -936,11 +1058,11 @@ export function runFrontendAgent(
       name: "Frontend Agent",
       role: "Perakit Komponen Landing Page Responsif",
       status: "completed",
-      summary: `5 blok komponen responsif (Desktop & Mobile) berhasil dirakit untuk ${brand}.`,
+      summary: `5 blok komponen responsif (Desktop & Mobile) berhasil dirakit spesifik untuk ${brand}.`,
       details: [
-        `Hero Section + 3 metrik social proof dengan kontras teks terverifikasi`,
-        `Blok komparasi ${challengeBullets.length} Tantangan Klien vs ${industry.solutions.length} Solusi`,
-        `Grid ${industry.features.length} Fitur Unggulan, Testimoni, dan Closing CTA siap interaktif`,
+        `Hero Section + 3 metrik social proof selaras target "${audience.split(",")[0]}"`,
+        `Komparasi ${challengeBullets.length} Tantangan Klien vs ${tailoredSolutions.length} Solusi nyata`,
+        `Grid ${tailoredFeatures.length} Fitur Unggulan + CTA WhatsApp aktif (${tailoredCta})`,
       ],
       durationMs: 920,
     },

@@ -225,3 +225,19 @@ export function buildSiteFullUrl(slug: string): string {
   }
   return `${GITHUB_PAGES_ORIGIN}${publicPath}`;
 }
+
+export function buildLiveSiteRelativeHref(slug: string): string {
+  return `/site/?id=${encodeURIComponent(slug)}&mode=live`;
+}
+
+export function buildLiveSitePublicPath(slug: string): string {
+  return `${APP_BASE_PATH}/site/?id=${encodeURIComponent(slug)}&mode=live`;
+}
+
+export function buildLiveSiteFullUrl(slug: string): string {
+  const livePath = buildLiveSitePublicPath(slug);
+  if (typeof window !== "undefined" && window.location.origin) {
+    return `${window.location.origin}${livePath}`;
+  }
+  return `${GITHUB_PAGES_ORIGIN}${livePath}`;
+}

@@ -73,6 +73,8 @@ function createIdleRevisionAgents(): RevisionAgentStep[] {
 export function LiveSiteExperience() {
   const searchParams = useSearchParams();
   const slugParam = (searchParams.get("id") || "").trim();
+  const isLiveMode =
+    (searchParams.get("mode") || "").trim().toLowerCase() === "live";
 
   const [siteRecord, setSiteRecord] = useState<StoredSiteRecord | null>(null);
   const [availableSites, setAvailableSites] = useState<StoredSiteRecord[]>([]);
@@ -113,6 +115,16 @@ export function LiveSiteExperience() {
   useEffect(() => {
     interactionModeRef.current = interactionMode;
   }, [interactionMode]);
+
+  useEffect(() => {
+    if (!siteRecord || !isLiveMode) return;
+    const prevTitle = document.title;
+    document.title =
+      siteRecord.landingPage.seo.title || siteRecord.landingPage.brandName;
+    return () => {
+      document.title = prevTitle;
+    };
+  }, [siteRecord, isLiveMode]);
 
   useEffect(() => {
     const loadTimer = window.setTimeout(() => {
@@ -526,6 +538,19 @@ export function LiveSiteExperience() {
           )}
         </div>
       </div>
+    );
+  }
+
+  // Clean Live Website Mode (?id=<slug>&mode=live): 100% pure client website without any generator toolbar/widget
+  if (isLiveMode) {
+    return (
+      <main className="min-h-screen w-full">
+        <LiveWebsiteView
+          page={siteRecord.landingPage}
+          viewport="desktop"
+          revisionFlash={false}
+        />
+      </main>
     );
   }
 

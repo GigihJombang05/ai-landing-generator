@@ -216,23 +216,23 @@ export function GeneratedSiteCard({
 
                 {/* Primary & Secondary Actions */}
                 <div className="mt-4 flex flex-wrap gap-2.5">
-                  <Link
-                    href={buildSiteRelativeHref(activeSite.slug)}
-                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-500 to-cyan-500 px-5 py-3.5 text-xs font-extrabold text-white shadow-lg shadow-emerald-500/25 transition hover:brightness-110 dark:from-emerald-500 dark:via-teal-500 dark:to-cyan-500 dark:text-slate-950"
-                  >
-                    <span>Buka Website Live Full-Screen</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-
                   <a
                     href={buildSitePublicPath(activeSite.slug)}
                     target="_blank"
                     rel="noopener noreferrer"
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-500 to-cyan-500 px-5 py-3.5 text-xs font-extrabold text-white shadow-lg shadow-emerald-500/25 transition hover:brightness-110 dark:from-emerald-500 dark:via-teal-500 dark:to-cyan-500 dark:text-slate-950"
+                  >
+                    <ExternalLink className="h-4 w-4" />
+                    <span>Buka Halaman Website (Tab Baru)</span>
+                  </a>
+
+                  <Link
+                    href={buildSiteRelativeHref(activeSite.slug)}
                     className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-xs font-bold text-slate-800 transition hover:border-slate-400 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:hover:border-slate-600 dark:hover:bg-slate-800"
                   >
-                    <ExternalLink className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
-                    <span>Tab Baru</span>
-                  </a>
+                    <span>Buka di Sini</span>
+                    <ArrowRight className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
+                  </Link>
 
                   <button
                     type="button"
@@ -240,7 +240,7 @@ export function GeneratedSiteCard({
                     className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-50 px-4 py-3.5 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100 dark:bg-emerald-500/15 dark:text-emerald-200 dark:hover:bg-emerald-500/25"
                   >
                     <Rocket className="h-4 w-4" />
-                    <span>Publish &amp; Bayar</span>
+                    <span>Setujui &amp; Publish</span>
                   </button>
                 </div>
               </div>
