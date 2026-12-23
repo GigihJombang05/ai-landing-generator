@@ -16,12 +16,13 @@ import {
   INITIAL_BRIEF,
 } from "@/data/presets";
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
+import { runBackendAgent } from "@/lib/agentEngine";
 import {
-  runBackendAgent,
-  runFrontendAgent,
-  runUiUxAgent,
-} from "@/lib/agentEngine";
-import { extractBriefWithAI, hasGeminiApiKey } from "@/lib/aiClient";
+  extractBriefWithAI,
+  hasGeminiApiKey,
+  runFrontendAgentWithAI,
+  runUiUxAgentWithAI,
+} from "@/lib/aiClient";
 import {
   canGenerateMore,
   getGenerateCount,
@@ -89,6 +90,7 @@ export default function HomePage() {
   const [activeSite, setActiveSite] = useState<StoredSiteRecord | null>(null);
   const [savedSites, setSavedSites] = useState<StoredSiteRecord[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [pipelineError, setPipelineError] = useState<string | null>(null);
   const [mobileTab, setMobileTab] = useState<"portal" | "status">("portal");
   const [isPublishOpen, setIsPublishOpen] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
@@ -98,6 +100,7 @@ export default function HomePage() {
   const briefRef = useRef<ClientBrief>(brief);
   const chatMessagesRef = useRef<ChatMessage[]>(chatMessages);
   const runIdRef = useRef(0);
+  const isGeneratingRef = useRef(false);
   const timersRef = useRef<number[]>([]);
   const hydratedRef = useRef(false);
   const skipNextDraftSaveRef = useRef(false);
@@ -218,139 +221,200 @@ export default function HomePage() {
     selectedPresetId,
   ]);
 
+  const waitStep = useCallback(
+    (ms: number) =>
+      new Promise<void>((resolve) => {
+        const id = window.setTimeout(resolve, ms);
+        timersRef.current.push(id);
+      }),
+    []
+  );
+
   const runGenerationPipeline = useCallback(
-    (targetBrief: ClientBrief) => {
+    async (targetBrief: ClientBrief) => {
+      if (isGeneratingRef.current) return;
+
       clearTimers();
       runIdRef.current += 1;
       const currentRun = runIdRef.current;
 
+      isGeneratingRef.current = true;
       setIsGenerating(true);
+      setPipelineError(null);
       setMobileTab("status");
 
+      const geminiActive = hasGeminiApiKey();
+      setHasGeminiKey(geminiActive);
       const baseLogs = createIdleAgentLogs();
-      setAgentLogs([
-        {
-          ...baseLogs[0],
-          status: "running",
-          summary: `Menganalisis tantangan bisnis "${targetBrief.brandName || "Brand Klien"}", memilih palet warna & tone copywriting...`,
-        },
-        baseLogs[1],
-        baseLogs[2],
-      ]);
+      let currentStage: "uiux" | "frontend" | "backend" = "uiux";
 
-      const t1 = window.setTimeout(() => {
+      try {
+        // ===== STAGE 1: UI/UX AGENT =====
+        setAgentLogs([
+          {
+            ...baseLogs[0],
+            status: "running",
+            summary: geminiActive
+              ? `UI/UX Agent (Gemini AI) menganalisis industri "${targetBrief.brandName || "Brand Klien"}", memilih palet warna & struktur section...`
+              : `UI/UX Agent menganalisis industri "${targetBrief.brandName || "Brand Klien"}", memilih palet warna & struktur section...`,
+          },
+          baseLogs[1],
+          baseLogs[2],
+        ]);
+
+        const [uxBlueprint] = await Promise.all([
+          runUiUxAgentWithAI(targetBrief),
+          waitStep(540),
+        ]);
         if (runIdRef.current !== currentRun) return;
-        const uxBlueprint = runUiUxAgent(targetBrief);
 
+        // ===== STAGE 2: FRONTEND AGENT =====
+        currentStage = "frontend";
         setAgentLogs([
           uxBlueprint.log,
           {
             ...baseLogs[1],
             status: "running",
-            summary:
-              "Menyusun Hero Section, Tantangan & Solusi, Fitur Unggulan, Testimoni, dan CTA WhatsApp responsif...",
+            summary: geminiActive
+              ? "Frontend Agent (Gemini AI) merakit komponen Hero, Tantangan & Solusi, Fitur Unggulan, Testimoni, dan CTA WhatsApp..."
+              : "Frontend Agent merakit komponen Hero, Tantangan & Solusi, Fitur Unggulan, Testimoni, dan CTA WhatsApp...",
           },
           baseLogs[2],
         ]);
 
-        const t2 = window.setTimeout(() => {
-          if (runIdRef.current !== currentRun) return;
-          const frontendResult = runFrontendAgent(targetBrief, uxBlueprint);
+        const [frontendResult] = await Promise.all([
+          runFrontendAgentWithAI(targetBrief, uxBlueprint),
+          waitStep(620),
+        ]);
+        if (runIdRef.current !== currentRun) return;
 
-          setAgentLogs([
-            uxBlueprint.log,
-            frontendResult.log,
-            {
-              ...baseLogs[2],
-              status: "running",
-              summary:
-                "Menyiapkan slug unik, penyimpanan ai_lp_sites, metadata SEO, dan tautan halaman live...",
-            },
-          ]);
+        // ===== STAGE 3: BACKEND AGENT =====
+        currentStage = "backend";
+        setAgentLogs([
+          uxBlueprint.log,
+          frontendResult.log,
+          {
+            ...baseLogs[2],
+            status: "running",
+            summary:
+              "Backend Agent memvalidasi metadata SEO, menyimpan ke localStorage (ai_lp_sites), dan menyiapkan link Preview & Live...",
+          },
+        ]);
 
-          const t3 = window.setTimeout(() => {
-            if (runIdRef.current !== currentRun) return;
-            const backendResult = runBackendAgent(
-              targetBrief,
-              frontendResult.pageData
-            );
-            const slug = createUniqueSlug(
-              targetBrief.brandName || backendResult.pageData.brandName
-            );
-            const now = new Date();
-            const nowIso = now.toISOString();
+        const backendStarted = Date.now();
+        await waitStep(520);
+        if (runIdRef.current !== currentRun) return;
 
-            const finalLogs: AgentLogEntry[] = [
-              uxBlueprint.log,
-              frontendResult.log,
-              {
-                ...backendResult.log,
-                details: [
-                  `Slug & halaman live aktif: /ai-landing-generator/site/?id=${slug}`,
-                  ...backendResult.log.details.slice(1),
-                ],
-              },
-            ];
+        const backendResult = runBackendAgent(
+          targetBrief,
+          frontendResult.pageData
+        );
+        const slug = createUniqueSlug(
+          targetBrief.brandName || backendResult.pageData.brandName
+        );
+        const now = new Date();
+        const nowIso = now.toISOString();
 
-            const finalPage = {
-              ...backendResult.pageData,
-              seo: {
-                ...backendResult.pageData.seo,
-                slug,
-                generatedAt: nowIso,
-              },
-            };
+        const previewPath = `/ai-landing-generator/site/?id=${slug}`;
+        const livePath = `/ai-landing-generator/site/?id=${slug}&mode=live`;
+        const backendDuration = Math.max(420, Date.now() - backendStarted);
 
-            const newRecord: StoredSiteRecord = {
-              slug,
-              brief: { ...targetBrief },
-              landingPage: finalPage,
-              agentLogs: finalLogs,
-              revisions: [],
-              publishedAt: null,
-              createdAt: nowIso,
-              updatedAt: nowIso,
-            };
+        const finalLogs: AgentLogEntry[] = [
+          uxBlueprint.log,
+          frontendResult.log,
+          {
+            ...backendResult.log,
+            status: "completed",
+            engineLabel: "Mode Lokal",
+            durationMs: backendDuration,
+            summary: `Metadata SEO tervalidasi, tersimpan di ai_lp_sites, dan link Preview + Website Asli aktif.`,
+            details: [
+              `Link Preview & Revisi: ${previewPath}`,
+              `Link Website Asli (Live): ${livePath}`,
+              `SEO Title (${backendResult.pageData.seo.title.length} kar.) & kuota ai_lp_usage_count diperbarui`,
+            ],
+          },
+        ];
 
-            saveSite(slug, newRecord);
-            const updatedSiteList = listSites();
-            const nextGenerateCount = incrementGenerateCount();
+        const finalPage = {
+          ...backendResult.pageData,
+          seo: {
+            ...backendResult.pageData.seo,
+            slug,
+            generatedAt: nowIso,
+          },
+        };
 
-            setAgentLogs(finalLogs);
-            setActiveSite(newRecord);
-            setSavedSites(updatedSiteList);
-            setGenerateCount(nextGenerateCount);
-            setIsGenerating(false);
-            setLastSavedAt(formatShortTime(now));
+        const newRecord: StoredSiteRecord = {
+          slug,
+          brief: { ...targetBrief, paletteId: finalPage.paletteId },
+          landingPage: finalPage,
+          agentLogs: finalLogs,
+          revisions: [],
+          publishedAt: null,
+          createdAt: nowIso,
+          updatedAt: nowIso,
+        };
 
-            const doneMessage = `Website live untuk ${finalPage.brandName} sudah siap! Klik tombol "Buka Website Live Full-Screen" untuk meninjau tampilan penuh dan melakukan revisi langsung lewat Mode Chat atau Mode Voice.`;
-            const nextMessages: ChatMessage[] = [
-              ...chatMessagesRef.current,
-              {
-                id: `ai-done-${Date.now()}`,
-                sender: "ai",
-                text: doneMessage,
-                timestamp: formatShortTime(now),
-                mode: interactionModeRef.current,
-              },
-            ];
-            chatMessagesRef.current = nextMessages;
-            setChatMessages(nextMessages);
+        const savedOk = saveSite(slug, newRecord);
+        if (!savedOk) {
+          throw new Error(
+            "Gagal menyimpan data website ke penyimpanan browser (localStorage)."
+          );
+        }
 
-            if (interactionModeRef.current === "voice") {
-              tts.speak(doneMessage);
-            }
-          }, 720);
+        const updatedSiteList = listSites();
+        const nextGenerateCount = incrementGenerateCount();
 
-          timersRef.current.push(t3);
-        }, 880);
+        setAgentLogs(finalLogs);
+        setActiveSite(newRecord);
+        setSavedSites(updatedSiteList);
+        setGenerateCount(nextGenerateCount);
+        setLastSavedAt(formatShortTime(now));
 
-        timersRef.current.push(t2);
-      }, 800);
+        const doneMessage = `Website live untuk ${finalPage.brandName} selesai dirakit oleh 3 AI Agent! Klik "Buka Halaman Website (Tab Baru)" untuk meninjau & merevisi, atau bagikan link mode live.`;
+        const nextMessages: ChatMessage[] = [
+          ...chatMessagesRef.current,
+          {
+            id: `ai-done-${Date.now()}`,
+            sender: "ai",
+            text: doneMessage,
+            timestamp: formatShortTime(now),
+            mode: interactionModeRef.current,
+          },
+        ];
+        chatMessagesRef.current = nextMessages;
+        setChatMessages(nextMessages);
 
-      timersRef.current.push(t1);
+        if (interactionModeRef.current === "voice") {
+          tts.speak(doneMessage);
+        }
+      } catch (error) {
+        if (runIdRef.current !== currentRun) return;
+        const message =
+          error instanceof Error
+            ? error.message
+            : "Terjadi kendala saat menjalankan pipeline AI Agent.";
+        setPipelineError(message);
+        setAgentLogs((prev) =>
+          prev.map((step) =>
+            step.id === currentStage
+              ? {
+                  ...step,
+                  status: "error",
+                  summary: `Gagal pada tahap ${step.name}: ${message}`,
+                }
+              : step
+          )
+        );
+      } finally {
+        if (runIdRef.current === currentRun) {
+          isGeneratingRef.current = false;
+          setIsGenerating(false);
+        }
+      }
     },
-    [clearTimers, tts]
+    [clearTimers, tts, waitStep]
   );
 
   const handleGenerate = useCallback(() => {
@@ -558,9 +622,11 @@ export default function HomePage() {
     clearTimers();
     tts.stop();
     runIdRef.current += 1;
+    isGeneratingRef.current = false;
     clearSavedDraft();
     setResetSignal((prev) => prev + 1);
     setIsGenerating(false);
+    setPipelineError(null);
     setSelectedPresetId(null);
     const emptyBrief = { ...EMPTY_BRIEF };
     setBrief(emptyBrief);
@@ -664,6 +730,8 @@ export default function HomePage() {
             <AgentOrchestrationPanel
               logs={agentLogs}
               isGenerating={isGenerating}
+              pipelineError={pipelineError}
+              onRetry={handleGenerate}
             />
 
             <GeneratedSiteCard

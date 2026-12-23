@@ -1,6 +1,7 @@
 import { APP_CONFIG } from "@/config/appConfig";
 
-export const GENERATE_COUNT_KEY = "ai_lp_generate_count";
+export const GENERATE_COUNT_KEY = "ai_lp_usage_count";
+const LEGACY_COUNT_KEY = "ai_lp_generate_count";
 
 export function getGenerateCount(): number {
   if (typeof window === "undefined") {
@@ -8,7 +9,9 @@ export function getGenerateCount(): number {
   }
 
   try {
-    const raw = window.localStorage.getItem(GENERATE_COUNT_KEY);
+    const raw =
+      window.localStorage.getItem(GENERATE_COUNT_KEY) ??
+      window.localStorage.getItem(LEGACY_COUNT_KEY);
     if (!raw) return 0;
     const parsed = Number.parseInt(raw, 10);
     return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;

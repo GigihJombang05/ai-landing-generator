@@ -126,7 +126,9 @@ export function generateStandaloneHtml(page: LandingPageData): string {
       --muted: ${palette.mutedText};
       --badge-bg: ${palette.badgeBg};
       --badge-text: ${palette.badgeText};
+      --on-primary: ${palette.onPrimaryText};
     }
+    html { scroll-behavior: smooth; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -138,7 +140,7 @@ export function generateStandaloneHtml(page: LandingPageData): string {
     .container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 24px; }
     .promo-bar {
       background: var(--primary);
-      color: #ffffff;
+      color: var(--on-primary);
       padding: 10px 16px;
       text-align: center;
       font-size: 14px;
@@ -177,7 +179,7 @@ export function generateStandaloneHtml(page: LandingPageData): string {
     .nav-link-primary { color: var(--primary); font-weight: 700; }
     .nav-cta {
       background: var(--primary);
-      color: #ffffff;
+      color: var(--on-primary);
       text-decoration: none;
       padding: 10px 18px;
       border-radius: 999px;
@@ -216,7 +218,7 @@ export function generateStandaloneHtml(page: LandingPageData): string {
     .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 40px; }
     .btn-primary {
       background: var(--primary);
-      color: #ffffff;
+      color: var(--on-primary);
       padding: 14px 26px;
       border-radius: 12px;
       text-decoration: none;
@@ -355,15 +357,15 @@ export function generateStandaloneHtml(page: LandingPageData): string {
     .testimonial-card footer span { font-size: 0.85rem; color: var(--muted); }
     .cta-box {
       background: var(--primary);
-      color: #ffffff;
+      color: var(--on-primary);
       border-radius: 24px;
       padding: 48px 32px;
       text-align: center;
     }
-    .cta-box h2 { color: #ffffff; margin-bottom: 12px; }
-    .cta-box p { color: rgba(255,255,255,0.88); max-width: 600px; margin: 0 auto 24px; }
+    .cta-box h2 { color: var(--on-primary); margin-bottom: 12px; }
+    .cta-box p { color: var(--on-primary); opacity: 0.9; max-width: 600px; margin: 0 auto 24px; }
     .cta-box .btn-light {
-      background: #ffffff;
+      background: ${palette.onPrimaryText === "#FFFFFF" ? "#ffffff" : "#0B0F19"};
       color: var(--primary);
       padding: 14px 28px;
       border-radius: 12px;

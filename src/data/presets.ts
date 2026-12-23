@@ -25,6 +25,7 @@ export const THEME_PALETTES: Record<PaletteId, ThemePalette> = {
     mutedText: "#5D7366",
     badgeBg: "#DFF0E3",
     badgeText: "#1F563C",
+    onPrimaryText: "#FFFFFF",
     heroGradient:
       "linear-gradient(135deg, #EFF7EE 0%, #FFFFFF 55%, #F6EFE2 100%)",
     swatchColors: ["#2F6B4F", "#C89B54", "#ECF3EA"],
@@ -47,6 +48,7 @@ export const THEME_PALETTES: Record<PaletteId, ThemePalette> = {
     mutedText: "#5B6F8E",
     badgeBg: "#DBEAFE",
     badgeText: "#1D4ED8",
+    onPrimaryText: "#FFFFFF",
     heroGradient:
       "linear-gradient(135deg, #E8F2FF 0%, #FFFFFF 52%, #E6FFFA 100%)",
     swatchColors: ["#0F62FE", "#0EA5E9", "#E8F2FF"],
@@ -69,6 +71,7 @@ export const THEME_PALETTES: Record<PaletteId, ThemePalette> = {
     mutedText: "#825B6C",
     badgeBg: "#FDE2EC",
     badgeText: "#9E2A53",
+    onPrimaryText: "#FFFFFF",
     heroGradient:
       "linear-gradient(135deg, #FCECF2 0%, #FFFFFF 55%, #FDF3E7 100%)",
     swatchColors: ["#BE3E6A", "#D4A373", "#FCECF2"],
@@ -91,6 +94,7 @@ export const THEME_PALETTES: Record<PaletteId, ThemePalette> = {
     mutedText: "#84474D",
     badgeBg: "#FEE2E2",
     badgeText: "#B91C1C",
+    onPrimaryText: "#FFFFFF",
     heroGradient:
       "linear-gradient(135deg, #FEECEC 0%, #FFFFFF 55%, #FEF3C7 100%)",
     swatchColors: ["#DC2626", "#F59E0B", "#FEECEC"],
@@ -113,6 +117,7 @@ export const THEME_PALETTES: Record<PaletteId, ThemePalette> = {
     mutedText: "#7C5B48",
     badgeBg: "#FFEDD5",
     badgeText: "#C2410C",
+    onPrimaryText: "#FFFFFF",
     heroGradient:
       "linear-gradient(135deg, #FFF1E6 0%, #FFFFFF 55%, #FEF3C7 100%)",
     swatchColors: ["#EA580C", "#F59E0B", "#FFF1E6"],
@@ -135,6 +140,7 @@ export const THEME_PALETTES: Record<PaletteId, ThemePalette> = {
     mutedText: "#685A8E",
     badgeBg: "#EDE9FE",
     badgeText: "#5B21B6",
+    onPrimaryText: "#FFFFFF",
     heroGradient:
       "linear-gradient(135deg, #EFEAFF 0%, #FFFFFF 55%, #FCE7F3 100%)",
     swatchColors: ["#6D28D9", "#EC4899", "#EFEAFF"],
@@ -157,6 +163,7 @@ export const THEME_PALETTES: Record<PaletteId, ThemePalette> = {
     mutedText: "#94A3B8",
     badgeBg: "#2B2415",
     badgeText: "#F5D07E",
+    onPrimaryText: "#0B0F19",
     heroGradient:
       "linear-gradient(135deg, #121826 0%, #0B0F19 58%, #1F1B12 100%)",
     swatchColors: ["#0B0F19", "#D9A441", "#1A2337"],
@@ -179,6 +186,7 @@ export const THEME_PALETTES: Record<PaletteId, ThemePalette> = {
     mutedText: "#52525B",
     badgeBg: "#F4F4F5",
     badgeText: "#18181B",
+    onPrimaryText: "#FFFFFF",
     heroGradient:
       "linear-gradient(135deg, #F4F4F5 0%, #FFFFFF 55%, #F9FAFB 100%)",
     swatchColors: ["#111827", "#6B7280", "#F3F4F6"],

@@ -78,10 +78,21 @@ export function LiveWebsiteView({
       {/* Promo Banner */}
       {page.promoBanner.enabled && (
         <div
-          className="flex flex-wrap items-center justify-center gap-2.5 px-4 py-3 text-center text-xs font-medium text-white transition-colors duration-300 sm:text-sm"
-          style={{ backgroundColor: palette.primary }}
+          className="flex flex-wrap items-center justify-center gap-2.5 px-4 py-3 text-center text-xs font-semibold transition-colors duration-300 sm:text-sm"
+          style={{
+            backgroundColor: palette.primary,
+            color: palette.onPrimaryText,
+          }}
         >
-          <span className="rounded-full bg-white/20 px-3 py-0.5 text-[11px] font-extrabold tracking-wider">
+          <span
+            className="rounded-full px-3 py-0.5 text-[11px] font-extrabold tracking-wider"
+            style={{
+              backgroundColor:
+                palette.onPrimaryText === "#FFFFFF"
+                  ? "rgba(255,255,255,0.2)"
+                  : "rgba(11,15,25,0.14)",
+            }}
+          >
             {page.promoBanner.badge}
           </span>
           <span>{page.promoBanner.text}</span>
@@ -155,8 +166,11 @@ export function LiveWebsiteView({
             href={ctaHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:scale-[1.02] hover:brightness-110"
-            style={{ backgroundColor: palette.primary }}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold shadow-sm transition hover:scale-[1.02] hover:brightness-110"
+            style={{
+              backgroundColor: palette.primary,
+              color: palette.onPrimaryText,
+            }}
           >
             {isWhatsapp && <MessageCircle className="h-3.5 w-3.5" />}
             <span>{isMobile ? "Hubungi" : ctaLabel}</span>
@@ -166,12 +180,17 @@ export function LiveWebsiteView({
 
       {/* Hero Section */}
       <section
-        className="border-b transition-all duration-300"
+        className="relative overflow-hidden border-b transition-all duration-300"
         style={{
           background: palette.heroGradient,
           borderColor: palette.borderColor,
         }}
       >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-15 blur-3xl"
+          style={{ backgroundColor: palette.primary }}
+        />
         <div
           className={`mx-auto px-5 ${
             isMobile
@@ -227,12 +246,15 @@ export function LiveWebsiteView({
               href={ctaHref}
               target="_blank"
               rel="noopener noreferrer"
-              className={`inline-flex items-center gap-2 rounded-xl font-bold text-white shadow-lg transition hover:scale-[1.02] hover:brightness-110 ${
+              className={`inline-flex items-center gap-2 rounded-xl font-bold shadow-lg transition hover:scale-[1.02] hover:brightness-110 ${
                 isBold
                   ? "px-8 py-4 text-base shadow-xl ring-2 ring-white/25"
                   : "px-6 py-3.5 text-sm"
               }`}
-              style={{ backgroundColor: palette.primary }}
+              style={{
+                backgroundColor: palette.primary,
+                color: palette.onPrimaryText,
+              }}
             >
               {isWhatsapp && <MessageCircle className="h-4 w-4" />}
               <span>{ctaLabel}</span>
@@ -382,7 +404,7 @@ export function LiveWebsiteView({
       )}
 
       {/* Section Tantangan & Solusi */}
-      <section id="solusi">
+      <section id="solusi" className="scroll-mt-24">
         <div
           className={`mx-auto px-5 py-16 ${
             isMobile ? "max-w-full py-12" : "max-w-6xl sm:px-8 sm:py-20"
@@ -469,7 +491,7 @@ export function LiveWebsiteView({
       {/* Section Fitur Unggulan */}
       <section
         id="fitur"
-        className="border-y transition-colors duration-300"
+        className="scroll-mt-24 border-y transition-colors duration-300"
         style={{
           backgroundColor: palette.surfaceBg,
           borderColor: palette.borderColor,
@@ -557,7 +579,7 @@ export function LiveWebsiteView({
       </section>
 
       {/* Section Testimoni */}
-      <section id="testimoni">
+      <section id="testimoni" className="scroll-mt-24">
         <div
           className={`mx-auto px-5 py-16 ${
             isMobile ? "max-w-full py-12" : "max-w-6xl sm:px-8 sm:py-20"
@@ -606,18 +628,33 @@ export function LiveWebsiteView({
                 >
                   &ldquo;{item.quote}&rdquo;
                 </p>
-                <footer className="mt-4">
+                <footer className="mt-4 flex items-center gap-3">
                   <div
-                    className="text-sm font-bold"
-                    style={{ color: palette.headingText }}
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-extrabold"
+                    style={{
+                      backgroundColor: palette.badgeBg,
+                      color: palette.badgeText,
+                    }}
                   >
-                    {item.name}
+                    {item.name
+                      .split(/\s+/)
+                      .slice(0, 2)
+                      .map((part) => part[0]?.toUpperCase() || "")
+                      .join("")}
                   </div>
-                  <div
-                    className="text-xs"
-                    style={{ color: palette.mutedText }}
-                  >
-                    {item.role}
+                  <div>
+                    <div
+                      className="text-sm font-bold"
+                      style={{ color: palette.headingText }}
+                    >
+                      {item.name}
+                    </div>
+                    <div
+                      className="text-xs"
+                      style={{ color: palette.mutedText }}
+                    >
+                      {item.role}
+                    </div>
                   </div>
                 </footer>
               </blockquote>
@@ -627,15 +664,18 @@ export function LiveWebsiteView({
       </section>
 
       {/* Closing CTA */}
-      <section id="cta" className="pb-20">
+      <section id="cta" className="scroll-mt-24 pb-20">
         <div
           className={`mx-auto px-5 ${
             isMobile ? "max-w-full" : "max-w-5xl sm:px-8"
           }`}
         >
           <div
-            className="rounded-3xl p-8 text-center text-white shadow-xl sm:p-12"
-            style={{ backgroundColor: palette.primary }}
+            className="rounded-3xl p-8 text-center shadow-xl sm:p-12"
+            style={{
+              backgroundColor: palette.primary,
+              color: palette.onPrimaryText,
+            }}
           >
             <h2
               className={`font-extrabold leading-tight ${
@@ -644,7 +684,7 @@ export function LiveWebsiteView({
             >
               {page.cta.headline}
             </h2>
-            <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-white/90 sm:text-base">
+            <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed opacity-90 sm:text-base">
               {page.cta.subheadline}
             </p>
             <div className="mt-7">
@@ -652,15 +692,22 @@ export function LiveWebsiteView({
                 href={ctaHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl bg-white px-7 py-4 text-sm font-extrabold shadow-lg transition hover:scale-[1.03] hover:brightness-95"
-                style={{ color: palette.primary }}
+                className="inline-flex items-center gap-2 rounded-xl px-7 py-4 text-sm font-extrabold shadow-lg transition hover:scale-[1.03] hover:brightness-95"
+                style={{
+                  backgroundColor:
+                    palette.onPrimaryText === "#FFFFFF" ? "#FFFFFF" : "#0B0F19",
+                  color:
+                    palette.onPrimaryText === "#FFFFFF"
+                      ? palette.primary
+                      : palette.primary,
+                }}
               >
                 {isWhatsapp && <MessageCircle className="h-4 w-4" />}
                 <span>{ctaLabel}</span>
                 <ArrowRight className="h-4 w-4" />
               </a>
             </div>
-            <p className="mt-4 text-xs text-white/85">
+            <p className="mt-4 text-xs opacity-85">
               {page.cta.guaranteeText}
             </p>
           </div>

@@ -5,8 +5,12 @@ import {
   detectPaletteFromText,
   normalizeWhatsappNumber,
   processAssistantBriefMessage,
+  runFrontendAgent,
+  runUiUxAgent,
+  type UiUxBlueprint,
 } from "@/lib/agentEngine";
 import type {
+  AgentLogEntry,
   ClientBrief,
   FeatureIconKey,
   LandingFeature,
@@ -741,6 +745,403 @@ Instruksi revisi klien:
           ? `Siap! ${local.changes.length} perubahan telah diterapkan: ${local.changes.slice(0, 3).join(", ")}.`
           : `Siap! ${local.changes[0] || local.summary}.`,
       scrollTargetId: local.scrollTargetId,
+      usedGemini: false,
+    };
+  }
+}
+
+interface GeminiUiUxJson {
+  paletteId?: string;
+  categoryLabel?: string;
+  toneLabel?: string;
+  tagline?: string;
+  showAbout?: boolean;
+  sectionPlan?: string[];
+  uxNotes?: string[];
+}
+
+export async function runUiUxAgentWithAI(
+  brief: ClientBrief
+): Promise<UiUxBlueprint & { usedGemini: boolean }> {
+  const startedAt = Date.now();
+  const localBlueprint = runUiUxAgent(brief);
+  const apiKey = getGeminiApiKey();
+
+  if (!apiKey) {
+    return { ...localBlueprint, usedGemini: false };
+  }
+
+  const systemPrompt = `Kamu adalah UI/UX Agent senior di TerasTech.
+Rancang konsep visual, pemilihan palet warna paling serasi dengan industri klien, struktur section, dan tone copywriting Bahasa Indonesia.
+Panduan pemilihan paletteId:
+- "matcha": olahraga/bulu tangkis/sporty, kafe/kopi/matcha, organik, alam
+- "rose": klinik kecantikan, skincare, beauty, salon
+- "ocean": software/SaaS, aplikasi kasir/POS, korporat, teknologi, edukasi
+- "sunset": kuliner hangat, desain grafis & percetakan, UMKM kreatif
+- "royal": akademi digital, AI, startup inovatif
+- "crimson": otomotif, bengkel, promo berani
+- "obsidian": properti mewah, luxury, eksekutif, jam/perhiasan
+- "monochrome": arsitektur minimalis, editorial, fotografi
+
+Keluarkan HANYA JSON valid:
+{
+  "paletteId": "matcha | ocean | royal | sunset | rose | crimson | obsidian | monochrome",
+  "categoryLabel": "label kategori bisnis spesifik",
+  "toneLabel": "gaya bahasa & nuansa copywriting",
+  "tagline": "tagline singkat premium",
+  "showAbout": boolean (true jika profil/cerita brand penting bagi kepercayaan klien di industri ini),
+  "sectionPlan": ["Hero Section", "Tentang Kami (opsional)", "Tantangan & Solusi", "4 Fitur Unggulan", "Testimoni", "CTA WhatsApp"],
+  "uxNotes": ["2-3 catatan singkat keputusan UI/UX"]
+}`;
+
+  const userPrompt = `Data brief klien:
+${JSON.stringify(brief)}`;
+
+  try {
+    const aiData = await callGeminiJson<GeminiUiUxJson>(
+      systemPrompt,
+      userPrompt,
+      apiKey
+    );
+
+    const paletteId = resolveValidPalette(
+      aiData.paletteId,
+      brief.colorMood,
+      localBlueprint.paletteId
+    );
+    const palette = THEME_PALETTES[paletteId];
+    const categoryLabel =
+      asNonEmptyString(aiData.categoryLabel) || localBlueprint.categoryLabel;
+    const toneLabel =
+      asNonEmptyString(aiData.toneLabel) || localBlueprint.toneLabel;
+    const tagline =
+      asNonEmptyString(aiData.tagline) || `${categoryLabel} • ${palette.mood}`;
+    const showAbout =
+      typeof aiData.showAbout === "boolean"
+        ? aiData.showAbout
+        : Boolean(localBlueprint.showAbout);
+    const sectionPlan =
+      Array.isArray(aiData.sectionPlan) && aiData.sectionPlan.length > 0
+        ? aiData.sectionPlan.filter(
+            (s): s is string => typeof s === "string" && s.trim().length > 0
+          )
+        : localBlueprint.sectionPlan ?? [
+            "Hero Section",
+            "Tantangan & Solusi",
+            "Fitur Unggulan",
+            "Testimoni",
+            "CTA WhatsApp",
+          ];
+    const uxNotes =
+      Array.isArray(aiData.uxNotes) && aiData.uxNotes.length > 0
+        ? aiData.uxNotes
+            .filter(
+              (s): s is string => typeof s === "string" && s.trim().length > 0
+            )
+            .slice(0, 3)
+        : [
+            `Kategori terdeteksi: ${categoryLabel}`,
+            `Palet aktif: ${palette.name} (${palette.primary})`,
+            `Struktur: ${sectionPlan.join(" → ")}`,
+          ];
+
+    const durationMs = Math.max(350, Date.now() - startedAt);
+
+    return {
+      paletteId,
+      categoryLabel,
+      toneLabel,
+      tagline,
+      showAbout,
+      sectionPlan,
+      usedGemini: true,
+      log: {
+        id: "uiux",
+        name: "UI/UX Agent",
+        role: "Arsitek Visual, Palet Warna & Copywriting",
+        status: "completed",
+        engineLabel: "Gemini AI",
+        summary: `Palet "${palette.name}" & arsitektur ${sectionPlan.length} section dirancang khusus untuk ${brief.brandName || "klien"}.`,
+        details: uxNotes,
+        durationMs,
+      },
+    };
+  } catch {
+    return { ...localBlueprint, usedGemini: false };
+  }
+}
+
+interface GeminiFrontendJson {
+  hero?: {
+    badge?: string;
+    headline?: string;
+    subheadline?: string;
+    primaryCta?: string;
+    secondaryCta?: string;
+    stats?: Array<{ value?: string; label?: string }>;
+  };
+  challengeSolution?: {
+    sectionTitle?: string;
+    challenges?: string[];
+    solutions?: string[];
+  };
+  features?: {
+    sectionTitle?: string;
+    sectionSubtitle?: string;
+    items?: Array<{
+      icon?: string;
+      title?: string;
+      description?: string;
+      metric?: string;
+    }>;
+  };
+  testimonials?: {
+    sectionTitle?: string;
+    items?: Array<{
+      name?: string;
+      role?: string;
+      quote?: string;
+      rating?: number;
+    }>;
+  };
+  cta?: {
+    headline?: string;
+    subheadline?: string;
+    buttonText?: string;
+    guaranteeText?: string;
+  };
+  ctaWhatsappMessage?: string;
+  aboutTitle?: string;
+  aboutDescription?: string;
+  aboutHighlights?: string[];
+}
+
+export async function runFrontendAgentWithAI(
+  brief: ClientBrief,
+  blueprint: UiUxBlueprint
+): Promise<{
+  pageData: LandingPageData;
+  log: AgentLogEntry;
+  usedGemini: boolean;
+}> {
+  const startedAt = Date.now();
+  const localResult = runFrontendAgent(brief, blueprint);
+  const apiKey = getGeminiApiKey();
+
+  if (!apiKey) {
+    return {
+      ...localResult,
+      pageData: {
+        ...localResult.pageData,
+        showAbout: Boolean(blueprint.showAbout || localResult.pageData.showAbout),
+      },
+      usedGemini: false,
+    };
+  }
+
+  const systemPrompt = `Kamu adalah Frontend & Copywriting Agent senior di TerasTech.
+Rakit seluruh konten komponen landing page Bahasa Indonesia berkualitas agensi profesional berdasarkan brief klien dan blueprint UI/UX.
+ATURAN:
+- Semua teks harus 100% spesifik pada brand, industri, tantangan, target pasar, dan kebutuhan klien — DILARANG placeholder generik atau teks kosong.
+- Kembalikan HANYA JSON valid dengan struktur:
+{
+  "hero": {
+    "badge": "label pendek menarik (3-5 kata)",
+    "headline": "headline utama kuat & persuasif (7-12 kata)",
+    "subheadline": "subjudul jelas menyebut manfaat & target pasar (1-2 kalimat)",
+    "primaryCta": "teks tombol WhatsApp yang aksi & relevan (contoh: Booking Lapangan via WA)",
+    "secondaryCta": "teks tombol sekunder ke fitur (contoh: Lihat Fasilitas & Tarif)",
+    "stats": [
+      { "value": "angka/metrik singkat", "label": "keterangan singkat" },
+      { "value": "angka/metrik singkat", "label": "keterangan singkat" },
+      { "value": "angka/metrik singkat", "label": "keterangan singkat" }
+    ]
+  },
+  "challengeSolution": {
+    "sectionTitle": "judul section tantangan & solusi",
+    "challenges": ["3 poin kendala nyata klien"],
+    "solutions": ["3 poin solusi konkret dari brand"]
+  },
+  "features": {
+    "sectionTitle": "judul section fitur unggulan",
+    "sectionSubtitle": "subjudul singkat",
+    "items": [
+      { "icon": "sparkles|zap|shield|heart|award|clock|check|trending", "title": "judul fitur", "description": "deskripsi manfaat 1-2 kalimat", "metric": "tag pendek 2 kata" }
+    ]
+  },
+  "testimonials": {
+    "sectionTitle": "judul section testimoni",
+    "items": [
+      { "name": "Nama Indonesia realistis", "role": "profesi/peran relevan", "quote": "ulasan natural & spesifik", "rating": 5 }
+    ]
+  },
+  "cta": {
+    "headline": "headline ajakan penutup",
+    "subheadline": "kalimat penguat konversi",
+    "buttonText": "teks tombol CTA sama atau selaras primaryCta",
+    "guaranteeText": "catatan kepercayaan singkat"
+  },
+  "ctaWhatsappMessage": "pesan otomatis WhatsApp yang natural untuk brand ini",
+  "aboutTitle": "Tentang <Nama Brand>",
+  "aboutDescription": "paragraf profil singkat 2-3 kalimat yang kredibel",
+  "aboutHighlights": ["3 poin nilai utama brand"]
+}`;
+
+  const userPrompt = `Brief Klien:
+${JSON.stringify(brief)}
+
+Blueprint UI/UX:
+${JSON.stringify({
+  paletteId: blueprint.paletteId,
+  categoryLabel: blueprint.categoryLabel,
+  toneLabel: blueprint.toneLabel,
+  tagline: blueprint.tagline,
+  showAbout: blueprint.showAbout,
+})}`;
+
+  try {
+    const aiData = await callGeminiJson<GeminiFrontendJson>(
+      systemPrompt,
+      userPrompt,
+      apiKey
+    );
+
+    const base = localResult.pageData;
+    const validStats =
+      Array.isArray(aiData.hero?.stats) && aiData.hero.stats.length >= 2
+        ? aiData.hero.stats
+            .filter((s) => asNonEmptyString(s?.value) && asNonEmptyString(s?.label))
+            .slice(0, 3)
+            .map((s) => ({
+              value: (s.value || "").trim(),
+              label: (s.label || "").trim(),
+            }))
+        : base.hero.stats;
+
+    const ctaText =
+      asNonEmptyString(aiData.hero?.primaryCta) ||
+      asNonEmptyString(aiData.cta?.buttonText) ||
+      base.ctaText;
+
+    const challenges =
+      Array.isArray(aiData.challengeSolution?.challenges) &&
+      aiData.challengeSolution.challenges.length > 0
+        ? aiData.challengeSolution.challenges
+            .filter((c): c is string => typeof c === "string" && c.trim().length > 4)
+            .slice(0, 3)
+        : base.challengeSolution.challenges;
+
+    const solutions =
+      Array.isArray(aiData.challengeSolution?.solutions) &&
+      aiData.challengeSolution.solutions.length > 0
+        ? aiData.challengeSolution.solutions
+            .filter((s): s is string => typeof s === "string" && s.trim().length > 4)
+            .slice(0, 3)
+        : base.challengeSolution.solutions;
+
+    const features = sanitizeFeatures(
+      aiData.features?.items,
+      base.features.items
+    );
+    const testimonials = sanitizeTestimonials(
+      aiData.testimonials?.items,
+      base.testimonials.items
+    );
+
+    const aboutHighlights =
+      Array.isArray(aiData.aboutHighlights) && aiData.aboutHighlights.length > 0
+        ? aiData.aboutHighlights
+            .filter((s): s is string => typeof s === "string" && s.trim().length > 4)
+            .slice(0, 3)
+        : base.aboutHighlights;
+
+    const nextPage: LandingPageData = {
+      ...base,
+      showAbout: Boolean(blueprint.showAbout || base.showAbout),
+      hero: {
+        badge: asNonEmptyString(aiData.hero?.badge) || base.hero.badge,
+        headline: asNonEmptyString(aiData.hero?.headline) || base.hero.headline,
+        subheadline:
+          asNonEmptyString(aiData.hero?.subheadline) || base.hero.subheadline,
+        primaryCta: ctaText,
+        secondaryCta:
+          asNonEmptyString(aiData.hero?.secondaryCta) || base.hero.secondaryCta,
+        stats: validStats.length > 0 ? validStats : base.hero.stats,
+      },
+      challengeSolution: {
+        ...base.challengeSolution,
+        sectionTitle:
+          asNonEmptyString(aiData.challengeSolution?.sectionTitle) ||
+          base.challengeSolution.sectionTitle,
+        challenges: challenges.length > 0 ? challenges : base.challengeSolution.challenges,
+        solutions: solutions.length > 0 ? solutions : base.challengeSolution.solutions,
+      },
+      features: {
+        ...base.features,
+        sectionTitle:
+          asNonEmptyString(aiData.features?.sectionTitle) ||
+          base.features.sectionTitle,
+        sectionSubtitle:
+          asNonEmptyString(aiData.features?.sectionSubtitle) ||
+          base.features.sectionSubtitle,
+        items: features,
+      },
+      testimonials: {
+        sectionTitle:
+          asNonEmptyString(aiData.testimonials?.sectionTitle) ||
+          base.testimonials.sectionTitle,
+        items: testimonials,
+      },
+      cta: {
+        headline: asNonEmptyString(aiData.cta?.headline) || base.cta.headline,
+        subheadline:
+          asNonEmptyString(aiData.cta?.subheadline) || base.cta.subheadline,
+        buttonText: ctaText,
+        guaranteeText:
+          asNonEmptyString(aiData.cta?.guaranteeText) || base.cta.guaranteeText,
+      },
+      ctaText,
+      ctaWhatsappMessage:
+        asNonEmptyString(aiData.ctaWhatsappMessage) || base.ctaWhatsappMessage,
+      aboutTitle: asNonEmptyString(aiData.aboutTitle) || base.aboutTitle,
+      aboutDescription:
+        asNonEmptyString(aiData.aboutDescription) || base.aboutDescription,
+      aboutHighlights,
+      seo: {
+        ...base.seo,
+        description: (
+          asNonEmptyString(aiData.hero?.subheadline) || base.hero.subheadline
+        ).slice(0, 155),
+      },
+    };
+
+    const durationMs = Math.max(420, Date.now() - startedAt);
+
+    return {
+      pageData: nextPage,
+      usedGemini: true,
+      log: {
+        id: "frontend",
+        name: "Frontend Agent",
+        role: "Perakit Komponen Landing Page Responsif",
+        status: "completed",
+        engineLabel: "Gemini AI",
+        summary: `Seluruh komponen responsif & copywriting spesifik berhasil dirakit untuk ${nextPage.brandName}.`,
+        details: [
+          `Hero + ${nextPage.hero.stats.length} metrik + anchor navigasi #solusi, #fitur, #testimoni${nextPage.showAbout ? ", #about" : ""}`,
+          `${nextPage.features.items.length} Fitur Unggulan & ${nextPage.testimonials.items.length} Testimoni kontekstual`,
+          `CTA WhatsApp aktif (${nextPage.ctaText}) terhubung ke https://wa.me/${nextPage.ctaWhatsappNumber}`,
+        ],
+        durationMs,
+      },
+    };
+  } catch {
+    return {
+      ...localResult,
+      pageData: {
+        ...localResult.pageData,
+        showAbout: Boolean(blueprint.showAbout || localResult.pageData.showAbout),
+      },
       usedGemini: false,
     };
   }

@@ -28,6 +28,7 @@ export interface ThemePalette {
   mutedText: string;
   badgeBg: string;
   badgeText: string;
+  onPrimaryText: string;
   heroGradient: string;
   swatchColors: [string, string, string];
 }
@@ -50,7 +51,7 @@ export interface DemoPreset {
 
 export type AgentId = "uiux" | "frontend" | "backend";
 
-export type AgentStatus = "idle" | "running" | "completed";
+export type AgentStatus = "idle" | "running" | "completed" | "error";
 
 export interface AgentLogEntry {
   id: AgentId;
@@ -59,6 +60,7 @@ export interface AgentLogEntry {
   status: AgentStatus;
   summary: string;
   details: string[];
+  engineLabel?: "Gemini AI" | "Mode Lokal";
   durationMs?: number;
 }
 

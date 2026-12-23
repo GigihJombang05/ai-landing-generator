@@ -20,6 +20,8 @@ import {
 import { THEME_PALETTES } from "@/data/presets";
 import { resolveCtaHref } from "@/lib/agentEngine";
 import {
+  buildLiveSiteFullUrl,
+  buildLiveSitePublicPath,
   buildSiteFullUrl,
   buildSitePublicPath,
   buildSiteRelativeHref,
@@ -46,22 +48,32 @@ export function GeneratedSiteCard({
   onDeleteSavedSite,
 }: GeneratedSiteCardProps) {
   const [copied, setCopied] = useState(false);
+  const [copiedLive, setCopiedLive] = useState(false);
   const [showMiniPreview, setShowMiniPreview] = useState(true);
 
-  const handleCopyUrl = async (slug: string) => {
-    const fullUrl = buildSiteFullUrl(slug);
+  const copyRawText = async (value: string) => {
     try {
-      await navigator.clipboard.writeText(fullUrl);
+      await navigator.clipboard.writeText(value);
     } catch {
       const textarea = document.createElement("textarea");
-      textarea.value = fullUrl;
+      textarea.value = value;
       document.body.appendChild(textarea);
       textarea.select();
       document.execCommand("copy");
       document.body.removeChild(textarea);
     }
+  };
+
+  const handleCopyUrl = async (slug: string) => {
+    await copyRawText(buildSiteFullUrl(slug));
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2200);
+  };
+
+  const handleCopyLiveUrl = async (slug: string) => {
+    await copyRawText(buildLiveSiteFullUrl(slug));
+    setCopiedLive(true);
+    window.setTimeout(() => setCopiedLive(false), 2200);
   };
 
   const palette = activeSite
@@ -178,39 +190,85 @@ export function GeneratedSiteCard({
                   </div>
                 </div>
 
-                {/* Live URL Display */}
-                <div className="mt-4 rounded-xl border border-slate-200 bg-white/95 p-3.5 dark:border-slate-800 dark:bg-slate-950/95">
-                  <div className="mb-1 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-                    <span className="font-semibold text-cyan-700 dark:text-cyan-300">
-                      Link Online Website Hasil Generate
-                    </span>
-                    <span className="font-mono text-[10px] text-emerald-600 dark:text-emerald-400">
-                      slug: {activeSite.slug}
-                    </span>
+                {/* Live URL Display: Preview/Revisi + Website Asli (mode=live) */}
+                <div className="mt-4 space-y-2.5">
+                  <div className="rounded-xl border border-slate-200 bg-white/95 p-3.5 dark:border-slate-800 dark:bg-slate-950/95">
+                    <div className="mb-1 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                      <span className="font-semibold text-cyan-700 dark:text-cyan-300">
+                        Link Preview &amp; Revisi AI
+                      </span>
+                      <span className="font-mono text-[10px] text-emerald-600 dark:text-emerald-400">
+                        slug: {activeSite.slug}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <code className="break-all font-mono text-xs text-slate-900 dark:text-white">
+                        {buildSitePublicPath(activeSite.slug)}
+                      </code>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyUrl(activeSite.slug)}
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                      >
+                        {copied ? (
+                          <>
+                            <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                            <span className="text-emerald-700 dark:text-emerald-300">
+                              Tersalin!
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5 text-cyan-600 dark:text-cyan-400" />
+                            <span>Salin Link</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
                   </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <code className="break-all font-mono text-xs text-slate-900 dark:text-white">
-                      {buildSitePublicPath(activeSite.slug)}
-                    </code>
-                    <button
-                      type="button"
-                      onClick={() => handleCopyUrl(activeSite.slug)}
-                      className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-                    >
-                      {copied ? (
-                        <>
-                          <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                          <span className="text-emerald-700 dark:text-emerald-300">
-                            Tersalin!
-                          </span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3.5 w-3.5 text-cyan-600 dark:text-cyan-400" />
-                          <span>Salin Link</span>
-                        </>
-                      )}
-                    </button>
+
+                  <div className="rounded-xl border border-emerald-500/25 bg-white/85 px-3.5 py-2.5 dark:bg-slate-950/80">
+                    <div className="mb-1 flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400">
+                      <span className="font-semibold text-emerald-700 dark:text-emerald-300">
+                        Link Website Asli (Mode Bersih • Tanpa Editor)
+                      </span>
+                      <span className="font-mono text-[10px] text-emerald-600 dark:text-emerald-400">
+                        &amp;mode=live
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <code className="break-all font-mono text-[11px] text-slate-700 dark:text-slate-200">
+                        {buildLiveSitePublicPath(activeSite.slug)}
+                      </code>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleCopyLiveUrl(activeSite.slug)}
+                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[10px] font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                        >
+                          {copiedLive ? (
+                            <>
+                              <Check className="h-3 w-3 text-emerald-500" />
+                              <span>Tersalin</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="h-3 w-3 text-emerald-500" />
+                              <span>Salin Live</span>
+                            </>
+                          )}
+                        </button>
+                        <a
+                          href={buildLiveSitePublicPath(activeSite.slug)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-1 text-[10px] font-bold text-white transition hover:bg-emerald-500 dark:bg-emerald-500 dark:text-slate-950"
+                        >
+                          <span>Buka Asli</span>
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -319,8 +377,11 @@ export function GeneratedSiteCard({
                           href={resolveCtaHref(activeSite.landingPage)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-110"
-                          style={{ backgroundColor: palette.primary }}
+                          className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold shadow-sm transition hover:brightness-110"
+                          style={{
+                            backgroundColor: palette.primary,
+                            color: palette.onPrimaryText,
+                          }}
                         >
                           <MessageCircle className="h-3.5 w-3.5" />
                           <span>{activeSite.landingPage.ctaText}</span>

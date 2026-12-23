@@ -8,11 +8,13 @@ import type {
   PaletteId,
 } from "@/types/generator";
 
-interface UiUxBlueprint {
+export interface UiUxBlueprint {
   paletteId: PaletteId;
   categoryLabel: string;
   toneLabel: string;
   tagline: string;
+  showAbout?: boolean;
+  sectionPlan?: string[];
   log: AgentLogEntry;
 }
 
@@ -912,16 +914,24 @@ export function runUiUxAgent(brief: ClientBrief): UiUxBlueprint {
     categoryLabel: industry.categoryLabel,
     toneLabel: industry.toneLabel,
     tagline,
+    sectionPlan: [
+      "Hero Section",
+      "Tantangan & Solusi",
+      "4 Fitur Unggulan",
+      "Testimoni Pelanggan",
+      "Closing CTA WhatsApp",
+    ],
     log: {
       id: "uiux",
       name: "UI/UX Agent",
       role: "Arsitek Visual, Palet Warna & Copywriting",
       status: "completed",
+      engineLabel: "Mode Lokal",
       summary: `Palet "${palette.name}" dan tone "${industry.toneLabel}" ditetapkan untuk ${brand}.`,
       details: [
         `Kategori terdeteksi: ${industry.categoryLabel}`,
         `Sistem warna aktif: ${palette.primary} (utama) & ${palette.accent} (aksen)`,
-        `Blueprint 5 section: Hero, Tantangan & Solusi, 4 Fitur Unggulan, Testimoni, dan Closing CTA`,
+        `Blueprint section: Hero, Tantangan & Solusi, 4 Fitur Unggulan, Testimoni, dan Closing CTA`,
       ],
       durationMs: 780,
     },
@@ -1145,6 +1155,7 @@ export function runFrontendAgent(
       name: "Frontend Agent",
       role: "Perakit Komponen Landing Page Responsif",
       status: "completed",
+      engineLabel: "Mode Lokal",
       summary: `5 blok komponen responsif (Desktop & Mobile) berhasil dirakit spesifik untuk ${brand}.`,
       details: [
         `Hero Section + 3 metrik social proof selaras target "${audience.split(",")[0]}"`,
@@ -2108,7 +2119,7 @@ function inferDomainProfile(lowerText: string): DomainFallbackProfile {
         : "Komunitas olahraga, klub lokal, pelajar, dan tim kantor",
       primaryGoal:
         "Booking jadwal lapangan cepat via WhatsApp, informasi tarif transparan, dan paket member rutin",
-      paletteId: "ocean",
+      paletteId: "matcha",
     };
   }
   if (/(toko\s+bangunan|material|semen|besi|proyek|mandor)/i.test(lowerText)) {

@@ -200,8 +200,11 @@ export function LandingPagePreview({
             {/* Promo Banner (activated via AI Revision) */}
             {page.promoBanner.enabled && (
               <div
-                className="flex flex-wrap items-center justify-center gap-2 px-4 py-2.5 text-center text-xs font-medium text-white transition-colors duration-300"
-                style={{ backgroundColor: palette.primary }}
+                className="flex flex-wrap items-center justify-center gap-2 px-4 py-2.5 text-center text-xs font-semibold transition-colors duration-300"
+                style={{
+                  backgroundColor: palette.primary,
+                  color: palette.onPrimaryText,
+                }}
               >
                 <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider">
                   {page.promoBanner.badge}
@@ -246,8 +249,11 @@ export function LandingPagePreview({
                   href={ctaHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="shrink-0 rounded-full px-3.5 py-1.5 text-[11px] font-bold text-white shadow-sm transition hover:brightness-110"
-                  style={{ backgroundColor: palette.primary }}
+                  className="shrink-0 rounded-full px-3.5 py-1.5 text-[11px] font-bold shadow-sm transition hover:brightness-110"
+                  style={{
+                    backgroundColor: palette.primary,
+                    color: palette.onPrimaryText,
+                  }}
                 >
                   {isMobile ? "Hubungi" : ctaLabel}
                 </a>
@@ -300,10 +306,13 @@ export function LandingPagePreview({
                   href={ctaHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`inline-flex items-center gap-1.5 rounded-xl font-bold text-white shadow-md transition hover:brightness-110 ${
+                  className={`inline-flex items-center gap-1.5 rounded-xl font-bold shadow-md transition hover:brightness-110 ${
                     isBold ? "px-6 py-3.5 text-sm shadow-lg" : "px-5 py-3 text-xs"
                   }`}
-                  style={{ backgroundColor: palette.primary }}
+                  style={{
+                    backgroundColor: palette.primary,
+                    color: palette.onPrimaryText,
+                  }}
                 >
                   <span>{ctaLabel}</span>
                   <ArrowRight className="h-3.5 w-3.5" />
