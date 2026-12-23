@@ -2,7 +2,7 @@ import {
   DEFAULT_WHATSAPP_NUMBER,
   normalizeWhatsappNumber,
 } from "@/lib/agentEngine";
-import type { StoredSiteRecord } from "@/types/generator";
+import type { PaymentProofRecord, StoredSiteRecord } from "@/types/generator";
 
 export const SITES_STORAGE_KEY = "ai_lp_sites";
 export const APP_BASE_PATH = "/ai-landing-generator";
@@ -169,6 +169,45 @@ export function deleteSite(slug: string): void {
     delete dict[slug];
     writeSitesDictionary(dict);
   }
+}
+
+export function savePaymentProof(
+  slug: string,
+  proof: PaymentProofRecord
+): StoredSiteRecord | null {
+  if (typeof window === "undefined" || !slug) {
+    return null;
+  }
+
+  const existing = getSite(slug);
+  if (!existing) {
+    return null;
+  }
+
+  const updatedWithPreview: StoredSiteRecord = {
+    ...existing,
+    paymentProof: proof,
+    updatedAt: new Date().toISOString(),
+  };
+
+  // Try saving with preview image first; if localStorage quota is tight, save metadata safely without base64
+  const savedFull = saveSite(slug, updatedWithPreview);
+  if (savedFull) {
+    return updatedWithPreview;
+  }
+
+  const updatedCompact: StoredSiteRecord = {
+    ...existing,
+    paymentProof: {
+      status: proof.status,
+      fileName: proof.fileName,
+      fileSizeKb: proof.fileSizeKb,
+      uploadedAt: proof.uploadedAt,
+    },
+    updatedAt: new Date().toISOString(),
+  };
+  saveSite(slug, updatedCompact);
+  return updatedCompact;
 }
 
 export function buildSiteRelativeHref(slug: string): string {

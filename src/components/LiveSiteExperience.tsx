@@ -29,11 +29,13 @@ import {
   buildSiteRelativeHref,
   getSite,
   listSites,
+  savePaymentProof,
   saveSite,
 } from "@/lib/siteStorage";
 import type {
   InteractionMode,
   LandingPageData,
+  PaymentProofRecord,
   RevisionRecord,
   StoredSiteRecord,
 } from "@/types/generator";
@@ -439,6 +441,24 @@ export function LiveSiteExperience() {
     }
   };
 
+  const handleSavePaymentProof = useCallback(
+    (proof: PaymentProofRecord) => {
+      const currentRecord = siteRecordRef.current;
+      if (!currentRecord) return;
+      const saved = savePaymentProof(currentRecord.slug, proof);
+      if (saved) {
+        siteRecordRef.current = saved;
+        setSiteRecord({ ...saved });
+        setLastSavedLabel(formatShortTime(new Date()));
+        showToast(
+          "Bukti transfer berhasil diunggah",
+          `Status: Menunggu Verifikasi (${proof.fileName})`
+        );
+      }
+    },
+    [showToast]
+  );
+
   if (!isLoaded) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-950 p-6 text-slate-200">
@@ -530,6 +550,12 @@ export function LiveSiteExperience() {
                   Tersimpan otomatis{lastSavedLabel ? ` • ${lastSavedLabel}` : ""}
                 </span>
               </span>
+
+              {siteRecord.paymentProof?.status === "pending_verification" && (
+                <span className="hidden items-center gap-1 rounded-full border border-amber-400/40 bg-amber-500/15 px-2.5 py-1 text-[11px] font-semibold text-amber-200 lg:inline-flex">
+                  <span>Menunggu Verifikasi TF</span>
+                </span>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -658,7 +684,7 @@ export function LiveSiteExperience() {
         onUndoRevision={handleUndoRevision}
       />
 
-      {/* Approval & Export HTML Modal */}
+      {/* Approval, Manual Payment & Export HTML Modal */}
       <PublishModal
         isOpen={isPublishOpen}
         brief={siteRecord.brief}
@@ -666,6 +692,8 @@ export function LiveSiteExperience() {
         agentLogs={siteRecord.agentLogs}
         revisions={siteRecord.revisions}
         publishedAt={siteRecord.publishedAt}
+        paymentProof={siteRecord.paymentProof ?? null}
+        onSavePaymentProof={handleSavePaymentProof}
         onClose={() => setIsPublishOpen(false)}
       />
     </div>

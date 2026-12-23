@@ -18,8 +18,10 @@ import {
   VolumeX,
   Wand2,
 } from "lucide-react";
+import { APP_CONFIG } from "@/config/appConfig";
 import { DEMO_PRESETS, PALETTE_LIST } from "@/data/presets";
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
+import { canGenerateMore, getRemainingQuota } from "@/lib/quotaStorage";
 import type {
   ChatMessage,
   ClientBrief,
@@ -32,6 +34,7 @@ interface ClientChallengePortalProps {
   brief: ClientBrief;
   selectedPresetId: string | null;
   resetSignal: number;
+  generateCount: number;
   interactionMode: InteractionMode;
   chatMessages: ChatMessage[];
   isGenerating: boolean;
@@ -56,6 +59,7 @@ export function ClientChallengePortal({
   brief,
   selectedPresetId,
   resetSignal,
+  generateCount,
   interactionMode,
   chatMessages,
   isGenerating,
@@ -152,6 +156,9 @@ export function ClientChallengePortal({
   const latestAiMessage = [...chatMessages]
     .reverse()
     .find((msg) => msg.sender === "ai");
+
+  const quotaAllowed = canGenerateMore(generateCount);
+  const remainingQuota = getRemainingQuota(generateCount);
 
   return (
     <section className="rounded-2xl border border-slate-200 bg-white/95 p-5 shadow-xl shadow-slate-200/60 backdrop-blur-sm transition-colors duration-300 dark:border-slate-800/90 dark:bg-slate-900/75 dark:shadow-2xl dark:shadow-black/30">
@@ -642,9 +649,33 @@ export function ClientChallengePortal({
           </div>
         </div>
 
+        {/* Quota Info Bar */}
+        <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-[11px] dark:border-slate-800 dark:bg-slate-950/70">
+          <span className="font-medium text-slate-600 dark:text-slate-400">
+            {APP_CONFIG.LIMIT_ENABLED
+              ? `Kuota Gratis (${APP_CONFIG.FREE_GENERATE_LIMIT}x Free)`
+              : `Kuota Normal ${APP_CONFIG.FREE_GENERATE_LIMIT}x Free`}
+          </span>
+          {APP_CONFIG.LIMIT_ENABLED ? (
+            <span
+              className={`font-bold ${
+                quotaAllowed
+                  ? "text-emerald-700 dark:text-emerald-300"
+                  : "text-rose-600 dark:text-rose-400"
+              }`}
+            >
+              Sisa {remainingQuota}/{APP_CONFIG.FREE_GENERATE_LIMIT}
+            </span>
+          ) : (
+            <span className="font-bold text-emerald-700 dark:text-emerald-300">
+              Mode Unlimited Aktif • {generateCount}x dipakai
+            </span>
+          )}
+        </div>
+
         <button
           type="submit"
-          disabled={isGenerating}
+          disabled={isGenerating || !quotaAllowed}
           className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-500 to-cyan-500 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-500/25 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70 dark:from-emerald-500 dark:via-teal-500 dark:to-cyan-500 dark:text-slate-950"
         >
           {isGenerating ? (
@@ -652,6 +683,8 @@ export function ClientChallengePortal({
               <Loader2 className="h-4 w-4 animate-spin" />
               <span>Mengorkestrasi 3 AI Agent...</span>
             </>
+          ) : !quotaAllowed ? (
+            <span>Kuota Gratis {APP_CONFIG.FREE_GENERATE_LIMIT}x Tercapai</span>
           ) : (
             <>
               <Sparkles className="h-4 w-4" />

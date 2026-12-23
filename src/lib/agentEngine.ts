@@ -529,6 +529,178 @@ function detectIndustry(brief: ClientBrief): IndustryTemplate {
     };
   }
 
+  if (
+    combined.includes("akademi") ||
+    combined.includes("kursus") ||
+    combined.includes("pelatihan") ||
+    combined.includes("bootcamp") ||
+    combined.includes("bimbel") ||
+    combined.includes("mentoring") ||
+    combined.includes("kelas") ||
+    combined.includes("skill")
+  ) {
+    return {
+      categoryLabel: "EdTech & Akademi Karier Digital",
+      toneLabel: "Inspiratif, Kredibel & Berorientasi Portofolio",
+      heroBadge: "Kurikulum Praktis • Mentoring Intensif",
+      headlineTemplate: (brand) =>
+        `Upgrade Skill Digital & Bangun Portofolio Nyata di ${brand}`,
+      subheadlineTemplate: (brand, audience) =>
+        `Program pembelajaran berbasis studi kasus industri untuk ${audience || "fresh graduate, freelancer, dan profesional muda"} — dibimbing praktisi berpengalaman di ${brand}.`,
+      primaryCta: "Konsultasi Kurikulum via WA",
+      secondaryCta: "Lihat Silabus & Keunggulan",
+      stats: [
+        { value: "4.800+", label: "Alumni Aktif Berkarier" },
+        { value: "92%", label: "Lulus dengan Portofolio" },
+        { value: "1-on-1", label: "Feedback Mentor Praktisi" },
+      ],
+      solutions: [
+        "Materi 80% praktik studi kasus nyata sehingga langsung bisa diterapkan di pekerjaan maupun proyek klien.",
+        "Sesi review portofolio & konsultasi karier langsung bersama praktisi industri aktif.",
+        "Akses rekaman kelas seumur hidup, komunitas belajar aktif, dan sertifikat proyek terverifikasi.",
+      ],
+      features: [
+        {
+          id: "feat-1",
+          icon: "sparkles",
+          title: "Project-Based Learning Industri",
+          description:
+            "Setiap modul diakhiri tugas proyek nyata untuk memperkuat CV dan portofolio profesional Anda.",
+          metric: "80% Praktik",
+        },
+        {
+          id: "feat-2",
+          icon: "award",
+          title: "Mentor Praktisi Berpengalaman",
+          description:
+            "Belajar langsung dari praktisi aktif yang siap membedah studi kasus dan menjawab kendala Anda.",
+          metric: "Live Mentoring",
+        },
+        {
+          id: "feat-3",
+          icon: "clock",
+          title: "Jadwal Fleksibel & Rekaman HD",
+          description:
+            "Cocok untuk mahasiswa maupun karyawan sibuk dengan akses materi ulang kapan saja.",
+          metric: "Akses Selamanya",
+        },
+        {
+          id: "feat-4",
+          icon: "trending",
+          title: "Komunitas Alumni & Peluang Proyek",
+          description:
+            "Terhubung dengan jejaring alumni, info lowongan digital, dan peluang kolaborasi freelance.",
+          metric: "Career Network",
+        },
+      ],
+      testimonials: [
+        {
+          id: "testi-1",
+          name: "Fajar Nugroho",
+          role: "Product Designer, Alumni Batch 11",
+          quote:
+            "Materinya langsung to the point dan mentornya detail kasih masukan portofolio. Sebulan lulus langsung dapat klien pertama!",
+          rating: 5,
+        },
+        {
+          id: "testi-2",
+          name: "Aulia Rahmawati",
+          role: "Digital Marketer",
+          quote:
+            "Beda banget sama kursus teori biasa. Studi kasus iklannya benar-benar kepakai di kantor saya sekarang.",
+          rating: 5,
+        },
+      ],
+      guaranteeText:
+        "Konsultasi pemilihan kelas gratis & jaminan akses pembaruan materi kurikulum.",
+    };
+  }
+
+  if (
+    combined.includes("properti") ||
+    combined.includes("rumah") ||
+    combined.includes("kost") ||
+    combined.includes("villa") ||
+    combined.includes("hunian") ||
+    combined.includes("perumahan")
+  ) {
+    return {
+      categoryLabel: "Properti & Hunian Modern",
+      toneLabel: "Eksklusif, Terpercaya & Informatif",
+      heroBadge: "Lokasi Strategis • Legalitas Lengkap",
+      headlineTemplate: (brand) =>
+        `Temukan Hunian Nyaman & Bernilai Investasi di ${brand}`,
+      subheadlineTemplate: (brand, audience) =>
+        `Dirancang untuk ${audience || "keluarga modern dan investor properti"} dengan spesifikasi bangunan transparan, lingkungan asri, dan kemudahan jadwal survei lokasi bersama ${brand}.`,
+      primaryCta: "Jadwalkan Survei via WA",
+      secondaryCta: "Lihat Keunggulan Lokasi",
+      stats: [
+        { value: "100%", label: "Legalitas SHM Terjamin" },
+        { value: "5 Menit", label: "Akses Fasilitas Utama" },
+        { value: "500+", label: "Unit Terhuni & Terjual" },
+      ],
+      solutions: [
+        "Informasi tipe unit, denah, dan simulasi cicilan disajikan transparan sejak kunjungan pertama.",
+        "Pendampingan lengkap mulai dari survei lokasi hingga proses akad atau serah terima kunci.",
+        "Lingkungan aman 24 jam dengan fasilitas modern yang menjaga nilai properti terus bertumbuh.",
+      ],
+      features: [
+        {
+          id: "feat-1",
+          icon: "shield",
+          title: "Legalitas Aman & Transparan",
+          description:
+            "Dokumen kepemilikan lengkap dan jelas sehingga investasi maupun hunian Anda terasa tenang.",
+          metric: "Verified SHM",
+        },
+        {
+          id: "feat-2",
+          icon: "sparkles",
+          title: "Desain Arsitektur Modern",
+          description:
+            "Pencahayaan alami optimal, sirkulasi udara lega, dan material bangunan berkualitas tinggi.",
+          metric: "Modern Living",
+        },
+        {
+          id: "feat-3",
+          icon: "clock",
+          title: "Booking Survei Instan",
+          description:
+            "Atur jadwal kunjungan lokasi fleksibel bersama konsultan properti resmi kami via WhatsApp.",
+          metric: "Fast Visit",
+        },
+        {
+          id: "feat-4",
+          icon: "trending",
+          title: "Potensi Nilai Investasi Tinggi",
+          description:
+            "Berada di kawasan berkembang dengan akses mudah ke pusat bisnis, sekolah, dan transportasi.",
+          metric: "High ROI",
+        },
+      ],
+      testimonials: [
+        {
+          id: "testi-1",
+          name: "Arif Budiman",
+          role: "Pemilik Unit Cluster",
+          quote:
+            "Proses dari survei sampai serah terima sangat transparan. Kualitas bangunannya rapi dan lingkungannya nyaman untuk keluarga.",
+          rating: 5,
+        },
+        {
+          id: "testi-2",
+          name: "Maya Kusumaningrum",
+          role: "Investor Properti",
+          quote:
+            "Tim marketingnya responsif menjelaskan rincian biaya tanpa ada yang ditutup-tutupi. Sangat profesional!",
+          rating: 5,
+        },
+      ],
+      guaranteeText:
+        "Gratis konsultasi skema pembayaran & pendampingan survei lokasi tanpa komitmen.",
+    };
+  }
+
   return {
     categoryLabel: "Bisnis Modern & Solusi Digital",
     toneLabel: "Profesional, Persuasif & Berorientasi Konversi",
@@ -682,11 +854,17 @@ export function runFrontendAgent(
   const industry = detectIndustry(brief);
   const challengeBullets = extractChallengeBullets(brief.businessChallenge);
 
+  const wantsInitialAbout =
+    /\b(about|tentang\s+kami|profil\s+(?:kami|perusahaan|usaha)|sejarah)\b/i.test(
+      `${brief.businessChallenge} ${brief.primaryGoal}`
+    );
+
   const pageData: LandingPageData = {
     brandName: brand,
     tagline: blueprint.tagline,
     categoryLabel: blueprint.categoryLabel,
     paletteId: blueprint.paletteId,
+    layoutStyle: "standard",
     toneLabel: blueprint.toneLabel,
     promoBanner: {
       enabled: false,
@@ -729,7 +907,7 @@ export function runFrontendAgent(
     ctaWhatsappNumber: DEFAULT_WHATSAPP_NUMBER,
     ctaWhatsappMessage: `Halo ${brand}, saya tertarik dengan penawaran Anda dan ingin berkonsultasi lebih lanjut.`,
     ctaUrl: undefined,
-    showAbout: false,
+    showAbout: wantsInitialAbout,
     aboutTitle: `Tentang ${brand}`,
     aboutDescription: `${brand} lahir untuk membantu ${audience} mendapatkan solusi ${blueprint.categoryLabel.toLowerCase()} yang lebih cepat, transparan, dan terpercaya. Kami berkomitmen menghadirkan pengalaman terbaik di setiap tahap layanan.`,
     aboutHighlights: [

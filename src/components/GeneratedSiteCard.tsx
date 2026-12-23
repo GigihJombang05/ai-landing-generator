@@ -84,10 +84,17 @@ export function GeneratedSiteCard({
           </div>
 
           {activeSite && !isGenerating && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300">
-              <span className="h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)] dark:bg-emerald-400" />
-              LIVE READY
-            </span>
+            <div className="flex items-center gap-2">
+              {activeSite.paymentProof?.status === "pending_verification" && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/50 bg-amber-50 px-2.5 py-1 text-[10px] font-bold text-amber-800 dark:bg-amber-500/15 dark:text-amber-200">
+                  Menunggu Verifikasi
+                </span>
+              )}
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300">
+                <span className="h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)] dark:bg-emerald-400" />
+                LIVE READY
+              </span>
+            </div>
           )}
         </div>
 
@@ -233,7 +240,7 @@ export function GeneratedSiteCard({
                     className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-50 px-4 py-3.5 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100 dark:bg-emerald-500/15 dark:text-emerald-200 dark:hover:bg-emerald-500/25"
                   >
                     <Rocket className="h-4 w-4" />
-                    <span>Export HTML</span>
+                    <span>Publish &amp; Bayar</span>
                   </button>
                 </div>
               </div>

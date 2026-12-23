@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Cpu,
   HardDrive,
+  Infinity as InfinityIcon,
   MessageSquareText,
   Moon,
   RotateCcw,
@@ -13,10 +14,13 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
+import { APP_CONFIG } from "@/config/appConfig";
+import { getRemainingQuota } from "@/lib/quotaStorage";
 import type { InteractionMode } from "@/types/generator";
 
 interface HeaderBarProps {
   theme: "light" | "dark";
+  generateCount: number;
   interactionMode: InteractionMode;
   isGenerating: boolean;
   isPublished: boolean;
@@ -30,6 +34,7 @@ interface HeaderBarProps {
 
 export function HeaderBar({
   theme,
+  generateCount,
   interactionMode,
   isGenerating,
   isPublished,
@@ -41,6 +46,7 @@ export function HeaderBar({
   onResetDraft,
 }: HeaderBarProps) {
   const isDark = theme === "dark";
+  const remainingQuota = getRemainingQuota(generateCount);
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200/90 bg-white/88 backdrop-blur-xl transition-colors duration-300 dark:border-slate-800/80 dark:bg-slate-950/85">
@@ -96,6 +102,26 @@ export function HeaderBar({
                 <span className="text-cyan-700 dark:text-cyan-300">
                   Mode Chat
                 </span>
+              </>
+            )}
+          </div>
+
+          <div
+            className="hidden items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-50/90 px-3 py-1.5 text-xs font-semibold text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 md:inline-flex"
+            title={
+              APP_CONFIG.LIMIT_ENABLED
+                ? `Sisa kuota gratis ${remainingQuota} dari ${APP_CONFIG.FREE_GENERATE_LIMIT} generate`
+                : `Mode Uji Aktif (Unlimited) • Terpakai ${generateCount}x • Kuota normal ${APP_CONFIG.FREE_GENERATE_LIMIT}x Free`
+            }
+          >
+            {APP_CONFIG.LIMIT_ENABLED ? (
+              <span>
+                Kuota: {remainingQuota}/{APP_CONFIG.FREE_GENERATE_LIMIT} Free
+              </span>
+            ) : (
+              <>
+                <InfinityIcon className="h-3.5 w-3.5" />
+                <span>Unlimited ({generateCount}x)</span>
               </>
             )}
           </div>

@@ -7,6 +7,7 @@ import { ClientChallengePortal } from "@/components/ClientChallengePortal";
 import { GeneratedSiteCard } from "@/components/GeneratedSiteCard";
 import { HeaderBar } from "@/components/HeaderBar";
 import { PublishModal } from "@/components/PublishModal";
+import { APP_CONFIG } from "@/config/appConfig";
 import {
   createIdleAgentLogs,
   DEMO_PRESETS,
@@ -21,10 +22,16 @@ import {
   runUiUxAgent,
 } from "@/lib/agentEngine";
 import {
+  canGenerateMore,
+  getGenerateCount,
+  incrementGenerateCount,
+} from "@/lib/quotaStorage";
+import {
   createUniqueSlug,
   deleteSite,
   getSite,
   listSites,
+  savePaymentProof,
   saveSite,
 } from "@/lib/siteStorage";
 import { clearSavedDraft, loadSavedDraft, saveDraft } from "@/lib/storage";
@@ -34,6 +41,7 @@ import type {
   ClientBrief,
   DemoPreset,
   InteractionMode,
+  PaymentProofRecord,
   StoredSiteRecord,
 } from "@/types/generator";
 
@@ -65,6 +73,7 @@ export default function HomePage() {
     DEMO_PRESETS[0].id
   );
   const [resetSignal, setResetSignal] = useState(0);
+  const [generateCount, setGenerateCount] = useState(0);
   const [interactionMode, setInteractionMode] =
     useState<InteractionMode>("chat");
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>(() =>
@@ -126,6 +135,7 @@ export default function HomePage() {
 
       const sites = listSites();
       setSavedSites(sites);
+      setGenerateCount(getGenerateCount());
 
       const draft = loadSavedDraft();
       if (draft) {
@@ -299,10 +309,12 @@ export default function HomePage() {
 
             saveSite(slug, newRecord);
             const updatedSiteList = listSites();
+            const nextGenerateCount = incrementGenerateCount();
 
             setAgentLogs(finalLogs);
             setActiveSite(newRecord);
             setSavedSites(updatedSiteList);
+            setGenerateCount(nextGenerateCount);
             setIsGenerating(false);
             setLastSavedAt(formatShortTime(now));
 
@@ -337,6 +349,25 @@ export default function HomePage() {
   );
 
   const handleGenerate = useCallback(() => {
+    const currentCount = getGenerateCount();
+    if (!canGenerateMore(currentCount)) {
+      const nowLabel = formatShortTime(new Date());
+      const limitNotice = `Kuota gratis ${APP_CONFIG.FREE_GENERATE_LIMIT}x generate telah tercapai. Silakan lanjutkan publikasi proyek atau hubungi tim ${APP_CONFIG.brandName}.`;
+      const nextMessages: ChatMessage[] = [
+        ...chatMessagesRef.current,
+        {
+          id: `ai-limit-${Date.now()}`,
+          sender: "ai",
+          text: limitNotice,
+          timestamp: nowLabel,
+          mode: interactionModeRef.current,
+        },
+      ];
+      chatMessagesRef.current = nextMessages;
+      setChatMessages(nextMessages);
+      return;
+    }
+
     const current = briefRef.current;
     if (!current.brandName.trim() && !current.businessChallenge.trim()) {
       setMobileTab("portal");
@@ -480,6 +511,18 @@ export default function HomePage() {
     setIsPublishOpen(true);
   };
 
+  const handleSavePaymentProof = useCallback(
+    (proof: PaymentProofRecord) => {
+      if (!activeSite) return;
+      const updated = savePaymentProof(activeSite.slug, proof);
+      if (updated) {
+        setActiveSite(updated);
+        setSavedSites(listSites());
+      }
+    },
+    [activeSite]
+  );
+
   const handleToggleTheme = useCallback(() => {
     setTheme((prev) => {
       const next: "light" | "dark" = prev === "dark" ? "light" : "dark";
@@ -522,6 +565,7 @@ export default function HomePage() {
     <div className="flex min-h-screen flex-col">
       <HeaderBar
         theme={theme}
+        generateCount={generateCount}
         interactionMode={interactionMode}
         isGenerating={isGenerating}
         isPublished={Boolean(activeSite?.publishedAt)}
@@ -576,6 +620,7 @@ export default function HomePage() {
               brief={brief}
               selectedPresetId={selectedPresetId}
               resetSignal={resetSignal}
+              generateCount={generateCount}
               interactionMode={interactionMode}
               chatMessages={chatMessages}
               isGenerating={isGenerating}
@@ -634,6 +679,8 @@ export default function HomePage() {
         agentLogs={activeSite?.agentLogs ?? agentLogs}
         revisions={activeSite?.revisions ?? []}
         publishedAt={activeSite?.publishedAt ?? null}
+        paymentProof={activeSite?.paymentProof ?? null}
+        onSavePaymentProof={handleSavePaymentProof}
         onClose={() => setIsPublishOpen(false)}
       />
     </div>

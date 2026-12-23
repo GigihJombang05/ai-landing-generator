@@ -169,6 +169,14 @@ export interface ChatMessage {
   updatedFields?: string[];
 }
 
+export interface PaymentProofRecord {
+  status: "pending_verification";
+  fileName: string;
+  fileSizeKb: number;
+  uploadedAt: string;
+  previewDataUrl?: string;
+}
+
 export interface StoredSiteRecord {
   slug: string;
   brief: ClientBrief;
@@ -176,6 +184,7 @@ export interface StoredSiteRecord {
   agentLogs: AgentLogEntry[];
   revisions: RevisionRecord[];
   chatMessages?: ChatMessage[];
+  paymentProof?: PaymentProofRecord | null;
   publishedAt: string | null;
   createdAt: string;
   updatedAt: string;

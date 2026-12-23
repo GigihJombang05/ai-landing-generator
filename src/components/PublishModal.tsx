@@ -1,22 +1,30 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  Building2,
   Check,
   CheckCircle2,
+  Clock,
   Code2,
   Copy,
   Download,
   FileJson,
   Globe,
+  ImagePlus,
+  QrCode,
+  ShieldCheck,
+  Upload,
   X,
 } from "lucide-react";
+import { APP_CONFIG } from "@/config/appConfig";
 import { THEME_PALETTES } from "@/data/presets";
 import { generateStandaloneHtml } from "@/lib/htmlExporter";
 import type {
   AgentLogEntry,
   ClientBrief,
   LandingPageData,
+  PaymentProofRecord,
   RevisionRecord,
 } from "@/types/generator";
 
@@ -27,6 +35,8 @@ interface PublishModalProps {
   agentLogs: AgentLogEntry[];
   revisions: RevisionRecord[];
   publishedAt: string | null;
+  paymentProof?: PaymentProofRecord | null;
+  onSavePaymentProof?: (proof: PaymentProofRecord) => void;
   onClose: () => void;
 }
 
@@ -37,10 +47,17 @@ export function PublishModal({
   agentLogs,
   revisions,
   publishedAt,
+  paymentProof = null,
+  onSavePaymentProof,
   onClose,
 }: PublishModalProps) {
-  const [copied, setCopied] = useState(false);
+  const [copiedHtml, setCopiedHtml] = useState(false);
+  const [copiedAccount, setCopiedAccount] = useState(false);
   const [showCode, setShowCode] = useState(false);
+  const [qrisMissing, setQrisMissing] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [localPreviewUrl, setLocalPreviewUrl] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const htmlCode = useMemo(() => {
     if (!page) return "";
@@ -63,22 +80,79 @@ export function PublishModal({
   }
 
   const palette = THEME_PALETTES[page.paletteId] ?? THEME_PALETTES.matcha;
+  const activePreviewImage =
+    localPreviewUrl || paymentProof?.previewDataUrl || null;
 
-  const handleCopyHtml = async () => {
+  const copyTextSafely = async (text: string): Promise<void> => {
     try {
-      await navigator.clipboard.writeText(htmlCode);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2400);
+      await navigator.clipboard.writeText(text);
     } catch {
       const textarea = document.createElement("textarea");
-      textarea.value = htmlCode;
+      textarea.value = text;
       document.body.appendChild(textarea);
       textarea.select();
       document.execCommand("copy");
       document.body.removeChild(textarea);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2400);
     }
+  };
+
+  const handleCopyHtml = async () => {
+    await copyTextSafely(htmlCode);
+    setCopiedHtml(true);
+    window.setTimeout(() => setCopiedHtml(false), 2400);
+  };
+
+  const handleCopyAccount = async () => {
+    await copyTextSafely(APP_CONFIG.bankAccountNumber);
+    setCopiedAccount(true);
+    window.setTimeout(() => setCopiedAccount(false), 2600);
+  };
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const validTypes = ["image/jpeg", "image/png", "image/webp"];
+    if (!validTypes.includes(file.type)) {
+      setUploadError(
+        "Format file harus berupa gambar JPG, PNG, atau WEBP."
+      );
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setUploadError("Ukuran gambar maksimal 5 MB.");
+      return;
+    }
+
+    setUploadError(null);
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = typeof reader.result === "string" ? reader.result : undefined;
+      if (dataUrl) {
+        setLocalPreviewUrl(dataUrl);
+      }
+
+      const now = new Date();
+      const uploadedAt = now.toLocaleString("id-ID", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+
+      const proof: PaymentProofRecord = {
+        status: "pending_verification",
+        fileName: file.name,
+        fileSizeKb: Math.max(1, Math.round(file.size / 1024)),
+        uploadedAt,
+        previewDataUrl: dataUrl && dataUrl.length <= 450_000 ? dataUrl : undefined,
+      };
+
+      onSavePaymentProof?.(proof);
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleDownloadHtml = () => {
@@ -99,6 +173,7 @@ export function PublishModal({
       landingPage: page,
       agents: agentLogs,
       revisions,
+      paymentProof,
       exportedAt: new Date().toISOString(),
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
@@ -123,7 +198,7 @@ export function PublishModal({
       onClick={onClose}
     >
       <div
-        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700/80 dark:bg-slate-900"
+        className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700/80 dark:bg-slate-900 sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Bar */}
@@ -133,20 +208,28 @@ export function PublishModal({
               <CheckCircle2 className="h-6 w-6" />
             </div>
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
-                DISETUJUI &amp; SIAP PUBLIKASI
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
+                  DISETUJUI &amp; SIAP PUBLIKASI
+                </span>
+                {paymentProof?.status === "pending_verification" && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/50 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-800 dark:bg-amber-500/15 dark:text-amber-200">
+                    <Clock className="h-3 w-3" />
+                    Menunggu Verifikasi
+                  </span>
+                )}
+              </div>
               <h2
                 id="publish-modal-title"
                 className="mt-1 text-lg font-extrabold text-slate-900 dark:text-white"
               >
-                Landing Page {page.brandName} Siap Go-Live!
+                Publikasi &amp; Pembayaran — {page.brandName}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Konfirmasi berhasil dicatat
-                {publishedAt ? ` pada ${publishedAt}` : ""}. Anda dapat langsung
-                menyalin atau mengunduh kode HTML siap pakai.
+                Konfirmasi dicatat{publishedAt ? ` pada ${publishedAt}` : ""}.
+                Selesaikan pembayaran manual {APP_CONFIG.brandName} atau unduh
+                kode HTML Anda di bawah.
               </p>
             </div>
           </div>
@@ -161,15 +244,15 @@ export function PublishModal({
           </button>
         </div>
 
-        {/* Simulated Live URL */}
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-500/30 bg-emerald-50/80 px-4 py-3 dark:bg-emerald-500/10">
+        {/* Live URL */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-500/30 bg-emerald-50/80 px-4 py-3 dark:bg-emerald-500/10">
           <div className="flex items-center gap-2.5">
-            <Globe className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-            <div>
+            <Globe className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+            <div className="min-w-0">
               <div className="text-[11px] font-semibold text-emerald-800 dark:text-emerald-200">
-                Target Static Export URL (GitHub Pages Ready)
+                Link Halaman Website Live (GitHub Pages Ready)
               </div>
-              <div className="font-mono text-xs text-slate-900 dark:text-white">
+              <div className="break-all font-mono text-xs text-slate-900 dark:text-white">
                 https://gigihjombang05.github.io/ai-landing-generator/site/?id=
                 {page.seo.slug}
               </div>
@@ -180,8 +263,206 @@ export function PublishModal({
           </span>
         </div>
 
+        {/* MANUAL PAYMENT SECTION (QRIS + COPY REKENING + UPLOAD BUKTI TF) */}
+        <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50/90 p-4 dark:border-slate-800 dark:bg-slate-950/70 sm:p-5">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                <ShieldCheck className="h-4 w-4" />
+                <span>Pembayaran Manual — {APP_CONFIG.brandName}</span>
+              </div>
+              <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                {APP_CONFIG.packageName} •{" "}
+                <strong className="text-slate-900 dark:text-white">
+                  {APP_CONFIG.packagePriceLabel}
+                </strong>
+              </p>
+            </div>
+            <span className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[10px] font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
+              QRIS / Transfer Bank
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
+            {/* QRIS Box */}
+            <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white p-4 text-center dark:border-slate-800 dark:bg-slate-900 md:col-span-5">
+              <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider text-slate-800 dark:bg-slate-800 dark:text-slate-200">
+                <QrCode className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                <span>SCAN QRIS RESMI</span>
+              </div>
+
+              {!qrisMissing ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={APP_CONFIG.qrisImagePath}
+                  alt={`QRIS Pembayaran ${APP_CONFIG.brandName}`}
+                  onError={() => setQrisMissing(true)}
+                  className="h-44 w-44 rounded-xl border border-slate-200 object-contain p-1 dark:border-slate-700"
+                />
+              ) : (
+                <div className="flex h-44 w-44 flex-col items-center justify-center rounded-xl border-2 border-dashed border-emerald-500/40 bg-gradient-to-br from-emerald-50 via-white to-cyan-50 p-3 text-center dark:from-emerald-500/10 dark:via-slate-950 dark:to-cyan-500/10">
+                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-900 text-white shadow-md dark:bg-white dark:text-slate-950">
+                    <QrCode className="h-10 w-10" />
+                  </div>
+                  <div className="mt-2.5 text-xs font-extrabold text-slate-900 dark:text-white">
+                    QRIS {APP_CONFIG.brandName}
+                  </div>
+                  <p className="mt-1 text-[10px] leading-snug text-slate-500 dark:text-slate-400">
+                    Tambahkan <code className="font-mono">public/qris.png</code>{" "}
+                    untuk QRIS asli
+                  </p>
+                </div>
+              )}
+
+              <div className="mt-2 text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                Merchant: {APP_CONFIG.bankAccountHolder}
+              </div>
+              <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                Mendukung Dana, OVO, GoPay, ShopeePay &amp; Mobile Banking
+              </div>
+            </div>
+
+            {/* Bank Account + Proof Upload */}
+            <div className="flex flex-col justify-between gap-3 md:col-span-7">
+              {/* Bank Transfer Details with Copy */}
+              <div className="rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900">
+                <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white">
+                  <Building2 className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
+                  <span>Transfer Rekening Manual ({APP_CONFIG.bankName})</span>
+                </div>
+
+                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-950">
+                  <div>
+                    <div className="font-mono text-sm font-extrabold tracking-wide text-slate-900 dark:text-white">
+                      {APP_CONFIG.bankAccountNumber}
+                    </div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                      a.n.{" "}
+                      <strong className="text-slate-800 dark:text-slate-200">
+                        {APP_CONFIG.bankAccountHolder}
+                      </strong>{" "}
+                      • {APP_CONFIG.bankName}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleCopyAccount}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-slate-700 dark:bg-cyan-400 dark:text-slate-950 dark:hover:bg-cyan-300"
+                  >
+                    {copiedAccount ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-emerald-400 dark:text-slate-950" />
+                        <span>Disalin!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" />
+                        <span>Salin</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                {copiedAccount && (
+                  <div
+                    role="status"
+                    className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300"
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    <span>Nomor rekening disalin</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Upload Proof of Transfer */}
+              <div className="rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white">
+                    <Upload className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                    <span>Upload Bukti Transfer</span>
+                  </div>
+                  <span className="text-[10px] text-slate-400">
+                    JPG, PNG, WEBP
+                  </span>
+                </div>
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleFileChange}
+                  className="hidden"
+                />
+
+                {paymentProof ? (
+                  <div className="mt-2.5 space-y-2.5">
+                    <div className="flex items-start gap-3 rounded-lg border border-amber-400/40 bg-amber-50/80 p-2.5 dark:bg-amber-500/10">
+                      {activePreviewImage ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={activePreviewImage}
+                          alt="Pratinjau bukti transfer"
+                          className="h-16 w-16 shrink-0 rounded-lg border border-amber-300 object-cover dark:border-amber-500/40"
+                        />
+                      ) : (
+                        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">
+                          <ImagePlus className="h-6 w-6" />
+                        </div>
+                      )}
+
+                      <div className="min-w-0 flex-1">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-200/80 px-2 py-0.5 text-[10px] font-extrabold text-amber-900 dark:bg-amber-500/25 dark:text-amber-200">
+                          <Clock className="h-3 w-3" />
+                          Menunggu Verifikasi
+                        </span>
+                        <div className="mt-1 truncate text-xs font-bold text-slate-900 dark:text-white">
+                          {paymentProof.fileName}
+                        </div>
+                        <div className="text-[10px] text-slate-600 dark:text-slate-300">
+                          Diunggah: {paymentProof.uploadedAt} •{" "}
+                          {paymentProof.fileSizeKb} KB
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-800"
+                    >
+                      <ImagePlus className="h-3.5 w-3.5" />
+                      <span>Ganti Bukti Transfer</span>
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="mt-2.5 flex w-full flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-4 py-4 text-center transition hover:border-emerald-500 hover:bg-emerald-50/50 dark:border-slate-700 dark:bg-slate-950/60 dark:hover:border-emerald-400 dark:hover:bg-emerald-500/10"
+                  >
+                    <ImagePlus className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+                    <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                      Pilih Gambar Bukti Transfer
+                    </span>
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                      Pratinjau langsung tampil &amp; status tersimpan otomatis
+                    </span>
+                  </button>
+                )}
+
+                {uploadError && (
+                  <p className="mt-1.5 text-[11px] font-medium text-rose-600 dark:text-rose-400">
+                    {uploadError}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* Project Summary Grid */}
-        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950/70">
             <div className="text-[11px] text-slate-500 dark:text-slate-400">
               Brand &amp; Kategori
@@ -196,7 +477,7 @@ export function PublishModal({
 
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950/70">
             <div className="text-[11px] text-slate-500 dark:text-slate-400">
-              Palet &amp; Tone Visual
+              Palet &amp; Kesiapan Revisi
             </div>
             <div className="mt-1 flex items-center gap-2">
               <span
@@ -208,50 +489,9 @@ export function PublishModal({
               </span>
             </div>
             <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-              {page.toneLabel}
+              {page.features.items.length} Fitur • {revisions.length} Revisi
+              {page.showAbout ? " • Section About Aktif" : ""}
             </div>
-          </div>
-
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950/70">
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">
-              Target Pasar
-            </div>
-            <div className="mt-0.5 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
-              {brief.targetAudience}
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950/70">
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">
-              Kesiapan Komponen &amp; Revisi
-            </div>
-            <div className="mt-0.5 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
-              5 Section Responsif • {page.features.items.length} Fitur Unggulan •{" "}
-              {revisions.length} Revisi Diterapkan
-            </div>
-          </div>
-        </div>
-
-        {/* Agent Logs Summary */}
-        <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
-          <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Ringkasan Kerja 3 AI Agent
-          </div>
-          <div className="space-y-1.5">
-            {agentLogs.map((agent) => (
-              <div
-                key={agent.id}
-                className="flex items-start gap-2 text-xs text-slate-700 dark:text-slate-300"
-              >
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                <span>
-                  <strong className="text-slate-900 dark:text-white">
-                    {agent.name}:
-                  </strong>{" "}
-                  {agent.summary}
-                </span>
-              </div>
-            ))}
           </div>
         </div>
 
@@ -271,7 +511,7 @@ export function PublishModal({
             onClick={handleCopyHtml}
             className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-slate-100 px-4 py-3 text-xs font-bold text-slate-900 transition hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700"
           >
-            {copied ? (
+            {copiedHtml ? (
               <>
                 <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                 <span className="text-emerald-700 dark:text-emerald-300">
