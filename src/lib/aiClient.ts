@@ -22,9 +22,9 @@ import type {
 } from "@/types/generator";
 
 export const GEMINI_API_KEY_STORAGE = "ai_lp_gemini_key";
+export const GEMINI_MODEL_ID = "gemini-3.5-flash-lite";
 
-const GEMINI_ENDPOINT_BASE =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+const GEMINI_ENDPOINT_BASE = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL_ID}:generateContent`;
 
 const VALID_PALETTE_IDS = new Set<PaletteId>([
   "matcha",
@@ -113,13 +113,16 @@ function formatGeminiError(error: unknown): string {
   if (error instanceof Error) {
     const msg = error.message;
     if (/HTTP 400|API_KEY_INVALID|API key not valid/i.test(msg)) {
-      return "Gemini API Key tidak valid (HTTP 400). Periksa kembali key Anda di menu Atur API Key.";
+      return `Gemini API Key tidak valid (${msg}). Periksa kembali key Anda di menu Atur API Key.`;
     }
     if (/HTTP 401|HTTP 403|PERMISSION_DENIED/i.test(msg)) {
-      return "Akses Gemini API ditolak (HTTP 401/403). Pastikan API Key aktif dan memiliki izin model gemini-2.5-flash.";
+      return `Akses Gemini API ditolak (${msg}). Pastikan API Key aktif dan mendukung model ${GEMINI_MODEL_ID}.`;
+    }
+    if (/HTTP 404|NOT_FOUND/i.test(msg)) {
+      return `Model Gemini tidak ditemukan (${msg}).`;
     }
     if (/HTTP 429|RESOURCE_EXHAUSTED|quota/i.test(msg)) {
-      return "Kuota / rate limit Gemini API terlampaui (HTTP 429). Tunggu sebentar atau ganti API Key.";
+      return `Kuota / rate limit Gemini API terlampaui (${msg}). Tunggu sebentar atau ganti API Key.`;
     }
     if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) {
       return "Tidak dapat terhubung ke server Gemini API (gangguan jaringan/offline).";
@@ -155,12 +158,17 @@ async function callGeminiJson<T>(
   userPrompt: string,
   apiKey: string
 ): Promise<T> {
+  const cleanKey = apiKey.trim();
+  if (!cleanKey) {
+    throw new Error("Gemini API Key kosong.");
+  }
+
   const controller = new AbortController();
   const timeoutId = window.setTimeout(() => controller.abort(), 24000);
 
   try {
     const response = await fetch(
-      `${GEMINI_ENDPOINT_BASE}?key=${encodeURIComponent(apiKey)}`,
+      `${GEMINI_ENDPOINT_BASE}?key=${encodeURIComponent(cleanKey)}`,
       {
         method: "POST",
         headers: {
@@ -203,6 +211,89 @@ async function callGeminiJson<T>(
     }
 
     return safeParseJsonObject<T>(rawText);
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
+}
+
+export interface TestGeminiConnectionResult {
+  ok: boolean;
+  message: string;
+}
+
+export async function testGeminiConnection(
+  rawApiKey: string
+): Promise<TestGeminiConnectionResult> {
+  const cleanKey = rawApiKey.trim();
+  if (!cleanKey) {
+    return {
+      ok: false,
+      message: "Masukkan Gemini API Key terlebih dahulu sebelum mengetes koneksi.",
+    };
+  }
+
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), 15000);
+
+  try {
+    const response = await fetch(
+      `${GEMINI_ENDPOINT_BASE}?key=${encodeURIComponent(cleanKey)}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        signal: controller.signal,
+        body: JSON.stringify({
+          contents: [
+            {
+              role: "user",
+              parts: [{ text: 'Balas singkat dengan JSON: {"ok": true}' }],
+            },
+          ],
+          generationConfig: {
+            responseMimeType: "application/json",
+            maxOutputTokens: 32,
+            temperature: 0,
+          },
+        }),
+      }
+    );
+
+    if (!response.ok) {
+      let apiDetail = "";
+      try {
+        const errBody = (await response.json()) as GeminiCandidateResponse;
+        apiDetail = errBody?.error?.message
+          ? ` — ${errBody.error.message}`
+          : "";
+      } catch {
+        // Ignore non-JSON error body
+      }
+      return {
+        ok: false,
+        message: `Gagal terhubung (HTTP ${response.status}${apiDetail})`,
+      };
+    }
+
+    const payload = (await response.json()) as GeminiCandidateResponse;
+    const text = payload.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!text) {
+      return {
+        ok: false,
+        message: "Google API merespons, namun konten balasan kosong.",
+      };
+    }
+
+    return {
+      ok: true,
+      message: `Berhasil terhubung ke Google Gemini (${GEMINI_MODEL_ID})!`,
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      message: formatGeminiError(error),
+    };
   } finally {
     window.clearTimeout(timeoutId);
   }
@@ -788,9 +879,10 @@ export async function applyRevisionWithAI(
       updatedSite: local.updated,
       changes: local.changes,
       reply:
-        local.changes.length > 1
+        local.reply ||
+        (local.changes.length > 1
           ? `Siap! ${local.changes.length} perubahan telah diterapkan: ${local.changes.slice(0, 3).join(", ")}.`
-          : `Siap! ${local.changes[0] || local.summary}.`,
+          : `Siap! ${local.changes[0] || local.summary}.`),
       scrollTargetId: local.scrollTargetId,
       usedGemini: false,
       engineUsed: "local",
@@ -964,7 +1056,9 @@ Instruksi revisi klien:
     return {
       updatedSite: local.updated,
       changes: local.changes,
-      reply: `Gemini AI mengalami kendala (${errorMessage}), sehingga revisi tetap diterapkan lewat Mode Lokal: ${local.changes[0] || local.summary}.`,
+      reply: local.reply
+        ? `Gemini AI mengalami kendala (${errorMessage}). ${local.reply}`
+        : `Gemini AI mengalami kendala (${errorMessage}), sehingga revisi tetap diterapkan lewat Mode Lokal: ${local.changes[0] || local.summary}.`,
       scrollTargetId: local.scrollTargetId,
       usedGemini: false,
       engineUsed: "local_fallback",

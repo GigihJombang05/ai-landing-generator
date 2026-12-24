@@ -1407,6 +1407,12 @@ export function runBackendAgent(
   };
 }
 
+function isInvalidHeadlineToken(candidate: string): boolean {
+  return /^(?:hero(?:nya)?|judul(?:nya)?|headline(?:nya)?|teks(?:nya)?|tulisan(?:nya)?|bagian(?:nya)?|section(?:nya)?)$/i.test(
+    candidate.trim()
+  );
+}
+
 function extractHeadlineText(instruction: string): string | null {
   const cleaned = instruction.trim();
 
@@ -1414,15 +1420,23 @@ function extractHeadlineText(instruction: string): string | null {
   const explicitMatch = cleaned.match(
     /(?:judul(?:nya)?|headline(?:nya)?|hero|tagline)\s*(?:hero\s*)?(?:jadi|menjadi|ke|:)\s*["“]?([^"”\n]+)["”]?$/i
   );
-  if (explicitMatch && explicitMatch[1].trim().length >= 3) {
+  if (
+    explicitMatch &&
+    explicitMatch[1].trim().length >= 3 &&
+    !isInvalidHeadlineToken(explicitMatch[1])
+  ) {
     return explicitMatch[1].trim();
   }
 
   // Pattern 2: "ganti/ubah/perbarui judul/headline <new headline>"
   const directMatch = cleaned.match(
-    /(?:tolong\s+)?(?:ganti|ubah|rubah|perbarui|buat)\s+(?:judul\s+hero|judulnya|judul|headline\s+hero|headlinenya|headline)\s+(?:jadi\s+|menjadi\s+|ke\s+)?["“]?([^"”\n]+)["”]?$/i
+    /(?:tolong\s+)?(?:ganti|ubah|rubah|merubah|mengubah|perbarui|buat)\s+(?:judul\s+hero|judulnya|judul|headline\s+hero|headlinenya|headline)\s+(?:jadi\s+|menjadi\s+|ke\s+)?["“]?([^"”\n]+)["”]?$/i
   );
-  if (directMatch && directMatch[1].trim().length >= 3) {
+  if (
+    directMatch &&
+    directMatch[1].trim().length >= 3 &&
+    !isInvalidHeadlineToken(directMatch[1])
+  ) {
     return directMatch[1].trim();
   }
 
@@ -1602,7 +1616,28 @@ export interface RevisionEngineResult {
   updated: LandingPageData;
   summary: string;
   changes: string[];
+  reply?: string;
   scrollTargetId?: string;
+}
+
+function buildQuestionGuidanceReply(
+  instruction: string,
+  brandName: string
+): string {
+  const lower = instruction.toLowerCase();
+  if (/(judul|headline|hero|tagline)/i.test(lower)) {
+    return `Untuk mengubah judul Hero, ketik perintah langsung seperti: "Ganti judul hero jadi Solusi Terbaik Bersama ${brandName}".`;
+  }
+  if (/(warna|tema|nuansa|palet|gelap|terang)/i.test(lower)) {
+    return 'Untuk mengubah warna atau tema, ketik perintah langsung seperti: "Ubah tema jadi gelap elegan" atau "Ubah warna jadi biru ocean".';
+  }
+  if (/(whatsapp|\bwa\b|nomor|tombol|cta)/i.test(lower)) {
+    return 'Untuk mengubah tombol atau nomor WhatsApp, ketik perintah langsung seperti: "Ganti tombol WA jadi Konsultasi Gratis dan nomor WA ke 081234567890".';
+  }
+  if (/(promo|diskon|banner|voucher)/i.test(lower)) {
+    return 'Untuk menambahkan atau menghapus promo, ketik perintah seperti: "Tambah promo diskon 25%" atau "Hapus banner promo".';
+  }
+  return `Untuk merevisi halaman ${brandName}, ketik perintah langsung seperti: "Ganti judul hero jadi ...", "Ubah warna jadi hijau matcha", "Tambahkan section About/FAQ", atau "Ganti nomor WA ke 0812...".`;
 }
 
 export function applyRevisionInstruction(
@@ -1610,6 +1645,54 @@ export function applyRevisionInstruction(
   rawInstruction: string
 ): RevisionEngineResult {
   const instruction = rawInstruction.trim();
+  const lowerFull = instruction.toLowerCase();
+
+  // Guard: If user asks a question ("cara ...", "bagaimana ...", "kenapa ...", "apa ...", "gimana ...")
+  // without an explicit edit target/value, return helpful guidance without mutating Hero or page content.
+  const isQuestionHelpIntent =
+    /^(?:tolong\s+jelaskan\s+)?(?:cara|bagaimana|gimana|kenapa|mengapa|apa(?:kah)?)\b/i.test(
+      lowerFull
+    ) &&
+    !/\b(?:jadi|menjadi|ke\s+\+?62|ke\s+08|tambahkan|tambah\s+(?:promo|diskon|fitur|about|faq|testimoni)|hapus|hilangkan|sembunyikan|mana\s+(?:hasil|halaman|section))\b/i.test(
+      lowerFull
+    );
+
+  if (isQuestionHelpIntent) {
+    const guidance = buildQuestionGuidanceReply(instruction, current.brandName);
+    const untouchedCopy: LandingPageData = {
+      ...current,
+      promoBanner: { ...current.promoBanner },
+      hero: {
+        ...current.hero,
+        stats: current.hero.stats.map((s) => ({ ...s })),
+      },
+      challengeSolution: {
+        ...current.challengeSolution,
+        challenges: [...current.challengeSolution.challenges],
+        solutions: [...current.challengeSolution.solutions],
+      },
+      features: {
+        ...current.features,
+        items: current.features.items.map((item) => ({ ...item })),
+      },
+      testimonials: {
+        ...current.testimonials,
+        items: current.testimonials.items.map((item) => ({ ...item })),
+      },
+      cta: { ...current.cta },
+      aboutHighlights: [...(current.aboutHighlights ?? [])],
+      faqItems: (current.faqItems ?? []).map((item) => ({ ...item })),
+      seo: { ...current.seo },
+    };
+
+    return {
+      updated: untouchedCopy,
+      summary: guidance,
+      changes: ["Menampilkan panduan cara revisi (konten halaman tetap aman)"],
+      reply: guidance,
+    };
+  }
+
   const clauses = splitRevisionClauses(instruction);
   const changes: string[] = [];
   let scrollTargetId: string | undefined;
