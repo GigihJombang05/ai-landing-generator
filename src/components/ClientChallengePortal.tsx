@@ -52,6 +52,7 @@ interface ClientChallengePortalProps {
 }
 
 const CHAT_STARTER_PROMPTS = [
+  "Tolong buatkan saya aplikasi website travel umroh dan untuk detail-detailnya tolong anda buatkan",
   "Saya mau buat aplikasi kasir untuk toko bangunan bernama Maju Jaya, masalahnya stok sering selisih, targetnya pemilik toko dan mandor, butuh fitur cetak struk dan laporan harian",
   "Nama brand Kopi Nusantara, masalahnya antre lama saat jam pulang kerja, targetnya pekerja muda, butuh pre-order WhatsApp, nuansa hijau matcha",
   "Saya mau buat website klinik skincare bernama GlowCare, targetnya wanita karier 24-40 tahun, butuh booking konsultasi gratis, tema rose elegan",
@@ -80,12 +81,33 @@ export function ClientChallengePortal({
   const [chatInput, setChatInput] = useState("");
   const [lastVoiceUtterance, setLastVoiceUtterance] = useState("");
   const chatEndRef = useRef<HTMLDivElement | null>(null);
+  const isUnderstandingRef = useRef(isUnderstandingBrief);
+  const lastVoiceSentRef = useRef<{ text: string; at: number }>({
+    text: "",
+    at: 0,
+  });
+
+  useEffect(() => {
+    isUnderstandingRef.current = isUnderstandingBrief;
+  }, [isUnderstandingBrief]);
 
   const speech = useSpeechRecognition({
     lang: "id-ID",
     onResult: (transcript) => {
-      setLastVoiceUtterance(transcript);
-      onSubmitAssistantMessage(transcript, "voice");
+      const cleaned = transcript.trim();
+      if (!cleaned || isUnderstandingRef.current) return;
+
+      const now = Date.now();
+      if (
+        lastVoiceSentRef.current.text.toLowerCase() === cleaned.toLowerCase() &&
+        now - lastVoiceSentRef.current.at < 2000
+      ) {
+        return;
+      }
+
+      lastVoiceSentRef.current = { text: cleaned, at: now };
+      setLastVoiceUtterance(cleaned);
+      onSubmitAssistantMessage(cleaned, "voice");
     },
   });
 
@@ -131,6 +153,7 @@ export function ClientChallengePortal({
   };
 
   const handleVoiceOrbClick = () => {
+    if (isUnderstandingBrief) return;
     if (isAiSpeaking) {
       onStopAiSpeaking();
     }
@@ -470,6 +493,19 @@ export function ClientChallengePortal({
                       ? lastSpokenText || latestAiMessage?.text
                       : latestAiMessage?.text}
                   </p>
+                  {latestAiMessage?.updatedFields &&
+                    latestAiMessage.updatedFields.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-1">
+                        {latestAiMessage.updatedFields.map((field) => (
+                          <span
+                            key={`voice-chip-${latestAiMessage.id}-${field}`}
+                            className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300"
+                          >
+                            ✓ {field}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                 </div>
               )}
             </div>

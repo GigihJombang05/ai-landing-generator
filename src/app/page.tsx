@@ -101,6 +101,7 @@ export default function HomePage() {
   const chatMessagesRef = useRef<ChatMessage[]>(chatMessages);
   const runIdRef = useRef(0);
   const isGeneratingRef = useRef(false);
+  const isUnderstandingBriefRef = useRef(false);
   const timersRef = useRef<number[]>([]);
   const hydratedRef = useRef(false);
   const skipNextDraftSaveRef = useRef(false);
@@ -499,8 +500,9 @@ export default function HomePage() {
   const handleSubmitAssistantMessage = useCallback(
     async (rawMessage: string, mode: InteractionMode) => {
       const cleaned = rawMessage.trim();
-      if (!cleaned) return;
+      if (!cleaned || isUnderstandingBriefRef.current) return;
 
+      isUnderstandingBriefRef.current = true;
       const nowLabel = formatShortTime(new Date());
       const clientMessage: ChatMessage = {
         id: `client-${Date.now()}`,
@@ -538,7 +540,7 @@ export default function HomePage() {
         chatMessagesRef.current = nextMessages;
         setChatMessages(nextMessages);
 
-        if (mode === "voice") {
+        if (mode === "voice" || interactionModeRef.current === "voice") {
           tts.speak(result.summaryReply);
         }
 
@@ -546,6 +548,7 @@ export default function HomePage() {
           runGenerationPipeline(nextBrief);
         }
       } finally {
+        isUnderstandingBriefRef.current = false;
         setIsUnderstandingBrief(false);
       }
     },

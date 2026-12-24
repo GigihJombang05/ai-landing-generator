@@ -180,9 +180,177 @@ export function detectPaletteFromText(
   return fallback;
 }
 
+function isTravelUmrohText(text: string): boolean {
+  return /(umroh|umrah|haji|wisata\s+religi|ziarah|jamaah|ppiu|makkah|mekkah|madinah)/i.test(
+    text
+  );
+}
+
+function isGeneralTravelText(text: string): boolean {
+  return /(travel|tour|wisata|paket\s+travel|liburan|open\s+trip|biro\s+perjalanan)/i.test(
+    text
+  );
+}
+
 function detectIndustry(brief: ClientBrief): IndustryTemplate {
   const combined =
     `${brief.brandName} ${brief.businessChallenge} ${brief.targetAudience} ${brief.primaryGoal}`.toLowerCase();
+
+  if (isTravelUmrohText(combined)) {
+    return {
+      categoryLabel: "Biro Travel Umroh & Haji Resmi",
+      toneLabel: "Amanah, Elegan & Menenangkan Hati",
+      heroBadge: "Izin Resmi PPIU Kemenag RI • Pasti Berangkat",
+      headlineTemplate: (brand) =>
+        `Wujudkan Ibadah Umroh Amanah & Nyaman Bersama ${brand}`,
+      subheadlineTemplate: (brand, audience) =>
+        `Pendampingan ibadah menyeluruh bagi ${audience || "keluarga muslim, lansia, dan rombongan majelis taklim"} — jadwal keberangkatan pasti, hotel dekat Masjidil Haram & Nabawi, serta harga paket transparan bersama ${brand}.`,
+      primaryCta: "Daftar & Konsultasi via WA",
+      secondaryCta: "Lihat Paket & Jadwal Umroh",
+      stats: [
+        { value: "Resmi PPIU", label: "Berizin Kemenag RI" },
+        { value: "5.400+", label: "Jamaah Telah Berangkat" },
+        { value: "Ring 1", label: "Hotel Dekat Masjid" },
+      ],
+      solutions: [
+        "Katalog paket Umroh Reguler, VIP, dan Ramadhan tampil transparan dengan rincian harga all-in serta itinerary harian yang jelas.",
+        "Jadwal keberangkatan pasti dengan kepastian tiket pesawat, visa resmi, dan informasi ketersediaan seat real-time.",
+        "Bimbingan manasik intensif dan pendampingan muthawwif berpengalaman sesuai sunnah sejak keberangkatan hingga pulang ke Tanah Air.",
+      ],
+      features: [
+        {
+          id: "feat-1",
+          icon: "sparkles",
+          title: "Paket Umroh Reguler, VIP & Ramadhan",
+          description:
+            "Pilihan paket 9–12 hari dengan rincian harga all-in transparan, maskapai direct nyaman, dan itinerary ibadah yang terstruktur.",
+          metric: "Harga All-In",
+        },
+        {
+          id: "feat-2",
+          icon: "shield",
+          title: "Legalitas Resmi PPIU & 5 Pasti Umroh",
+          description:
+            "Terdaftar resmi di Kementerian Agama RI dengan kepastian jadwal terbang, hotel, visa, dan perlindungan penuh bagi setiap jamaah.",
+          metric: "Izin Kemenag RI",
+        },
+        {
+          id: "feat-3",
+          icon: "clock",
+          title: "Jadwal Pasti & Hotel Dekat Masjid",
+          description:
+            "Akomodasi bintang 4 dan 5 yang ramah lansia serta keluarga dengan jarak tempuh singkat ke Masjidil Haram dan Masjid Nabawi.",
+          metric: "Ramah Lansia",
+        },
+        {
+          id: "feat-4",
+          icon: "award",
+          title: "Muthawwif Berpengalaman & Handling VIP",
+          description:
+            "Pendampingan penuh sejak manasik, pengurusan koper & dokumen bandara, hingga rangkaian ibadah dan ziarah berjalan khusyuk.",
+          metric: "Full Pendampingan",
+        },
+      ],
+      testimonials: [
+        {
+          id: "testi-1",
+          name: "H. Ahmad Fauzi & Keluarga",
+          role: "Jamaah Umroh Paket VIP",
+          quote:
+            "Alhamdulillah ibadah berjalan sangat khusyuk dan tenang. Hotelnya dekat sekali dengan Masjidil Haram sehingga sangat nyaman untuk orang tua kami yang lansia.",
+          rating: 5,
+        },
+        {
+          id: "testi-2",
+          name: "Hj. Siti Rahmawati",
+          role: "Koordinator Rombongan Majelis Taklim",
+          quote:
+            "Jadwal keberangkatan dan biaya paket dijelaskan transparan sejak awal tanpa biaya tersembunyi. Muthawwifnya sabar dan pelayanan dari manasik sampai pulang luar biasa.",
+          rating: 5,
+        },
+      ],
+      guaranteeText:
+        "Jaminan 5 Pasti Umroh Kemenag RI • Konsultasi paket & cek kuota seat gratis via WhatsApp.",
+    };
+  }
+
+  if (isGeneralTravelText(combined)) {
+    return {
+      categoryLabel: "Tour & Travel Wisata Terpercaya",
+      toneLabel: "Hangat, Terstruktur & Bebas Repot",
+      heroBadge: "Itinerary Jelas • Harga All-In Transparan",
+      headlineTemplate: (brand) =>
+        `Nikmati Perjalanan Wisata Nyaman & Berkesan Bersama ${brand}`,
+      subheadlineTemplate: (brand, audience) =>
+        `Pilihan paket perjalanan domestik & internasional terkurasi untuk ${audience || "keluarga, komunitas, dan rombongan kantor"} dengan jadwal pasti dan pelayanan profesional dari ${brand}.`,
+      primaryCta: "Tanya Paket & Jadwal via WA",
+      secondaryCta: "Lihat Paket Wisata",
+      stats: [
+        { value: "4.9/5", label: "Rating Kepuasan Peserta" },
+        { value: "350+", label: "Trip Sukses Terlaksana" },
+        { value: "All-In", label: "Harga Jujur Tanpa Hidden Fee" },
+      ],
+      solutions: [
+        "Katalog paket wisata lengkap dengan rincian destinasi, hotel, transportasi, dan harga transparan.",
+        "Jadwal keberangkatan fleksibel baik untuk private trip keluarga maupun rombongan perusahaan.",
+        "Didampingi tour leader ramah dan profesional agar setiap momen perjalanan terasa tenang dan menyenangkan.",
+      ],
+      features: [
+        {
+          id: "feat-1",
+          icon: "sparkles",
+          title: "Itinerary Terkurasi & Fleksibel",
+          description:
+            "Rute perjalanan disusun efisien tanpa terburu-buru, cocok untuk keluarga hingga rombongan kantor.",
+          metric: "Custom Trip",
+        },
+        {
+          id: "feat-2",
+          icon: "shield",
+          title: "Harga All-In Tanpa Biaya Dadakan",
+          description:
+            "Seluruh komponen hotel, transportasi, makan, dan tiket destinasi dirinci jelas sejak awal.",
+          metric: "Transparan",
+        },
+        {
+          id: "feat-3",
+          icon: "clock",
+          title: "Booking & Cek Seat Cepat via WA",
+          description:
+            "Konfirmasi ketersediaan tanggal keberangkatan dan kuota peserta dalam hitungan menit.",
+          metric: "Fast Response",
+        },
+        {
+          id: "feat-4",
+          icon: "award",
+          title: "Tour Leader & Akomodasi Pilihan",
+          description:
+            "Hotel strategis, armada nyaman ber-AC, dan dokumentasi perjalanan untuk kenangan terbaik.",
+          metric: "Best Service",
+        },
+      ],
+      testimonials: [
+        {
+          id: "testi-1",
+          name: "Rudi Hermawan",
+          role: "Peserta Family Trip",
+          quote:
+            "Itinerary-nya pas banget untuk liburan keluarga besar, tidak capek di jalan dan semua fasilitas sesuai janji.",
+          rating: 5,
+        },
+        {
+          id: "testi-2",
+          name: "Lina Marlina",
+          role: "HRD Perusahaan",
+          quote:
+            "Gathering 60 karyawan berjalan lancar tanpa kendala. Tim tour leader sangat sigap dan komunikatif!",
+          rating: 5,
+        },
+      ],
+      guaranteeText:
+        "Konsultasi itinerary & penawaran paket rombongan gratis via WhatsApp.",
+    };
+  }
 
   if (
     combined.includes("kopi") ||
@@ -446,13 +614,13 @@ function detectIndustry(brief: ClientBrief): IndustryTemplate {
 
   if (
     combined.includes("kasir") ||
-    combined.includes("pos") ||
+    /\bpos\b/.test(combined) ||
+    combined.includes("point of sale") ||
     combined.includes("stok") ||
     combined.includes("struk") ||
     combined.includes("toko bangunan") ||
     combined.includes("inventori") ||
-    combined.includes("gudang") ||
-    combined.includes("aplikasi")
+    combined.includes("gudang")
   ) {
     return {
       categoryLabel: "Aplikasi Bisnis & Sistem Kasir",
@@ -906,6 +1074,9 @@ export function runUiUxAgent(brief: ClientBrief): UiUxBlueprint {
   );
   const palette = THEME_PALETTES[detectedPalette];
   const industry = detectIndustry(brief);
+  const isUmrohBrief = isTravelUmrohText(
+    `${brief.brandName} ${brief.businessChallenge} ${brief.targetAudience} ${brief.primaryGoal}`
+  );
 
   const tagline = `${industry.categoryLabel} • ${palette.mood}`;
 
@@ -914,13 +1085,23 @@ export function runUiUxAgent(brief: ClientBrief): UiUxBlueprint {
     categoryLabel: industry.categoryLabel,
     toneLabel: industry.toneLabel,
     tagline,
-    sectionPlan: [
-      "Hero Section",
-      "Tantangan & Solusi",
-      "4 Fitur Unggulan",
-      "Testimoni Pelanggan",
-      "Closing CTA WhatsApp",
-    ],
+    showAbout: isUmrohBrief,
+    sectionPlan: isUmrohBrief
+      ? [
+          "Hero Section",
+          "Tentang Kami & Legalitas PPIU",
+          "Tantangan & Solusi",
+          "4 Paket & Keunggulan Umroh",
+          "Testimoni Jamaah",
+          "Closing CTA WhatsApp",
+        ]
+      : [
+          "Hero Section",
+          "Tantangan & Solusi",
+          "4 Fitur Unggulan",
+          "Testimoni Pelanggan",
+          "Closing CTA WhatsApp",
+        ],
     log: {
       id: "uiux",
       name: "UI/UX Agent",
@@ -931,7 +1112,9 @@ export function runUiUxAgent(brief: ClientBrief): UiUxBlueprint {
       details: [
         `Kategori terdeteksi: ${industry.categoryLabel}`,
         `Sistem warna aktif: ${palette.primary} (utama) & ${palette.accent} (aksen)`,
-        `Blueprint section: Hero, Tantangan & Solusi, 4 Fitur Unggulan, Testimoni, dan Closing CTA`,
+        isUmrohBrief
+          ? `Blueprint section: Hero, Tentang Kami (Legalitas PPIU), Tantangan & Solusi, Paket Umroh, Testimoni Jamaah, dan CTA WA`
+          : `Blueprint section: Hero, Tantangan & Solusi, 4 Fitur Unggulan, Testimoni, dan Closing CTA`,
       ],
       durationMs: 780,
     },
@@ -940,6 +1123,9 @@ export function runUiUxAgent(brief: ClientBrief): UiUxBlueprint {
 
 function buildTailoredCtaLabel(goal: string, fallbackCta: string): string {
   const lower = goal.toLowerCase();
+  if (/(umroh|umrah|haji|jamaah|paket\s+umroh)/i.test(lower)) {
+    return "Daftar & Konsultasi via WA";
+  }
   if (/(pre-?order|pesan\s+cepat|order)/i.test(lower)) {
     return "Pesan Cepat via WhatsApp";
   }
@@ -952,7 +1138,7 @@ function buildTailoredCtaLabel(goal: string, fallbackCta: string): string {
   if (/(penawaran|harga|katalog|daftar\s+harga)/i.test(lower)) {
     return "Minta Penawaran via WA";
   }
-  if (/(demo|coba|trial|kasir|aplikasi|sistem)/i.test(lower)) {
+  if (/(demo|coba|trial|kasir|sistem\s+kasir)/i.test(lower)) {
     return "Coba Demo via WhatsApp";
   }
   if (/(daftar|registrasi|batch|kelas)/i.test(lower)) {
@@ -1049,18 +1235,16 @@ export function runFrontendAgent(
     brief.primaryGoal.trim() || "Meningkatkan kepercayaan dan konversi pelanggan";
 
   const industry = detectIndustry(brief);
+  const isUmrohBrief = isTravelUmrohText(
+    `${brief.brandName} ${brief.businessChallenge} ${brief.targetAudience} ${brief.primaryGoal}`
+  );
   const challengeBullets = extractChallengeBullets(brief.businessChallenge);
-  const tailoredFeatures = buildTailoredFeatures(
-    brand,
-    goal,
-    audience,
-    industry.features
-  );
-  const tailoredSolutions = buildTailoredSolutions(
-    brand,
-    goal,
-    industry.solutions
-  );
+  const tailoredFeatures = isUmrohBrief
+    ? industry.features
+    : buildTailoredFeatures(brand, goal, audience, industry.features);
+  const tailoredSolutions = isUmrohBrief
+    ? industry.solutions
+    : buildTailoredSolutions(brand, goal, industry.solutions);
   const tailoredCta = buildTailoredCtaLabel(goal, industry.primaryCta);
   const detectedPhone =
     extractPhoneNumber(
@@ -1069,11 +1253,13 @@ export function runFrontendAgent(
 
   const baseSubheadline = industry.subheadlineTemplate(brand, audience);
   const enrichedSubheadline =
-    brief.primaryGoal.trim().length >= 8
+    !isUmrohBrief && brief.primaryGoal.trim().length >= 8
       ? `${baseSubheadline} Fokus solusi: ${goal.replace(/\.$/, "")}.`
       : baseSubheadline;
 
   const wantsInitialAbout =
+    isUmrohBrief ||
+    Boolean(blueprint.showAbout) ||
     /\b(about|tentang\s+kami|profil\s+(?:kami|perusahaan|usaha)|sejarah)\b/i.test(
       `${brief.businessChallenge} ${brief.primaryGoal}`
     );
@@ -1100,40 +1286,62 @@ export function runFrontendAgent(
     },
     challengeSolution: {
       sectionEyebrow: "Tantangan & Solusi",
-      sectionTitle: `Mengapa ${brand} Hadir Menjawab Kebutuhan Anda`,
+      sectionTitle: isUmrohBrief
+        ? `Mengapa Jamaah Memilih ${brand} untuk Ibadah Umroh`
+        : `Mengapa ${brand} Hadir Menjawab Kebutuhan Anda`,
       challengeTitle: "Kendala yang Sering Dihadapi",
       challenges: challengeBullets,
       solutionTitle: `Solusi Nyata dari ${brand}`,
       solutions: tailoredSolutions,
     },
     features: {
-      sectionEyebrow: "Fitur & Keunggulan Utama",
-      sectionTitle: `Dirancang Khusus untuk ${audience.split(",")[0]}`,
+      sectionEyebrow: isUmrohBrief
+        ? "Paket & Keunggulan Umroh"
+        : "Fitur & Keunggulan Utama",
+      sectionTitle: isUmrohBrief
+        ? `Layanan Lengkap & Transparan dari ${brand}`
+        : `Dirancang Khusus untuk ${audience.split(",")[0]}`,
       sectionSubtitle: `Fokus utama kami: ${goal}.`,
       items: tailoredFeatures,
     },
     testimonials: {
-      sectionTitle: `Dipercaya oleh Pelanggan ${brand}`,
+      sectionTitle: isUmrohBrief
+        ? `Kisah & Testimoni Jamaah ${brand}`
+        : `Dipercaya oleh Pelanggan ${brand}`,
       items: industry.testimonials,
     },
     cta: {
-      headline: `Siap Merasakan Pengalaman Terbaik Bersama ${brand}?`,
-      subheadline: `Hubungi kami sekarang untuk mewujudkan ${goal.toLowerCase().replace(/\.$/, "")} dengan cepat dan tanpa ribet.`,
+      headline: isUmrohBrief
+        ? `Siap Merencanakan Ibadah Umroh Amanah Bersama ${brand}?`
+        : `Siap Merasakan Pengalaman Terbaik Bersama ${brand}?`,
+      subheadline: isUmrohBrief
+        ? `Konsultasikan pilihan paket Umroh Reguler, VIP, atau Ramadhan, jadwal keberangkatan terbaru, dan cek ketersediaan seat bersama tim kami.`
+        : `Hubungi kami sekarang untuk mewujudkan ${goal.toLowerCase().replace(/\.$/, "")} dengan cepat dan tanpa ribet.`,
       buttonText: tailoredCta,
       guaranteeText: industry.guaranteeText,
     },
     ctaText: tailoredCta,
     ctaWhatsappNumber: detectedPhone,
-    ctaWhatsappMessage: `Halo ${brand}, saya tertarik dengan ${goal.toLowerCase().replace(/\.$/, "")}. Boleh minta informasi lengkapnya?`,
+    ctaWhatsappMessage: isUmrohBrief
+      ? `Assalamu'alaikum ${brand}, saya ingin konsultasi paket umroh, jadwal keberangkatan terbaru, dan ketersediaan seat.`
+      : `Halo ${brand}, saya tertarik dengan ${goal.toLowerCase().replace(/\.$/, "")}. Boleh minta informasi lengkapnya?`,
     ctaUrl: undefined,
     showAbout: wantsInitialAbout,
     aboutTitle: `Tentang ${brand}`,
-    aboutDescription: `${brand} lahir untuk membantu ${audience} mendapatkan solusi ${blueprint.categoryLabel.toLowerCase()} yang lebih cepat, transparan, dan terpercaya. Kami berkomitmen menghadirkan ${goal.toLowerCase().replace(/\.$/, "")} dengan standar terbaik.`,
-    aboutHighlights: [
-      `Dirancang khusus untuk kebutuhan ${audience.split(",")[0]}`,
-      `Fokus menghadirkan ${goal.toLowerCase().replace(/\.$/, "")}`,
-      "Dukungan tim responsif dengan standar layanan transparan",
-    ],
+    aboutDescription: isUmrohBrief
+      ? `${brand} adalah biro perjalanan ibadah umroh dan haji berizin resmi PPIU Kementerian Agama RI yang berkomitmen mendampingi ${audience.toLowerCase()} dengan layanan amanah, transparan, dan sesuai tuntunan sunnah.`
+      : `${brand} lahir untuk membantu ${audience} mendapatkan solusi ${blueprint.categoryLabel.toLowerCase()} yang lebih cepat, transparan, dan terpercaya. Kami berkomitmen menghadirkan ${goal.toLowerCase().replace(/\.$/, "")} dengan standar terbaik.`,
+    aboutHighlights: isUmrohBrief
+      ? [
+          "Terdaftar resmi PPIU Kementerian Agama RI dengan prinsip 5 Pasti Umroh",
+          "Hotel bintang 4 & 5 dekat Masjidil Haram dan Masjid Nabawi, ramah lansia & keluarga",
+          "Pembimbing manasik & muthawwif berpengalaman mendampingi penuh hingga kembali ke Tanah Air",
+        ]
+      : [
+          `Dirancang khusus untuk kebutuhan ${audience.split(",")[0]}`,
+          `Fokus menghadirkan ${goal.toLowerCase().replace(/\.$/, "")}`,
+          "Dukungan tim responsif dengan standar layanan transparan",
+        ],
     seo: {
       title: `${brand} — ${industry.categoryLabel}`,
       description: enrichedSubheadline.slice(0, 155),
@@ -2074,6 +2282,7 @@ interface DomainFallbackProfile {
   targetAudience: string;
   primaryGoal: string;
   paletteId: PaletteId;
+  colorMood?: string;
 }
 
 function capitalizeFirst(value: string): string {
@@ -2103,7 +2312,57 @@ function formatBrandName(raw: string): string {
     .join(" ");
 }
 
+function stripCommandFillers(rawText: string): string {
+  return rawText
+    .replace(
+      /\b(?:dan\s+)?(?:untuk\s+)?detail(?:[\s-]+detail)?\s*nya\s*(?:tolong\s+)?(?:anda|kamu|ai)?\s*(?:buatkan|lengkapi|isikan|bikinkan|aturkan|pilihkan)?\b/gi,
+      " "
+    )
+    .replace(
+      /\b(?:tolong\s+)?(?:anda|kamu|ai)\s+(?:buatkan|bikinkan|lengkapi|isikan|pilihkan)\b/gi,
+      " "
+    )
+    .replace(
+      /\b(?:tolong|mohon|coba|bisa)\s+(?:dong\s+)?(?:buat(?:kan)?|bikin(?:kan)?|bangun(?:kan)?)(?:\s+(?:saya|kami|aku))?\b/gi,
+      " "
+    )
+    .replace(
+      /\b(?:saya|kami|aku)\s+(?:mau|ingin|pengen|hendak|butuh)\s+(?:buat(?:kan)?|bikin(?:kan)?|bangun(?:kan)?|membuat)\b/gi,
+      " "
+    )
+    .replace(/\b(?:aplikasi\s+website|website\s+aplikasi)\b/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function inferDomainProfile(lowerText: string): DomainFallbackProfile {
+  if (isTravelUmrohText(lowerText)) {
+    return {
+      brandName: "Al-Haramain Travel & Umroh",
+      businessChallenge:
+        "Calon jamaah kesulitan membandingkan jadwal keberangkatan, harga paket transparan, legalitas PPIU, dan ketersediaan seat secara cepat karena informasi masih tersebar di chat.",
+      targetAudience:
+        "Keluarga muslim, lansia, profesional, dan rombongan majelis taklim yang mencari perjalanan umroh aman, nyaman, dan resmi.",
+      primaryGoal:
+        "Katalog paket umroh (Reguler, VIP, Ramadhan) beserta harga & itinerary, jadwal keberangkatan, jaminan legalitas/izin resmi, galeri testimoni jamaah, serta tombol pendaftaran & konsultasi cepat via WhatsApp.",
+      paletteId: "matcha",
+      colorMood:
+        "Hijau Zamrud & Emas Lembut — Elegan, Amanah & Terpercaya",
+    };
+  }
+  if (isGeneralTravelText(lowerText)) {
+    return {
+      brandName: "SafarMulia Tour & Travel",
+      businessChallenge:
+        "Calon wisatawan kesulitan membandingkan pilihan paket perjalanan, rincian itinerary, jadwal keberangkatan, dan kuota seat secara cepat karena info masih tersebar di chat.",
+      targetAudience:
+        "Keluarga, komunitas, rombongan kantor, dan wisatawan yang mencari perjalanan nyaman, aman, dan harga transparan.",
+      primaryGoal:
+        "Katalog paket wisata beserta harga & itinerary, jadwal keberangkatan, galeri testimoni peserta, serta tombol booking & konsultasi cepat via WhatsApp.",
+      paletteId: "ocean",
+      colorMood: "Biru Ocean Modern — Segar, Terpercaya & Profesional",
+    };
+  }
   if (
     /(bulu\s*tangkis|badminton|futsal|lapangan|padel|mini\s+soccer|olahraga|\bgor\b)/i.test(
       lowerText
@@ -2240,13 +2499,16 @@ export function extractBriefFromInput(
   rawText: string,
   currentBrief?: ClientBrief
 ): ExtractedBriefResult {
-  const message = rawText.trim();
+  const rawMessage = rawText.trim();
+  const rawLower = rawMessage.toLowerCase();
+  const sanitizedMessage = stripCommandFillers(rawMessage);
+  const message = sanitizedMessage || rawMessage;
   const lower = message.toLowerCase();
-  const domain = inferDomainProfile(lower);
+  const domain = inferDomainProfile(rawLower);
 
   const isNewProjectIntent =
-    /(?:saya\s+)?(?:mau|ingin|pengen|butuh|tolong|hendak)\s+(?:buat(?:kan)?|bikin(?:kan)?|bangun(?:kan)?|pesan)|(?:aplikasi|website|web|landing\s+page|sistem|toko|usaha|bisnis)\s+(?:untuk|bernama|buat)/i.test(
-      lower
+    /(?:tolong|mohon|coba|bisa)?\s*(?:saya|kami|aku)?\s*(?:mau|ingin|pengen|butuh|hendak)?\s*(?:buat(?:kan)?|bikin(?:kan)?|bangun(?:kan)?|pesan|membuat)\s+(?:saya\s+|kami\s+)?(?:aplikasi|website|web|landing\s+page|sistem|halaman|situs|toko|travel|umroh|umrah|haji)?|(?:aplikasi|website|web|landing\s+page|sistem|toko|usaha|bisnis)\s+(?:untuk|bernama|buat|travel|umroh|umrah|haji|wisata|tour|kafe|kopi|klinik|kasir|lapangan)/i.test(
+      rawLower
     );
 
   const base: ClientBrief = currentBrief
@@ -2279,7 +2541,7 @@ export function extractBriefFromInput(
 
   // 1. Brand / Product Name
   const brandRegex = new RegExp(
-    `(?:bernama|namanya|nama\\s+(?:brand|usaha|produk|toko|bisnis|aplikasi|website|platform)|brand\\s+(?:saya|kami)|produk\\s+(?:saya|kami)|toko\\s+bernama)\\s*(?:adalah|yaitu|:|-)?\\s*["“]?([^.,;\\n"”]{2,60}?)["”]?${clauseStop}`,
+    `(?:bernama|namanya|nama\\s+(?:brand|usaha|produk|toko|bisnis|aplikasi|website|platform|travel)|brand\\s+(?:saya|kami)|produk\\s+(?:saya|kami)|toko\\s+bernama)\\s*(?:adalah|yaitu|:|-)?\\s*["“]?([^.,;\\n"”]{2,60}?)["”]?${clauseStop}`,
     "i"
   );
   const brandMatch = message.match(brandRegex);
@@ -2342,7 +2604,7 @@ export function extractBriefFromInput(
       : "";
     if (
       candidateFor.length >= 3 &&
-      !/(membuat|bikin|meningkatkan|mengatasi|menyelesaikan|detail|tolong|anda|buatkan|sisanya|lengkapi|selengkapnya|informasi|lainnya)/i.test(
+      !/(membuat|bikin|meningkatkan|mengatasi|menyelesaikan|detail|tolong|anda|buatkan|sisanya|lengkapi|selengkapnya|informasi|lainnya|aplikasi|website|travel|umroh|umrah|haji)/i.test(
         candidateFor
       )
     ) {
@@ -2371,11 +2633,11 @@ export function extractBriefFromInput(
 
   // 5. Color / Mood & Palette
   const hasColorIntent =
-    /(warna|nuansa|tema|palet|matcha|hijau|biru|ocean|merah|crimson|pink|rose|oranye|orange|sunset|ungu|royal|gelap|dark|mewah|emas|gold|obsidian|elegan|minimalis)/i.test(
-      lower
+    /(warna|nuansa|tema|palet|matcha|hijau|biru|ocean|merah|crimson|pink|rose|oranye|orange|sunset|ungu|royal|gelap|dark|mewah|emas|gold|obsidian|elegan|minimalis|zamrud)/i.test(
+      rawLower
     );
   if (hasColorIntent) {
-    const nextPalette = detectPaletteFromText(lower, nextBrief.paletteId);
+    const nextPalette = detectPaletteFromText(rawLower, nextBrief.paletteId);
     const paletteObj = THEME_PALETTES[nextPalette];
     nextBrief.paletteId = nextPalette;
     nextBrief.colorMood = `${paletteObj.name} — ${paletteObj.mood}`;
@@ -2383,7 +2645,11 @@ export function extractBriefFromInput(
   } else if (isNewProjectIntent || !nextBrief.colorMood.trim()) {
     const paletteObj = THEME_PALETTES[domain.paletteId];
     nextBrief.paletteId = domain.paletteId;
-    nextBrief.colorMood = `${paletteObj.name} — ${paletteObj.mood}`;
+    nextBrief.colorMood =
+      domain.colorMood || `${paletteObj.name} — ${paletteObj.mood}`;
+    if (isNewProjectIntent) {
+      updatedFields.push(`Nuansa (${paletteObj.name})`);
+    }
   }
 
   return {
@@ -2415,7 +2681,7 @@ export function processAssistantBriefMessage(
   if (shouldGenerate) {
     replyText = `Siap! Data untuk ${updatedBrief.brandName || "proyek Anda"} sudah saya lengkapi, dan saya langsung mengaktifkan 3 AI Agent untuk membangun landing page-nya.`;
   } else if (updatedFields.length > 0) {
-    replyText = `Siap! Saya sudah mengisi otomatis form brief Anda — Brand: ${updatedBrief.brandName}, Tantangan: ${updatedBrief.businessChallenge}, Target Pasar: ${updatedBrief.targetAudience}, dan Kebutuhan Utama: ${updatedBrief.primaryGoal}. Silakan cek kembali di form, lalu klik tombol "Generate Landing Page" jika sudah sesuai.`;
+    replyText = `Siap! Form brief untuk ${updatedBrief.brandName} sudah saya isi otomatis — mencakup tantangan bisnis, target pasar, kebutuhan utama, dan nuansa warnanya. Silakan tinjau detail di form lalu klik tombol "Generate Landing Page".`;
   } else {
     replyText = `Baik, saya siap membantu menyusun brief Anda. Ceritakan nama usaha, kendala bisnis, target pasar, dan fitur yang dibutuhkan, lalu klik Generate Landing Page.`;
   }

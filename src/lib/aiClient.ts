@@ -240,8 +240,9 @@ ATURAN WAJIB:
   "summaryReply": "string (balasan singkat, ramah, natural Bahasa Indonesia untuk Chat/Voice yang merangkum brief yang sudah diisi otomatis dan mengajak user menekan tombol Generate Landing Page)",
   "shouldGenerate": boolean (true hanya jika user secara eksplisit meminta langsung generate/eksekusi sekarang)
 }
-2. Jika user hanya memperbarui sebagian informasi dari brief yang sudah ada, pertahankan field lama yang masih relevan dan perbarui field yang diminta.
-3. Jika user meminta proyek/website BARU (misal: penyewaan lapangan bulu tangkis, kafe, klinik, kasir toko bangunan, bengkel, dsb.), buat seluruh field 100% baru dan relevan dengan bisnis tersebut — JANGAN gunakan nama generik seperti "Solusi Digital Nusantara".`;
+2. Abaikan kata perintah/basa-basi dari percakapan teks maupun suara (seperti "tolong buatkan", "untuk detail-detailnya", "tolong anda buatkan", "saya mau buat", "aplikasi website") — JANGAN pernah menyalin kalimat perintah ke field mana pun.
+3. Jika user hanya memperbarui sebagian informasi dari brief yang sudah ada, pertahankan field lama yang masih relevan dan perbarui field yang diminta.
+4. Jika user meminta proyek/website BARU (misal: travel umroh & haji, penyewaan lapangan bulu tangkis, kafe, klinik, kasir toko bangunan, bengkel, wisata/tour, dsb.), buat seluruh field 100% baru dan sangat relevan dengan industri tersebut — JANGAN gunakan nama generik seperti "Solusi Digital Nusantara". Untuk Travel Umroh/Haji, gunakan nuansa hijau zamrud/emas elegan (paletteId "matcha" atau "obsidian"), sebut legalitas PPIU, paket Reguler/VIP/Ramadhan, jadwal keberangkatan, dan konsultasi WhatsApp.`;
 
   const userPrompt = `Brief saat ini (boleh diganti total jika user meminta bisnis baru):
 ${JSON.stringify(baseBrief)}
@@ -774,7 +775,7 @@ export async function runUiUxAgentWithAI(
   const systemPrompt = `Kamu adalah UI/UX Agent senior di TerasTech.
 Rancang konsep visual, pemilihan palet warna paling serasi dengan industri klien, struktur section, dan tone copywriting Bahasa Indonesia.
 Panduan pemilihan paletteId:
-- "matcha": olahraga/bulu tangkis/sporty, kafe/kopi/matcha, organik, alam
+- "matcha": travel umroh & haji (hijau zamrud & emas lembut), olahraga/bulu tangkis/sporty, kafe/kopi/matcha, organik, alam
 - "rose": klinik kecantikan, skincare, beauty, salon
 - "ocean": software/SaaS, aplikasi kasir/POS, korporat, teknologi, edukasi
 - "sunset": kuliner hangat, desain grafis & percetakan, UMKM kreatif
@@ -1128,7 +1129,7 @@ ${JSON.stringify({
         engineLabel: "Gemini AI",
         summary: `Seluruh komponen responsif & copywriting spesifik berhasil dirakit untuk ${nextPage.brandName}.`,
         details: [
-          `Hero + ${nextPage.hero.stats.length} metrik + anchor navigasi #solusi, #fitur, #testimoni${nextPage.showAbout ? ", #about" : ""}`,
+          `Hero + ${nextPage.hero.stats.length} metrik + anchor navigasi #tentang, #fitur, #testimoni${nextPage.showAbout ? ", #about" : ""}`,
           `${nextPage.features.items.length} Fitur Unggulan & ${nextPage.testimonials.items.length} Testimoni kontekstual`,
           `CTA WhatsApp aktif (${nextPage.ctaText}) terhubung ke https://wa.me/${nextPage.ctaWhatsappNumber}`,
         ],
