@@ -1662,6 +1662,13 @@ export function applyRevisionInstruction(
           "Tim berpengalaman dengan proses kerja rapi dan transparan",
           `Komitmen inovasi berkelanjutan di bidang ${current.categoryLabel}`,
         ];
+  let nextShowFaq = Boolean(current.showFaq);
+  let nextFaqTitle =
+    current.faqTitle || `Pertanyaan yang Sering Diajukan tentang ${current.brandName}`;
+  let nextFaqItems =
+    current.faqItems && current.faqItems.length > 0
+      ? current.faqItems.map((item) => ({ ...item }))
+      : [];
 
   for (const clause of clauses) {
     const lower = clause.toLowerCase();
@@ -1726,6 +1733,54 @@ export function applyRevisionInstruction(
           wasAlreadyVisible
             ? "Memperbarui section Tentang Kami (About) & menyorot bagian #about"
             : "Menambahkan section Tentang Kami (About) & tautan navigasi #about"
+        );
+      }
+      continue;
+    }
+
+    // 1b. FAQ / Tanya Jawab Section Handler (add, update, or remove)
+    const mentionsFaq =
+      /\b(faq|tanya\s+jawab|pertanyaan\s+umum|pertanyaan\s+yang\s+sering)\b/i.test(
+        lower
+      );
+    if (mentionsFaq) {
+      const wantsHideFaq =
+        /(?:hapus|hilangkan|matikan|sembunyikan|tutup)\s+(?:halaman\s+|section\s+|bagian\s+|menu\s+)?(?:faq|tanya\s+jawab)/i.test(
+          lower
+        );
+      if (wantsHideFaq) {
+        nextShowFaq = false;
+        changes.push("Menyembunyikan section FAQ & tautan navigasi #faq");
+      } else {
+        const wasVisible = nextShowFaq;
+        nextShowFaq = true;
+        scrollTargetId = "faq";
+        if (!nextFaqTitle.trim()) {
+          nextFaqTitle = `Pertanyaan yang Sering Diajukan tentang ${current.brandName}`;
+        }
+        if (nextFaqItems.length === 0) {
+          nextFaqItems = [
+            {
+              id: `faq-1-${Date.now()}`,
+              question: `Bagaimana cara memesan atau berkonsultasi di ${current.brandName}?`,
+              answer: `Anda cukup klik tombol "${nextCtaText}" di halaman ini untuk langsung terhubung dengan tim kami via WhatsApp dan mendapatkan respon cepat.`,
+            },
+            {
+              id: `faq-2-${Date.now()}`,
+              question: `Apakah rincian layanan dan harga di ${current.brandName} transparan?`,
+              answer: `Ya, seluruh informasi layanan, paket, dan estimasi biaya dijelaskan secara transparan sejak awal sebelum Anda mengambil keputusan.`,
+            },
+            {
+              id: `faq-3-${Date.now()}`,
+              question: `Siapa saja yang cocok menggunakan layanan ${current.brandName}?`,
+              answer: `Layanan kami dirancang khusus untuk kebutuhan ${current.categoryLabel.toLowerCase()} dengan pendampingan ramah dan standar kualitas terjaga.`,
+            },
+          ];
+        }
+        changes.push(
+          wasVisible
+            ? "Memperbarui section FAQ & menyorot bagian #faq"
+            : "Menambahkan section FAQ (Tanya Jawab) & tautan navigasi #faq"
         );
       }
       continue;
@@ -2249,6 +2304,9 @@ export function applyRevisionInstruction(
     aboutTitle: nextAboutTitle,
     aboutDescription: nextAboutDescription,
     aboutHighlights: nextAboutHighlights,
+    showFaq: nextShowFaq,
+    faqTitle: nextFaqTitle,
+    faqItems: nextFaqItems,
     seo: {
       ...current.seo,
       generatedAt: new Date().toISOString(),

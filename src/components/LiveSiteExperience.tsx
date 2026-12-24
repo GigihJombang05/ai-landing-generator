@@ -16,6 +16,7 @@ import {
   Smartphone,
   Sparkles,
 } from "lucide-react";
+import { AiSettingsModal } from "@/components/AiSettingsModal";
 import {
   FloatingRevisionWidget,
   type RevisionAgentStep,
@@ -23,7 +24,11 @@ import {
 import { LiveWebsiteView } from "@/components/LiveWebsiteView";
 import { PublishModal } from "@/components/PublishModal";
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
-import { applyRevisionWithAI, hasGeminiApiKey } from "@/lib/aiClient";
+import {
+  applyRevisionWithAI,
+  GEMINI_API_KEY_STORAGE,
+  hasGeminiApiKey,
+} from "@/lib/aiClient";
 import {
   buildSiteFullUrl,
   buildSiteRelativeHref,
@@ -93,6 +98,8 @@ export function LiveSiteExperience() {
   );
   const [isRevising, setIsRevising] = useState(false);
   const [hasGeminiKey, setHasGeminiKey] = useState(false);
+  const [isAiSettingsOpen, setIsAiSettingsOpen] = useState(false);
+  const [lastErrorNotice, setLastErrorNotice] = useState<string | null>(null);
   const [revisionAgents, setRevisionAgents] = useState<RevisionAgentStep[]>(
     () => createIdleRevisionAgents()
   );
@@ -104,6 +111,7 @@ export function LiveSiteExperience() {
   const tts = useSpeechSynthesis("id-ID");
   const siteRecordRef = useRef<StoredSiteRecord | null>(null);
   const interactionModeRef = useRef<InteractionMode>(interactionMode);
+  const isRevisingRef = useRef(false);
   const flashTimerRef = useRef<number | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const pipelineTimersRef = useRef<number[]>([]);
@@ -116,6 +124,16 @@ export function LiveSiteExperience() {
   useEffect(() => {
     interactionModeRef.current = interactionMode;
   }, [interactionMode]);
+
+  useEffect(() => {
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === GEMINI_API_KEY_STORAGE) {
+        setHasGeminiKey(hasGeminiApiKey());
+      }
+    };
+    window.addEventListener("storage", handleStorageChange);
+    return () => window.removeEventListener("storage", handleStorageChange);
+  }, []);
 
   useEffect(() => {
     if (!siteRecord || !isLiveMode) return;
@@ -170,7 +188,7 @@ export function LiveSiteExperience() {
     async (instruction: string, source: "voice" | "text" | "chip") => {
       const currentRecord = siteRecordRef.current;
       const cleaned = instruction.trim();
-      if (!currentRecord || !cleaned) return;
+      if (!currentRecord || !cleaned || isRevisingRef.current) return;
 
       pipelineTimersRef.current.forEach((id) => window.clearTimeout(id));
       pipelineTimersRef.current = [];
@@ -179,6 +197,8 @@ export function LiveSiteExperience() {
 
       const geminiActive = hasGeminiApiKey();
       setHasGeminiKey(geminiActive);
+      setLastErrorNotice(null);
+      isRevisingRef.current = true;
       setIsRevising(true);
       setRevisionAgents([
         {
@@ -211,16 +231,37 @@ export function LiveSiteExperience() {
         );
         if (revisionRunIdRef.current !== runId) return;
 
-        const { updatedSite, changes, reply, scrollTargetId, usedGemini } =
-          aiResult;
+        const {
+          updatedSite,
+          changes,
+          reply,
+          scrollTargetId,
+          usedGemini,
+          engineUsed,
+          errorMessage,
+        } = aiResult;
         const summary = changes.join(" • ");
+
+        if (errorMessage) {
+          setLastErrorNotice(errorMessage);
+        }
+
+        const engineBadgeLabel =
+          engineUsed === "gemini"
+            ? "Gemini AI"
+            : engineUsed === "local_fallback"
+              ? "Fallback Lokal"
+              : "Mode Lokal";
 
         setRevisionAgents([
           {
             id: "uiux",
             name: "UI/UX Agent",
-            status: "completed",
-            message: `${changes.length} perubahan teridentifikasi (${usedGemini ? "Gemini AI" : "Mode Lokal"})`,
+            status: engineUsed === "local_fallback" ? "error" : "completed",
+            message:
+              engineUsed === "local_fallback"
+                ? `Gemini gagal → fallback lokal (${changes.length} perubahan)`
+                : `${changes.length} perubahan teridentifikasi (${engineBadgeLabel})`,
           },
           {
             id: "frontend",
@@ -269,6 +310,9 @@ export function LiveSiteExperience() {
             aboutTitle: updatedSite.aboutTitle,
             aboutDescription: updatedSite.aboutDescription,
             aboutHighlights: [...(updatedSite.aboutHighlights ?? [])],
+            showFaq: Boolean(updatedSite.showFaq),
+            faqTitle: updatedSite.faqTitle,
+            faqItems: (updatedSite.faqItems ?? []).map((item) => ({ ...item })),
             seo: { ...updatedSite.seo, slug: latestRecord.slug },
           };
 
@@ -279,7 +323,10 @@ export function LiveSiteExperience() {
             instruction: cleaned,
             source,
             appliedSummary: summary,
+            reply,
             changes,
+            engineUsed,
+            errorNotice: errorMessage,
             timestamp: nowLabel,
           };
 
@@ -304,8 +351,11 @@ export function LiveSiteExperience() {
             {
               id: "uiux",
               name: "UI/UX Agent",
-              status: "completed",
-              message: `${changes.length} perubahan teridentifikasi (${usedGemini ? "Gemini AI" : "Mode Lokal"})`,
+              status: engineUsed === "local_fallback" ? "error" : "completed",
+              message:
+                engineUsed === "local_fallback"
+                  ? `Gemini gagal → fallback lokal (${changes.length} perubahan)`
+                  : `${changes.length} perubahan teridentifikasi (${engineBadgeLabel})`,
             },
             {
               id: "frontend",
@@ -326,13 +376,17 @@ export function LiveSiteExperience() {
 
             saveSite(latestRecord.slug, nextRecord);
             setLastSavedLabel(nowLabel);
+            isRevisingRef.current = false;
             setIsRevising(false);
             setRevisionAgents([
               {
                 id: "uiux",
                 name: "UI/UX Agent",
-                status: "completed",
-                message: `${changes.length} perubahan teridentifikasi (${usedGemini ? "Gemini AI" : "Mode Lokal"})`,
+                status: engineUsed === "local_fallback" ? "error" : "completed",
+                message:
+                  engineUsed === "local_fallback"
+                    ? `Gemini gagal → fallback lokal (${changes.length} perubahan)`
+                    : `${changes.length} perubahan teridentifikasi (${engineBadgeLabel})`,
               },
               {
                 id: "frontend",
@@ -351,17 +405,23 @@ export function LiveSiteExperience() {
             showToast(
               usedGemini
                 ? "Revisi Gemini AI diterapkan & tersimpan"
-                : "Perubahan diterapkan & tersimpan otomatis",
-              changes.length > 1
-                ? `${changes.length} penyesuaian diterapkan: ${changes[0]}`
-                : changes[0] || summary
+                : errorMessage
+                  ? "Gemini AI gagal — Fallback Lokal diterapkan"
+                  : "Perubahan diterapkan & tersimpan otomatis",
+              errorMessage
+                ? errorMessage
+                : changes.length > 1
+                  ? `${changes.length} penyesuaian diterapkan: ${changes[0]}`
+                  : changes[0] || summary
             );
 
             const targetSection =
               scrollTargetId ||
               (nextPage.showAbout && !latestRecord.landingPage.showAbout
                 ? "about"
-                : undefined);
+                : nextPage.showFaq && !latestRecord.landingPage.showFaq
+                  ? "faq"
+                  : undefined);
 
             if (targetSection) {
               setHighlightedSection(targetSection);
@@ -371,7 +431,7 @@ export function LiveSiteExperience() {
                   behavior: "smooth",
                   block: "start",
                 });
-              }, 80);
+              }, 90);
               pipelineTimersRef.current.push(scrollTimer);
             }
 
@@ -393,7 +453,13 @@ export function LiveSiteExperience() {
         }, 180);
 
         pipelineTimersRef.current.push(t2);
-      } catch {
+      } catch (err) {
+        const msg =
+          err instanceof Error
+            ? err.message
+            : "Terjadi kesalahan saat memproses revisi.";
+        setLastErrorNotice(msg);
+        isRevisingRef.current = false;
         setIsRevising(false);
       }
     },
@@ -718,14 +784,28 @@ export function LiveSiteExperience() {
         undoCount={pageHistory.length}
         isRevising={isRevising}
         hasGeminiKey={hasGeminiKey}
+        lastErrorNotice={lastErrorNotice}
         revisionAgents={revisionAgents}
         isAiSpeaking={tts.isSpeaking}
         isSpeechSynthesisSupported={tts.isSupported}
         lastSpokenText={tts.lastSpokenText}
+        onOpenAiSettings={() => setIsAiSettingsOpen(true)}
         onChangeMode={setInteractionMode}
         onStopAiSpeaking={tts.stop}
         onApplyRevision={handleApplyRevision}
         onUndoRevision={handleUndoRevision}
+      />
+
+      {/* Gemini API Key Settings Modal directly on /site/ */}
+      <AiSettingsModal
+        isOpen={isAiSettingsOpen}
+        onClose={() => setIsAiSettingsOpen(false)}
+        onStatusChange={(active) => {
+          setHasGeminiKey(active);
+          if (active) {
+            setLastErrorNotice(null);
+          }
+        }}
       />
 
       {/* Approval, Manual Payment & Export HTML Modal */}

@@ -90,6 +90,12 @@ export interface LandingTestimonial {
   rating: number;
 }
 
+export interface LandingFaqItem {
+  id: string;
+  question: string;
+  answer: string;
+}
+
 export interface LandingPageData {
   brandName: string;
   tagline: string;
@@ -142,6 +148,9 @@ export interface LandingPageData {
   aboutTitle: string;
   aboutDescription: string;
   aboutHighlights: string[];
+  showFaq?: boolean;
+  faqTitle?: string;
+  faqItems?: LandingFaqItem[];
   seo: {
     title: string;
     description: string;
@@ -156,7 +165,10 @@ export interface RevisionRecord {
   instruction: string;
   source: "voice" | "text" | "chip";
   appliedSummary: string;
+  reply?: string;
   changes?: string[];
+  engineUsed?: "gemini" | "local" | "local_fallback";
+  errorNotice?: string;
   timestamp: string;
 }
 

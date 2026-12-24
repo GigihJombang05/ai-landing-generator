@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Clock,
   Heart,
+  HelpCircle,
   MessageCircle,
   Quote,
   Shield,
@@ -264,6 +265,15 @@ export function LiveWebsiteView({
               >
                 Testimoni
               </a>
+              {page.showFaq && page.faqItems && page.faqItems.length > 0 && (
+                <a
+                  href="#faq"
+                  className="rounded-full px-3.5 py-1.5 transition hover:opacity-75"
+                  style={{ color: palette.primary }}
+                >
+                  FAQ
+                </a>
+              )}
             </nav>
           )}
 
@@ -1082,6 +1092,84 @@ export function LiveWebsiteView({
         </div>
       </section>
 
+      {/* Section FAQ (#faq — dynamic via AI Revision) */}
+      {page.showFaq && page.faqItems && page.faqItems.length > 0 && (
+        <section
+          id="faq"
+          className={`scroll-mt-24 border-t transition-all duration-500 ${
+            highlightedSection === "faq"
+              ? "ring-2 ring-inset ring-emerald-400/70"
+              : ""
+          }`}
+          style={{
+            backgroundColor: palette.surfaceBg,
+            borderColor: palette.borderColor,
+          }}
+        >
+          <div className={`mx-auto max-w-6xl ${sectionSpacing}`}>
+            <div className="max-w-3xl">
+              <div
+                className="text-xs font-extrabold uppercase tracking-widest"
+                style={{ color: palette.primary }}
+              >
+                Tanya Jawab &bull; FAQ
+              </div>
+              <h2
+                className={`mt-2.5 font-extrabold leading-tight tracking-tight ${
+                  isMobile ? "text-2xl" : "text-3xl md:text-4xl"
+                }`}
+                style={{ color: palette.headingText }}
+              >
+                {page.faqTitle || `Pertanyaan Umum tentang ${page.brandName}`}
+              </h2>
+            </div>
+
+            <div
+              className={`mt-10 grid gap-5 ${
+                isMobile ? "grid-cols-1" : "grid-cols-1 md:grid-cols-2"
+              }`}
+            >
+              {page.faqItems.map((faq) => (
+                <div
+                  key={faq.id}
+                  className="rounded-2xl border p-6 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
+                  style={{
+                    backgroundColor: palette.pageBg,
+                    borderColor: palette.borderColor,
+                  }}
+                >
+                  <div className="flex items-start gap-3">
+                    <span
+                      className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
+                      style={{
+                        backgroundColor: palette.badgeBg,
+                        color: palette.badgeText,
+                      }}
+                    >
+                      <HelpCircle className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <h3
+                        className="text-base font-extrabold leading-snug"
+                        style={{ color: palette.headingText }}
+                      >
+                        {faq.question}
+                      </h3>
+                      <p
+                        className="mt-2 text-sm leading-relaxed"
+                        style={{ color: palette.mutedText }}
+                      >
+                        {faq.answer}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Closing CTA Section (High-Contrast Dark/Brand Gradient rounded-3xl Block) */}
       <section id="cta" className="scroll-mt-24 px-5 pb-20 md:px-6 md:pb-28">
         <div className="mx-auto max-w-6xl">
@@ -1218,6 +1306,15 @@ export function LiveWebsiteView({
             >
               Testimoni
             </a>
+            {page.showFaq && page.faqItems && page.faqItems.length > 0 && (
+              <a
+                href="#faq"
+                className="transition hover:opacity-75"
+                style={{ color: palette.bodyText }}
+              >
+                FAQ
+              </a>
+            )}
             <a
               href={ctaHref}
               target="_blank"

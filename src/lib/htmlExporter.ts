@@ -119,6 +119,39 @@ export function generateStandaloneHtml(page: LandingPageData): string {
     ? `<a href="#about" class="transition hover:opacity-75" style="color:${palette.bodyText};">Tentang Kami</a>`
     : "";
 
+  const faqNavHtml =
+    page.showFaq && page.faqItems && page.faqItems.length > 0
+      ? `<a href="#faq" class="rounded-full px-3.5 py-1.5 transition hover:opacity-75" style="color:${palette.primary};">FAQ</a>`
+      : "";
+
+  const faqFooterNavHtml =
+    page.showFaq && page.faqItems && page.faqItems.length > 0
+      ? `<a href="#faq" class="transition hover:opacity-75" style="color:${palette.bodyText};">FAQ</a>`
+      : "";
+
+  const faqSectionHtml =
+    page.showFaq && page.faqItems && page.faqItems.length > 0
+      ? `<section id="faq" class="scroll-mt-24 border-t" style="background:${palette.surfaceBg};border-color:${palette.borderColor};">
+          <div class="mx-auto max-w-6xl px-6 py-20 md:py-28">
+            <div class="max-w-3xl">
+              <div class="text-xs font-extrabold uppercase tracking-widest" style="color:${palette.primary};">Tanya Jawab &bull; FAQ</div>
+              <h2 class="mt-2.5 text-3xl font-extrabold leading-tight tracking-tight md:text-4xl" style="color:${palette.headingText};">${escapeHtml(page.faqTitle || `Pertanyaan Umum tentang ${page.brandName}`)}</h2>
+            </div>
+            <div class="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2">
+              ${page.faqItems
+                .map(
+                  (faq) => `
+                <div class="rounded-2xl border p-6 shadow-sm" style="background:${palette.pageBg};border-color:${palette.borderColor};">
+                  <h3 class="text-base font-extrabold leading-snug" style="color:${palette.headingText};">${escapeHtml(faq.question)}</h3>
+                  <p class="mt-2 text-sm leading-relaxed" style="color:${palette.mutedText};">${escapeHtml(faq.answer)}</p>
+                </div>`
+                )
+                .join("")}
+            </div>
+          </div>
+        </section>`
+      : "";
+
   const aboutSectionHtml = page.showAbout
     ? `<section id="about" class="scroll-mt-24 border-b" style="background:${palette.surfaceBg};border-color:${palette.borderColor};">
         <div class="mx-auto max-w-6xl px-6 py-20 md:py-28">
@@ -251,6 +284,7 @@ export function generateStandaloneHtml(page: LandingPageData): string {
         <a href="#tentang" class="rounded-full px-3.5 py-1.5 transition hover:opacity-75" style="color:${palette.bodyText};">Tantangan &amp; Solusi</a>
         <a href="#fitur" class="rounded-full px-3.5 py-1.5 transition hover:opacity-75" style="color:${palette.bodyText};">Keunggulan</a>
         <a href="#testimoni" class="rounded-full px-3.5 py-1.5 transition hover:opacity-75" style="color:${palette.bodyText};">Testimoni</a>
+        ${faqNavHtml}
       </nav>
       <a href="${safeCtaHref}" target="_blank" rel="noopener noreferrer" class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-extrabold shadow-md transition hover:-translate-y-0.5 hover:brightness-110" style="background:${palette.primary};color:${palette.onPrimaryText};box-shadow:0 10px 26px -6px ${palette.primary}75;">${safeCtaLabel}</a>
     </div>
@@ -349,6 +383,8 @@ export function generateStandaloneHtml(page: LandingPageData): string {
     </div>
   </section>
 
+  ${faqSectionHtml}
+
   <!-- Closing CTA -->
   <section id="cta" class="scroll-mt-24 px-6 pb-20 md:pb-28">
     <div class="mx-auto max-w-6xl">
@@ -382,6 +418,7 @@ export function generateStandaloneHtml(page: LandingPageData): string {
         <a href="#tentang" class="transition hover:opacity-75" style="color:${palette.bodyText};">Tantangan &amp; Solusi</a>
         <a href="#fitur" class="transition hover:opacity-75" style="color:${palette.bodyText};">Keunggulan</a>
         <a href="#testimoni" class="transition hover:opacity-75" style="color:${palette.bodyText};">Testimoni</a>
+        ${faqFooterNavHtml}
         <a href="${safeCtaHref}" target="_blank" rel="noopener noreferrer" class="transition hover:opacity-75" style="color:${palette.primary};">Kontak</a>
       </div>
       <div class="text-xs">&copy; ${year} ${safeBrand}. Hak cipta dilindungi.</div>

@@ -13,6 +13,7 @@ import type {
   AgentLogEntry,
   ClientBrief,
   FeatureIconKey,
+  LandingFaqItem,
   LandingFeature,
   LandingPageData,
   LandingTestimonial,
@@ -98,6 +99,55 @@ interface GeminiCandidateResponse {
       }>;
     };
   }>;
+  error?: {
+    code?: number;
+    message?: string;
+    status?: string;
+  };
+}
+
+function formatGeminiError(error: unknown): string {
+  if (error instanceof DOMException && error.name === "AbortError") {
+    return "Waktu tunggu ke Gemini API habis (timeout). Periksa koneksi internet Anda.";
+  }
+  if (error instanceof Error) {
+    const msg = error.message;
+    if (/HTTP 400|API_KEY_INVALID|API key not valid/i.test(msg)) {
+      return "Gemini API Key tidak valid (HTTP 400). Periksa kembali key Anda di menu Atur API Key.";
+    }
+    if (/HTTP 401|HTTP 403|PERMISSION_DENIED/i.test(msg)) {
+      return "Akses Gemini API ditolak (HTTP 401/403). Pastikan API Key aktif dan memiliki izin model gemini-2.5-flash.";
+    }
+    if (/HTTP 429|RESOURCE_EXHAUSTED|quota/i.test(msg)) {
+      return "Kuota / rate limit Gemini API terlampaui (HTTP 429). Tunggu sebentar atau ganti API Key.";
+    }
+    if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) {
+      return "Tidak dapat terhubung ke server Gemini API (gangguan jaringan/offline).";
+    }
+    return msg;
+  }
+  return "Terjadi kesalahan tidak dikenal saat menghubungi Gemini API.";
+}
+
+function safeParseJsonObject<T>(rawText: string): T {
+  const cleaned = rawText
+    .trim()
+    .replace(/^```json\s*/i, "")
+    .replace(/^```\s*/i, "")
+    .replace(/\s*```$/i, "")
+    .trim();
+
+  try {
+    return JSON.parse(cleaned) as T;
+  } catch {
+    const firstBrace = cleaned.indexOf("{");
+    const lastBrace = cleaned.lastIndexOf("}");
+    if (firstBrace !== -1 && lastBrace > firstBrace) {
+      const sliced = cleaned.slice(firstBrace, lastBrace + 1);
+      return JSON.parse(sliced) as T;
+    }
+    throw new Error("Respons JSON dari Gemini API tidak valid.");
+  }
 }
 
 async function callGeminiJson<T>(
@@ -106,7 +156,7 @@ async function callGeminiJson<T>(
   apiKey: string
 ): Promise<T> {
   const controller = new AbortController();
-  const timeoutId = window.setTimeout(() => controller.abort(), 18000);
+  const timeoutId = window.setTimeout(() => controller.abort(), 24000);
 
   try {
     const response = await fetch(
@@ -129,30 +179,30 @@ async function callGeminiJson<T>(
           ],
           generationConfig: {
             responseMimeType: "application/json",
-            temperature: 0.4,
+            temperature: 0.35,
           },
         }),
       }
     );
 
     if (!response.ok) {
-      throw new Error(`Gemini API HTTP ${response.status}`);
+      let apiDetail = "";
+      try {
+        const errBody = (await response.json()) as GeminiCandidateResponse;
+        apiDetail = errBody?.error?.message ? ` — ${errBody.error.message}` : "";
+      } catch {
+        // Ignore non-JSON error body
+      }
+      throw new Error(`Gemini API HTTP ${response.status}${apiDetail}`);
     }
 
     const payload = (await response.json()) as GeminiCandidateResponse;
     const rawText = payload.candidates?.[0]?.content?.parts?.[0]?.text;
     if (!rawText) {
-      throw new Error("Gemini API returned empty content");
+      throw new Error("Gemini API mengembalikan respons kosong.");
     }
 
-    const cleanedJson = rawText
-      .trim()
-      .replace(/^```json\s*/i, "")
-      .replace(/^```\s*/i, "")
-      .replace(/\s*```$/i, "")
-      .trim();
-
-    return JSON.parse(cleanedJson) as T;
+    return safeParseJsonObject<T>(rawText);
   } finally {
     window.clearTimeout(timeoutId);
   }
@@ -324,9 +374,10 @@ Pesan klien:
   }
 }
 
-interface GeminiRevisionPatch {
+interface GeminiRevisionSiteInput {
   brandName?: string;
   tagline?: string;
+  categoryLabel?: string;
   paletteId?: string;
   layoutStyle?: string;
   toneLabel?: string;
@@ -341,13 +392,18 @@ interface GeminiRevisionPatch {
     subheadline?: string;
     primaryCta?: string;
     secondaryCta?: string;
+    stats?: Array<{ value?: string; label?: string }>;
   };
   challengeSolution?: {
+    sectionEyebrow?: string;
     sectionTitle?: string;
+    challengeTitle?: string;
     challenges?: string[];
+    solutionTitle?: string;
     solutions?: string[];
   };
   features?: {
+    sectionEyebrow?: string;
     sectionTitle?: string;
     sectionSubtitle?: string;
     items?: Array<{
@@ -382,10 +438,18 @@ interface GeminiRevisionPatch {
   aboutTitle?: string;
   aboutDescription?: string;
   aboutHighlights?: string[];
+  showFaq?: boolean;
+  faqTitle?: string;
+  faqItems?: Array<{
+    id?: string;
+    question?: string;
+    answer?: string;
+  }>;
 }
 
 interface GeminiRevisionJson {
-  patch?: GeminiRevisionPatch;
+  updatedSite?: GeminiRevisionSiteInput;
+  patch?: GeminiRevisionSiteInput;
   changes?: string[];
   reply?: string;
   scrollTargetId?: string | null;
@@ -397,10 +461,12 @@ export interface ApplyRevisionWithAIResult {
   reply: string;
   scrollTargetId?: string;
   usedGemini: boolean;
+  engineUsed: "gemini" | "local" | "local_fallback";
+  errorMessage?: string;
 }
 
 function sanitizeFeatures(
-  incoming: NonNullable<GeminiRevisionPatch["features"]>["items"],
+  incoming: NonNullable<GeminiRevisionSiteInput["features"]>["items"],
   fallback: LandingFeature[]
 ): LandingFeature[] {
   if (!Array.isArray(incoming) || incoming.length === 0) {
@@ -434,7 +500,7 @@ function sanitizeFeatures(
 }
 
 function sanitizeTestimonials(
-  incoming: NonNullable<GeminiRevisionPatch["testimonials"]>["items"],
+  incoming: NonNullable<GeminiRevisionSiteInput["testimonials"]>["items"],
   fallback: LandingTestimonial[]
 ): LandingTestimonial[] {
   if (!Array.isArray(incoming) || incoming.length === 0) {
@@ -467,6 +533,248 @@ function sanitizeTestimonials(
     : fallback.map((item) => ({ ...item }));
 }
 
+function sanitizeFaqItems(
+  incoming: GeminiRevisionSiteInput["faqItems"],
+  fallback: LandingFaqItem[]
+): LandingFaqItem[] {
+  if (!Array.isArray(incoming)) {
+    return fallback.map((item) => ({ ...item }));
+  }
+  const sanitized = incoming
+    .filter(
+      (item) =>
+        item &&
+        typeof item.question === "string" &&
+        item.question.trim().length > 0 &&
+        typeof item.answer === "string" &&
+        item.answer.trim().length > 0
+    )
+    .slice(0, 6)
+    .map((item, idx) => ({
+      id: asNonEmptyString(item.id) || `faq-ai-${Date.now()}-${idx}`,
+      question: (item.question || "").trim(),
+      answer: (item.answer || "").trim(),
+    }));
+
+  return sanitized.length > 0
+    ? sanitized
+    : fallback.map((item) => ({ ...item }));
+}
+
+function mergeSafeLandingPage(
+  currentSite: LandingPageData,
+  incoming: GeminiRevisionSiteInput
+): LandingPageData {
+  const nextPaletteId =
+    incoming.paletteId && VALID_PALETTE_IDS.has(incoming.paletteId as PaletteId)
+      ? (incoming.paletteId as PaletteId)
+      : currentSite.paletteId;
+
+  const validLayouts: LayoutStyle[] = ["standard", "compact", "bold"];
+  const nextLayoutStyle: LayoutStyle =
+    incoming.layoutStyle &&
+    validLayouts.includes(incoming.layoutStyle as LayoutStyle)
+      ? (incoming.layoutStyle as LayoutStyle)
+      : (currentSite.layoutStyle ?? "standard");
+
+  const nextCtaText =
+    asNonEmptyString(incoming.ctaText) ||
+    asNonEmptyString(incoming.cta?.buttonText) ||
+    asNonEmptyString(incoming.hero?.primaryCta) ||
+    currentSite.ctaText;
+
+  const nextWaNumber = incoming.ctaWhatsappNumber
+    ? normalizeWhatsappNumber(incoming.ctaWhatsappNumber)
+    : normalizeWhatsappNumber(
+        currentSite.ctaWhatsappNumber || DEFAULT_WHATSAPP_NUMBER
+      );
+
+  const nextHeroStats =
+    Array.isArray(incoming.hero?.stats) && incoming.hero.stats.length >= 2
+      ? incoming.hero.stats
+          .filter((s) => asNonEmptyString(s?.value) && asNonEmptyString(s?.label))
+          .slice(0, 3)
+          .map((s) => ({
+            value: (s.value || "").trim(),
+            label: (s.label || "").trim(),
+          }))
+      : currentSite.hero.stats.map((s) => ({ ...s }));
+
+  const nextShowAbout =
+    typeof incoming.showAbout === "boolean"
+      ? incoming.showAbout
+      : Boolean(currentSite.showAbout);
+
+  const nextAboutHighlights =
+    Array.isArray(incoming.aboutHighlights) && incoming.aboutHighlights.length > 0
+      ? incoming.aboutHighlights
+          .filter((s): s is string => typeof s === "string" && s.trim().length > 0)
+          .slice(0, 4)
+      : [...(currentSite.aboutHighlights ?? [])];
+
+  const nextShowFaq =
+    typeof incoming.showFaq === "boolean"
+      ? incoming.showFaq
+      : Boolean(currentSite.showFaq);
+
+  const nextFaqItems = sanitizeFaqItems(
+    incoming.faqItems,
+    currentSite.faqItems ?? []
+  );
+
+  const resolvedFaqItems =
+    nextShowFaq && nextFaqItems.length === 0
+      ? [
+          {
+            id: `faq-default-1-${Date.now()}`,
+            question: `Bagaimana cara berkonsultasi dengan ${asNonEmptyString(incoming.brandName) || currentSite.brandName}?`,
+            answer: `Klik tombol "${nextCtaText}" untuk langsung terhubung ke tim kami via WhatsApp.`,
+          },
+          {
+            id: `faq-default-2-${Date.now()}`,
+            question: "Apakah informasi paket dan biayanya transparan?",
+            answer:
+              "Ya, seluruh detail layanan dan biaya disampaikan dengan jelas sejak awal tanpa biaya tersembunyi.",
+          },
+        ]
+      : nextFaqItems;
+
+  return {
+    ...currentSite,
+    brandName: asNonEmptyString(incoming.brandName) || currentSite.brandName,
+    tagline: asNonEmptyString(incoming.tagline) || currentSite.tagline,
+    categoryLabel:
+      asNonEmptyString(incoming.categoryLabel) || currentSite.categoryLabel,
+    paletteId: nextPaletteId,
+    layoutStyle: nextLayoutStyle,
+    toneLabel: asNonEmptyString(incoming.toneLabel) || currentSite.toneLabel,
+    promoBanner: {
+      enabled:
+        typeof incoming.promoBanner?.enabled === "boolean"
+          ? incoming.promoBanner.enabled
+          : currentSite.promoBanner.enabled,
+      badge:
+        asNonEmptyString(incoming.promoBanner?.badge) ||
+        currentSite.promoBanner.badge,
+      text:
+        asNonEmptyString(incoming.promoBanner?.text) ||
+        currentSite.promoBanner.text,
+    },
+    hero: {
+      badge: asNonEmptyString(incoming.hero?.badge) || currentSite.hero.badge,
+      headline:
+        asNonEmptyString(incoming.hero?.headline) || currentSite.hero.headline,
+      subheadline:
+        asNonEmptyString(incoming.hero?.subheadline) ||
+        currentSite.hero.subheadline,
+      primaryCta: nextCtaText,
+      secondaryCta:
+        asNonEmptyString(incoming.hero?.secondaryCta) ||
+        currentSite.hero.secondaryCta,
+      stats:
+        nextHeroStats.length > 0
+          ? nextHeroStats
+          : currentSite.hero.stats.map((s) => ({ ...s })),
+    },
+    challengeSolution: {
+      sectionEyebrow:
+        asNonEmptyString(incoming.challengeSolution?.sectionEyebrow) ||
+        currentSite.challengeSolution.sectionEyebrow,
+      sectionTitle:
+        asNonEmptyString(incoming.challengeSolution?.sectionTitle) ||
+        currentSite.challengeSolution.sectionTitle,
+      challengeTitle:
+        asNonEmptyString(incoming.challengeSolution?.challengeTitle) ||
+        currentSite.challengeSolution.challengeTitle,
+      challenges:
+        Array.isArray(incoming.challengeSolution?.challenges) &&
+        incoming.challengeSolution.challenges.length > 0
+          ? incoming.challengeSolution.challenges.filter(
+              (s): s is string => typeof s === "string" && s.trim().length > 0
+            )
+          : [...currentSite.challengeSolution.challenges],
+      solutionTitle:
+        asNonEmptyString(incoming.challengeSolution?.solutionTitle) ||
+        currentSite.challengeSolution.solutionTitle,
+      solutions:
+        Array.isArray(incoming.challengeSolution?.solutions) &&
+        incoming.challengeSolution.solutions.length > 0
+          ? incoming.challengeSolution.solutions.filter(
+              (s): s is string => typeof s === "string" && s.trim().length > 0
+            )
+          : [...currentSite.challengeSolution.solutions],
+    },
+    features: {
+      sectionEyebrow:
+        asNonEmptyString(incoming.features?.sectionEyebrow) ||
+        currentSite.features.sectionEyebrow,
+      sectionTitle:
+        asNonEmptyString(incoming.features?.sectionTitle) ||
+        currentSite.features.sectionTitle,
+      sectionSubtitle:
+        asNonEmptyString(incoming.features?.sectionSubtitle) ||
+        currentSite.features.sectionSubtitle,
+      items: sanitizeFeatures(
+        incoming.features?.items,
+        currentSite.features.items
+      ),
+    },
+    testimonials: {
+      sectionTitle:
+        asNonEmptyString(incoming.testimonials?.sectionTitle) ||
+        currentSite.testimonials.sectionTitle,
+      items: sanitizeTestimonials(
+        incoming.testimonials?.items,
+        currentSite.testimonials.items
+      ),
+    },
+    cta: {
+      headline:
+        asNonEmptyString(incoming.cta?.headline) || currentSite.cta.headline,
+      subheadline:
+        asNonEmptyString(incoming.cta?.subheadline) ||
+        currentSite.cta.subheadline,
+      buttonText: nextCtaText,
+      guaranteeText:
+        asNonEmptyString(incoming.cta?.guaranteeText) ||
+        currentSite.cta.guaranteeText,
+    },
+    ctaText: nextCtaText,
+    ctaWhatsappNumber: nextWaNumber,
+    ctaWhatsappMessage:
+      asNonEmptyString(incoming.ctaWhatsappMessage) ||
+      currentSite.ctaWhatsappMessage,
+    ctaUrl:
+      incoming.ctaUrl === null
+        ? undefined
+        : asNonEmptyString(incoming.ctaUrl) || currentSite.ctaUrl,
+    showAbout: nextShowAbout,
+    aboutTitle:
+      asNonEmptyString(incoming.aboutTitle) ||
+      currentSite.aboutTitle ||
+      `Tentang ${currentSite.brandName}`,
+    aboutDescription:
+      asNonEmptyString(incoming.aboutDescription) ||
+      currentSite.aboutDescription,
+    aboutHighlights: nextAboutHighlights,
+    showFaq: nextShowFaq,
+    faqTitle:
+      asNonEmptyString(incoming.faqTitle) ||
+      currentSite.faqTitle ||
+      `Pertanyaan Umum (FAQ) ${currentSite.brandName}`,
+    faqItems: resolvedFaqItems,
+    seo: {
+      ...currentSite.seo,
+      title: `${asNonEmptyString(incoming.brandName) || currentSite.brandName} — ${asNonEmptyString(incoming.categoryLabel) || currentSite.categoryLabel}`,
+      description: (
+        asNonEmptyString(incoming.hero?.subheadline) ||
+        currentSite.hero.subheadline
+      ).slice(0, 155),
+      generatedAt: new Date().toISOString(),
+    },
+  };
+}
+
 export async function applyRevisionWithAI(
   currentSite: LandingPageData,
   instruction: string
@@ -485,69 +793,111 @@ export async function applyRevisionWithAI(
           : `Siap! ${local.changes[0] || local.summary}.`,
       scrollTargetId: local.scrollTargetId,
       usedGemini: false,
+      engineUsed: "local",
     };
   }
 
-  const systemPrompt = `Kamu adalah AI Web Editor & UI/UX Engineer dari TerasTech yang sedang merevisi landing page klien secara real-time.
-Pahami maksud instruksi klien (bisa berupa multi-instruksi dalam satu kalimat, pertanyaan seperti "mana halaman About-nya", permintaan tambah/hapus section About, ubah warna/tema, judul, subjudul, badge, promo, fitur, testimoni, tata letak, maupun teks/nomor/pesan tombol WhatsApp).
+  const systemPrompt = `Kamu adalah Senior AI Web Editor & UI/UX Engineer dari software house TerasTech yang sedang melakukan revisi LIVE pada website klien (baik lewat Mode Chat maupun Mode Voice).
 
-ATURAN WAJIB:
-1. Keluarkan HANYA JSON valid dengan format:
+TUGAS WAJIB:
+Analisis instruksi klien secara menyeluruh — dukung multi-perintah dalam satu kalimat, pertanyaan (misal "mana halaman About-nya?"), perubahan warna/tema/layout, penulisan ulang copywriting Hero/Tantangan & Solusi/CTA, tambah/edit/hapus section (About / Tentang Kami, Promo Banner, Fitur, Testimoni, FAQ / Tanya Jawab), serta perubahan teks tombol, nomor HP/WA (otomatis normalisasi ke format 62...), dan pesan otomatis WhatsApp.
+
+ATURAN OUTPUT JSON KETAT:
+Keluarkan HANYA 1 objek JSON valid dengan struktur EKSAK berikut:
 {
-  "patch": {
-    // Sertakan HANYA properti yang memang berubah/diminta user!
-    // paletteId harus salah satu dari: "matcha" | "ocean" | "royal" | "sunset" | "rose" | "crimson" | "obsidian" | "monochrome"
-    // layoutStyle: "standard" | "compact" | "bold"
-    // ctaWhatsappNumber: format angka internasional tanpa '+' atau '0' di depan (contoh: "6281234567890")
-    // Jika user meminta halaman/section About atau Tentang Kami (termasuk pertanyaan "mana halaman About"), set:
-    //   "showAbout": true, "aboutTitle": "...", "aboutDescription": "...", "aboutHighlights": ["...", "...", "..."]
-    //   dan set "scrollTargetId": "about"
-    // Jika user meminta hapus/sembunyikan About, set "showAbout": false.
-    // JANGAN ubah garansi/badge garansi KECUALI user secara eksplisit menyebut garansi/jaminan/uang kembali.
+  "updatedSite": {
+    "brandName": "string",
+    "tagline": "string",
+    "categoryLabel": "string",
+    "paletteId": "matcha | ocean | royal | sunset | rose | crimson | obsidian | monochrome",
+    "layoutStyle": "standard | compact | bold",
+    "toneLabel": "string",
+    "promoBanner": { "enabled": boolean, "badge": "string", "text": "string" },
+    "hero": {
+      "badge": "string",
+      "headline": "string",
+      "subheadline": "string",
+      "primaryCta": "string",
+      "secondaryCta": "string",
+      "stats": [{ "value": "string", "label": "string" }]
+    },
+    "challengeSolution": {
+      "sectionEyebrow": "string",
+      "sectionTitle": "string",
+      "challengeTitle": "string",
+      "challenges": ["string"],
+      "solutionTitle": "string",
+      "solutions": ["string"]
+    },
+    "features": {
+      "sectionEyebrow": "string",
+      "sectionTitle": "string",
+      "sectionSubtitle": "string",
+      "items": [{ "id": "string", "icon": "sparkles|zap|shield|heart|award|clock|check|trending", "title": "string", "description": "string", "metric": "string" }]
+    },
+    "testimonials": {
+      "sectionTitle": "string",
+      "items": [{ "id": "string", "name": "string", "role": "string", "quote": "string", "rating": 5 }]
+    },
+    "cta": {
+      "headline": "string",
+      "subheadline": "string",
+      "buttonText": "string",
+      "guaranteeText": "string"
+    },
+    "ctaText": "string",
+    "ctaWhatsappNumber": "string angka format internasional 62... tanpa + atau spasi",
+    "ctaWhatsappMessage": "string",
+    "ctaUrl": "string URL opsional atau null jika pakai WhatsApp",
+    "showAbout": boolean,
+    "aboutTitle": "string",
+    "aboutDescription": "string",
+    "aboutHighlights": ["string", "string", "string"],
+    "showFaq": boolean,
+    "faqTitle": "string",
+    "faqItems": [{ "id": "string", "question": "string", "answer": "string" }]
   },
-  "changes": ["Daftar perubahan spesifik dalam Bahasa Indonesia, misal: Mengubah warna menjadi Hijau Matcha Organik"],
-  "reply": "Balasan konfirmasi singkat, ramah, natural dalam Bahasa Indonesia (maksimal 2 kalimat, cocok dibacakan dengan suara)",
-  "scrollTargetId": "about | fitur | testimoni | cta | null"
+  "changes": ["Daftar perubahan spesifik yang dilakukan dalam Bahasa Indonesia"],
+  "reply": "Balasan konfirmasi ramah, jelas, natural dalam Bahasa Indonesia (1-2 kalimat, enak dibacakan suara)",
+  "scrollTargetId": "top | about | tentang | fitur | testimoni | faq | cta | null"
 }
-2. Jika user mengubah teks tombol CTA, sinkronkan "ctaText", "hero.primaryCta", dan "cta.buttonText".
-3. Pastikan setiap instruksi user menghasilkan perubahan yang nyata pada "patch" dan tercatat jelas di "changes".`;
 
-  const compactSiteState = {
+ATURAN PENTING:
+1. Pertahankan SEMUA field existing pada "updatedSite" yang TIDAK diminta diubah oleh user — jangan mengosongkan array/string yang sudah ada.
+2. Sinkronkan "ctaText", "hero.primaryCta", dan "cta.buttonText" jika user mengubah tombol CTA.
+3. Jika user menyebut nomor HP (misal 0812...), ubah ke format "62812..." pada "ctaWhatsappNumber".
+4. Jika user meminta/menanyakan section About/Tentang Kami, set "showAbout": true, isi konten relevan brand, dan set "scrollTargetId": "about". Jika meminta hapus About, set "showAbout": false.
+5. Jika user meminta/menanyakan section FAQ/Tanya Jawab, set "showFaq": true, isi 3-5 pasang question & answer relevan dengan bisnis brand, dan set "scrollTargetId": "faq". Jika meminta hapus FAQ, set "showFaq": false.
+6. JANGAN menyentuh teks/badge garansi KECUALI user secara eksplisit menyebut garansi/jaminan/uang kembali.`;
+
+  const currentSiteSnapshot: GeminiRevisionSiteInput = {
     brandName: currentSite.brandName,
+    tagline: currentSite.tagline,
     categoryLabel: currentSite.categoryLabel,
     paletteId: currentSite.paletteId,
     layoutStyle: currentSite.layoutStyle ?? "standard",
     toneLabel: currentSite.toneLabel,
     promoBanner: currentSite.promoBanner,
-    hero: {
-      badge: currentSite.hero.badge,
-      headline: currentSite.hero.headline,
-      subheadline: currentSite.hero.subheadline,
-      primaryCta: currentSite.hero.primaryCta,
-      secondaryCta: currentSite.hero.secondaryCta,
-    },
-    features: {
-      sectionTitle: currentSite.features.sectionTitle,
-      sectionSubtitle: currentSite.features.sectionSubtitle,
-      items: currentSite.features.items,
-    },
-    testimonials: {
-      sectionTitle: currentSite.testimonials.sectionTitle,
-      items: currentSite.testimonials.items,
-    },
+    hero: currentSite.hero,
+    challengeSolution: currentSite.challengeSolution,
+    features: currentSite.features,
+    testimonials: currentSite.testimonials,
     cta: currentSite.cta,
     ctaText: currentSite.ctaText,
     ctaWhatsappNumber: currentSite.ctaWhatsappNumber,
     ctaWhatsappMessage: currentSite.ctaWhatsappMessage,
-    ctaUrl: currentSite.ctaUrl,
-    showAbout: currentSite.showAbout,
+    ctaUrl: currentSite.ctaUrl ?? null,
+    showAbout: Boolean(currentSite.showAbout),
     aboutTitle: currentSite.aboutTitle,
     aboutDescription: currentSite.aboutDescription,
     aboutHighlights: currentSite.aboutHighlights,
+    showFaq: Boolean(currentSite.showFaq),
+    faqTitle: currentSite.faqTitle ?? `Pertanyaan Umum (FAQ) ${currentSite.brandName}`,
+    faqItems: currentSite.faqItems ?? [],
   };
 
-  const userPrompt = `State website saat ini:
-${JSON.stringify(compactSiteState)}
+  const userPrompt = `Data LandingPageData saat ini:
+${JSON.stringify(currentSiteSnapshot)}
 
 Instruksi revisi klien:
 "${cleaned}"`;
@@ -559,153 +909,14 @@ Instruksi revisi klien:
       apiKey
     );
 
-    const patch = aiRes.patch ?? {};
-    const nextPaletteId =
-      patch.paletteId && VALID_PALETTE_IDS.has(patch.paletteId as PaletteId)
-        ? (patch.paletteId as PaletteId)
-        : currentSite.paletteId;
+    const incomingSite = aiRes.updatedSite ?? aiRes.patch;
+    if (!incomingSite || typeof incomingSite !== "object") {
+      throw new Error(
+        "Gemini API tidak mengembalikan objek updatedSite yang valid."
+      );
+    }
 
-    const validLayouts: LayoutStyle[] = ["standard", "compact", "bold"];
-    const nextLayoutStyle: LayoutStyle =
-      patch.layoutStyle &&
-      validLayouts.includes(patch.layoutStyle as LayoutStyle)
-        ? (patch.layoutStyle as LayoutStyle)
-        : (currentSite.layoutStyle ?? "standard");
-
-    const nextCtaText =
-      asNonEmptyString(patch.ctaText) ||
-      asNonEmptyString(patch.cta?.buttonText) ||
-      asNonEmptyString(patch.hero?.primaryCta) ||
-      currentSite.ctaText;
-
-    const nextWaNumber = patch.ctaWhatsappNumber
-      ? normalizeWhatsappNumber(patch.ctaWhatsappNumber)
-      : normalizeWhatsappNumber(
-          currentSite.ctaWhatsappNumber || DEFAULT_WHATSAPP_NUMBER
-        );
-
-    const nextShowAbout =
-      typeof patch.showAbout === "boolean"
-        ? patch.showAbout
-        : Boolean(currentSite.showAbout);
-
-    const nextAboutHighlights =
-      Array.isArray(patch.aboutHighlights) && patch.aboutHighlights.length > 0
-        ? patch.aboutHighlights
-            .filter((s): s is string => typeof s === "string" && s.trim().length > 0)
-            .slice(0, 4)
-        : [...(currentSite.aboutHighlights ?? [])];
-
-    const updatedSite: LandingPageData = {
-      ...currentSite,
-      brandName: asNonEmptyString(patch.brandName) || currentSite.brandName,
-      tagline: asNonEmptyString(patch.tagline) || currentSite.tagline,
-      paletteId: nextPaletteId,
-      layoutStyle: nextLayoutStyle,
-      toneLabel: asNonEmptyString(patch.toneLabel) || currentSite.toneLabel,
-      promoBanner: {
-        enabled:
-          typeof patch.promoBanner?.enabled === "boolean"
-            ? patch.promoBanner.enabled
-            : currentSite.promoBanner.enabled,
-        badge:
-          asNonEmptyString(patch.promoBanner?.badge) ||
-          currentSite.promoBanner.badge,
-        text:
-          asNonEmptyString(patch.promoBanner?.text) ||
-          currentSite.promoBanner.text,
-      },
-      hero: {
-        ...currentSite.hero,
-        badge: asNonEmptyString(patch.hero?.badge) || currentSite.hero.badge,
-        headline:
-          asNonEmptyString(patch.hero?.headline) || currentSite.hero.headline,
-        subheadline:
-          asNonEmptyString(patch.hero?.subheadline) ||
-          currentSite.hero.subheadline,
-        primaryCta: nextCtaText,
-        secondaryCta:
-          asNonEmptyString(patch.hero?.secondaryCta) ||
-          currentSite.hero.secondaryCta,
-        stats: currentSite.hero.stats.map((s) => ({ ...s })),
-      },
-      challengeSolution: {
-        ...currentSite.challengeSolution,
-        sectionTitle:
-          asNonEmptyString(patch.challengeSolution?.sectionTitle) ||
-          currentSite.challengeSolution.sectionTitle,
-        challenges:
-          Array.isArray(patch.challengeSolution?.challenges) &&
-          patch.challengeSolution.challenges.length > 0
-            ? patch.challengeSolution.challenges.filter(
-                (s): s is string => typeof s === "string" && s.trim().length > 0
-              )
-            : [...currentSite.challengeSolution.challenges],
-        solutions:
-          Array.isArray(patch.challengeSolution?.solutions) &&
-          patch.challengeSolution.solutions.length > 0
-            ? patch.challengeSolution.solutions.filter(
-                (s): s is string => typeof s === "string" && s.trim().length > 0
-              )
-            : [...currentSite.challengeSolution.solutions],
-      },
-      features: {
-        ...currentSite.features,
-        sectionTitle:
-          asNonEmptyString(patch.features?.sectionTitle) ||
-          currentSite.features.sectionTitle,
-        sectionSubtitle:
-          asNonEmptyString(patch.features?.sectionSubtitle) ||
-          currentSite.features.sectionSubtitle,
-        items: sanitizeFeatures(
-          patch.features?.items,
-          currentSite.features.items
-        ),
-      },
-      testimonials: {
-        ...currentSite.testimonials,
-        sectionTitle:
-          asNonEmptyString(patch.testimonials?.sectionTitle) ||
-          currentSite.testimonials.sectionTitle,
-        items: sanitizeTestimonials(
-          patch.testimonials?.items,
-          currentSite.testimonials.items
-        ),
-      },
-      cta: {
-        headline:
-          asNonEmptyString(patch.cta?.headline) || currentSite.cta.headline,
-        subheadline:
-          asNonEmptyString(patch.cta?.subheadline) ||
-          currentSite.cta.subheadline,
-        buttonText: nextCtaText,
-        guaranteeText:
-          asNonEmptyString(patch.cta?.guaranteeText) ||
-          currentSite.cta.guaranteeText,
-      },
-      ctaText: nextCtaText,
-      ctaWhatsappNumber: nextWaNumber,
-      ctaWhatsappMessage:
-        asNonEmptyString(patch.ctaWhatsappMessage) ||
-        currentSite.ctaWhatsappMessage,
-      ctaUrl:
-        patch.ctaUrl === null
-          ? undefined
-          : asNonEmptyString(patch.ctaUrl) || currentSite.ctaUrl,
-      showAbout: nextShowAbout,
-      aboutTitle:
-        asNonEmptyString(patch.aboutTitle) ||
-        currentSite.aboutTitle ||
-        `Tentang ${currentSite.brandName}`,
-      aboutDescription:
-        asNonEmptyString(patch.aboutDescription) ||
-        currentSite.aboutDescription,
-      aboutHighlights: nextAboutHighlights,
-      seo: {
-        ...currentSite.seo,
-        generatedAt: new Date().toISOString(),
-      },
-    };
+    const updatedSite = mergeSafeLandingPage(currentSite, incomingSite);
 
     const changes =
       Array.isArray(aiRes.changes) && aiRes.changes.length > 0
@@ -719,14 +930,24 @@ Instruksi revisi klien:
       asNonEmptyString(aiRes.reply) ||
       `Siap! ${changes.slice(0, 2).join(", ")}. Perubahan sudah diterapkan dan tersimpan otomatis.`;
 
-    let scrollTargetId = asNonEmptyString(aiRes.scrollTargetId) || undefined;
-    if (nextShowAbout && !currentSite.showAbout) {
+    const validScrollTargets = new Set([
+      "top",
+      "about",
+      "tentang",
+      "fitur",
+      "testimoni",
+      "faq",
+      "cta",
+    ]);
+    let scrollTargetId =
+      aiRes.scrollTargetId && validScrollTargets.has(aiRes.scrollTargetId)
+        ? aiRes.scrollTargetId
+        : undefined;
+
+    if (updatedSite.showAbout && !currentSite.showAbout) {
       scrollTargetId = "about";
-    } else if (
-      nextShowAbout &&
-      (patch.aboutTitle || patch.aboutDescription || patch.aboutHighlights)
-    ) {
-      scrollTargetId = "about";
+    } else if (updatedSite.showFaq && !currentSite.showFaq) {
+      scrollTargetId = "faq";
     }
 
     return {
@@ -735,18 +956,19 @@ Instruksi revisi klien:
       reply,
       scrollTargetId,
       usedGemini: true,
+      engineUsed: "gemini",
     };
-  } catch {
+  } catch (error) {
+    const errorMessage = formatGeminiError(error);
     const local = applyRevisionInstruction(currentSite, cleaned);
     return {
       updatedSite: local.updated,
       changes: local.changes,
-      reply:
-        local.changes.length > 1
-          ? `Siap! ${local.changes.length} perubahan telah diterapkan: ${local.changes.slice(0, 3).join(", ")}.`
-          : `Siap! ${local.changes[0] || local.summary}.`,
+      reply: `Gemini AI mengalami kendala (${errorMessage}), sehingga revisi tetap diterapkan lewat Mode Lokal: ${local.changes[0] || local.summary}.`,
       scrollTargetId: local.scrollTargetId,
       usedGemini: false,
+      engineUsed: "local_fallback",
+      errorMessage,
     };
   }
 }
