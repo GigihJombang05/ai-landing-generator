@@ -27,8 +27,22 @@ import type {
 
 export const GEMINI_API_KEY_STORAGE = "ai_lp_gemini_key";
 export const GEMINI_MODEL_ID = "gemini-3.5-flash-lite";
+export const GEMINI_MODEL_FALLBACK_CHAIN = [
+  "gemini-3.5-flash-lite",
+  "gemini-2.5-flash-lite",
+  "gemini-2.5-flash",
+  "gemini-2.0-flash",
+] as const;
 
-const GEMINI_ENDPOINT_BASE = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL_ID}:generateContent`;
+function buildGeminiEndpoint(modelId: string): string {
+  return `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent`;
+}
+
+function sleepMs(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    window.setTimeout(resolve, ms);
+  });
+}
 
 const VALID_PALETTE_IDS = new Set<PaletteId>([
   "matcha",
@@ -136,6 +150,9 @@ function formatGeminiError(error: unknown): string {
     if (/HTTP 429|RESOURCE_EXHAUSTED|quota/i.test(msg)) {
       return `Kuota / rate limit Gemini API terlampaui (${msg}). Tunggu sebentar atau ganti API Key.`;
     }
+    if (/HTTP 503|UNAVAILABLE|overloaded/i.test(msg)) {
+      return `Server Gemini API sedang sibuk sementara (${msg}). Sistem sudah mencoba retry & model cadangan.`;
+    }
     if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) {
       return "Tidak dapat terhubung ke server Gemini API (gangguan jaringan/offline).";
     }
@@ -165,6 +182,79 @@ function safeParseJsonObject<T>(rawText: string): T {
   }
 }
 
+async function postGeminiModelWithRetry(
+  modelId: string,
+  body: Record<string, unknown>,
+  cleanKey: string,
+  timeoutMs: number
+): Promise<{
+  ok: boolean;
+  status: number;
+  payload: GeminiCandidateResponse | null;
+  apiDetail: string;
+}> {
+  const maxRetries = 1;
+  let lastStatus = 0;
+  let lastDetail = "";
+
+  for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
+
+    try {
+      const response = await fetch(
+        `${buildGeminiEndpoint(modelId)}?key=${encodeURIComponent(cleanKey)}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          signal: controller.signal,
+          body: JSON.stringify(body),
+        }
+      );
+
+      lastStatus = response.status;
+
+      if (response.ok) {
+        const payload = (await response.json()) as GeminiCandidateResponse;
+        return { ok: true, status: response.status, payload, apiDetail: "" };
+      }
+
+      let apiDetail = "";
+      try {
+        const errBody = (await response.json()) as GeminiCandidateResponse;
+        apiDetail = errBody?.error?.message
+          ? ` — ${errBody.error.message}`
+          : "";
+      } catch {
+        // Ignore non-JSON error body
+      }
+      lastDetail = apiDetail;
+
+      // Retry at most 1x with 1000ms backoff on HTTP 503 or 429
+      if (
+        (response.status === 503 || response.status === 429) &&
+        attempt < maxRetries
+      ) {
+        await sleepMs(1000);
+        continue;
+      }
+
+      return {
+        ok: false,
+        status: response.status,
+        payload: null,
+        apiDetail,
+      };
+    } finally {
+      window.clearTimeout(timeoutId);
+    }
+  }
+
+  return { ok: false, status: lastStatus, payload: null, apiDetail: lastDetail };
+}
+
 async function callGeminiJson<T>(
   systemPrompt: string,
   userPrompt: string,
@@ -175,57 +265,64 @@ async function callGeminiJson<T>(
     throw new Error("Gemini API Key kosong.");
   }
 
-  const controller = new AbortController();
-  const timeoutId = window.setTimeout(() => controller.abort(), 24000);
-
-  try {
-    const response = await fetch(
-      `${GEMINI_ENDPOINT_BASE}?key=${encodeURIComponent(cleanKey)}`,
+  const requestBody = {
+    systemInstruction: {
+      parts: [{ text: systemPrompt }],
+    },
+    contents: [
       {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        signal: controller.signal,
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: systemPrompt }],
-          },
-          contents: [
-            {
-              role: "user",
-              parts: [{ text: userPrompt }],
-            },
-          ],
-          generationConfig: {
-            responseMimeType: "application/json",
-            temperature: 0.35,
-          },
-        }),
-      }
+        role: "user",
+        parts: [{ text: userPrompt }],
+      },
+    ],
+    generationConfig: {
+      responseMimeType: "application/json",
+      temperature: 0.35,
+    },
+  };
+
+  let lastError: Error | null = null;
+
+  for (const modelId of GEMINI_MODEL_FALLBACK_CHAIN) {
+    const result = await postGeminiModelWithRetry(
+      modelId,
+      requestBody,
+      cleanKey,
+      24000
     );
 
-    if (!response.ok) {
-      let apiDetail = "";
-      try {
-        const errBody = (await response.json()) as GeminiCandidateResponse;
-        apiDetail = errBody?.error?.message ? ` — ${errBody.error.message}` : "";
-      } catch {
-        // Ignore non-JSON error body
+    if (result.ok && result.payload) {
+      const rawText = result.payload.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawText) {
+        lastError = new Error(
+          `Model ${modelId} mengembalikan respons kosong.`
+        );
+        continue;
       }
-      throw new Error(`Gemini API HTTP ${response.status}${apiDetail}`);
+      return safeParseJsonObject<T>(rawText);
     }
 
-    const payload = (await response.json()) as GeminiCandidateResponse;
-    const rawText = payload.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!rawText) {
-      throw new Error("Gemini API mengembalikan respons kosong.");
+    lastError = new Error(
+      `Gemini API (${modelId}) HTTP ${result.status}${result.apiDetail}`
+    );
+
+    // Try next fallback model sequentially on 503 (overloaded), 429 (rate limit), or 404 (unavailable model)
+    if (
+      result.status === 503 ||
+      result.status === 429 ||
+      result.status === 404
+    ) {
+      continue;
     }
 
-    return safeParseJsonObject<T>(rawText);
-  } finally {
-    window.clearTimeout(timeoutId);
+    // Stop immediately for auth/key errors (400/401/403)
+    throw lastError;
   }
+
+  throw (
+    lastError ??
+    new Error("Semua model Gemini tidak tersedia sementara waktu.")
+  );
 }
 
 export interface TestGeminiConnectionResult {
@@ -240,74 +337,76 @@ export async function testGeminiConnection(
   if (!cleanKey) {
     return {
       ok: false,
-      message: "Masukkan Gemini API Key terlebih dahulu sebelum mengetes koneksi.",
+      message:
+        "Masukkan Gemini API Key terlebih dahulu sebelum mengetes koneksi.",
     };
   }
 
-  const controller = new AbortController();
-  const timeoutId = window.setTimeout(() => controller.abort(), 15000);
+  const pingBody = {
+    contents: [
+      {
+        role: "user",
+        parts: [{ text: 'Balas singkat dengan JSON: {"ok": true}' }],
+      },
+    ],
+    generationConfig: {
+      responseMimeType: "application/json",
+      maxOutputTokens: 32,
+      temperature: 0,
+    },
+  };
 
   try {
-    const response = await fetch(
-      `${GEMINI_ENDPOINT_BASE}?key=${encodeURIComponent(cleanKey)}`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        signal: controller.signal,
-        body: JSON.stringify({
-          contents: [
-            {
-              role: "user",
-              parts: [{ text: 'Balas singkat dengan JSON: {"ok": true}' }],
-            },
-          ],
-          generationConfig: {
-            responseMimeType: "application/json",
-            maxOutputTokens: 32,
-            temperature: 0,
-          },
-        }),
-      }
-    );
+    let lastStatus = 0;
+    let lastDetail = "";
 
-    if (!response.ok) {
-      let apiDetail = "";
-      try {
-        const errBody = (await response.json()) as GeminiCandidateResponse;
-        apiDetail = errBody?.error?.message
-          ? ` — ${errBody.error.message}`
-          : "";
-      } catch {
-        // Ignore non-JSON error body
+    for (const modelId of GEMINI_MODEL_FALLBACK_CHAIN) {
+      const result = await postGeminiModelWithRetry(
+        modelId,
+        pingBody,
+        cleanKey,
+        15000
+      );
+
+      if (result.ok && result.payload) {
+        const text = result.payload.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (text) {
+          return {
+            ok: true,
+            message:
+              modelId === GEMINI_MODEL_ID
+                ? `Berhasil terhubung ke Google Gemini (${modelId})!`
+                : `Berhasil terhubung ke Google Gemini via model cadangan (${modelId})!`,
+          };
+        }
       }
+
+      lastStatus = result.status;
+      lastDetail = result.apiDetail;
+
+      if (
+        result.status === 503 ||
+        result.status === 429 ||
+        result.status === 404
+      ) {
+        continue;
+      }
+
       return {
         ok: false,
-        message: `Gagal terhubung (HTTP ${response.status}${apiDetail})`,
-      };
-    }
-
-    const payload = (await response.json()) as GeminiCandidateResponse;
-    const text = payload.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!text) {
-      return {
-        ok: false,
-        message: "Google API merespons, namun konten balasan kosong.",
+        message: `Gagal terhubung (HTTP ${result.status}${result.apiDetail})`,
       };
     }
 
     return {
-      ok: true,
-      message: `Berhasil terhubung ke Google Gemini (${GEMINI_MODEL_ID})!`,
+      ok: false,
+      message: `Gagal terhubung setelah mencoba retry & fallback model (HTTP ${lastStatus}${lastDetail})`,
     };
   } catch (error) {
     return {
       ok: false,
       message: formatGeminiError(error),
     };
-  } finally {
-    window.clearTimeout(timeoutId);
   }
 }
 
@@ -1380,6 +1479,12 @@ interface GeminiFrontendJson {
   aboutTitle?: string;
   aboutDescription?: string;
   aboutHighlights?: string[];
+  faqTitle?: string;
+  faqItems?: Array<{
+    id?: string;
+    question?: string;
+    answer?: string;
+  }>;
   businessFlow?: GeminiRevisionSiteInput["businessFlow"];
 }
 
@@ -1407,17 +1512,25 @@ export async function runFrontendAgentWithAI(
   }
 
   const systemPrompt = `Kamu adalah Frontend & Copywriting Agent senior di TerasTech.
-Rakit seluruh konten komponen landing page Bahasa Indonesia berkualitas agensi profesional berdasarkan brief klien dan blueprint UI/UX.
-ATURAN:
-- Semua teks harus 100% spesifik pada brand, industri, tantangan, target pasar, dan kebutuhan klien — DILARANG placeholder generik atau teks kosong.
+Rakit seluruh konten komponen website produksi Bahasa Indonesia berkualitas agensi/SaaS premium berdasarkan brief klien dan blueprint UI/UX.
+ATURAN KETAT:
+- Semua copywriting, nama paket/produk/lapangan, harga Rupiah, testimoni, dan FAQ WAJIB 100% spesifik mengikuti niche & prompt klien.
+- DILARANG KERAS memakai teks generik seperti "Solusi Terbaik Anda", "Solusi Digital Nusantara", atau layanan yang tidak relevan dengan bisnis klien!
+- Pilih "businessFlowType" yang PALING TEPAT dengan alur bisnis nyata klien:
+  * "booking_schedule" -> sewa lapangan bulu tangkis/futsal/padel/GOR, studio foto/musik, kos/villa
+  * "catalog_cart" -> percetakan/jasa print, kafe, restoran, bakery, toko retail, kasir/POS
+  * "package_registration" -> travel umroh, haji, wisata/tour, bootcamp, kursus, event
+  * "appointment" -> klinik kecantikan, barbershop, salon, bengkel, dokter, survei properti
+  * "lead_consultation" -> jasa B2B/agensi khusus yang tidak masuk 4 kategori di atas
+- Sertakan 4 pertanyaan & jawaban FAQ yang relevan dan realistis pada "faqItems".
 - Kembalikan HANYA JSON valid dengan struktur:
 {
   "hero": {
-    "badge": "label pendek menarik (3-5 kata)",
-    "headline": "headline utama kuat & persuasif (7-12 kata)",
-    "subheadline": "subjudul jelas menyebut manfaat & target pasar (1-2 kalimat)",
-    "primaryCta": "teks tombol WhatsApp yang aksi & relevan (contoh: Booking Lapangan via WA)",
-    "secondaryCta": "teks tombol sekunder ke fitur (contoh: Lihat Fasilitas & Tarif)",
+    "badge": "label status/kategori menarik (3-6 kata, contoh: Buka Hari Ini • Booking Online Instan)",
+    "headline": "headline utama kuat, spesifik niche & persuasif (7-12 kata)",
+    "subheadline": "subjudul jelas menyebut manfaat nyata & target pasar (1-2 kalimat)",
+    "primaryCta": "teks tombol WhatsApp yang aksi & relevan (contoh: Chat WhatsApp Admin)",
+    "secondaryCta": "teks tombol sekunder ke fitur",
     "stats": [
       { "value": "angka/metrik singkat", "label": "keterangan singkat" },
       { "value": "angka/metrik singkat", "label": "keterangan singkat" },
@@ -1426,20 +1539,20 @@ ATURAN:
   },
   "challengeSolution": {
     "sectionTitle": "judul section tantangan & solusi",
-    "challenges": ["3 poin kendala nyata klien"],
+    "challenges": ["3 poin kendala nyata pelanggan di industri ini"],
     "solutions": ["3 poin solusi konkret dari brand"]
   },
   "features": {
-    "sectionTitle": "judul section fitur unggulan",
+    "sectionTitle": "judul section keunggulan & fasilitas",
     "sectionSubtitle": "subjudul singkat",
     "items": [
-      { "icon": "sparkles|zap|shield|heart|award|clock|check|trending", "title": "judul fitur", "description": "deskripsi manfaat 1-2 kalimat", "metric": "tag pendek 2 kata" }
+      { "icon": "sparkles|zap|shield|heart|award|clock|check|trending", "title": "judul keunggulan", "description": "deskripsi manfaat 1-2 kalimat", "metric": "tag pendek 2 kata" }
     ]
   },
   "testimonials": {
     "sectionTitle": "judul section testimoni",
     "items": [
-      { "name": "Nama Indonesia realistis", "role": "profesi/peran relevan", "quote": "ulasan natural & spesifik", "rating": 5 }
+      { "name": "Nama Indonesia realistis", "role": "peran + kota pelanggan (contoh: Ketua Klub Badminton, Surabaya)", "quote": "ulasan natural & spesifik industri", "rating": 5 }
     ]
   },
   "cta": {
@@ -1452,14 +1565,18 @@ ATURAN:
   "aboutTitle": "Tentang <Nama Brand>",
   "aboutDescription": "paragraf profil singkat 2-3 kalimat yang kredibel",
   "aboutHighlights": ["3 poin nilai utama brand"],
+  "faqTitle": "Pertanyaan yang Sering Diajukan tentang <Nama Brand>",
+  "faqItems": [
+    { "id": "faq-1", "question": "pertanyaan umum calon pelanggan di industri ini", "answer": "jawaban jelas, ramah & informatif" }
+  ],
   "businessFlow": {
-    "businessFlowType": "booking_schedule (sewa lapangan/venue) | package_registration (travel umroh/haji/tour/kursus) | catalog_cart (kafe/kuliner/toko/percetakan/kasir) | appointment (klinik/salon/servis/properti) | lead_consultation",
+    "businessFlowType": "booking_schedule | package_registration | catalog_cart | appointment | lead_consultation",
     "businessFlowTitle": "judul modul transaksi interaktif sesuai industri",
     "businessFlowSubtitle": "deskripsi singkat cara transaksi",
     "businessFlowSteps": ["4 langkah alur transaksi dari pilih hingga selesai"],
     "availableSlots": ["jam operasional untuk booking_schedule / appointment, misal 08:00 - 09:00"],
     "businessFlowItems": [
-      { "id": "item-1", "name": "nama lapangan/paket/menu/layanan", "category": "kategori", "price": 55000, "unitLabel": "/ jam | / jamaah | / cup | / sesi", "durationOrQuota": "info durasi atau sisa seat", "quotaRemaining": 12, "description": "deskripsi singkat", "badge": "label opsional" }
+      { "id": "item-1", "name": "nama lapangan/paket/menu/layanan spesifik", "category": "kategori", "price": 55000, "unitLabel": "/ jam | / jamaah | / cup | / sesi", "durationOrQuota": "info durasi atau sisa seat", "quotaRemaining": 12, "description": "deskripsi fasilitas/produk spesifik", "badge": "Best Seller | Favorit | VIP" }
     ]
   }
 }`;
@@ -1584,6 +1701,9 @@ ${JSON.stringify({
       aboutDescription:
         asNonEmptyString(aiData.aboutDescription) || base.aboutDescription,
       aboutHighlights,
+      showFaq: true,
+      faqTitle: asNonEmptyString(aiData.faqTitle) || base.faqTitle,
+      faqItems: sanitizeFaqItems(aiData.faqItems, base.faqItems ?? []),
       businessFlow: sanitizeBusinessFlow(
         aiData.businessFlow,
         resolveBusinessFlow(base)

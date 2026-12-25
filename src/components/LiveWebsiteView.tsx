@@ -8,6 +8,7 @@ import {
   Calendar,
   Check,
   CheckCircle2,
+  ChevronDown,
   Clock,
   Heart,
   HelpCircle,
@@ -21,7 +22,11 @@ import {
 } from "lucide-react";
 import { BusinessFlowModule } from "@/components/BusinessFlowModule";
 import { THEME_PALETTES } from "@/data/presets";
-import { resolveBusinessFlow, resolveCtaHref } from "@/lib/agentEngine";
+import {
+  buildDefaultFaqItems,
+  resolveBusinessFlow,
+  resolveCtaHref,
+} from "@/lib/agentEngine";
 import { formatRupiah } from "@/lib/orderStorage";
 import type { FeatureIconKey, LandingPageData } from "@/types/generator";
 
@@ -31,6 +36,7 @@ interface LiveWebsiteViewProps {
   revisionFlash: boolean;
   highlightedSection?: string | null;
   stickyTopOffsetClass?: string;
+  isLiveMode?: boolean;
 }
 
 const FEATURE_ICONS: Record<FeatureIconKey, typeof Sparkles> = {
@@ -77,8 +83,10 @@ export function LiveWebsiteView({
   revisionFlash,
   highlightedSection = null,
   stickyTopOffsetClass = "top-0",
+  isLiveMode = false,
 }: LiveWebsiteViewProps) {
   const [openHistorySignal, setOpenHistorySignal] = useState(0);
+  const [openFaqId, setOpenFaqId] = useState<string | null>(null);
 
   const palette = THEME_PALETTES[page.paletteId] ?? THEME_PALETTES.matcha;
   const isMobile = viewport === "mobile";
@@ -116,6 +124,52 @@ export function LiveWebsiteView({
           : businessFlow.businessFlowType === "appointment"
             ? "Buat Janji Sekarang"
             : "Mulai Transaksi Sekarang";
+
+  const adaptiveHeroStatus =
+    businessFlow.businessFlowType === "booking_schedule"
+      ? "Buka Hari Ini • Booking Online Instan"
+      : businessFlow.businessFlowType === "catalog_cart"
+        ? "Tersedia Hari Ini • Pesan Cepat Online"
+        : businessFlow.businessFlowType === "package_registration"
+          ? "Pendaftaran Dibuka • Kuota Real-Time"
+          : businessFlow.businessFlowType === "appointment"
+            ? "Jadwal Terbuka • Reservasi Online"
+            : page.hero.badge;
+
+  const showcaseSectionHeading =
+    businessFlow.businessFlowType === "booking_schedule"
+      ? "Slot Jam Populer Hari Ini"
+      : businessFlow.businessFlowType === "catalog_cart"
+        ? "Menu & Layanan Best Seller"
+        : businessFlow.businessFlowType === "package_registration"
+          ? "Paket & Sisa Seat Real-Time"
+          : businessFlow.businessFlowType === "appointment"
+            ? "Jadwal Treatment / Kunjungan Terdekat"
+            : "Pilihan Layanan Prioritas";
+
+  const previewSlots = (
+    businessFlow.availableSlots && businessFlow.availableSlots.length > 0
+      ? businessFlow.availableSlots
+      : businessFlow.businessFlowType === "appointment"
+        ? ["09:00", "10:30", "13:00", "14:30"]
+        : ["08:00 - 09:00", "16:00 - 17:00", "19:00 - 20:00", "20:00 - 21:00"]
+  ).slice(0, 4);
+
+  const resolvedFaqItems =
+    page.faqItems && page.faqItems.length > 0
+      ? page.faqItems
+      : buildDefaultFaqItems(
+          page.brandName,
+          businessFlow,
+          page.categoryLabel
+        );
+  const shouldShowFaq = page.showFaq !== false && resolvedFaqItems.length > 0;
+  const activeFaqId =
+    openFaqId === "__closed__"
+      ? null
+      : openFaqId && resolvedFaqItems.some((f) => f.id === openFaqId)
+        ? openFaqId
+        : (resolvedFaqItems[0]?.id ?? null);
 
   const glassNavBg = palette.isDark
     ? "rgba(11, 15, 25, 0.84)"
@@ -300,7 +354,7 @@ export function LiveWebsiteView({
               >
                 Testimoni
               </a>
-              {page.showFaq && page.faqItems && page.faqItems.length > 0 && (
+              {shouldShowFaq && (
                 <a
                   href="#faq"
                   className="rounded-full px-3 py-1.5 transition hover:opacity-75"
@@ -312,10 +366,10 @@ export function LiveWebsiteView({
               <button
                 type="button"
                 onClick={handleOpenHistoryFromNav}
-                className="rounded-full px-3 py-1.5 transition hover:opacity-75"
-                style={{ color: palette.bodyText }}
+                className="rounded-full px-3 py-1.5 font-semibold transition hover:opacity-75"
+                style={{ color: palette.primary }}
               >
-                Riwayat Pesanan
+                Cek Pesanan Saya
               </button>
             </nav>
           )}
@@ -394,9 +448,7 @@ export function LiveWebsiteView({
                   style={{ backgroundColor: palette.primary }}
                 />
                 <Sparkles className="h-3.5 w-3.5" />
-                <span>
-                  {page.categoryLabel} &bull; {page.hero.badge}
-                </span>
+                <span>{adaptiveHeroStatus}</span>
               </div>
 
               <h1
@@ -587,7 +639,7 @@ export function LiveWebsiteView({
                   ))}
                 </div>
 
-                {/* Live Availability & Pricing Preview */}
+                {/* Adaptive Live Interactive Availability Preview */}
                 <div
                   className="mt-4 rounded-2xl border p-4"
                   style={{
@@ -595,26 +647,45 @@ export function LiveWebsiteView({
                     borderColor: palette.borderColor,
                   }}
                 >
-                  <div className="mb-2.5 flex items-center justify-between">
+                  <div className="mb-2.5 flex items-center justify-between gap-2">
                     <span
                       className="text-[10px] font-extrabold uppercase tracking-widest"
                       style={{ color: palette.primary }}
                     >
-                      Pilihan &amp; Harga Hari Ini
+                      {showcaseSectionHeading}
                     </span>
                     <a
                       href="#layanan"
                       className="text-[10px] font-extrabold hover:underline"
                       style={{ color: palette.primary }}
                     >
-                      Lihat Semua &rarr;
+                      Buka Modul &rarr;
                     </a>
                   </div>
+
+                  {/* Slot Chips Preview for Booking Schedule & Appointment */}
+                  {(businessFlow.businessFlowType === "booking_schedule" ||
+                    businessFlow.businessFlowType === "appointment") && (
+                    <div className="mb-3 grid grid-cols-2 gap-1.5">
+                      {previewSlots.map((slot) => (
+                        <a
+                          key={`hero-slot-${slot}`}
+                          href="#layanan"
+                          className="flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-[10px] font-bold text-emerald-700 transition hover:border-emerald-500 dark:text-emerald-300"
+                        >
+                          <span className="truncate">{slot}</span>
+                          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
+                        </a>
+                      ))}
+                    </div>
+                  )}
+
                   <div className="space-y-2">
                     {showcaseItems.map((item) => (
-                      <div
+                      <a
                         key={`hero-item-${item.id}`}
-                        className="flex items-center justify-between gap-2 text-xs"
+                        href="#layanan"
+                        className="flex items-center justify-between gap-2 rounded-xl px-2 py-1 text-xs transition hover:opacity-80"
                       >
                         <div className="flex min-w-0 items-center gap-2">
                           <CheckCircle2
@@ -635,9 +706,12 @@ export function LiveWebsiteView({
                             color: palette.primary,
                           }}
                         >
-                          {formatRupiah(item.price)}
+                          {businessFlow.businessFlowType ===
+                          "package_registration"
+                            ? `${formatRupiah(item.price)} • ${item.quotaRemaining ?? 12} seat`
+                            : formatRupiah(item.price)}
                         </span>
-                      </div>
+                      </a>
                     ))}
                   </div>
                 </div>
@@ -1156,8 +1230,8 @@ export function LiveWebsiteView({
         </div>
       </section>
 
-      {/* Section FAQ (#faq — dynamic via AI Revision) */}
-      {page.showFaq && page.faqItems && page.faqItems.length > 0 && (
+      {/* Section Interactive Accordion FAQ (#faq) */}
+      {shouldShowFaq && (
         <section
           id="faq"
           className={`scroll-mt-24 border-t transition-all duration-500 ${
@@ -1170,13 +1244,13 @@ export function LiveWebsiteView({
             borderColor: palette.borderColor,
           }}
         >
-          <div className={`mx-auto max-w-6xl ${sectionSpacing}`}>
-            <div className="max-w-3xl">
+          <div className={`mx-auto max-w-4xl ${sectionSpacing}`}>
+            <div className="text-center">
               <div
                 className="text-xs font-extrabold uppercase tracking-widest"
                 style={{ color: palette.primary }}
               >
-                Tanya Jawab &bull; FAQ
+                Tanya Jawab &bull; FAQ Interaktif
               </div>
               <h2
                 className={`mt-2.5 font-extrabold leading-tight tracking-tight ${
@@ -1184,51 +1258,77 @@ export function LiveWebsiteView({
                 }`}
                 style={{ color: palette.headingText }}
               >
-                {page.faqTitle || `Pertanyaan Umum tentang ${page.brandName}`}
+                {page.faqTitle || `Pertanyaan yang Sering Diajukan`}
               </h2>
             </div>
 
-            <div
-              className={`mt-10 grid gap-5 ${
-                isMobile ? "grid-cols-1" : "grid-cols-1 md:grid-cols-2"
-              }`}
-            >
-              {page.faqItems.map((faq) => (
-                <div
-                  key={faq.id}
-                  className="rounded-2xl border p-6 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
-                  style={{
-                    backgroundColor: palette.pageBg,
-                    borderColor: palette.borderColor,
-                  }}
-                >
-                  <div className="flex items-start gap-3">
-                    <span
-                      className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
-                      style={{
-                        backgroundColor: palette.badgeBg,
-                        color: palette.badgeText,
-                      }}
+            <div className="mt-10 space-y-3.5">
+              {resolvedFaqItems.map((faq) => {
+                const isOpen = activeFaqId === faq.id;
+                return (
+                  <div
+                    key={faq.id}
+                    className="overflow-hidden rounded-2xl border transition-all duration-300"
+                    style={{
+                      backgroundColor: isOpen
+                        ? palette.subtleBg
+                        : palette.pageBg,
+                      borderColor: isOpen
+                        ? palette.primary
+                        : palette.borderColor,
+                    }}
+                  >
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() =>
+                        setOpenFaqId(isOpen ? "__closed__" : faq.id)
+                      }
+                      className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left"
                     >
-                      <HelpCircle className="h-4 w-4" />
-                    </span>
-                    <div>
-                      <h3
-                        className="text-base font-extrabold leading-snug"
-                        style={{ color: palette.headingText }}
-                      >
-                        {faq.question}
-                      </h3>
-                      <p
-                        className="mt-2 text-sm leading-relaxed"
-                        style={{ color: palette.mutedText }}
+                      <div className="flex items-center gap-3">
+                        <span
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
+                          style={{
+                            backgroundColor: isOpen
+                              ? palette.primary
+                              : palette.badgeBg,
+                            color: isOpen
+                              ? palette.onPrimaryText
+                              : palette.badgeText,
+                          }}
+                        >
+                          <HelpCircle className="h-4 w-4" />
+                        </span>
+                        <span
+                          className="text-sm font-extrabold leading-snug sm:text-base"
+                          style={{ color: palette.headingText }}
+                        >
+                          {faq.question}
+                        </span>
+                      </div>
+                      <ChevronDown
+                        className={`h-5 w-5 shrink-0 transition-transform duration-300 ${
+                          isOpen ? "rotate-180" : ""
+                        }`}
+                        style={{ color: palette.primary }}
+                      />
+                    </button>
+
+                    {isOpen && (
+                      <div
+                        className="border-t px-6 pb-5 pt-4 text-sm leading-relaxed"
+                        style={{
+                          borderColor: palette.borderColor,
+                          color: palette.bodyText,
+                        }}
                       >
                         {faq.answer}
-                      </p>
-                    </div>
+                      </div>
+                    )}
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </section>
@@ -1402,6 +1502,26 @@ export function LiveWebsiteView({
           </div>
         </div>
       </footer>
+
+      {/* Floating WhatsApp Button (Positioned bottom-right in Live Mode, bottom-left in Preview Mode so it never collides with AI Revision Widget) */}
+      {!isMobile && (
+        <a
+          href={ctaHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Chat WhatsApp ${page.brandName}`}
+          className={`fixed bottom-5 z-30 inline-flex items-center gap-2.5 rounded-full bg-emerald-500 px-4 py-3 text-xs font-extrabold text-white shadow-[0_14px_34px_rgba(16,185,129,0.45)] transition-all duration-300 hover:-translate-y-1 hover:bg-emerald-400 ${
+            isLiveMode ? "right-5 sm:bottom-6 sm:right-6" : "left-5 sm:bottom-6 sm:left-6"
+          }`}
+        >
+          <span className="relative flex h-2.5 w-2.5">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75" />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-white" />
+          </span>
+          <MessageCircle className="h-4 w-4" />
+          <span>Chat WhatsApp</span>
+        </a>
+      )}
     </div>
   );
 

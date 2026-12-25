@@ -378,6 +378,18 @@ export default function HomePage() {
           );
         }
 
+        const storageBackendLog: AgentLogEntry[] = [
+          finalLogs[0],
+          finalLogs[1],
+          {
+            ...finalLogs[2],
+            summary: savedDb
+              ? "Metadata SEO tervalidasi, tersimpan di PostgreSQL (terastech_db), dan link Preview + Website Asli aktif."
+              : "Metadata SEO tervalidasi, tersimpan di localStorage (mode offline), dan link Preview + Website Asli aktif.",
+          },
+        ];
+        newRecord.agentLogs = storageBackendLog;
+
         const latestClientPrompt =
           [...chatMessagesRef.current]
             .reverse()
@@ -405,7 +417,7 @@ export default function HomePage() {
         const updatedSiteList = await listSitesAsync();
         const nextGenerateCount = incrementGenerateCount();
 
-        setAgentLogs(finalLogs);
+        setAgentLogs(storageBackendLog);
         setActiveSite(newRecord);
         setSavedSites(updatedSiteList);
         setGenerateCount(nextGenerateCount);

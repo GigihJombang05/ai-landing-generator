@@ -4,6 +4,7 @@ import type {
   BusinessFlowConfig,
   BusinessFlowItem,
   ClientBrief,
+  LandingFaqItem,
   LandingFeature,
   LandingPageData,
   LandingTestimonial,
@@ -44,19 +45,22 @@ export function buildDefaultBusinessFlowFromText(
   const brand = brandName.trim() || "Brand Unggulan";
   const lower = `${brand} ${contextText}`.toLowerCase();
 
-  // 1. Booking Schedule: Badminton, Futsal, Mini Soccer, Padel, GOR, Lapangan
+  // 1. Booking Schedule: Badminton, Futsal, Mini Soccer, Padel, GOR, Lapangan, Studio, Kos/Villa
   if (
-    /(bulu\s*tangkis|badminton|futsal|lapangan|padel|mini\s+soccer|olahraga|\bgor\b|venue)/i.test(
+    /(bulu\s*tangkis|badminton|futsal|lapangan|padel|mini\s+soccer|olahraga|\bgor\b|venue|studio\s+(?:foto|musik|rekaman|podcast)|sewa\s+(?:studio|villa|ruang))/i.test(
       lower
     )
   ) {
     const isFutsal = /(futsal|mini\s+soccer)/i.test(lower);
     const isPadel = /padel/i.test(lower);
-    const sportLabel = isPadel
-      ? "Lapangan Padel"
-      : isFutsal
-        ? "Lapangan Futsal"
-        : "Lapangan Bulu Tangkis";
+    const isStudio = /studio/i.test(lower);
+    const sportLabel = isStudio
+      ? "Ruang Studio"
+      : isPadel
+        ? "Lapangan Padel"
+        : isFutsal
+          ? "Lapangan Futsal"
+          : "Lapangan Bulu Tangkis";
 
     return {
       businessFlowType: "booking_schedule",
@@ -351,7 +355,57 @@ export function buildDefaultBusinessFlowFromText(
     };
   }
 
-  // 4. Appointment: Klinik Kecantikan / Salon / Spa / Dokter / Bengkel / Properti
+  // 4. Appointment: Klinik Kecantikan / Salon / Barbershop / Spa / Dokter / Bengkel / Properti
+  if (/(barbershop|barber|pangkas\s+rambut|potong\s+rambut)/i.test(lower)) {
+    return {
+      businessFlowType: "appointment",
+      businessFlowTitle: `Reservasi Kursi & Grooming ${brand}`,
+      businessFlowSubtitle:
+        "Pilih paket potong rambut & grooming favorit, amankan jam kedatangan tanpa antre.",
+      businessFlowSteps: [
+        "Pilih Paket Grooming",
+        "Pilih Tanggal & Jam Kursi",
+        "Isi Nama & Gaya Rambut Diinginkan",
+        "Terima Kartu Antrean Digital & Konfirmasi WA",
+      ],
+      availableSlots: ["10:00", "11:00", "13:00", "14:30", "16:00", "18:30", "20:00"],
+      businessFlowItems: [
+        {
+          id: "barb-classic",
+          name: "Signature Haircut + Wash + Styling",
+          category: "Best Seller",
+          price: 55000,
+          unitLabel: "/ sesi",
+          durationOrQuota: "45 Menit • Senior Barber",
+          description:
+            "Konsultasi bentuk wajah, potong rambut presisi, keramas pijat kepala, dan pomade styling.",
+          badge: "Best Seller",
+        },
+        {
+          id: "barb-gentleman",
+          name: "Gentleman Grooming (Haircut + Shave + Hot Towel)",
+          category: "Paket Lengkap",
+          price: 85000,
+          unitLabel: "/ sesi",
+          durationOrQuota: "60 Menit • Full Relax",
+          description:
+            "Perawatan rambut lengkap dipadukan cukur kumis/jenggot rapi dan terapi handuk hangat.",
+          badge: "Favorit",
+        },
+        {
+          id: "barb-color",
+          name: "Hair Coloring / Perm Modern",
+          category: "Styling Khusus",
+          price: 195000,
+          unitLabel: "/ sesi",
+          durationOrQuota: "90 Menit • Produk Premium",
+          description:
+            "Pewarnaan natural atau tekstur Korean perm yang tahan lama dan aman untuk kulit kepala.",
+        },
+      ],
+    };
+  }
+
   if (
     /(klinik|kecantikan|skincare|glow|wajah|kulit|aesthetic|dokter|salon|spa)/i.test(
       lower
@@ -771,6 +825,131 @@ export function resolveBusinessFlow(page: LandingPageData): BusinessFlowConfig {
     page.brandName,
     `${page.categoryLabel} ${page.tagline} ${page.hero.headline} ${page.hero.subheadline} ${page.features.sectionSubtitle}`
   );
+}
+
+export function buildDefaultFaqItems(
+  brandName: string,
+  flow: BusinessFlowConfig,
+  categoryLabel: string
+): LandingFaqItem[] {
+  const brand = brandName.trim() || "Kami";
+  const firstItem = flow.businessFlowItems[0];
+  const priceHint = firstItem
+    ? new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        maximumFractionDigits: 0,
+      }).format(firstItem.price)
+    : "terjangkau";
+
+  if (flow.businessFlowType === "booking_schedule") {
+    return [
+      {
+        id: "faq-bk-1",
+        question: `Bagaimana cara booking jadwal di ${brand}?`,
+        answer: `Pilih unit/lapangan yang diinginkan pada bagian "${flow.businessFlowTitle}", tentukan tanggal & slot jam yang berstatus Tersedia (hijau), lalu klik Booking Sekarang untuk langsung mendapatkan E-Tiket Digital.`,
+      },
+      {
+        id: "faq-bk-2",
+        question: "Apakah slot jam yang sudah dibooking otomatis terkunci?",
+        answer:
+          "Ya! Setelah booking dikonfirmasi, slot jam tersebut otomatis berubah menjadi Terbooked sehingga tidak akan bentrok dengan penyewa lain.",
+      },
+      {
+        id: "faq-bk-3",
+        question: `Berapa kisaran tarif sewa di ${brand}?`,
+        answer: `Tarif mulai dari ${firstItem && firstItem.price > 0 ? `${priceHint} ${firstItem.unitLabel}` : "harga kompetitif"} dan total biaya otomatis terhitung sesuai jumlah jam yang Anda pilih.`,
+      },
+      {
+        id: "faq-bk-4",
+        question: "Bagaimana cara mengecek kembali E-Tiket atau reschedule?",
+        answer:
+          'Buka menu "Cek Pesanan Saya" lalu masukkan Kode Booking Anda (misal BK-2026XXXX), atau kirim bukti booking langsung ke WhatsApp Admin.',
+      },
+    ];
+  }
+
+  if (flow.businessFlowType === "package_registration") {
+    return [
+      {
+        id: "faq-pkg-1",
+        question: `Bagaimana cara mendaftar paket di ${brand}?`,
+        answer: `Pilih paket yang tersedia pada bagian "${flow.businessFlowTitle}", atur jumlah peserta/jamaah, lengkapi biodata singkat, lalu klik Daftar Paket untuk memperoleh Nomor Registrasi resmi.`,
+      },
+      {
+        id: "faq-pkg-2",
+        question: "Apakah harga paket sudah transparan tanpa biaya tersembunyi?",
+        answer:
+          "Ya, seluruh rincian fasilitas, durasi, dan estimasi total biaya dihitung transparan sejak awal sebelum Anda mengonfirmasi pendaftaran via WhatsApp.",
+      },
+      {
+        id: "faq-pkg-3",
+        question: "Apakah sisa kuota seat diperbarui secara real-time?",
+        answer:
+          "Benar, setiap pendaftaran baru otomatis mengurangi sisa kuota seat pada paket terkait agar calon peserta selalu melihat ketersediaan terbaru.",
+      },
+      {
+        id: "faq-pkg-4",
+        question: "Bagaimana cara melacak status pendaftaran saya?",
+        answer:
+          'Klik menu "Cek Pesanan Saya" di navigasi atas dan masukkan Nomor Registrasi Anda (REG-2026XXXX) untuk melihat status terbaru.',
+      },
+    ];
+  }
+
+  if (flow.businessFlowType === "catalog_cart") {
+    return [
+      {
+        id: "faq-cart-1",
+        question: `Bagaimana alur pemesanan online di ${brand}?`,
+        answer: `Pilih produk atau menu yang diinginkan, klik + Tambah ke keranjang, pilih opsi Ambil di Tempat atau Kirim/Delivery, lalu klik Buat Pesanan untuk mendapatkan Invoice Digital dan kirim rincian ke WhatsApp.`,
+      },
+      {
+        id: "faq-cart-2",
+        question: "Apakah bisa menambahkan catatan khusus atau permintaan custom?",
+        answer:
+          "Tentu! Anda dapat menuliskan catatan khusus, request ukuran/rasa, alamat pengiriman, atau link referensi desain langsung pada kolom catatan sebelum checkout.",
+      },
+      {
+        id: "faq-cart-3",
+        question: "Apakah tersedia layanan ambil di tempat dan pengantaran?",
+        answer:
+          "Ya, kami menyediakan opsi Ambil di Tempat (bebas antre) maupun Kirim / Delivery sesuai kenyamanan Anda.",
+      },
+      {
+        id: "faq-cart-4",
+        question: "Bagaimana cara mengecek riwayat dan nomor invoice saya?",
+        answer:
+          'Buka tab "Cek Pesanan Saya" dan masukkan Nomor Invoice Anda (INV-2026XXXX) untuk melihat rincian lengkap serta status pesanan.',
+      },
+    ];
+  }
+
+  return [
+    {
+      id: "faq-apt-1",
+      question: `Bagaimana cara membuat jadwal reservasi di ${brand}?`,
+      answer: `Pilih jenis layanan pada bagian "${flow.businessFlowTitle}", tentukan tanggal & jam kedatangan yang tersedia, lalu klik Konfirmasi Jadwal untuk menerima Kartu Reservasi Digital.`,
+    },
+    {
+      id: "faq-apt-2",
+      question: `Apakah bisa berkonsultasi dulu sebelum memilih layanan ${categoryLabel.toLowerCase()}?`,
+      answer:
+        "Sangat bisa! Anda dapat memilih layanan konsultasi awal atau langsung menekan tombol Chat WhatsApp untuk berdiskusi bersama tim kami.",
+    },
+    {
+      id: "faq-apt-3",
+      question: "Apakah jam kunjungan yang sudah dipilih dijamin tanpa antre lama?",
+      answer:
+        "Ya, slot jam yang telah Anda konfirmasi otomatis terkunci atas nama Anda sehingga pelayanan lebih cepat dan nyaman saat tiba di lokasi.",
+    },
+    {
+      id: "faq-apt-4",
+      question: "Bagaimana cara mengecek kode reservasi saya?",
+      answer:
+        'Klik "Cek Pesanan Saya" di navbar atas untuk mencari berdasarkan Kode Reservasi (APT-2026XXXX) atau mengirim ulang bukti ke WhatsApp Admin.',
+    },
+  ];
 }
 
 export function normalizeWhatsappNumber(raw: string): string {
@@ -2006,6 +2185,11 @@ export function runFrontendAgent(
     brand,
     `${brief.businessChallenge} ${brief.targetAudience} ${brief.primaryGoal} ${blueprint.categoryLabel}`
   );
+  const defaultFaqs = buildDefaultFaqItems(
+    brand,
+    businessFlow,
+    blueprint.categoryLabel
+  );
 
   const pageData: LandingPageData = {
     brandName: brand,
@@ -2085,9 +2269,9 @@ export function runFrontendAgent(
           `Fokus menghadirkan ${goal.toLowerCase().replace(/\.$/, "")}`,
           "Dukungan tim responsif dengan standar layanan transparan",
         ],
-    showFaq: false,
-    faqTitle: `Pertanyaan Umum (FAQ) ${brand}`,
-    faqItems: [],
+    showFaq: true,
+    faqTitle: `Pertanyaan yang Sering Diajukan tentang ${brand}`,
+    faqItems: defaultFaqs,
     businessFlow,
     seo: {
       title: `${brand} — ${industry.categoryLabel}`,

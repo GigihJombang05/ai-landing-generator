@@ -81,7 +81,7 @@ function createIdleRevisionAgents(): RevisionAgentStep[] {
       id: "backend",
       name: "Backend Agent",
       status: "idle",
-      message: "Siap menyimpan perubahan ke localStorage",
+      message: "Siap menyimpan perubahan ke PostgreSQL / cache",
     },
   ];
 }
@@ -304,7 +304,7 @@ export function LiveSiteExperience() {
             id: "backend",
             name: "Backend Agent",
             status: "idle",
-            message: "Siap menyimpan perubahan ke localStorage...",
+            message: "Siap menyimpan perubahan ke database...",
           },
         ]);
 
@@ -413,14 +413,19 @@ export function LiveSiteExperience() {
               id: "backend",
               name: "Backend Agent",
               status: "running",
-              message: `Menyimpan data ke ai_lp_sites (${latestRecord.slug})...`,
+              message: `Menyimpan perubahan (${latestRecord.slug})...`,
             },
           ]);
 
-          const t3 = window.setTimeout(() => {
+          const t3 = window.setTimeout(async () => {
             if (revisionRunIdRef.current !== runId) return;
 
-            void saveSiteAsync(latestRecord.slug, nextRecord);
+            const { savedDb } = await saveSiteAsync(
+              latestRecord.slug,
+              nextRecord
+            );
+            if (revisionRunIdRef.current !== runId) return;
+
             const originalPrompt =
               [...(nextRecord.chatMessages ?? [])]
                 .reverse()
@@ -466,7 +471,9 @@ export function LiveSiteExperience() {
                 id: "backend",
                 name: "Backend Agent",
                 status: "completed",
-                message: "Tersimpan permanen di localStorage",
+                message: savedDb
+                  ? "Tersimpan di PostgreSQL (terastech_db)"
+                  : "Tersimpan permanen di localStorage (mode offline)",
               },
             ]);
 
@@ -763,6 +770,7 @@ export function LiveSiteExperience() {
           page={siteRecord.landingPage}
           viewport="desktop"
           revisionFlash={false}
+          isLiveMode={true}
         />
       </main>
     );
@@ -925,6 +933,7 @@ export function LiveSiteExperience() {
         revisionFlash={revisionFlash}
         highlightedSection={highlightedSection}
         stickyTopOffsetClass={showTopBar ? "top-[49px]" : "top-0"}
+        isLiveMode={false}
       />
 
       {/* Floating AI Revision Widget (Mode Chat + Mode Voice 2 Arah) */}

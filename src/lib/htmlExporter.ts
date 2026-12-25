@@ -1,5 +1,9 @@
 import { THEME_PALETTES } from "@/data/presets";
-import { resolveBusinessFlow, resolveCtaHref } from "@/lib/agentEngine";
+import {
+  buildDefaultFaqItems,
+  resolveBusinessFlow,
+  resolveCtaHref,
+} from "@/lib/agentEngine";
 import { formatRupiah } from "@/lib/orderStorage";
 import type { LandingPageData } from "@/types/generator";
 
@@ -120,40 +124,46 @@ export function generateStandaloneHtml(page: LandingPageData): string {
     ? `<a href="#about" class="transition hover:opacity-75" style="color:${palette.bodyText};">Tentang Kami</a>`
     : "";
 
-  const faqNavHtml =
-    page.showFaq && page.faqItems && page.faqItems.length > 0
-      ? `<a href="#faq" class="rounded-full px-3.5 py-1.5 transition hover:opacity-75" style="color:${palette.primary};">FAQ</a>`
-      : "";
+  const businessFlow = resolveBusinessFlow(page);
+  const resolvedFaqs =
+    page.faqItems && page.faqItems.length > 0
+      ? page.faqItems
+      : buildDefaultFaqItems(page.brandName, businessFlow, page.categoryLabel);
+  const showFaqSection = page.showFaq !== false && resolvedFaqs.length > 0;
 
-  const faqFooterNavHtml =
-    page.showFaq && page.faqItems && page.faqItems.length > 0
-      ? `<a href="#faq" class="transition hover:opacity-75" style="color:${palette.bodyText};">FAQ</a>`
-      : "";
+  const faqNavHtml = showFaqSection
+    ? `<a href="#faq" class="rounded-full px-3.5 py-1.5 transition hover:opacity-75" style="color:${palette.primary};">FAQ</a>`
+    : "";
 
-  const faqSectionHtml =
-    page.showFaq && page.faqItems && page.faqItems.length > 0
-      ? `<section id="faq" class="scroll-mt-24 border-t" style="background:${palette.surfaceBg};border-color:${palette.borderColor};">
-          <div class="mx-auto max-w-6xl px-6 py-20 md:py-28">
-            <div class="max-w-3xl">
-              <div class="text-xs font-extrabold uppercase tracking-widest" style="color:${palette.primary};">Tanya Jawab &bull; FAQ</div>
-              <h2 class="mt-2.5 text-3xl font-extrabold leading-tight tracking-tight md:text-4xl" style="color:${palette.headingText};">${escapeHtml(page.faqTitle || `Pertanyaan Umum tentang ${page.brandName}`)}</h2>
+  const faqFooterNavHtml = showFaqSection
+    ? `<a href="#faq" class="transition hover:opacity-75" style="color:${palette.bodyText};">FAQ</a>`
+    : "";
+
+  const faqSectionHtml = showFaqSection
+    ? `<section id="faq" class="scroll-mt-24 border-t" style="background:${palette.surfaceBg};border-color:${palette.borderColor};">
+          <div class="mx-auto max-w-4xl px-6 py-20 md:py-28">
+            <div class="text-center">
+              <div class="text-xs font-extrabold uppercase tracking-widest" style="color:${palette.primary};">Tanya Jawab &bull; FAQ Interaktif</div>
+              <h2 class="mt-2.5 text-3xl font-extrabold leading-tight tracking-tight md:text-4xl" style="color:${palette.headingText};">${escapeHtml(page.faqTitle || `Pertanyaan yang Sering Diajukan`)}</h2>
             </div>
-            <div class="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2">
-              ${page.faqItems
+            <div class="mt-10 space-y-3.5">
+              ${resolvedFaqs
                 .map(
-                  (faq) => `
-                <div class="rounded-2xl border p-6 shadow-sm" style="background:${palette.pageBg};border-color:${palette.borderColor};">
-                  <h3 class="text-base font-extrabold leading-snug" style="color:${palette.headingText};">${escapeHtml(faq.question)}</h3>
-                  <p class="mt-2 text-sm leading-relaxed" style="color:${palette.mutedText};">${escapeHtml(faq.answer)}</p>
-                </div>`
+                  (faq, idx) => `
+                <details ${idx === 0 ? "open" : ""} class="group rounded-2xl border p-5 shadow-sm" style="background:${palette.pageBg};border-color:${palette.borderColor};">
+                  <summary class="flex cursor-pointer list-none items-center justify-between gap-3 text-base font-extrabold" style="color:${palette.headingText};">
+                    <span>${escapeHtml(faq.question)}</span>
+                    <span style="color:${palette.primary};">+</span>
+                  </summary>
+                  <p class="mt-3 border-t pt-3 text-sm leading-relaxed" style="border-color:${palette.borderColor};color:${palette.mutedText};">${escapeHtml(faq.answer)}</p>
+                </details>`
                 )
                 .join("")}
             </div>
           </div>
         </section>`
-      : "";
+    : "";
 
-  const businessFlow = resolveBusinessFlow(page);
   const businessFlowStepsHtml = businessFlow.businessFlowSteps
     .map(
       (step, idx) => `
@@ -471,6 +481,9 @@ export function generateStandaloneHtml(page: LandingPageData): string {
       <div class="text-xs">&copy; ${year} ${safeBrand}. Hak cipta dilindungi.</div>
     </div>
   </footer>
+
+  <!-- Floating WhatsApp Button -->
+  <a href="${safeCtaHref}" target="_blank" rel="noopener noreferrer" class="fixed bottom-6 right-6 z-30 inline-flex items-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-xs font-extrabold text-white shadow-xl transition hover:-translate-y-1 hover:bg-emerald-400">Chat WhatsApp</a>
 </body>
 </html>`;
 }
