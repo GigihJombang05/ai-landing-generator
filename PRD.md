@@ -1,44 +1,127 @@
-﻿# PRD.md — TerasTech AI Landing Page Generator (Multi-Agent System)
+﻿# PRD.md — Spesifikasi Hasil Akhir Produk
 
-## 1. Nama & Tujuan Proyek
+## 1. Ringkasan Eksekutif & Identitas
+
 - **Brand Software House:** TerasTech
-- **Nama Proyek:** TerasTech — AI Landing Page Generator (Multi-Agent Portal)
-- **Tujuan Utama:** Mengubah data dan tantangan bisnis klien (*client challenge portal*) menjadi landing page profesional secara otomatis melalui **AI Assistant (Mode Chat & Mode Voice dua arah)** serta orkestrasi **3 AI Agent spesialis** yang siap dikembangkan lebih kompleks di luar setup demo pertemuan offline.
+- **Nama Produk:** TerasTech — AI Landing Page Generator (Multi-Agent System)
+- **Tujuan Produk:** Membantu pemilik usaha dan UMKM mengubah tantangan bisnis menjadi landing page modern siap pakai melalui antarmuka percakapan **Mode Chat & Mode Voice Dua Arah**, orkestrasi **3 AI Agent spesialis**, serta revisi real-time langsung di halaman website hasil generate sebelum dipublikasikan dalam mode bersih (`&mode=live`).
+- **Ruang Lingkup:** Aplikasi web 100% *client-side* berbasis static export untuk **GitHub Pages** tanpa ketergantungan backend server, database server, maupun payment gateway otomatis.
 
-## 2. Arsitektur 2 Halaman (Terpisah)
-1. **Halaman 1 — Portal Generator (`/`):**
-   - Menampilkan identitas brand **TerasTech** di Header & Footer serta `<title>` metadata (`TerasTech | AI Landing Page Generator`).
-   - Dilengkapi tombol toggle **Matahari / Bulan (Light Mode & Dark Mode)** yang tersimpan di `localStorage` (`ai_lp_theme`).
-   - Fokus pada input kebutuhan klien, *preset* contoh bisnis, simulasi orkestrasi 3 AI Agent, dan kartu link hasil website yang siap dibuka di tab baru.
-2. **Halaman 2 — Hasil Website Live (`/site/?id=<slug>`):**
-   - Menampilkan landing page klien secara **full-screen** (terpisah dari dashboard generator).
-   - Dilengkapi **Top Bar Minimalis** (`Kembali ke Generator`, toggle `Desktop / Mobile`, `Salin Link`, `Setujui & Publish`, indikator auto-save).
-   - Dilengkapi **Floating AI Revision Widget** di pojok kanan bawah untuk melakukan revisi langsung di halaman website.
+---
 
-## 3. Alur & Fitur Utama
-1. **Client Challenge Portal & Smart Auto-Fill:**
-   - Field input: `Nama Brand / Produk`, `Tantangan Bisnis Klien`, `Target Pasar`, dan `Kebutuhan Utama`.
-   - Tersedia tombol **Preset Contoh** (Kafe Lokal, Klinik Kecantikan, Jasa Desain & Print, Akademi Digital).
-   - **Auto-Fill dari Chat/Voice:** Saat klien mengetik atau berbicara tentang proyek/aplikasi baru, sistem mengekstrak informasi dan otomatis mengisi keempat field di atas.
-   - **Tombol Reset Total:** Mengosongkan seluruh field form, membatalkan pilihan preset aktif, mereset log/chat/progress 3 agent, serta menghapus draft sementara (tanpa menghapus website yang sudah ter-publish di `ai_lp_sites`).
-2. **Dua Mode Interaksi AI Assistant (Dua Arah):**
-   - **Mode Chat (Teks):** Percakapan interaktif berbasis teks.
-   - **Mode Voice (Suara Dua Arah):** Input suara via `SpeechRecognition` (`id-ID`) dengan tampilan interaktif dan balasan suara via `SpeechSynthesis` (`id-ID`).
-3. **Orkestrasi 3 AI Agent (Setup Baru & Fleksibel):**
-   - **UI/UX Agent:** Menganalisis input klien, merancang konsep visual, palet warna, struktur section (termasuk section dinamis seperti `About / Tentang Kami`), & *copywriting*.
-   - **Frontend Agent:** Merakit komponen landing page responsif (Hero, Tentang Kami/About, Masalah/Tantangan, Solusi/Fitur, Testimoni, CTA WhatsApp aktif `https://wa.me/...`).
-   - **Backend Agent:** Menyiapkan konfigurasi data statis, metadata SEO, penyimpanan `siteStorage.ts`, export HTML/JSON, dan kesiapan publikasi.
-4. **Live Revision Maksimal di Halaman `/site/`:**
-   - Mendukung **multi-intent revision** (ubah tema/warna, judul/subjudul, badge, banner promo, fitur, testimoni, tambah/hapus section `About` + auto-scroll ke `#about`, serta ubah teks/nomor/pesan tombol WhatsApp).
-   - Dilengkapi **riwayat perubahan spesifik**, notifikasi toast *"Perubahan diterapkan & tersimpan otomatis"*, dan **tombol Undo**.
-5. **Persetujuan, Pembayaran Manual & Export:**
-   - Tombol **"Setujui & Publish"** membuka modal konfirmasi publikasi beserta tombol **Salin / Unduh Kode HTML**.
-   - **Pembayaran Manual (Tanpa Payment Gateway):** Cukup menampilkan gambar **QRIS**, nomor rekening dengan **tombol Copy (Salin)**, dan **tombol Upload Bukti Transfer** (dengan status *"Menunggu Verifikasi"*).
-6. **Sistem Kuota Generate:**
-   - Kuota normal gratis per klien: **10x generate** (`FREE_GENERATE_LIMIT = 10`).
-   - **Status Saat Ini:** Di-*loss*-in / *unlimited* sementara (`LIMIT_ENABLED = false` di `src/config/appConfig.ts`) untuk fokus menguji kualitas racikan AI Agent.
+## 2. Arsitektur 2 Halaman & Mode Tampilan
 
-## 4. Batasan Teknis
-- **Framework:** Next.js (App Router, TypeScript, Tailwind CSS) dengan static export (`output: 'export'`, `images: { unoptimized: true }`, `basePath: '/ai-landing-generator'`).
-- **Arsitektur:** Berjalan 100% *client-side* (GitHub Pages + GitHub Actions). Tanpa Vercel, Prisma, SQLite, payment gateway otomatis, atau API Routes (`/api/*`).
-- **Penyimpanan:** Data website hasil generate (`ai_lp_sites`), tema (`ai_lp_theme`), dan penghitung kuota sementara disimpan di `localStorage` dengan guard `typeof window !== 'undefined'`.
+Aplikasi dipisahkan menjadi dua halaman statis utama dengan tiga mode URL yang jelas:
+
+| Halaman / Mode | Alamat URL | Fungsi & Perilaku |
+| :--- | :--- | :--- |
+| **Portal Generator** | `/ai-landing-generator/` | Workspace utama TerasTech untuk input brief klien (Chat/Voice/Preset/Form), orkestrasi 3 AI Agent bertahap, pengelolaan API Key Gemini, daftar situs tersimpan, dan kartu link hasil website. |
+| **Mode Preview & Revisi** | `/ai-landing-generator/site/?id=<slug>` | Menampilkan website hasil generate full-screen lengkap dengan **Top Bar Minimalis** (`Kembali ke Generator`, auto-save, `Desktop / Mobile`, `Salin Link`, `Setujui & Publish`) dan **Floating AI Revision Widget** (Chat & Voice). |
+| **Mode Website Asli (Live Bersih)** | `/ai-landing-generator/site/?id=<slug>&mode=live` | Menampilkan website klien **100% murni full-screen** tanpa toolbar generator, tanpa indikator editor, dan tanpa Floating AI Revision Widget — siap dibagikan ke pelanggan akhir. |
+
+> **Catatan Static Export:** Halaman hasil menggunakan static route `src/app/site/page.tsx` yang membaca parameter `?id` dan `?mode` di dalam `<Suspense>` (bukan dynamic route `[slug]`) sehingga kompatibel penuh dengan `output: 'export'`.
+
+---
+
+## 3. Fitur Akhir yang Tersedia
+
+### 3.1 Branding TerasTech & Theme Switcher (Halaman Generator)
+- Menampilkan identitas **TerasTech** di Header, Footer (`© 2026 TerasTech — AI Landing Page Generator`), dan `<title>` (`TerasTech | AI Landing Page Generator`), tanpa menimpa branding klien di halaman `/site/`.
+- Tombol toggle **Light Mode & Dark Mode (ikon Matahari & Bulan)** di sudut kanan atas Header dengan penyimpanan permanen pada `localStorage` (`ai_lp_theme`).
+
+### 3.2 Client Challenge Portal (Smart Auto-Fill & Reset Total)
+- Field brief terstruktur: `Nama Brand / Produk`, `Tantangan Bisnis Klien`, `Target Pasar`, `Kebutuhan Utama`, dan `Nuansa & Palet Warna` (8 palet adaptif: `matcha`, `ocean`, `royal`, `sunset`, `rose`, `crimson`, `obsidian`, `monochrome`).
+- **4 Preset Demo Cepat:** *Kafe Lokal*, *Klinik Kecantikan*, *Jasa Desain & Print*, dan *Akademi Digital*.
+- **Mode Chat (Teks) & Mode Voice (Suara Dua Arah):**
+  - Menggunakan Web Speech API `SpeechRecognition` (`lang: 'id-ID'`) dengan akumulasi segmen kalimat utuh + guard anti-duplikasi dan `SpeechSynthesis` (`lang: 'id-ID'`) untuk balasan suara.
+  - Baik Mode Chat maupun Mode Voice melewati jalur eksekusi identik untuk mengisi form brief secara otomatis (termasuk deteksi industri spesifik seperti *Travel Umroh & Haji*, *Sewa Lapangan Olahraga*, *F&B/Kafe*, *Klinik Kecantikan*, *Kasir/POS*, *Desain & Print*, *Akademi Digital*, *Properti*, dll.).
+- **Tombol Reset Total:** Mengosongkan semua input brief, membatalkan preset aktif, mereset chat & status 3 agent, serta menghapus draft sementara tanpa menghapus website yang sudah tersimpan di `ai_lp_sites`.
+
+### 3.3 Integrasi AI Sungguhan (Google Gemini BYOK) + Fallback Lokal
+- Menggunakan REST API Google Gemini model **`gemini-3.5-flash-lite`** dengan `responseMimeType: "application/json"` langsung dari sisi klien.
+- **Pengaturan AI (BYOK):** Modal `AiSettingsModal` dapat diakses baik dari Header Halaman Generator maupun langsung dari tombol **`Atur API Key`** di widget revisi `/site/`.
+  - API Key otomatis dibersihkan dengan `.trim()` dan disimpan aman hanya di `localStorage` (`ai_lp_gemini_key`).
+  - Dilengkapi tombol **`Tes Koneksi`** yang melakukan ping langsung ke `gemini-3.5-flash-lite` dan menampilkan status berhasil atau pesan error asli dari Google API.
+  - Jika API Key kosong atau terjadi error (HTTP 400/401/403/404/429/jaringan), sistem otomatis jatuh kembali ke engine lokal cerdas di `src/lib/agentEngine.ts` disertai pemberitahuan status yang transparan.
+
+### 3.4 Orkestrasi 3 AI Agent Real-Time
+1. **UI/UX Agent:** Menganalisis konteks industri klien, memilih palet warna kontras-aman, tone copywriting, serta blueprint section (termasuk aktivasi otomatis section `About` bila relevan).
+2. **Frontend Agent:** Merakit data komponen responsif (Navbar Glassmorphism, Hero 2-Kolom + Glassmorphism Showcase Card, Tentang Kami `#about`, Tantangan & Solusi `#tentang`, Bento Grid Fitur Unggulan `#fitur`, Testimoni 5-Bintang `#testimoni`, FAQ `#faq`, Banner Promo, Closing CTA `rounded-3xl`, dan Footer bersih khusus brand klien) dengan tautan WhatsApp `https://wa.me/...` aktif.
+3. **Backend Agent:** Memvalidasi metadata SEO, membentuk slug unik, menyimpan proyek ke `localStorage` (`ai_lp_sites`), menaikkan counter pemakaian (`ai_lp_usage_count`), serta menyiapkan link **Preview/Revisi** dan **Website Live (`&mode=live`)**.
+
+### 3.5 Floating AI Revision Widget di `/site/`
+- Mendukung **Mode Chat** dan **Mode Voice (Dua Arah)** dengan badge transparan **`AI Aktif (Gemini)`** vs **`Mode Lokal`** dan akses langsung **`Atur API Key`**.
+- **Multi-Intent Revision Engine:** Menangani banyak instruksi sekaligus dalam satu kalimat — tema/warna/layout, penulisan ulang Hero/Tantangan/Solusi/CTA, promo/diskon, fitur, testimoni, tambah/edit/hapus section **`About` (`#about`)** dan **`FAQ` (`#faq`)** disertai **smooth scroll otomatis**, serta revisi teks, nomor (`62...`), dan pesan otomatis tombol **WhatsApp**.
+- Dilengkapi **immutable state update**, penyimpanan otomatis ke `localStorage` (`saveSite`), **riwayat perubahan spesifik**, **tombol Undo**, **proteksi kalimat tanya** agar tidak merusak teks Hero, dan pelaporan error transparan jika request Gemini gagal.
+
+### 3.6 Alur Setujui & Publish → Pembayaran Manual → Export
+- **Tahap 1 — Publikasi & Pembayaran Manual:** Menampilkan ringkasan proyek, gambar **QRIS**, informasi rekening **`TerasTech`** lengkap dengan **tombol Copy**, serta **Upload Bukti Transfer** (gambar `jpg`/`png`/`webp` dengan pratinjau dan status **`Menunggu Verifikasi`** tersimpan per `slug`).
+- **Tahap 2 — Link Website Online & Export HTML:** Menyediakan tombol **Salin Link Website Online (`&mode=live`)**, **Buka Website Asli**, serta **Salin / Unduh Kode HTML** mandiri (menggunakan Tailwind CDN & font `Plus Jakarta Sans` yang selaras dengan desain live tanpa toolbar editor).
+
+### 3.7 Sistem Kuota Generate
+- Terkonfigurasi terpusat di `src/config/appConfig.ts`:
+  - `FREE_GENERATE_LIMIT: 10`
+  - `LIMIT_ENABLED: false` (sementara mode *unlimited* untuk pengujian kualitas AI Agent; menampilkan badge **`Mode Uji Coba • Unlimited`** dan tidak memblokir tombol Generate berapa pun jumlah pemakaian).
+- Penghitung `ai_lp_usage_count` tetap tercatat di latar belakang; ketika `LIMIT_ENABLED` diubah ke `true`, badge otomatis berubah menjadi **`Kuota Gratis: X / 10`** dan memblokir generate setelah 10x pemakaian.
+
+---
+
+## 4. Spesifikasi Teknis & Batasan
+
+### 4.1 Stack & Deployment
+- **Framework:** Next.js 16 (App Router, TypeScript, Tailwind CSS v4)
+- **Konfigurasi Static Export (`next.config.ts`):**
+  - `output: "export"`
+  - `trailingSlash: true`
+  - `images: { unoptimized: true }`
+  - `basePath: "/ai-landing-generator"`
+- **Deployment:** Otomatis ke **GitHub Pages** melalui **GitHub Actions** (`.github/workflows/deploy.yml`).
+- **Batasan Arsitektur:** 100% *client-side* — **tanpa** API Routes (`/api/*`), database server (Prisma/SQLite/PostgreSQL), Vercel server functions, maupun payment gateway otomatis.
+
+### 4.2 Penyimpanan Lokal (`localStorage`)
+Seluruh akses `localStorage` dilindungi guard `typeof window !== 'undefined'`:
+
+| Key `localStorage` | Kegunaan |
+| :--- | :--- |
+| `ai_lp_sites` | Dictionary seluruh website hasil generate berdasarkan `slug` (termasuk revisi, log agent, dan bukti transfer). |
+| `ai_lp_theme` | Preferensi tema Halaman Generator (`light` / `dark`). |
+| `ai_lp_gemini_key` | Gemini API Key (BYOK) milik pengguna yang disimpan lokal di browser. |
+| `ai_lp_usage_count` | Penghitung jumlah generate yang dilakukan pengguna di browser. |
+| `ai_landing_generator_draft_v1` | Draft sementara form brief & sesi chat pada Halaman Generator. |
+
+### 4.3 Struktur File Utama
+
+```text
+ai-landing-generator/
+├── AGENT.md                                # Daftar prompt & permintaan klien
+├── PRD.md                                  # Spesifikasi hasil akhir produk
+├── next.config.ts                          # Konfigurasi static export GitHub Pages
+└── src/
+    ├── config/
+    │   └── appConfig.ts                    # Konfigurasi brand, kuota (10x / LIMIT_ENABLED), bank & QRIS
+    ├── types/
+    │   └── generator.ts                    # Definisi tipe data LandingPageData, FAQ, RevisionRecord, dll.
+    ├── app/
+    │   ├── page.tsx                        # Halaman 1: Portal Generator TerasTech
+    │   └── site/
+    │       └── page.tsx                    # Halaman 2: Static route /site/?id=<slug>(&mode=live)
+    ├── components/
+    │   ├── HeaderBar.tsx                   # Header TerasTech, toggle Dark/Light, badge kuota, tombol AI Settings
+    │   ├── ClientChallengePortal.tsx       # Input brief, 4 preset, Mode Chat & Mode Voice 2 arah
+    │   ├── AgentOrchestrationPanel.tsx     # Visualisasi progress real-time 3 AI Agent
+    │   ├── GeneratedSiteCard.tsx           # Kartu link hasil website & daftar situs tersimpan
+    │   ├── LiveSiteExperience.tsx          # Controller /site/ (Preview/Revisi vs Clean Mode ?mode=live)
+    │   ├── LiveWebsiteView.tsx             # Renderer visual landing page modern (Hero 2-kolom, Bento, FAQ, CTA)
+    │   ├── FloatingRevisionWidget.tsx      # Widget revisi Chat/Voice, status AI, Undo & tombol Atur API Key
+    │   ├── AiSettingsModal.tsx             # Modal input Gemini API Key (BYOK) + tombol Tes Koneksi
+    │   └── PublishModal.tsx                # Modal Setujui & Publish, QRIS, Copy Rekening, Upload TF, Export HTML
+    ├── hooks/
+    │   ├── useSpeechRecognition.ts         # Web Speech API (STT id-ID) akumulasi kalimat utuh & dedupe
+    │   └── useSpeechSynthesis.ts           # Web Speech API (TTS id-ID) balasan suara dua arah
+    └── lib/
+        ├── aiClient.ts                     # Klien Google Gemini (gemini-3.5-flash-lite JSON Mode) & Tes Koneksi
+        ├── agentEngine.ts                  # Engine 3 Agent lokal, deteksi industri & multi-intent revision fallback
+        ├── siteStorage.ts                  # CRUD localStorage (ai_lp_sites) & pembentuk URL /site/ + &mode=live
+        ├── quotaStorage.ts                 # Helper penghitung kuota ai_lp_usage_count
+        └── htmlExporter.ts                 # Generator file HTML mandiri berbasis Tailwind CDN
+```
