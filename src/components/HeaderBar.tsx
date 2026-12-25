@@ -112,21 +112,25 @@ export function HeaderBar({
           </div>
 
           <div
-            className="hidden items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-50/90 px-3 py-1.5 text-xs font-semibold text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 md:inline-flex"
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold ${
+              APP_CONFIG.LIMIT_ENABLED && remainingQuota === 0
+                ? "border-rose-500/40 bg-rose-50 text-rose-700 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-300"
+                : "border-emerald-500/30 bg-emerald-50/90 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
+            }`}
             title={
               APP_CONFIG.LIMIT_ENABLED
-                ? `Sisa kuota gratis ${remainingQuota} dari ${APP_CONFIG.FREE_GENERATE_LIMIT} generate`
-                : `Mode Uji Aktif (Unlimited) • Terpakai ${generateCount}x • Kuota normal ${APP_CONFIG.FREE_GENERATE_LIMIT}x Free`
+                ? `Terpakai ${generateCount} dari ${APP_CONFIG.FREE_GENERATE_LIMIT} kuota gratis (sisa ${remainingQuota})`
+                : `Mode Uji Coba Tanpa Limit • Pemakaian tercatat di belakang layar: ${generateCount}x`
             }
           >
             {APP_CONFIG.LIMIT_ENABLED ? (
               <span>
-                Kuota: {remainingQuota}/{APP_CONFIG.FREE_GENERATE_LIMIT} Free
+                Kuota Gratis: {generateCount} / {APP_CONFIG.FREE_GENERATE_LIMIT}
               </span>
             ) : (
               <>
                 <InfinityIcon className="h-3.5 w-3.5" />
-                <span>Unlimited ({generateCount}x)</span>
+                <span>Mode Uji Coba • Unlimited</span>
               </>
             )}
           </div>

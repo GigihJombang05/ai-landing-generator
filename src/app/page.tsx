@@ -420,7 +420,7 @@ export default function HomePage() {
 
   const handleGenerate = useCallback(() => {
     const currentCount = getGenerateCount();
-    if (!canGenerateMore(currentCount)) {
+    if (APP_CONFIG.LIMIT_ENABLED && !canGenerateMore(currentCount)) {
       const nowLabel = formatShortTime(new Date());
       const limitNotice = `Kuota gratis ${APP_CONFIG.FREE_GENERATE_LIMIT}x generate telah tercapai. Silakan lanjutkan publikasi proyek atau hubungi tim ${APP_CONFIG.brandName}.`;
       const nextMessages: ChatMessage[] = [

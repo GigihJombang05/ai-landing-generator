@@ -184,7 +184,7 @@ export function ClientChallengePortal({
     .reverse()
     .find((msg) => msg.sender === "ai");
 
-  const quotaAllowed = canGenerateMore(generateCount);
+  const quotaAllowed = !APP_CONFIG.LIMIT_ENABLED || canGenerateMore(generateCount);
   const remainingQuota = getRemainingQuota(generateCount);
 
   return (
@@ -715,11 +715,11 @@ export function ClientChallengePortal({
         </div>
 
         {/* Quota Info Bar */}
-        <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-[11px] dark:border-slate-800 dark:bg-slate-950/70">
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-[11px] dark:border-slate-800 dark:bg-slate-950/70">
           <span className="font-medium text-slate-600 dark:text-slate-400">
             {APP_CONFIG.LIMIT_ENABLED
-              ? `Kuota Gratis (${APP_CONFIG.FREE_GENERATE_LIMIT}x Free)`
-              : `Kuota Normal ${APP_CONFIG.FREE_GENERATE_LIMIT}x Free`}
+              ? `Kuota Gratis: ${generateCount} / ${APP_CONFIG.FREE_GENERATE_LIMIT}`
+              : "Mode Uji Coba • Unlimited"}
           </span>
           {APP_CONFIG.LIMIT_ENABLED ? (
             <span
@@ -729,18 +729,18 @@ export function ClientChallengePortal({
                   : "text-rose-600 dark:text-rose-400"
               }`}
             >
-              Sisa {remainingQuota}/{APP_CONFIG.FREE_GENERATE_LIMIT}
+              {quotaAllowed ? `Sisa ${remainingQuota}x` : "Batas 10x Tercapai"}
             </span>
           ) : (
             <span className="font-bold text-emerald-700 dark:text-emerald-300">
-              Mode Unlimited Aktif • {generateCount}x dipakai
+              Kuota: Tanpa Limit ({generateCount}x tercatat)
             </span>
           )}
         </div>
 
         <button
           type="submit"
-          disabled={isGenerating || !quotaAllowed}
+          disabled={isGenerating || (APP_CONFIG.LIMIT_ENABLED && !quotaAllowed)}
           className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-500 to-cyan-500 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-500/25 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70 dark:from-emerald-500 dark:via-teal-500 dark:to-cyan-500 dark:text-slate-950"
         >
           {isGenerating ? (
@@ -748,7 +748,7 @@ export function ClientChallengePortal({
               <Loader2 className="h-4 w-4 animate-spin" />
               <span>Mengorkestrasi 3 AI Agent...</span>
             </>
-          ) : !quotaAllowed ? (
+          ) : APP_CONFIG.LIMIT_ENABLED && !quotaAllowed ? (
             <span>Kuota Gratis {APP_CONFIG.FREE_GENERATE_LIMIT}x Tercapai</span>
           ) : (
             <>
