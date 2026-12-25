@@ -142,10 +142,12 @@ export interface BusinessOrderRecord {
     price: number;
     qty: number;
   }>;
+  fulfillmentMode?: "Ambil di Tempat" | "Kirim / Delivery";
   totalAmount: number;
-  status: "Terkonfirmasi" | "Menunggu Konfirmasi WA";
+  status: "Terkonfirmasi" | "Menunggu Konfirmasi";
   whatsappUrl: string;
   createdAt: string;
+  syncedToDb?: boolean;
 }
 
 export interface LandingPageData {

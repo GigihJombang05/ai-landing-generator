@@ -33,6 +33,7 @@ import {
   buildSiteFullUrl,
   buildSiteRelativeHref,
   getSite,
+  getSiteWithPostgresFallback,
   listSites,
   savePaymentProof,
   saveSite,
@@ -146,22 +147,51 @@ export function LiveSiteExperience() {
   }, [siteRecord, isLiveMode]);
 
   useEffect(() => {
+    let cancelled = false;
     const loadTimer = window.setTimeout(() => {
-      const found = slugParam ? getSite(slugParam) : null;
+      if (cancelled) return;
+      const foundLocal = slugParam ? getSite(slugParam) : null;
       const allSites = listSites();
 
-      siteRecordRef.current = found;
-      setSiteRecord(found);
       setAvailableSites(allSites);
       setHasGeminiKey(hasGeminiApiKey());
-      setLastSavedLabel(
-        found?.updatedAt ? formatShortTime(new Date(found.updatedAt)) : null
-      );
       setPageHistory([]);
-      setIsLoaded(true);
+
+      if (foundLocal) {
+        siteRecordRef.current = foundLocal;
+        setSiteRecord(foundLocal);
+        setLastSavedLabel(
+          foundLocal.updatedAt
+            ? formatShortTime(new Date(foundLocal.updatedAt))
+            : null
+        );
+        setIsLoaded(true);
+        return;
+      }
+
+      if (!slugParam) {
+        siteRecordRef.current = null;
+        setSiteRecord(null);
+        setLastSavedLabel(null);
+        setIsLoaded(true);
+        return;
+      }
+
+      void getSiteWithPostgresFallback(slugParam).then((remoteSite) => {
+        if (cancelled) return;
+        siteRecordRef.current = remoteSite;
+        setSiteRecord(remoteSite);
+        setLastSavedLabel(
+          remoteSite?.updatedAt
+            ? formatShortTime(new Date(remoteSite.updatedAt))
+            : null
+        );
+        setIsLoaded(true);
+      });
     }, 0);
 
     return () => {
+      cancelled = true;
       window.clearTimeout(loadTimer);
       if (flashTimerRef.current !== null) {
         window.clearTimeout(flashTimerRef.current);

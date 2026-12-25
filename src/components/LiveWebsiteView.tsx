@@ -1,9 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import {
   AlertCircle,
   ArrowRight,
   Award,
+  Calendar,
   Check,
   CheckCircle2,
   Clock,
@@ -20,6 +22,7 @@ import {
 import { BusinessFlowModule } from "@/components/BusinessFlowModule";
 import { THEME_PALETTES } from "@/data/presets";
 import { resolveBusinessFlow, resolveCtaHref } from "@/lib/agentEngine";
+import { formatRupiah } from "@/lib/orderStorage";
 import type { FeatureIconKey, LandingPageData } from "@/types/generator";
 
 interface LiveWebsiteViewProps {
@@ -75,6 +78,8 @@ export function LiveWebsiteView({
   highlightedSection = null,
   stickyTopOffsetClass = "top-0",
 }: LiveWebsiteViewProps) {
+  const [openHistorySignal, setOpenHistorySignal] = useState(0);
+
   const palette = THEME_PALETTES[page.paletteId] ?? THEME_PALETTES.matcha;
   const isMobile = viewport === "mobile";
   const layoutStyle = page.layoutStyle ?? "standard";
@@ -88,24 +93,36 @@ export function LiveWebsiteView({
     "Hubungi via WhatsApp";
   const ctaHref = resolveCtaHref(page);
   const isWhatsapp = ctaHref.startsWith("https://wa.me/");
+
   const businessFlow = resolveBusinessFlow(page);
   const flowNavLabel =
     businessFlow.businessFlowType === "booking_schedule"
       ? "Booking"
       : businessFlow.businessFlowType === "catalog_cart"
-        ? "Pesan"
+        ? "Layanan & Pesan"
         : businessFlow.businessFlowType === "package_registration"
           ? "Paket & Daftar"
           : businessFlow.businessFlowType === "appointment"
             ? "Reservasi"
             : "Layanan";
 
+  const heroFlowCtaLabel =
+    businessFlow.businessFlowType === "booking_schedule"
+      ? "Booking Jadwal Sekarang"
+      : businessFlow.businessFlowType === "catalog_cart"
+        ? "Mulai Pesan Sekarang"
+        : businessFlow.businessFlowType === "package_registration"
+          ? "Daftar Paket Sekarang"
+          : businessFlow.businessFlowType === "appointment"
+            ? "Buat Janji Sekarang"
+            : "Mulai Transaksi Sekarang";
+
   const glassNavBg = palette.isDark
     ? "rgba(11, 15, 25, 0.84)"
     : "rgba(255, 255, 255, 0.84)";
   const glassCardBg = palette.isDark
-    ? "rgba(19, 26, 42, 0.82)"
-    : "rgba(255, 255, 255, 0.86)";
+    ? "rgba(19, 26, 42, 0.84)"
+    : "rgba(255, 255, 255, 0.88)";
   const mutedChallengeCardBg = palette.isDark
     ? "rgba(15, 23, 42, 0.62)"
     : "rgba(241, 245, 249, 0.85)";
@@ -133,7 +150,13 @@ export function LiveWebsiteView({
       ? "py-16 md:py-20 px-6"
       : "py-20 md:py-28 px-6";
 
-  const previewFeatureHighlights = page.features.items.slice(0, 3);
+  const showcaseItems = businessFlow.businessFlowItems.slice(0, 3);
+
+  const handleOpenHistoryFromNav = () => {
+    setOpenHistorySignal((prev) => prev + 1);
+    const el = document.getElementById("layanan");
+    el?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   const content = (
     <div
@@ -205,7 +228,7 @@ export function LiveWebsiteView({
         }}
       >
         <div
-          className={`mx-auto flex items-center justify-between gap-4 px-5 py-3.5 ${
+          className={`mx-auto flex items-center justify-between gap-3 px-5 py-3.5 ${
             isMobile ? "max-w-full" : "max-w-6xl sm:px-6"
           }`}
         >
@@ -238,40 +261,14 @@ export function LiveWebsiteView({
 
           {!isMobile && (
             <nav
-              className="hidden items-center gap-1 rounded-full border px-2 py-1.5 text-xs font-semibold md:flex"
+              className="hidden items-center gap-1 rounded-full border px-2 py-1.5 text-xs font-semibold lg:flex"
               style={{
                 backgroundColor: palette.surfaceBg,
                 borderColor: palette.borderColor,
               }}
             >
-              {page.showAbout && (
-                <a
-                  href="#about"
-                  className="rounded-full px-3.5 py-1.5 transition hover:opacity-80"
-                  style={{
-                    color: palette.primary,
-                    backgroundColor: palette.badgeBg,
-                  }}
-                >
-                  Tentang Kami
-                </a>
-              )}
               <a
-                href="#tentang"
-                className="rounded-full px-3.5 py-1.5 transition hover:opacity-75"
-                style={{ color: palette.bodyText }}
-              >
-                Tantangan &amp; Solusi
-              </a>
-              <a
-                href="#fitur"
-                className="rounded-full px-3.5 py-1.5 transition hover:opacity-75"
-                style={{ color: palette.bodyText }}
-              >
-                Keunggulan
-              </a>
-              <a
-                href="#transaksi"
+                href="#layanan"
                 className="rounded-full px-3.5 py-1.5 font-bold transition hover:opacity-80"
                 style={{
                   color: palette.primary,
@@ -281,8 +278,24 @@ export function LiveWebsiteView({
                 {flowNavLabel}
               </a>
               <a
+                href="#fitur"
+                className="rounded-full px-3 py-1.5 transition hover:opacity-75"
+                style={{ color: palette.bodyText }}
+              >
+                Keunggulan
+              </a>
+              {page.showAbout && (
+                <a
+                  href="#about"
+                  className="rounded-full px-3 py-1.5 transition hover:opacity-75"
+                  style={{ color: palette.bodyText }}
+                >
+                  Tentang Kami
+                </a>
+              )}
+              <a
                 href="#testimoni"
-                className="rounded-full px-3.5 py-1.5 transition hover:opacity-75"
+                className="rounded-full px-3 py-1.5 transition hover:opacity-75"
                 style={{ color: palette.bodyText }}
               >
                 Testimoni
@@ -290,12 +303,20 @@ export function LiveWebsiteView({
               {page.showFaq && page.faqItems && page.faqItems.length > 0 && (
                 <a
                   href="#faq"
-                  className="rounded-full px-3.5 py-1.5 transition hover:opacity-75"
-                  style={{ color: palette.primary }}
+                  className="rounded-full px-3 py-1.5 transition hover:opacity-75"
+                  style={{ color: palette.bodyText }}
                 >
                   FAQ
                 </a>
               )}
+              <button
+                type="button"
+                onClick={handleOpenHistoryFromNav}
+                className="rounded-full px-3 py-1.5 transition hover:opacity-75"
+                style={{ color: palette.bodyText }}
+              >
+                Riwayat Pesanan
+              </button>
             </nav>
           )}
 
@@ -316,7 +337,7 @@ export function LiveWebsiteView({
         </div>
       </header>
 
-      {/* Modern 2-Column Hero Section with Mesh Glow + Glassmorphism Showcase Card */}
+      {/* Modern 2-Column Interactive Hero Section */}
       <section
         id="top"
         className="relative overflow-hidden border-b transition-all duration-300"
@@ -325,7 +346,6 @@ export function LiveWebsiteView({
           borderColor: palette.borderColor,
         }}
       >
-        {/* Subtle Architectural Grid Overlay */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-75"
@@ -334,8 +354,6 @@ export function LiveWebsiteView({
             backgroundSize: "40px 40px",
           }}
         />
-
-        {/* Ambient Glowing Mesh Orbs */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-24 -top-24 h-[420px] w-[420px] rounded-full opacity-30 blur-3xl"
@@ -361,10 +379,10 @@ export function LiveWebsiteView({
               isMobile ? "grid-cols-1" : "grid-cols-1 lg:grid-cols-12 lg:gap-12"
             }`}
           >
-            {/* Left Column: Pill Badge + Headline + Subheadline + 2 CTA Buttons */}
+            {/* Left Column: Category Badge + Headline + Subheadline + Dual CTA + 3 Trust Proof */}
             <div className={isMobile ? "" : "lg:col-span-7"}>
               <div
-                className="inline-flex items-center gap-2.5 rounded-full border px-4 py-1.5 text-xs font-bold shadow-sm backdrop-blur-md"
+                className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-bold shadow-sm backdrop-blur-md"
                 style={{
                   backgroundColor: palette.badgeBg,
                   color: palette.badgeText,
@@ -376,7 +394,9 @@ export function LiveWebsiteView({
                   style={{ backgroundColor: palette.primary }}
                 />
                 <Sparkles className="h-3.5 w-3.5" />
-                <span>{page.hero.badge}</span>
+                <span>
+                  {page.categoryLabel} &bull; {page.hero.badge}
+                </span>
               </div>
 
               <h1
@@ -403,12 +423,10 @@ export function LiveWebsiteView({
                 {page.hero.subheadline}
               </p>
 
-              {/* Dual CTA Buttons */}
+              {/* Dual Action Buttons: Smooth Scroll to Interactive Business Module + WhatsApp Consultation */}
               <div className="mt-8 flex flex-wrap items-center gap-3.5">
                 <a
-                  href={ctaHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="#layanan"
                   className={`inline-flex items-center gap-2.5 rounded-full font-extrabold transition-all duration-300 hover:-translate-y-0.5 hover:scale-[1.02] hover:brightness-110 ${
                     isBold ? "px-8 py-4 text-base" : "px-7 py-4 text-sm"
                   }`}
@@ -418,13 +436,15 @@ export function LiveWebsiteView({
                     boxShadow: `0 16px 36px -10px ${palette.primary}85`,
                   }}
                 >
-                  {isWhatsapp && <MessageCircle className="h-4 w-4" />}
-                  <span>{ctaLabel}</span>
+                  <Calendar className="h-4 w-4" />
+                  <span>{heroFlowCtaLabel}</span>
                   <ArrowRight className="h-4 w-4" />
                 </a>
 
                 <a
-                  href="#fitur"
+                  href={ctaHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-full border px-6 py-4 text-sm font-bold backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
                   style={{
                     backgroundColor: glassCardBg,
@@ -432,11 +452,17 @@ export function LiveWebsiteView({
                     color: palette.headingText,
                   }}
                 >
-                  <span>{page.hero.secondaryCta}</span>
+                  {isWhatsapp && (
+                    <MessageCircle
+                      className="h-4 w-4"
+                      style={{ color: palette.primary }}
+                    />
+                  )}
+                  <span>{ctaLabel}</span>
                 </a>
               </div>
 
-              {/* Trust Badges */}
+              {/* 3 Social Proof / Trust Indicators */}
               <div
                 className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs font-semibold"
                 style={{ color: palette.mutedText }}
@@ -446,7 +472,7 @@ export function LiveWebsiteView({
                     className="h-4 w-4"
                     style={{ color: palette.primary }}
                   />
-                  Respon Cepat via WhatsApp
+                  Konfirmasi Real-Time &amp; Transparan
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Shield
@@ -457,14 +483,13 @@ export function LiveWebsiteView({
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
-                  Rating 4.9/5 Pelanggan
+                  Rating 4.9/5 Kepuasan Pelanggan
                 </span>
               </div>
             </div>
 
-            {/* Right Column: Glassmorphism Visual Showcase Card */}
+            {/* Right Column: Interactive Glassmorphism Availability Showcase Card */}
             <div className={`relative ${isMobile ? "" : "lg:col-span-5"}`}>
-              {/* Outer Ambient Brand Glow Behind Card */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -inset-2 rounded-[32px] opacity-35 blur-2xl"
@@ -478,7 +503,7 @@ export function LiveWebsiteView({
                   borderColor: palette.borderColor,
                 }}
               >
-                {/* Top Status Header */}
+                {/* Live Availability Header */}
                 <div className="mb-4 flex items-center justify-between gap-2">
                   <span
                     className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-bold"
@@ -489,7 +514,7 @@ export function LiveWebsiteView({
                     }}
                   >
                     <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
-                    <span>Siap Melayani Hari Ini</span>
+                    <span>Tersedia Hari Ini</span>
                   </span>
                   <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/15 px-2.5 py-1 text-[11px] font-extrabold text-amber-500">
                     <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
@@ -512,10 +537,10 @@ export function LiveWebsiteView({
                   <div className="relative flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="text-[10px] font-extrabold uppercase tracking-widest opacity-85">
-                        {page.categoryLabel}
+                        Ringkasan Layanan Aktif
                       </div>
                       <div className="mt-1 truncate text-lg font-extrabold tracking-tight">
-                        {page.brandName}
+                        {businessFlow.businessFlowTitle}
                       </div>
                       <p className="mt-1 line-clamp-2 text-xs leading-relaxed opacity-90">
                         {page.tagline}
@@ -547,7 +572,7 @@ export function LiveWebsiteView({
                       }}
                     >
                       <div
-                        className="text-lg font-extrabold tracking-tight sm:text-xl"
+                        className="text-base font-extrabold tracking-tight sm:text-lg"
                         style={{ color: palette.primary }}
                       >
                         {stat.value}
@@ -562,7 +587,7 @@ export function LiveWebsiteView({
                   ))}
                 </div>
 
-                {/* Highlight Layanan List */}
+                {/* Live Availability & Pricing Preview */}
                 <div
                   className="mt-4 rounded-2xl border p-4"
                   style={{
@@ -570,16 +595,25 @@ export function LiveWebsiteView({
                     borderColor: palette.borderColor,
                   }}
                 >
-                  <div
-                    className="mb-2.5 text-[10px] font-extrabold uppercase tracking-widest"
-                    style={{ color: palette.primary }}
-                  >
-                    Highlight Layanan Utama
+                  <div className="mb-2.5 flex items-center justify-between">
+                    <span
+                      className="text-[10px] font-extrabold uppercase tracking-widest"
+                      style={{ color: palette.primary }}
+                    >
+                      Pilihan &amp; Harga Hari Ini
+                    </span>
+                    <a
+                      href="#layanan"
+                      className="text-[10px] font-extrabold hover:underline"
+                      style={{ color: palette.primary }}
+                    >
+                      Lihat Semua &rarr;
+                    </a>
                   </div>
                   <div className="space-y-2">
-                    {previewFeatureHighlights.map((feat) => (
+                    {showcaseItems.map((item) => (
                       <div
-                        key={`hero-hl-${feat.id}`}
+                        key={`hero-item-${item.id}`}
                         className="flex items-center justify-between gap-2 text-xs"
                       >
                         <div className="flex min-w-0 items-center gap-2">
@@ -591,17 +625,17 @@ export function LiveWebsiteView({
                             className="truncate font-bold"
                             style={{ color: palette.headingText }}
                           >
-                            {feat.title}
+                            {item.name}
                           </span>
                         </div>
                         <span
-                          className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold"
+                          className="shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold"
                           style={{
                             backgroundColor: palette.surfaceBg,
                             color: palette.primary,
                           }}
                         >
-                          {feat.metric}
+                          {formatRupiah(item.price)}
                         </span>
                       </div>
                     ))}
@@ -612,6 +646,19 @@ export function LiveWebsiteView({
           </div>
         </div>
       </section>
+
+      {/* Main Production Business Flow Workspace (#layanan / #booking / #transaksi) */}
+      <BusinessFlowModule
+        page={page}
+        palette={palette}
+        isMobile={isMobile}
+        highlighted={
+          highlightedSection === "transaksi" ||
+          highlightedSection === "layanan" ||
+          highlightedSection === "booking"
+        }
+        openHistorySignal={openHistorySignal}
+      />
 
       {/* Section About / Tentang Kami (#about — dynamic via AI Revision) */}
       {page.showAbout && (
@@ -729,7 +776,7 @@ export function LiveWebsiteView({
               isMobile ? "grid-cols-1" : "grid-cols-1 md:grid-cols-2"
             }`}
           >
-            {/* Left Card: Sebelum / Tantangan (Muted Neutral Accent) */}
+            {/* Left Card: Sebelum / Tantangan */}
             <div
               className="flex flex-col justify-between rounded-3xl border border-dashed p-7 sm:p-8"
               style={{
@@ -774,7 +821,7 @@ export function LiveWebsiteView({
               </div>
             </div>
 
-            {/* Right Card: Solusi Bersama Brand (Brand Accent + Border Glow + CheckCircle2) */}
+            {/* Right Card: Solusi Bersama Brand */}
             <div
               className="relative flex flex-col justify-between overflow-hidden rounded-3xl border-2 p-7 transition-all duration-300 hover:-translate-y-1 sm:p-8"
               style={{
@@ -783,7 +830,6 @@ export function LiveWebsiteView({
                 boxShadow: `0 24px 56px -18px ${palette.primary}45`,
               }}
             >
-              {/* Soft Inner Glow */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -right-14 -top-14 h-44 w-44 rounded-full opacity-20 blur-3xl"
@@ -843,13 +889,11 @@ export function LiveWebsiteView({
                 style={{ borderColor: palette.borderColor }}
               >
                 <a
-                  href={ctaHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="#layanan"
                   className="inline-flex items-center gap-2 text-xs font-extrabold transition hover:opacity-80"
                   style={{ color: palette.primary }}
                 >
-                  <span>Konsultasikan solusi terbaik untuk Anda</span>
+                  <span>Coba alur layanan langsung sekarang</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </a>
               </div>
@@ -905,7 +949,6 @@ export function LiveWebsiteView({
             </span>
           </div>
 
-          {/* Bento Grid */}
           <div
             className={`mt-10 grid gap-6 ${
               isMobile ? "grid-cols-1" : "grid-cols-1 md:grid-cols-12"
@@ -931,7 +974,6 @@ export function LiveWebsiteView({
                       : palette.borderColor,
                   }}
                 >
-                  {/* Subtle Bento Top Accent Bar */}
                   <div
                     aria-hidden="true"
                     className="absolute inset-x-0 top-0 h-1 opacity-80 transition-opacity duration-300 group-hover:opacity-100"
@@ -986,14 +1028,6 @@ export function LiveWebsiteView({
           </div>
         </div>
       </section>
-
-      {/* Interactive Production Business Flow Module (#transaksi) */}
-      <BusinessFlowModule
-        page={page}
-        palette={palette}
-        isMobile={isMobile}
-        highlighted={highlightedSection === "transaksi"}
-      />
 
       {/* Section Testimoni (#testimoni — Editorial Modern Cards with 5 Amber Stars) */}
       <section id="testimoni" className="scroll-mt-24">
@@ -1200,7 +1234,7 @@ export function LiveWebsiteView({
         </section>
       )}
 
-      {/* Closing CTA Section (High-Contrast Dark/Brand Gradient rounded-3xl Block) */}
+      {/* Closing CTA Section */}
       <section id="cta" className="scroll-mt-24 px-5 pb-20 md:px-6 md:pb-28">
         <div className="mx-auto max-w-6xl">
           <div
@@ -1209,7 +1243,6 @@ export function LiveWebsiteView({
               background: closingCtaGradient,
             }}
           >
-            {/* Subtle Decorative Grid & Glows */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 opacity-20"
@@ -1245,7 +1278,15 @@ export function LiveWebsiteView({
                 {page.cta.subheadline}
               </p>
 
-              <div className="mt-9">
+              <div className="mt-9 flex flex-wrap items-center justify-center gap-3.5">
+                <a
+                  href="#layanan"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-7 py-4 text-sm font-extrabold text-white backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-white/25 md:text-base"
+                >
+                  <Calendar className="h-4 w-4" />
+                  <span>{heroFlowCtaLabel}</span>
+                </a>
+
                 <a
                   href={ctaHref}
                   target="_blank"
@@ -1306,6 +1347,20 @@ export function LiveWebsiteView({
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-5 text-xs font-semibold">
+            <a
+              href="#layanan"
+              className="transition hover:opacity-75"
+              style={{ color: palette.primary }}
+            >
+              {flowNavLabel}
+            </a>
+            <a
+              href="#fitur"
+              className="transition hover:opacity-75"
+              style={{ color: palette.bodyText }}
+            >
+              Keunggulan
+            </a>
             {page.showAbout && (
               <a
                 href="#about"
@@ -1316,42 +1371,20 @@ export function LiveWebsiteView({
               </a>
             )}
             <a
-              href="#tentang"
-              className="transition hover:opacity-75"
-              style={{ color: palette.bodyText }}
-            >
-              Tantangan &amp; Solusi
-            </a>
-            <a
-              href="#fitur"
-              className="transition hover:opacity-75"
-              style={{ color: palette.bodyText }}
-            >
-              Keunggulan
-            </a>
-            <a
-              href="#transaksi"
-              className="transition hover:opacity-75"
-              style={{ color: palette.primary }}
-            >
-              {flowNavLabel}
-            </a>
-            <a
               href="#testimoni"
               className="transition hover:opacity-75"
               style={{ color: palette.bodyText }}
             >
               Testimoni
             </a>
-            {page.showFaq && page.faqItems && page.faqItems.length > 0 && (
-              <a
-                href="#faq"
-                className="transition hover:opacity-75"
-                style={{ color: palette.bodyText }}
-              >
-                FAQ
-              </a>
-            )}
+            <button
+              type="button"
+              onClick={handleOpenHistoryFromNav}
+              className="transition hover:opacity-75"
+              style={{ color: palette.bodyText }}
+            >
+              Riwayat Pesanan
+            </button>
             <a
               href={ctaHref}
               target="_blank"
@@ -1359,7 +1392,7 @@ export function LiveWebsiteView({
               className="transition hover:opacity-75"
               style={{ color: palette.primary }}
             >
-              Kontak
+              Kontak WA
             </a>
           </div>
 

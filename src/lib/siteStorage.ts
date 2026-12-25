@@ -2,6 +2,10 @@ import {
   DEFAULT_WHATSAPP_NUMBER,
   normalizeWhatsappNumber,
 } from "@/lib/agentEngine";
+import {
+  fetchSiteFromPostgres,
+  upsertSiteToPostgres,
+} from "@/lib/supabaseClient";
 import type { PaymentProofRecord, StoredSiteRecord } from "@/types/generator";
 
 export const SITES_STORAGE_KEY = "ai_lp_sites";
@@ -135,7 +139,10 @@ export function saveSite(slug: string, data: StoredSiteRecord): boolean {
   });
 
   dict[cleanSlug] = normalized;
-  return writeSitesDictionary(dict);
+  const savedLocal = writeSitesDictionary(dict);
+  // Sync asynchronously to PostgreSQL (public.generated_sites) when configured
+  void upsertSiteToPostgres(normalized);
+  return savedLocal;
 }
 
 export function getSite(slug: string): StoredSiteRecord | null {
@@ -149,6 +156,24 @@ export function getSite(slug: string): StoredSiteRecord | null {
     return null;
   }
   return hydrateSiteRecord(found);
+}
+
+export async function getSiteWithPostgresFallback(
+  slug: string
+): Promise<StoredSiteRecord | null> {
+  const local = getSite(slug);
+  if (local) {
+    return local;
+  }
+  const remote = await fetchSiteFromPostgres(slugify(slug));
+  if (!remote || !remote.landingPage) {
+    return null;
+  }
+  const hydrated = hydrateSiteRecord(remote);
+  const dict = readSitesDictionary();
+  dict[hydrated.slug] = hydrated;
+  writeSitesDictionary(dict);
+  return hydrated;
 }
 
 export function listSites(): StoredSiteRecord[] {

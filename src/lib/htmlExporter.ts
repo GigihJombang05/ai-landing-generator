@@ -185,7 +185,7 @@ export function generateStandaloneHtml(page: LandingPageData): string {
     )
     .join("");
 
-  const businessFlowSectionHtml = `<section id="transaksi" class="scroll-mt-24 border-b" style="background:${palette.pageBg};border-color:${palette.borderColor};">
+  const businessFlowSectionHtml = `<section id="layanan" class="scroll-mt-24 border-b" style="background:${palette.pageBg};border-color:${palette.borderColor};">
     <div class="mx-auto max-w-6xl px-6 py-20 md:py-28">
       <div class="max-w-3xl">
         <div class="text-xs font-extrabold uppercase tracking-widest" style="color:${palette.primary};">Alur Transaksi &bull; Layanan Aktif</div>
@@ -325,10 +325,9 @@ export function generateStandaloneHtml(page: LandingPageData): string {
         </div>
       </a>
       <nav class="hidden items-center gap-1 rounded-full border px-2 py-1.5 text-xs font-semibold md:flex" style="background:${palette.surfaceBg};border-color:${palette.borderColor};">
-        ${aboutNavHtml}
-        <a href="#tentang" class="rounded-full px-3.5 py-1.5 transition hover:opacity-75" style="color:${palette.bodyText};">Tantangan &amp; Solusi</a>
+        <a href="#layanan" class="rounded-full px-3.5 py-1.5 font-bold transition hover:opacity-80" style="color:${palette.primary};background:${palette.badgeBg};">Layanan</a>
         <a href="#fitur" class="rounded-full px-3.5 py-1.5 transition hover:opacity-75" style="color:${palette.bodyText};">Keunggulan</a>
-        <a href="#transaksi" class="rounded-full px-3.5 py-1.5 font-bold transition hover:opacity-80" style="color:${palette.primary};background:${palette.badgeBg};">Layanan</a>
+        ${aboutNavHtml}
         <a href="#testimoni" class="rounded-full px-3.5 py-1.5 transition hover:opacity-75" style="color:${palette.bodyText};">Testimoni</a>
         ${faqNavHtml}
       </nav>
@@ -376,6 +375,8 @@ export function generateStandaloneHtml(page: LandingPageData): string {
     </div>
   </section>
 
+  ${businessFlowSectionHtml}
+
   ${aboutSectionHtml}
 
   <!-- Tantangan & Solusi -->
@@ -417,8 +418,6 @@ export function generateStandaloneHtml(page: LandingPageData): string {
       <div class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-12">${featuresHtml}</div>
     </div>
   </section>
-
-  ${businessFlowSectionHtml}
 
   <!-- Testimoni -->
   <section id="testimoni" class="scroll-mt-24">

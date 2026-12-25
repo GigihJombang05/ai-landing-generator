@@ -106,12 +106,14 @@ Seluruh akses `localStorage` dilindungi guard `typeof window !== 'undefined'`:
 ai-landing-generator/
 ├── AGENT.md                                # Daftar prompt & permintaan klien
 ├── PRD.md                                  # Spesifikasi hasil akhir produk
+├── supabase/
+│   └── schema.sql                          # Skema PostgreSQL (generated_sites & business_orders + RLS)
 ├── next.config.ts                          # Konfigurasi static export GitHub Pages
 └── src/
     ├── config/
     │   └── appConfig.ts                    # Konfigurasi brand, kuota (10x / LIMIT_ENABLED), bank & QRIS
     ├── types/
-    │   └── generator.ts                    # Definisi tipe data LandingPageData, FAQ, RevisionRecord, dll.
+    │   └── generator.ts                    # Definisi tipe data LandingPageData, BusinessFlow, FAQ, dll.
     ├── app/
     │   ├── page.tsx                        # Halaman 1: Portal Generator TerasTech
     │   └── site/
@@ -122,8 +124,8 @@ ai-landing-generator/
     │   ├── AgentOrchestrationPanel.tsx     # Visualisasi progress real-time 3 AI Agent
     │   ├── GeneratedSiteCard.tsx           # Kartu link hasil website & daftar situs tersimpan
     │   ├── LiveSiteExperience.tsx          # Controller /site/ (Preview/Revisi vs Clean Mode ?mode=live)
-    │   ├── LiveWebsiteView.tsx             # Renderer visual landing page modern (Hero 2-kolom, Bento, FAQ, CTA)
-    │   ├── BusinessFlowModule.tsx          # Modul transaksi fungsional (Booking, Cart, Pendaftaran, Reservasi, Riwayat)
+    │   ├── LiveWebsiteView.tsx             # Renderer visual agensi modern (Hero 2-kolom, Bento, FAQ, CTA)
+    │   ├── BusinessFlowModule.tsx          # Modul transaksi fungsional (Booking, Cart, Pendaftaran, Reservasi, Cek Status)
     │   ├── FloatingRevisionWidget.tsx      # Widget revisi Chat/Voice, status AI, Undo & tombol Atur API Key
     │   ├── AiSettingsModal.tsx             # Modal input Gemini API Key (BYOK) + tombol Tes Koneksi
     │   └── PublishModal.tsx                # Modal Setujui & Publish, QRIS, Copy Rekening, Upload TF, Export HTML
@@ -131,10 +133,11 @@ ai-landing-generator/
     │   ├── useSpeechRecognition.ts         # Web Speech API (STT id-ID) akumulasi kalimat utuh & dedupe
     │   └── useSpeechSynthesis.ts           # Web Speech API (TTS id-ID) balasan suara dua arah
     └── lib/
+        ├── supabaseClient.ts               # Klien PostgreSQL / Supabase PostgREST (fallback otomatis localStorage)
         ├── aiClient.ts                     # Klien Google Gemini (gemini-3.5-flash-lite JSON Mode) & Tes Koneksi
         ├── agentEngine.ts                  # Engine 3 Agent lokal, deteksi industri & multi-intent revision fallback
-        ├── siteStorage.ts                  # CRUD localStorage (ai_lp_sites) & pembentuk URL /site/ + &mode=live
-        ├── orderStorage.ts                 # Penyimpanan transaksi per situs (ai_lp_orders_<slug>) & formatter Rupiah
+        ├── siteStorage.ts                  # CRUD localStorage (ai_lp_sites) + sinkronisasi PostgreSQL
+        ├── orderStorage.ts                 # Transaksi per situs (ai_lp_orders_<slug>) + sinkronisasi PostgreSQL
         ├── quotaStorage.ts                 # Helper penghitung kuota ai_lp_usage_count
         └── htmlExporter.ts                 # Generator file HTML mandiri berbasis Tailwind CDN
 ```
