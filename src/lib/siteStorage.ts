@@ -1,11 +1,10 @@
 import {
   DEFAULT_WHATSAPP_NUMBER,
   normalizeWhatsappNumber,
+  resolveBusinessFlow,
 } from "@/lib/agentEngine";
-import {
-  fetchSiteFromPostgres,
-  upsertSiteToPostgres,
-} from "@/lib/supabaseClient";
+import { apiFetchJson } from "@/lib/apiClient";
+import { supabase } from "@/lib/supabaseClient";
 import type { PaymentProofRecord, StoredSiteRecord } from "@/types/generator";
 
 export const SITES_STORAGE_KEY = "ai_lp_sites";
@@ -13,6 +12,35 @@ export const APP_BASE_PATH = "/ai-landing-generator";
 export const GITHUB_PAGES_ORIGIN = "https://gigihjombang05.github.io";
 
 type SitesDictionary = Record<string, StoredSiteRecord>;
+
+interface SiteDbRow {
+  slug: string;
+  brand_name: string;
+  status: string;
+  brief: StoredSiteRecord["brief"];
+  landing_page: StoredSiteRecord["landingPage"];
+  agent_logs: StoredSiteRecord["agentLogs"];
+  revisions: StoredSiteRecord["revisions"];
+  payment_proof?: StoredSiteRecord["paymentProof"];
+  published_at?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+interface ApiSiteEnvelope {
+  slug?: string;
+  brandName?: string;
+  brand_name?: string;
+  status?: string;
+  data?: StoredSiteRecord | null;
+  site?: { data?: StoredSiteRecord | null } & Partial<StoredSiteRecord>;
+  landingPage?: StoredSiteRecord["landingPage"];
+  brief?: StoredSiteRecord["brief"];
+  updatedAt?: string;
+  updated_at?: string;
+  createdAt?: string;
+  created_at?: string;
+}
 
 export function slugify(text: string): string {
   const base = text
@@ -99,6 +127,125 @@ function hydrateSiteRecord(record: StoredSiteRecord): StoredSiteRecord {
   };
 }
 
+function rowToStoredSite(row: SiteDbRow): StoredSiteRecord {
+  return hydrateSiteRecord({
+    slug: row.slug,
+    brief: row.brief,
+    landingPage: row.landing_page,
+    agentLogs: Array.isArray(row.agent_logs) ? row.agent_logs : [],
+    revisions: Array.isArray(row.revisions) ? row.revisions : [],
+    paymentProof: row.payment_proof ?? null,
+    publishedAt: row.published_at ?? null,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  });
+}
+
+function unwrapApiSiteRecord(raw: unknown): StoredSiteRecord | null {
+  if (!raw || typeof raw !== "object") return null;
+  const obj = raw as ApiSiteEnvelope;
+
+  // Case 1: { data: StoredSiteRecord }
+  if (obj.data && typeof obj.data === "object" && obj.data.landingPage) {
+    return hydrateSiteRecord({
+      ...obj.data,
+      slug: obj.slug || obj.data.slug,
+      updatedAt: obj.updatedAt || obj.updated_at || obj.data.updatedAt,
+      createdAt: obj.createdAt || obj.created_at || obj.data.createdAt,
+    });
+  }
+
+  // Case 2: { site: { data: StoredSiteRecord } } or { site: StoredSiteRecord }
+  if (obj.site && typeof obj.site === "object") {
+    if (obj.site.data && obj.site.data.landingPage) {
+      return hydrateSiteRecord(obj.site.data);
+    }
+    if (obj.site.landingPage && obj.site.slug) {
+      return hydrateSiteRecord(obj.site as StoredSiteRecord);
+    }
+  }
+
+  // Case 3: Direct StoredSiteRecord
+  if (obj.landingPage && obj.slug) {
+    return hydrateSiteRecord(obj as StoredSiteRecord);
+  }
+
+  // Case 4: Snake-case DB row
+  const asDbRow = raw as Partial<SiteDbRow>;
+  if (asDbRow.slug && asDbRow.landing_page && asDbRow.brief) {
+    return rowToStoredSite(asDbRow as SiteDbRow);
+  }
+
+  return null;
+}
+
+function normalizeRecordForSave(
+  slug: string,
+  data: StoredSiteRecord
+): StoredSiteRecord {
+  const cleanSlug = slugify(slug);
+  return hydrateSiteRecord({
+    ...data,
+    slug: cleanSlug,
+    landingPage: {
+      ...data.landingPage,
+      seo: {
+        ...data.landingPage.seo,
+        slug: cleanSlug,
+      },
+    },
+    createdAt: data.createdAt || new Date().toISOString(),
+    updatedAt: data.updatedAt || new Date().toISOString(),
+  });
+}
+
+async function postSiteToRestApi(
+  record: StoredSiteRecord,
+  status: string
+): Promise<boolean> {
+  const flow = resolveBusinessFlow(record.landingPage);
+  const res = await apiFetchJson("/api/sites", {
+    method: "POST",
+    body: JSON.stringify({
+      slug: record.slug,
+      brandName: record.landingPage.brandName || record.brief.brandName,
+      businessFlowType: flow.businessFlowType,
+      data: record,
+      status,
+    }),
+  });
+  return res.ok;
+}
+
+async function upsertSiteToSupabase(
+  record: StoredSiteRecord,
+  status: string
+): Promise<boolean> {
+  if (!supabase) return false;
+  try {
+    const payload: SiteDbRow = {
+      slug: record.slug,
+      brand_name: record.landingPage.brandName || record.brief.brandName,
+      status,
+      brief: record.brief,
+      landing_page: record.landingPage,
+      agent_logs: record.agentLogs,
+      revisions: record.revisions,
+      payment_proof: record.paymentProof ?? null,
+      published_at: record.publishedAt,
+      created_at: record.createdAt || new Date().toISOString(),
+      updated_at: record.updatedAt || new Date().toISOString(),
+    };
+
+    const { error } = await supabase
+      .from("sites")
+      .upsert(payload, { onConflict: "slug" });
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
 export function createUniqueSlug(brandName: string): string {
   const baseSlug = slugify(brandName);
   const dict = readSitesDictionary();
@@ -107,7 +254,6 @@ export function createUniqueSlug(brandName: string): string {
     return baseSlug;
   }
 
-  // If the same brand regenerates, keep clean slug or create numbered suffix if different brand
   const existingBrand = (dict[baseSlug].brief.brandName || "")
     .trim()
     .toLowerCase();
@@ -122,27 +268,52 @@ export function createUniqueSlug(brandName: string): string {
   return `${baseSlug}-${counter}`;
 }
 
-export function saveSite(slug: string, data: StoredSiteRecord): boolean {
-  const cleanSlug = slugify(slug);
+export function saveSite(
+  slug: string,
+  data: StoredSiteRecord,
+  status?: "draft" | "published"
+): boolean {
+  const normalized = normalizeRecordForSave(slug, data);
   const dict = readSitesDictionary();
-  const normalized: StoredSiteRecord = hydrateSiteRecord({
-    ...data,
-    slug: cleanSlug,
-    landingPage: {
-      ...data.landingPage,
-      seo: {
-        ...data.landingPage.seo,
-        slug: cleanSlug,
-      },
-    },
-    updatedAt: data.updatedAt || new Date().toISOString(),
-  });
-
-  dict[cleanSlug] = normalized;
+  dict[normalized.slug] = normalized;
   const savedLocal = writeSitesDictionary(dict);
-  // Sync asynchronously to PostgreSQL (public.generated_sites) when configured
-  void upsertSiteToPostgres(normalized);
+
+  const resolvedStatus =
+    status ?? (normalized.publishedAt ? "published" : "draft");
+  void postSiteToRestApi(normalized, resolvedStatus);
+  if (supabase) {
+    void upsertSiteToSupabase(normalized, resolvedStatus);
+  }
   return savedLocal;
+}
+
+export async function saveSiteAsync(
+  slug: string,
+  data: StoredSiteRecord,
+  status?: "draft" | "published"
+): Promise<{ savedLocal: boolean; savedDb: boolean; record: StoredSiteRecord }> {
+  const normalized = normalizeRecordForSave(slug, data);
+  const dict = readSitesDictionary();
+  dict[normalized.slug] = normalized;
+  const savedLocal = writeSitesDictionary(dict);
+
+  const resolvedStatus =
+    status ?? (normalized.publishedAt ? "published" : "draft");
+
+  // Priority 1: Central PostgreSQL REST API (POST ${API_URL}/api/sites)
+  const savedApi = await postSiteToRestApi(normalized, resolvedStatus);
+
+  // Priority 2: Direct Supabase fallback if configured and REST API unavailable
+  const savedSupabase =
+    !savedApi && supabase
+      ? await upsertSiteToSupabase(normalized, resolvedStatus)
+      : false;
+
+  return {
+    savedLocal,
+    savedDb: savedApi || savedSupabase,
+    record: normalized,
+  };
 }
 
 export function getSite(slug: string): StoredSiteRecord | null {
@@ -158,22 +329,50 @@ export function getSite(slug: string): StoredSiteRecord | null {
   return hydrateSiteRecord(found);
 }
 
-export async function getSiteWithPostgresFallback(
+export async function getSiteAsync(
   slug: string
 ): Promise<StoredSiteRecord | null> {
-  const local = getSite(slug);
-  if (local) {
-    return local;
+  const cleanSlug = slugify(slug);
+  if (!cleanSlug) return null;
+
+  // Priority 1: Central PostgreSQL REST API (GET ${API_URL}/api/sites/${slug})
+  const apiRes = await apiFetchJson<unknown>(
+    `/api/sites/${encodeURIComponent(cleanSlug)}`,
+    { method: "GET" }
+  );
+  if (apiRes.ok && apiRes.data) {
+    const record = unwrapApiSiteRecord(apiRes.data);
+    if (record) {
+      const dict = readSitesDictionary();
+      dict[record.slug] = record;
+      writeSitesDictionary(dict);
+      return record;
+    }
   }
-  const remote = await fetchSiteFromPostgres(slugify(slug));
-  if (!remote || !remote.landingPage) {
-    return null;
+
+  // Priority 2: Direct Supabase fallback if configured
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from("sites")
+        .select("*")
+        .eq("slug", cleanSlug)
+        .maybeSingle();
+
+      if (!error && data) {
+        const remoteRecord = rowToStoredSite(data as SiteDbRow);
+        const dict = readSitesDictionary();
+        dict[remoteRecord.slug] = remoteRecord;
+        writeSitesDictionary(dict);
+        return remoteRecord;
+      }
+    } catch {
+      // Fallback transparently to localStorage
+    }
   }
-  const hydrated = hydrateSiteRecord(remote);
-  const dict = readSitesDictionary();
-  dict[hydrated.slug] = hydrated;
-  writeSitesDictionary(dict);
-  return hydrated;
+
+  // Priority 3: Local cache fallback (localStorage)
+  return getSite(slug);
 }
 
 export function listSites(): StoredSiteRecord[] {
@@ -188,11 +387,79 @@ export function listSites(): StoredSiteRecord[] {
     });
 }
 
-export function deleteSite(slug: string): void {
+export async function listSitesAsync(): Promise<StoredSiteRecord[]> {
+  const localSites = listSites();
   const dict = readSitesDictionary();
-  if (dict[slug]) {
+  const mergedMap = new Map<string, StoredSiteRecord>();
+
+  // Priority 1: Central PostgreSQL REST API (GET ${API_URL}/api/sites)
+  const apiRes = await apiFetchJson<unknown>("/api/sites", { method: "GET" });
+  if (apiRes.ok && apiRes.data) {
+    const rawList = Array.isArray(apiRes.data)
+      ? apiRes.data
+      : Array.isArray((apiRes.data as { sites?: unknown[] }).sites)
+        ? (apiRes.data as { sites: unknown[] }).sites
+        : Array.isArray((apiRes.data as { data?: unknown[] }).data)
+          ? (apiRes.data as { data: unknown[] }).data
+          : [];
+
+    for (const item of rawList) {
+      const record = unwrapApiSiteRecord(item);
+      if (record) {
+        mergedMap.set(record.slug, record);
+        dict[record.slug] = record;
+      }
+    }
+  } else if (supabase) {
+    // Priority 2: Direct Supabase fallback if configured
+    try {
+      const { data, error } = await supabase
+        .from("sites")
+        .select("*")
+        .order("updated_at", { ascending: false })
+        .limit(40);
+
+      if (!error && Array.isArray(data)) {
+        for (const row of data as SiteDbRow[]) {
+          if (!row?.slug || !row?.landing_page) continue;
+          const record = rowToStoredSite(row);
+          mergedMap.set(record.slug, record);
+          dict[record.slug] = record;
+        }
+      }
+    } catch {
+      // Fallback to local cache
+    }
+  }
+
+  for (const local of localSites) {
+    if (!mergedMap.has(local.slug)) {
+      mergedMap.set(local.slug, local);
+    }
+  }
+
+  writeSitesDictionary(dict);
+
+  return Array.from(mergedMap.values()).sort((a, b) => {
+    const timeA = Date.parse(a.updatedAt || a.createdAt || "") || 0;
+    const timeB = Date.parse(b.updatedAt || b.createdAt || "") || 0;
+    return timeB - timeA;
+  });
+}
+
+export function deleteSite(slug: string): void {
+  const cleanSlug = slugify(slug);
+  const dict = readSitesDictionary();
+  if (dict[slug] || dict[cleanSlug]) {
     delete dict[slug];
+    delete dict[cleanSlug];
     writeSitesDictionary(dict);
+  }
+  void apiFetchJson(`/api/sites/${encodeURIComponent(cleanSlug)}`, {
+    method: "DELETE",
+  });
+  if (supabase) {
+    void supabase.from("sites").delete().eq("slug", cleanSlug);
   }
 }
 
@@ -215,7 +482,6 @@ export function savePaymentProof(
     updatedAt: new Date().toISOString(),
   };
 
-  // Try saving with preview image first; if localStorage quota is tight, save metadata safely without base64
   const savedFull = saveSite(slug, updatedWithPreview);
   if (savedFull) {
     return updatedWithPreview;
@@ -233,6 +499,64 @@ export function savePaymentProof(
   };
   saveSite(slug, updatedCompact);
   return updatedCompact;
+}
+
+export async function savePaymentProofAsync(
+  slug: string,
+  proof: PaymentProofRecord
+): Promise<StoredSiteRecord | null> {
+  const updatedLocal = savePaymentProof(slug, proof);
+  const cleanSlug = slugify(slug);
+
+  // Priority 1: Central PostgreSQL REST API (POST ${API_URL}/api/payment-proofs)
+  const apiRes = await apiFetchJson("/api/payment-proofs", {
+    method: "POST",
+    body: JSON.stringify({
+      slug: cleanSlug,
+      siteSlug: cleanSlug,
+      payerName: updatedLocal?.landingPage.brandName || cleanSlug,
+      fileName: proof.fileName,
+      fileSizeKb: proof.fileSizeKb,
+      uploadedAt: proof.uploadedAt,
+      status: proof.status || "pending_verification",
+      proofUrl: proof.previewDataUrl ?? null,
+      previewDataUrl: proof.previewDataUrl ?? null,
+    }),
+  });
+
+  if (updatedLocal && apiRes.ok) {
+    await postSiteToRestApi(
+      updatedLocal,
+      updatedLocal.publishedAt ? "published" : "draft"
+    );
+  }
+
+  // Priority 2: Direct Supabase fallback if configured and REST API unavailable
+  if (!apiRes.ok && supabase) {
+    try {
+      const proofId = `proof-${cleanSlug}-${Date.now()}`;
+      await supabase.from("payment_proofs").insert({
+        id: proofId,
+        site_slug: cleanSlug,
+        file_name: proof.fileName,
+        file_size_kb: proof.fileSizeKb,
+        preview_data_url: proof.previewDataUrl ?? null,
+        status: "pending_verification",
+        uploaded_at: proof.uploadedAt,
+      });
+
+      if (updatedLocal) {
+        await upsertSiteToSupabase(
+          updatedLocal,
+          updatedLocal.publishedAt ? "published" : "draft"
+        );
+      }
+    } catch {
+      // Fallback already persisted in localStorage
+    }
+  }
+
+  return updatedLocal;
 }
 
 export function buildSiteRelativeHref(slug: string): string {

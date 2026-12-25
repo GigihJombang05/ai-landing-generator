@@ -16,13 +16,14 @@ import {
   INITIAL_BRIEF,
 } from "@/data/presets";
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
-import { runBackendAgent } from "@/lib/agentEngine";
+import { resolveBusinessFlow, runBackendAgent } from "@/lib/agentEngine";
 import {
   extractBriefWithAI,
   hasGeminiApiKey,
   runFrontendAgentWithAI,
   runUiUxAgentWithAI,
 } from "@/lib/aiClient";
+import { syncAgentsDoc, syncPrdDoc } from "@/lib/docGenerator";
 import {
   canGenerateMore,
   getGenerateCount,
@@ -33,8 +34,10 @@ import {
   deleteSite,
   getSite,
   listSites,
+  listSitesAsync,
   savePaymentProof,
-  saveSite,
+  savePaymentProofAsync,
+  saveSiteAsync,
 } from "@/lib/siteStorage";
 import { clearSavedDraft, loadSavedDraft, saveDraft } from "@/lib/storage";
 import type {
@@ -145,6 +148,12 @@ export default function HomePage() {
       setSavedSites(sites);
       setGenerateCount(getGenerateCount());
       setHasGeminiKey(hasGeminiApiKey());
+
+      void listSitesAsync().then((syncedSites) => {
+        if (syncedSites.length > 0) {
+          setSavedSites(syncedSites);
+        }
+      });
 
       const draft = loadSavedDraft();
       if (draft) {
@@ -352,19 +361,48 @@ export default function HomePage() {
           landingPage: finalPage,
           agentLogs: finalLogs,
           revisions: [],
+          chatMessages: [...chatMessagesRef.current],
           publishedAt: null,
           createdAt: nowIso,
           updatedAt: nowIso,
         };
 
-        const savedOk = saveSite(slug, newRecord);
-        if (!savedOk) {
+        const { savedLocal, savedDb } = await saveSiteAsync(
+          slug,
+          newRecord,
+          "draft"
+        );
+        if (!savedLocal && !savedDb) {
           throw new Error(
-            "Gagal menyimpan data website ke penyimpanan browser (localStorage)."
+            "Gagal menyimpan data website ke penyimpanan browser (localStorage) maupun database."
           );
         }
 
-        const updatedSiteList = listSites();
+        const latestClientPrompt =
+          [...chatMessagesRef.current]
+            .reverse()
+            .find((msg) => msg.sender === "client")?.text ||
+          `Buatkan website ${finalPage.brandName} — ${targetBrief.businessChallenge}`;
+        const resolvedFlow = resolveBusinessFlow(finalPage);
+
+        void syncAgentsDoc({
+          slug,
+          brandName: finalPage.brandName,
+          businessFlowType: resolvedFlow.businessFlowType,
+          originalPrompt: latestClientPrompt,
+          brief: newRecord.brief,
+          revisions: [],
+          updatedAt: nowIso,
+          status: "draft",
+        });
+        void syncPrdDoc(finalPage, {
+          slug,
+          status: "draft",
+          publishedAt: null,
+          revisionsCount: 0,
+        });
+
+        const updatedSiteList = await listSitesAsync();
         const nextGenerateCount = incrementGenerateCount();
 
         setAgentLogs(finalLogs);
@@ -587,7 +625,13 @@ export default function HomePage() {
       publishedAt: nowLabel,
       updatedAt: now.toISOString(),
     };
-    saveSite(activeSite.slug, updatedSite);
+    void saveSiteAsync(activeSite.slug, updatedSite, "published");
+    void syncPrdDoc(updatedSite.landingPage, {
+      slug: updatedSite.slug,
+      status: "published",
+      publishedAt: nowLabel,
+      revisionsCount: updatedSite.revisions.length,
+    });
     setActiveSite(updatedSite);
     setSavedSites(listSites());
     setIsPublishOpen(true);
@@ -601,6 +645,7 @@ export default function HomePage() {
         setActiveSite(updated);
         setSavedSites(listSites());
       }
+      void savePaymentProofAsync(activeSite.slug, proof);
     },
     [activeSite]
   );

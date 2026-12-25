@@ -7,8 +7,10 @@ import {
   Check,
   CheckCircle2,
   Copy,
+  Download,
   ExternalLink,
   Eye,
+  FileText,
   FolderOpen,
   Globe,
   MessageCircle,
@@ -18,7 +20,12 @@ import {
   Trash2,
 } from "lucide-react";
 import { THEME_PALETTES } from "@/data/presets";
-import { resolveCtaHref } from "@/lib/agentEngine";
+import { resolveBusinessFlow, resolveCtaHref } from "@/lib/agentEngine";
+import {
+  downloadMarkdownFile,
+  generateAgentsMarkdown,
+  generatePrdMarkdown,
+} from "@/lib/docGenerator";
 import {
   buildLiveSiteFullUrl,
   buildLiveSitePublicPath,
@@ -74,6 +81,38 @@ export function GeneratedSiteCard({
     await copyRawText(buildLiveSiteFullUrl(slug));
     setCopiedLive(true);
     window.setTimeout(() => setCopiedLive(false), 2200);
+  };
+
+  const handleDownloadAgentsMd = () => {
+    if (!activeSite) return;
+    const originalPrompt =
+      [...(activeSite.chatMessages ?? [])]
+        .reverse()
+        .find((m) => m.sender === "client")?.text ||
+      `Website ${activeSite.landingPage.brandName} — ${activeSite.brief.businessChallenge}`;
+    const flow = resolveBusinessFlow(activeSite.landingPage);
+    const md = generateAgentsMarkdown({
+      slug: activeSite.slug,
+      brandName: activeSite.landingPage.brandName,
+      businessFlowType: flow.businessFlowType,
+      originalPrompt,
+      brief: activeSite.brief,
+      revisions: activeSite.revisions,
+      updatedAt: activeSite.updatedAt,
+      status: activeSite.publishedAt ? "published" : "draft",
+    });
+    downloadMarkdownFile("AGENTS.md", md);
+  };
+
+  const handleDownloadPrdMd = () => {
+    if (!activeSite) return;
+    const md = generatePrdMarkdown(activeSite.landingPage, {
+      slug: activeSite.slug,
+      status: activeSite.publishedAt ? "published" : "draft",
+      publishedAt: activeSite.publishedAt,
+      revisionsCount: activeSite.revisions.length,
+    });
+    downloadMarkdownFile("PRD.md", md);
   };
 
   const palette = activeSite
@@ -300,6 +339,32 @@ export function GeneratedSiteCard({
                     <Rocket className="h-4 w-4" />
                     <span>Setujui &amp; Publish</span>
                   </button>
+                </div>
+
+                {/* Download Synchronized Markdown Docs */}
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/90 bg-white/80 px-3.5 py-2.5 dark:border-slate-800 dark:bg-slate-950/75">
+                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+                    <FileText className="h-3.5 w-3.5 text-cyan-600 dark:text-cyan-400" />
+                    <span>Dokumentasi Proyek (Auto-Sync)</span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleDownloadAgentsMd}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-700 transition hover:border-emerald-400/60 hover:bg-emerald-50 hover:text-emerald-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                    >
+                      <Download className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                      <span>Download AGENTS.md</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleDownloadPrdMd}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-700 transition hover:border-cyan-400/60 hover:bg-cyan-50 hover:text-cyan-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                    >
+                      <Download className="h-3 w-3 text-cyan-600 dark:text-cyan-400" />
+                      <span>Download PRD.md</span>
+                    </button>
+                  </div>
                 </div>
               </div>
 

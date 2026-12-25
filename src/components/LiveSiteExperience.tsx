@@ -8,6 +8,7 @@ import {
   Check,
   CheckCircle2,
   Copy,
+  Download,
   Eye,
   EyeOff,
   ExternalLink,
@@ -24,19 +25,28 @@ import {
 import { LiveWebsiteView } from "@/components/LiveWebsiteView";
 import { PublishModal } from "@/components/PublishModal";
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
+import { resolveBusinessFlow } from "@/lib/agentEngine";
 import {
   applyRevisionWithAI,
   GEMINI_API_KEY_STORAGE,
   hasGeminiApiKey,
 } from "@/lib/aiClient";
 import {
+  downloadMarkdownFile,
+  generateAgentsMarkdown,
+  generatePrdMarkdown,
+  syncAgentsDoc,
+  syncPrdDoc,
+} from "@/lib/docGenerator";
+import {
   buildSiteFullUrl,
   buildSiteRelativeHref,
-  getSite,
-  getSiteWithPostgresFallback,
+  getSiteAsync,
   listSites,
+  listSitesAsync,
   savePaymentProof,
-  saveSite,
+  savePaymentProofAsync,
+  saveSiteAsync,
 } from "@/lib/siteStorage";
 import type {
   InteractionMode,
@@ -150,24 +160,15 @@ export function LiveSiteExperience() {
     let cancelled = false;
     const loadTimer = window.setTimeout(() => {
       if (cancelled) return;
-      const foundLocal = slugParam ? getSite(slugParam) : null;
-      const allSites = listSites();
-
-      setAvailableSites(allSites);
+      setAvailableSites(listSites());
       setHasGeminiKey(hasGeminiApiKey());
       setPageHistory([]);
 
-      if (foundLocal) {
-        siteRecordRef.current = foundLocal;
-        setSiteRecord(foundLocal);
-        setLastSavedLabel(
-          foundLocal.updatedAt
-            ? formatShortTime(new Date(foundLocal.updatedAt))
-            : null
-        );
-        setIsLoaded(true);
-        return;
-      }
+      void listSitesAsync().then((syncedList) => {
+        if (!cancelled && syncedList.length > 0) {
+          setAvailableSites(syncedList);
+        }
+      });
 
       if (!slugParam) {
         siteRecordRef.current = null;
@@ -177,13 +178,13 @@ export function LiveSiteExperience() {
         return;
       }
 
-      void getSiteWithPostgresFallback(slugParam).then((remoteSite) => {
+      void getSiteAsync(slugParam).then((resolvedSite) => {
         if (cancelled) return;
-        siteRecordRef.current = remoteSite;
-        setSiteRecord(remoteSite);
+        siteRecordRef.current = resolvedSite;
+        setSiteRecord(resolvedSite);
         setLastSavedLabel(
-          remoteSite?.updatedAt
-            ? formatShortTime(new Date(remoteSite.updatedAt))
+          resolvedSite?.updatedAt
+            ? formatShortTime(new Date(resolvedSite.updatedAt))
             : null
         );
         setIsLoaded(true);
@@ -419,7 +420,29 @@ export function LiveSiteExperience() {
           const t3 = window.setTimeout(() => {
             if (revisionRunIdRef.current !== runId) return;
 
-            saveSite(latestRecord.slug, nextRecord);
+            void saveSiteAsync(latestRecord.slug, nextRecord);
+            const originalPrompt =
+              [...(nextRecord.chatMessages ?? [])]
+                .reverse()
+                .find((m) => m.sender === "client")?.text ||
+              `Website ${nextRecord.landingPage.brandName} — ${nextRecord.brief.businessChallenge}`;
+            const flow = resolveBusinessFlow(nextRecord.landingPage);
+            void syncAgentsDoc({
+              slug: nextRecord.slug,
+              brandName: nextRecord.landingPage.brandName,
+              businessFlowType: flow.businessFlowType,
+              originalPrompt,
+              brief: nextRecord.brief,
+              revisions: nextRecord.revisions,
+              updatedAt: nextRecord.updatedAt,
+              status: nextRecord.publishedAt ? "published" : "draft",
+            });
+            void syncPrdDoc(nextRecord.landingPage, {
+              slug: nextRecord.slug,
+              status: nextRecord.publishedAt ? "published" : "draft",
+              publishedAt: nextRecord.publishedAt,
+              revisionsCount: nextRecord.revisions.length,
+            });
             setLastSavedLabel(nowLabel);
             isRevisingRef.current = false;
             setIsRevising(false);
@@ -530,7 +553,29 @@ export function LiveSiteExperience() {
     setSiteRecord({ ...nextRecord });
     setPageHistory(restHistory);
     setLastSavedLabel(nowLabel);
-    saveSite(currentRecord.slug, nextRecord);
+    void saveSiteAsync(currentRecord.slug, nextRecord);
+    const undoOriginalPrompt =
+      [...(nextRecord.chatMessages ?? [])]
+        .reverse()
+        .find((m) => m.sender === "client")?.text ||
+      `Website ${nextRecord.landingPage.brandName} — ${nextRecord.brief.businessChallenge}`;
+    const undoFlow = resolveBusinessFlow(nextRecord.landingPage);
+    void syncAgentsDoc({
+      slug: nextRecord.slug,
+      brandName: nextRecord.landingPage.brandName,
+      businessFlowType: undoFlow.businessFlowType,
+      originalPrompt: undoOriginalPrompt,
+      brief: nextRecord.brief,
+      revisions: nextRecord.revisions,
+      updatedAt: nextRecord.updatedAt,
+      status: nextRecord.publishedAt ? "published" : "draft",
+    });
+    void syncPrdDoc(nextRecord.landingPage, {
+      slug: nextRecord.slug,
+      status: nextRecord.publishedAt ? "published" : "draft",
+      publishedAt: nextRecord.publishedAt,
+      revisionsCount: nextRecord.revisions.length,
+    });
     showToast(
       "Revisi terakhir dibatalkan",
       "Tampilan dikembalikan ke versi sebelumnya & tersimpan otomatis."
@@ -571,7 +616,13 @@ export function LiveSiteExperience() {
     siteRecordRef.current = updatedRecord;
     setSiteRecord(updatedRecord);
     setLastSavedLabel(nowLabel);
-    saveSite(currentRecord.slug, updatedRecord);
+    void saveSiteAsync(currentRecord.slug, updatedRecord, "published");
+    void syncPrdDoc(updatedRecord.landingPage, {
+      slug: updatedRecord.slug,
+      status: "published",
+      publishedAt: nowLabel,
+      revisionsCount: updatedRecord.revisions.length,
+    });
     setIsPublishOpen(true);
 
     if (interactionMode === "voice") {
@@ -579,6 +630,40 @@ export function LiveSiteExperience() {
         `Selamat! Website ${currentRecord.landingPage.brandName} telah disetujui dan siap dipublikasikan.`
       );
     }
+  };
+
+  const handleDownloadSiteAgents = () => {
+    const current = siteRecordRef.current;
+    if (!current) return;
+    const originalPrompt =
+      [...(current.chatMessages ?? [])]
+        .reverse()
+        .find((m) => m.sender === "client")?.text ||
+      `Website ${current.landingPage.brandName} — ${current.brief.businessChallenge}`;
+    const flow = resolveBusinessFlow(current.landingPage);
+    const md = generateAgentsMarkdown({
+      slug: current.slug,
+      brandName: current.landingPage.brandName,
+      businessFlowType: flow.businessFlowType,
+      originalPrompt,
+      brief: current.brief,
+      revisions: current.revisions,
+      updatedAt: current.updatedAt,
+      status: current.publishedAt ? "published" : "draft",
+    });
+    downloadMarkdownFile("AGENTS.md", md);
+  };
+
+  const handleDownloadSitePrd = () => {
+    const current = siteRecordRef.current;
+    if (!current) return;
+    const md = generatePrdMarkdown(current.landingPage, {
+      slug: current.slug,
+      status: current.publishedAt ? "published" : "draft",
+      publishedAt: current.publishedAt,
+      revisionsCount: current.revisions.length,
+    });
+    downloadMarkdownFile("PRD.md", md);
   };
 
   const handleSavePaymentProof = useCallback(
@@ -595,6 +680,7 @@ export function LiveSiteExperience() {
           `Status: Menunggu Verifikasi (${proof.fileName})`
         );
       }
+      void savePaymentProofAsync(currentRecord.slug, proof);
     },
     [showToast]
   );
@@ -743,6 +829,26 @@ export function LiveSiteExperience() {
                   <span className="hidden sm:inline">Mobile</span>
                 </button>
               </div>
+
+              <button
+                type="button"
+                onClick={handleDownloadSiteAgents}
+                title="Unduh file AGENTS.md (prompt & riwayat revisi klien)"
+                className="hidden items-center gap-1 rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-white xl:inline-flex"
+              >
+                <Download className="h-3 w-3 text-emerald-400" />
+                <span>AGENTS.md</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleDownloadSitePrd}
+                title="Unduh file PRD.md (spesifikasi hasil akhir website)"
+                className="hidden items-center gap-1 rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-white xl:inline-flex"
+              >
+                <Download className="h-3 w-3 text-cyan-400" />
+                <span>PRD.md</span>
+              </button>
 
               <button
                 type="button"

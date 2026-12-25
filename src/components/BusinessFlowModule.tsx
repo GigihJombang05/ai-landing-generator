@@ -30,10 +30,11 @@ import {
   formatRupiah,
   generateBookingCode,
   generateOrderId,
+  getBookedSlotsAsync,
   getBusinessOrders,
   getTodayIsoDate,
   lookupOrderByCode,
-  saveBusinessOrder,
+  saveBusinessOrderAsync,
   syncBusinessOrders,
 } from "@/lib/orderStorage";
 import { isSupabaseConfigured } from "@/lib/supabaseClient";
@@ -155,18 +156,22 @@ export function BusinessFlowModule({
   );
   const [searchNotFound, setSearchNotFound] = useState<boolean>(false);
   const [isSearchingCode, setIsSearchingCode] = useState<boolean>(false);
+  const [remoteBookedSlots, setRemoteBookedSlots] = useState<string[]>([]);
+  const [isSubmittingOrder, setIsSubmittingOrder] = useState<boolean>(false);
+  const [dbConnected, setDbConnected] = useState<boolean>(() =>
+    isSupabaseConfigured()
+  );
 
-  const dbConnected = isSupabaseConfigured();
-
-  // Load local cache & sync with PostgreSQL public.business_orders asynchronously
+  // Load local cache & sync with PostgreSQL REST API (/api/orders/:slug) asynchronously
   useEffect(() => {
     let cancelled = false;
     const loadTimer = window.setTimeout(() => {
       if (cancelled) return;
       setOrders(getBusinessOrders(slug));
-      void syncBusinessOrders(slug).then((merged) => {
+      void syncBusinessOrders(slug).then(({ orders: merged, apiConnected }) => {
         if (!cancelled) {
           setOrders(merged);
+          setDbConnected(apiConnected || isSupabaseConfigured());
         }
       });
     }, 0);
@@ -199,8 +204,33 @@ export function BusinessFlowModule({
   const selectedItem: BusinessFlowItem | undefined =
     items.find((item) => item.id === selectedItemId) ?? items[0];
 
+  // Fetch booked slots from PostgreSQL public.business_orders when item or date changes
+  useEffect(() => {
+    if (
+      !selectedItem ||
+      (flow.businessFlowType !== "booking_schedule" &&
+        flow.businessFlowType !== "appointment")
+    ) {
+      return;
+    }
+    let cancelled = false;
+    const slotTimer = window.setTimeout(() => {
+      void getBookedSlotsAsync(slug, selectedItem.id, selectedDate).then(
+        (bookedList) => {
+          if (!cancelled) {
+            setRemoteBookedSlots(bookedList);
+          }
+        }
+      );
+    }, 0);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(slotTimer);
+    };
+  }, [slug, selectedItem, selectedDate, flow.businessFlowType]);
+
   const bookedSlotSet = useMemo(() => {
-    const set = new Set<string>();
+    const set = new Set<string>(remoteBookedSlots);
     if (!selectedItem) return set;
     for (const ord of orders) {
       if (
@@ -212,7 +242,7 @@ export function BusinessFlowModule({
       }
     }
     return set;
-  }, [orders, selectedDate, selectedItem]);
+  }, [orders, selectedDate, selectedItem, remoteBookedSlots]);
 
   const remainingQuotaMap = useMemo(() => {
     const map: Record<string, number> = {};
@@ -321,8 +351,9 @@ export function BusinessFlowModule({
     }
   };
 
-  const handleSubmitOrder = (event: React.FormEvent) => {
+  const handleSubmitOrder = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (isSubmittingOrder) return;
     setFormError(null);
 
     const trimmedName = customerName.trim();
@@ -340,6 +371,26 @@ export function BusinessFlowModule({
       minute: "2-digit",
     });
     const bookingCode = generateBookingCode(flow.businessFlowType);
+
+    const persistOrder = async (newOrder: BusinessOrderRecord) => {
+      setIsSubmittingOrder(true);
+      try {
+        const { orders: nextOrders, syncedToDb } = await saveBusinessOrderAsync(
+          slug,
+          newOrder
+        );
+        const savedOrder: BusinessOrderRecord = { ...newOrder, syncedToDb };
+        setOrders(nextOrders);
+        setLatestOrder(savedOrder);
+        if (savedOrder.slots && savedOrder.slots.length > 0) {
+          setRemoteBookedSlots((prev) =>
+            Array.from(new Set([...prev, ...(savedOrder.slots ?? [])]))
+          );
+        }
+      } finally {
+        setIsSubmittingOrder(false);
+      }
+    };
 
     if (flow.businessFlowType === "booking_schedule") {
       if (!selectedItem) return;
@@ -382,9 +433,7 @@ export function BusinessFlowModule({
         syncedToDb: dbConnected,
       };
 
-      const nextOrders = saveBusinessOrder(slug, newOrder);
-      setOrders(nextOrders);
-      setLatestOrder(newOrder);
+      await persistOrder(newOrder);
       setSelectedSlots([]);
       setNotes("");
       return;
@@ -435,9 +484,7 @@ export function BusinessFlowModule({
         syncedToDb: dbConnected,
       };
 
-      const nextOrders = saveBusinessOrder(slug, newOrder);
-      setOrders(nextOrders);
-      setLatestOrder(newOrder);
+      await persistOrder(newOrder);
       setCartQuantities({});
       setNotes("");
       return;
@@ -481,9 +528,7 @@ export function BusinessFlowModule({
         syncedToDb: dbConnected,
       };
 
-      const nextOrders = saveBusinessOrder(slug, newOrder);
-      setOrders(nextOrders);
-      setLatestOrder(newOrder);
+      await persistOrder(newOrder);
       setParticipantCount(1);
       setNotes("");
       return;
@@ -526,9 +571,7 @@ export function BusinessFlowModule({
         syncedToDb: dbConnected,
       };
 
-      const nextOrders = saveBusinessOrder(slug, newOrder);
-      setOrders(nextOrders);
-      setLatestOrder(newOrder);
+      await persistOrder(newOrder);
       setSelectedSlots([]);
       setNotes("");
       return;
@@ -563,9 +606,7 @@ export function BusinessFlowModule({
       syncedToDb: dbConnected,
     };
 
-    const nextOrders = saveBusinessOrder(slug, newOrder);
-    setOrders(nextOrders);
-    setLatestOrder(newOrder);
+    await persistOrder(newOrder);
     setNotes("");
   };
 
@@ -1900,7 +1941,8 @@ export function BusinessFlowModule({
 
                 <button
                   type="submit"
-                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-extrabold shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:brightness-110"
+                  disabled={isSubmittingOrder}
+                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-extrabold shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-65"
                   style={{
                     background: brandGradient,
                     color: palette.onPrimaryText,
@@ -1909,15 +1951,17 @@ export function BusinessFlowModule({
                 >
                   <CheckCircle2 className="h-4 w-4" />
                   <span>
-                    {flow.businessFlowType === "booking_schedule"
-                      ? "Booking Sekarang"
-                      : flow.businessFlowType === "catalog_cart"
-                        ? "Buat Pesanan"
-                        : flow.businessFlowType === "package_registration"
-                          ? "Daftar Paket"
-                          : flow.businessFlowType === "appointment"
-                            ? "Konfirmasi Jadwal"
-                            : "Kirim Permintaan Konsultasi"}
+                    {isSubmittingOrder
+                      ? "Menyimpan Transaksi..."
+                      : flow.businessFlowType === "booking_schedule"
+                        ? "Booking Sekarang"
+                        : flow.businessFlowType === "catalog_cart"
+                          ? "Buat Pesanan"
+                          : flow.businessFlowType === "package_registration"
+                            ? "Daftar Paket"
+                            : flow.businessFlowType === "appointment"
+                              ? "Konfirmasi Jadwal"
+                              : "Kirim Permintaan Konsultasi"}
                   </span>
                 </button>
               </form>

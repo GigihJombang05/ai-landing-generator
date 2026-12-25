@@ -1,6 +1,6 @@
-# AGENT.md — Daftar Prompt & Permintaan Klien
+# AGENTS.md — Daftar Prompt Permintaan & Revisi Klien
 
-Dokumen resmi ini merangkum seluruh **prompt, kebutuhan, dan catatan permintaan klien** yang menjadi dasar pengembangan dan penyempurnaan aplikasi **TerasTech — AI Landing Page Generator (Multi-Agent System)**.
+Dokumen resmi ini merangkum **prompt permintaan dan riwayat revisi klien** untuk proyek **TerasTech — AI Landing Page Generator (Multi-Agent System)** dan disinkronkan secara otomatis melalui endpoint `POST /api/docs/agents` pada backend pusat `terastech-api` (`http://localhost:4000`).
 
 ---
 
@@ -48,6 +48,7 @@ Dokumen resmi ini merangkum seluruh **prompt, kebutuhan, dan catatan permintaan 
   - Mengubah tema & palet warna secara menyeluruh (gelap/elegan, terang, hijau matcha, biru ocean, merah crimson, rose, sunset, royal, minimalis monokrom).
   - Mengubah judul Hero, subjudul/deskripsi, badge atas, banner promo/diskon, daftar fitur unggulan, dan testimoni pelanggan.
   - Menambah, mengubah, atau menghapus section dinamis seperti **Tentang Kami / About (`#about`)** dan **FAQ / Tanya Jawab (`#faq`)** lengkap dengan tautan navigasi dan **auto-scroll halus** ke section terkait.
+  - Mengubah harga maupun menambah/menghapus item pada modul transaksi bisnis (misal *"ubah harga sewa lapangan 1 jadi 60 ribu"*, *"tambah paket umroh Ramadhan 35 juta"*, *"tambah menu es kopi matcha 22 ribu"*).
   - Mengubah teks tombol, nomor HP/WA (otomatis normalisasi ke format internasional `62...`), dan pesan otomatis pada tombol **Hubungi via WhatsApp** (`https://wa.me/...`).
 - **Anti-Fallback Salah Tangkap:**
   - Instruksi yang menyebut `About` / `Tentang Kami` tidak boleh salah memicu perubahan badge garansi (`garansi`/`jaminan` hanya aktif jika disebut eksplisit).
@@ -59,7 +60,7 @@ Dokumen resmi ini merangkum seluruh **prompt, kebutuhan, dan catatan permintaan 
 ### 5. Kualitas Visual & Pipeline Multi-Agent
 - **Orkestrasi 3 AI Agent Real-Time & Bertahap:**
   1. **UI/UX Agent** — Menganalisis industri klien, menentukan palet warna, tone copywriting, dan struktur section.
-  2. **Frontend Agent** — Merakit komponen responsif (Desktop & Mobile), copywriting spesifik industri, anchor navigasi, dan CTA WhatsApp aktif.
+  2. **Frontend Agent** — Merakit komponen responsif (Desktop & Mobile), copywriting spesifik industri, modul alur bisnis interaktif, anchor navigasi, dan CTA WhatsApp aktif.
   3. **Backend Agent** — Memvalidasi metadata SEO, membuat slug unik, menyimpan proyek ke `localStorage` (`ai_lp_sites`), serta menyiapkan link Preview dan link Live (`&mode=live`).
 - **Standar Desain Website Hasil Generate:**
   - Navbar sticky glassmorphism (`backdrop-blur-md`) dengan CTA WhatsApp `rounded-full`.
@@ -81,3 +82,13 @@ Dokumen resmi ini merangkum seluruh **prompt, kebutuhan, dan catatan permintaan 
   - Kuota normal gratis ditetapkan **`10x`** (`FREE_GENERATE_LIMIT = 10`).
   - Sementara **di-loss-in / tanpa limit** (`LIMIT_ENABLED = false`) untuk menguji kualitas racikan AI Agent tanpa pemblokiran, sembari tetap mencatat jumlah pemakaian di belakang layar (`ai_lp_usage_count`).
 - **Kebebasan Pengembangan Setup AI Agent:** Racikan AI Agent (prompt, pipeline, deteksi industri, dan parser revisi) boleh dirancang ulang secara lebih matang dan kompleks sesuai kebutuhan produksi, tidak lagi terikat dengan batasan setup demo pertemuan offline pertama.
+
+---
+
+### 7. Modul Alur Bisnis Fungsional (Business Flow Produksi)
+- **Bukan Sekadar Landing Page Statis:** Setiap website hasil generate wajib memiliki **modul transaksi/operasional nyata** yang benar-benar bisa digunakan sesuai jenis usaha klien (berjalan 100% client-side dengan `localStorage` `ai_lp_orders_<slug>` dan tombol kirim rincian otomatis ke **WhatsApp**):
+  - **Sewa Lapangan / Venue (`booking_schedule`):** Form pilih lapangan, tanggal, dan grid slot jam real-time (hijau = kosong, merah/abu = *"Terbooking"* setelah disimpan), total biaya otomatis, kode booking, dan konfirmasi WhatsApp.
+  - **Kafe / Kuliner / Toko / Percetakan (`catalog_cart`):** Katalog menu/produk dengan tombol `+ Tambah`, panel keranjang belanja (`+/-` & hapus), subtotal otomatis, dan checkout via WhatsApp.
+  - **Travel Umroh / Haji / Tour / Kursus (`package_registration`):** Pilihan paket lengkap harga & sisa kuota seat (berkurang otomatis setelah pendaftaran), jumlah peserta/jamaah, kode registrasi, dan konfirmasi WhatsApp.
+  - **Klinik Kecantikan / Jasa / Servis / Properti (`appointment`):** Pilih layanan, tanggal & jam kunjungan, form keluhan/catatan singkat, tiket reservasi instan, dan konfirmasi WhatsApp.
+- **Tab Riwayat Transaksi / Pesanan Saya:** Menampilkan riwayat booking, pesanan, pendaftaran, dan janji temu yang tersimpan di sesi browser klien sebagai bukti alur bisnis produksi berjalan penuh dari hulu ke hilir.
