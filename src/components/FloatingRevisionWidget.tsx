@@ -55,9 +55,9 @@ interface FloatingRevisionWidgetProps {
 const FLOATING_QUICK_CHIPS = [
   "Tambahkan halaman Tentang Kami (About)",
   "Tambahkan section FAQ (Tanya Jawab)",
+  "Ubah harga paket 1 jadi 60 ribu",
   "Ubah tema jadi gelap elegan, tambah promo diskon 25%, dan ganti nomor WA ke 081234567890",
   "Ganti tombol WA jadi Konsultasi Gratis via WA",
-  "Ubah warna jadi minimalis monokrom",
   "Hapus banner promo",
 ];
 

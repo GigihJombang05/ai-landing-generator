@@ -17,8 +17,9 @@ import {
   TrendingUp,
   Zap,
 } from "lucide-react";
+import { BusinessFlowModule } from "@/components/BusinessFlowModule";
 import { THEME_PALETTES } from "@/data/presets";
-import { resolveCtaHref } from "@/lib/agentEngine";
+import { resolveBusinessFlow, resolveCtaHref } from "@/lib/agentEngine";
 import type { FeatureIconKey, LandingPageData } from "@/types/generator";
 
 interface LiveWebsiteViewProps {
@@ -87,6 +88,17 @@ export function LiveWebsiteView({
     "Hubungi via WhatsApp";
   const ctaHref = resolveCtaHref(page);
   const isWhatsapp = ctaHref.startsWith("https://wa.me/");
+  const businessFlow = resolveBusinessFlow(page);
+  const flowNavLabel =
+    businessFlow.businessFlowType === "booking_schedule"
+      ? "Booking"
+      : businessFlow.businessFlowType === "catalog_cart"
+        ? "Pesan"
+        : businessFlow.businessFlowType === "package_registration"
+          ? "Paket & Daftar"
+          : businessFlow.businessFlowType === "appointment"
+            ? "Reservasi"
+            : "Layanan";
 
   const glassNavBg = palette.isDark
     ? "rgba(11, 15, 25, 0.84)"
@@ -257,6 +269,16 @@ export function LiveWebsiteView({
                 style={{ color: palette.bodyText }}
               >
                 Keunggulan
+              </a>
+              <a
+                href="#transaksi"
+                className="rounded-full px-3.5 py-1.5 font-bold transition hover:opacity-80"
+                style={{
+                  color: palette.primary,
+                  backgroundColor: palette.badgeBg,
+                }}
+              >
+                {flowNavLabel}
               </a>
               <a
                 href="#testimoni"
@@ -965,6 +987,14 @@ export function LiveWebsiteView({
         </div>
       </section>
 
+      {/* Interactive Production Business Flow Module (#transaksi) */}
+      <BusinessFlowModule
+        page={page}
+        palette={palette}
+        isMobile={isMobile}
+        highlighted={highlightedSection === "transaksi"}
+      />
+
       {/* Section Testimoni (#testimoni — Editorial Modern Cards with 5 Amber Stars) */}
       <section id="testimoni" className="scroll-mt-24">
         <div className={`mx-auto max-w-6xl ${sectionSpacing}`}>
@@ -1298,6 +1328,13 @@ export function LiveWebsiteView({
               style={{ color: palette.bodyText }}
             >
               Keunggulan
+            </a>
+            <a
+              href="#transaksi"
+              className="transition hover:opacity-75"
+              style={{ color: palette.primary }}
+            >
+              {flowNavLabel}
             </a>
             <a
               href="#testimoni"

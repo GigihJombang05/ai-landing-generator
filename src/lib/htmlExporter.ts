@@ -1,5 +1,6 @@
 import { THEME_PALETTES } from "@/data/presets";
-import { resolveCtaHref } from "@/lib/agentEngine";
+import { resolveBusinessFlow, resolveCtaHref } from "@/lib/agentEngine";
+import { formatRupiah } from "@/lib/orderStorage";
 import type { LandingPageData } from "@/types/generator";
 
 function escapeHtml(text: string): string {
@@ -152,6 +153,50 @@ export function generateStandaloneHtml(page: LandingPageData): string {
         </section>`
       : "";
 
+  const businessFlow = resolveBusinessFlow(page);
+  const businessFlowStepsHtml = businessFlow.businessFlowSteps
+    .map(
+      (step, idx) => `
+      <div class="flex items-center gap-3 rounded-2xl border px-4 py-3" style="background:${palette.surfaceBg};border-color:${palette.borderColor};">
+        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-extrabold" style="background:${palette.badgeBg};color:${palette.badgeText};">${idx + 1}</span>
+        <span class="text-xs font-bold leading-snug" style="color:${palette.headingText};">${escapeHtml(step)}</span>
+      </div>`
+    )
+    .join("");
+
+  const businessFlowItemsHtml = businessFlow.businessFlowItems
+    .map(
+      (item) => `
+      <div class="flex flex-col justify-between rounded-2xl border p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg" style="background:${palette.surfaceBg};border-color:${palette.borderColor};">
+        <div>
+          <span class="rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider" style="background:${palette.badgeBg};color:${palette.badgeText};">${escapeHtml(item.category)}</span>
+          <h3 class="mt-3 text-base font-extrabold" style="color:${palette.headingText};">${escapeHtml(item.name)}</h3>
+          <p class="mt-1.5 text-xs leading-relaxed" style="color:${palette.mutedText};">${escapeHtml(item.description)}</p>
+          <div class="mt-2 text-[11px] font-semibold" style="color:${palette.mutedText};">${escapeHtml(item.durationOrQuota)}</div>
+        </div>
+        <div class="mt-5 flex items-center justify-between gap-3 border-t pt-4" style="border-color:${palette.borderColor};">
+          <div>
+            <div class="text-lg font-extrabold" style="color:${palette.primary};">${escapeHtml(formatRupiah(item.price))}</div>
+            <div class="text-[10px]" style="color:${palette.mutedText};">${escapeHtml(item.unitLabel)}</div>
+          </div>
+          <a href="${safeCtaHref}" target="_blank" rel="noopener noreferrer" class="rounded-full px-4 py-2 text-xs font-extrabold transition hover:brightness-110" style="background:${palette.primary};color:${palette.onPrimaryText};">Pilih via WA</a>
+        </div>
+      </div>`
+    )
+    .join("");
+
+  const businessFlowSectionHtml = `<section id="transaksi" class="scroll-mt-24 border-b" style="background:${palette.pageBg};border-color:${palette.borderColor};">
+    <div class="mx-auto max-w-6xl px-6 py-20 md:py-28">
+      <div class="max-w-3xl">
+        <div class="text-xs font-extrabold uppercase tracking-widest" style="color:${palette.primary};">Alur Transaksi &bull; Layanan Aktif</div>
+        <h2 class="mt-2.5 text-3xl font-extrabold leading-tight tracking-tight md:text-4xl" style="color:${palette.headingText};">${escapeHtml(businessFlow.businessFlowTitle)}</h2>
+        <p class="mt-2.5 text-sm leading-relaxed md:text-base" style="color:${palette.mutedText};">${escapeHtml(businessFlow.businessFlowSubtitle)}</p>
+      </div>
+      <div class="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">${businessFlowStepsHtml}</div>
+      <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">${businessFlowItemsHtml}</div>
+    </div>
+  </section>`;
+
   const aboutSectionHtml = page.showAbout
     ? `<section id="about" class="scroll-mt-24 border-b" style="background:${palette.surfaceBg};border-color:${palette.borderColor};">
         <div class="mx-auto max-w-6xl px-6 py-20 md:py-28">
@@ -283,6 +328,7 @@ export function generateStandaloneHtml(page: LandingPageData): string {
         ${aboutNavHtml}
         <a href="#tentang" class="rounded-full px-3.5 py-1.5 transition hover:opacity-75" style="color:${palette.bodyText};">Tantangan &amp; Solusi</a>
         <a href="#fitur" class="rounded-full px-3.5 py-1.5 transition hover:opacity-75" style="color:${palette.bodyText};">Keunggulan</a>
+        <a href="#transaksi" class="rounded-full px-3.5 py-1.5 font-bold transition hover:opacity-80" style="color:${palette.primary};background:${palette.badgeBg};">Layanan</a>
         <a href="#testimoni" class="rounded-full px-3.5 py-1.5 transition hover:opacity-75" style="color:${palette.bodyText};">Testimoni</a>
         ${faqNavHtml}
       </nav>
@@ -371,6 +417,8 @@ export function generateStandaloneHtml(page: LandingPageData): string {
       <div class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-12">${featuresHtml}</div>
     </div>
   </section>
+
+  ${businessFlowSectionHtml}
 
   <!-- Testimoni -->
   <section id="testimoni" class="scroll-mt-24">

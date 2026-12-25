@@ -96,6 +96,58 @@ export interface LandingFaqItem {
   answer: string;
 }
 
+export type BusinessFlowType =
+  | "booking_schedule"
+  | "catalog_cart"
+  | "package_registration"
+  | "appointment"
+  | "lead_consultation";
+
+export interface BusinessFlowItem {
+  id: string;
+  name: string;
+  category: string;
+  price: number;
+  unitLabel: string;
+  durationOrQuota: string;
+  quotaRemaining?: number;
+  description: string;
+  badge?: string;
+}
+
+export interface BusinessFlowConfig {
+  businessFlowType: BusinessFlowType;
+  businessFlowTitle: string;
+  businessFlowSubtitle: string;
+  businessFlowItems: BusinessFlowItem[];
+  businessFlowSteps: string[];
+  availableSlots?: string[];
+}
+
+export interface BusinessOrderRecord {
+  id: string;
+  bookingCode: string;
+  flowType: BusinessFlowType;
+  customerName: string;
+  customerPhone: string;
+  notes?: string;
+  date?: string;
+  itemId?: string;
+  itemName?: string;
+  slots?: string[];
+  quantity?: number;
+  cartItems?: Array<{
+    itemId: string;
+    name: string;
+    price: number;
+    qty: number;
+  }>;
+  totalAmount: number;
+  status: "Terkonfirmasi" | "Menunggu Konfirmasi WA";
+  whatsappUrl: string;
+  createdAt: string;
+}
+
 export interface LandingPageData {
   brandName: string;
   tagline: string;
@@ -151,6 +203,7 @@ export interface LandingPageData {
   showFaq?: boolean;
   faqTitle?: string;
   faqItems?: LandingFaqItem[];
+  businessFlow?: BusinessFlowConfig;
   seo: {
     title: string;
     description: string;

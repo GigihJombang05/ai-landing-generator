@@ -46,8 +46,18 @@ Aplikasi dipisahkan menjadi dua halaman statis utama dengan tiga mode URL yang j
 
 ### 3.4 Orkestrasi 3 AI Agent Real-Time
 1. **UI/UX Agent:** Menganalisis konteks industri klien, memilih palet warna kontras-aman, tone copywriting, serta blueprint section (termasuk aktivasi otomatis section `About` bila relevan).
-2. **Frontend Agent:** Merakit data komponen responsif (Navbar Glassmorphism, Hero 2-Kolom + Glassmorphism Showcase Card, Tentang Kami `#about`, Tantangan & Solusi `#tentang`, Bento Grid Fitur Unggulan `#fitur`, Testimoni 5-Bintang `#testimoni`, FAQ `#faq`, Banner Promo, Closing CTA `rounded-3xl`, dan Footer bersih khusus brand klien) dengan tautan WhatsApp `https://wa.me/...` aktif.
+2. **Frontend Agent:** Merakit data komponen responsif (Navbar Glassmorphism, Hero 2-Kolom + Glassmorphism Showcase Card, Tentang Kami `#about`, Tantangan & Solusi `#tentang`, Bento Grid Fitur Unggulan `#fitur`, **Modul Alur Bisnis Interaktif `#transaksi`**, Testimoni 5-Bintang `#testimoni`, FAQ `#faq`, Banner Promo, Closing CTA `rounded-3xl`, dan Footer bersih khusus brand klien) dengan tautan WhatsApp `https://wa.me/...` aktif.
 3. **Backend Agent:** Memvalidasi metadata SEO, membentuk slug unik, menyimpan proyek ke `localStorage` (`ai_lp_sites`), menaikkan counter pemakaian (`ai_lp_usage_count`), serta menyiapkan link **Preview/Revisi** dan **Website Live (`&mode=live`)**.
+
+### 3.4b Modul Alur Bisnis Fungsional (`BusinessFlowModule` — `#transaksi`)
+Setiap website klien dilengkapi modul transaksi produksi interaktif yang otomatis dipilih AI (`gemini-3.5-flash-lite` + fallback lokal) sesuai jenis usahanya dan berjalan penuh di mode preview maupun `&mode=live`:
+- **`booking_schedule` (Sewa Lapangan / Venue):** Pilih lapangan, tanggal, dan grid slot jam real-time (hijau = kosong, merah = terbooking dari `ai_lp_orders_<slug>`), hitung total otomatis, simpan booking + kode booking + tombol kirim ke WhatsApp.
+- **`catalog_cart` (Kafe / Kuliner / Toko / Percetakan / Kasir):** Kartu produk dengan `+ Tambah`, keranjang belanja interaktif (`+/-` & hapus), subtotal otomatis, form alamat/catatan, dan checkout ke WhatsApp.
+- **`package_registration` (Travel Umroh / Haji / Tour / Kursus):** Kartu paket dengan harga & kuota seat tersisa yang berkurang otomatis setelah pendaftaran, jumlah peserta/jamaah, kode pendaftaran, dan konfirmasi WhatsApp.
+- **`appointment` (Klinik Kecantikan / Salon / Bengkel / Properti):** Pilih layanan, tanggal & jam kunjungan, form data/keluhan singkat, kartu reservasi instan, dan konfirmasi WhatsApp.
+- **`lead_consultation`:** Pilihan paket layanan & formulir permintaan konsultasi cepat dengan kode konsultasi dan kirim WhatsApp.
+- **Riwayat Transaksi / Pesanan Saya:** Tab riwayat transaksi tersimpan per proyek di `localStorage` (`ai_lp_orders_<slug>`) lengkap dengan kode transaksi, rincian item, total biaya, dan tombol kirim ulang via WhatsApp.
+- **Revisi Item via AI:** Mendukung revisi harga maupun penambahan/penghapusan item transaksi dari Floating AI Revision Widget (misal *"ubah harga sewa lapangan 1 jadi 60 ribu"*, *"tambah paket umroh Ramadhan 35 juta"*, *"tambah menu es kopi matcha 22 ribu"*).
 
 ### 3.5 Floating AI Revision Widget di `/site/`
 - Mendukung **Mode Chat** dan **Mode Voice (Dua Arah)** dengan badge transparan **`AI Aktif (Gemini)`** vs **`Mode Lokal`** dan akses langsung **`Atur API Key`**.
@@ -87,6 +97,7 @@ Seluruh akses `localStorage` dilindungi guard `typeof window !== 'undefined'`:
 | `ai_lp_theme` | Preferensi tema Halaman Generator (`light` / `dark`). |
 | `ai_lp_gemini_key` | Gemini API Key (BYOK) milik pengguna yang disimpan lokal di browser. |
 | `ai_lp_usage_count` | Penghitung jumlah generate yang dilakukan pengguna di browser. |
+| `ai_lp_orders_<slug>` | Penyimpanan transaksi/booking/keranjang/pendaftaran/reservasi untuk masing-masing website klien (`BusinessFlowModule`). |
 | `ai_landing_generator_draft_v1` | Draft sementara form brief & sesi chat pada Halaman Generator. |
 
 ### 4.3 Struktur File Utama
@@ -112,6 +123,7 @@ ai-landing-generator/
     │   ├── GeneratedSiteCard.tsx           # Kartu link hasil website & daftar situs tersimpan
     │   ├── LiveSiteExperience.tsx          # Controller /site/ (Preview/Revisi vs Clean Mode ?mode=live)
     │   ├── LiveWebsiteView.tsx             # Renderer visual landing page modern (Hero 2-kolom, Bento, FAQ, CTA)
+    │   ├── BusinessFlowModule.tsx          # Modul transaksi fungsional (Booking, Cart, Pendaftaran, Reservasi, Riwayat)
     │   ├── FloatingRevisionWidget.tsx      # Widget revisi Chat/Voice, status AI, Undo & tombol Atur API Key
     │   ├── AiSettingsModal.tsx             # Modal input Gemini API Key (BYOK) + tombol Tes Koneksi
     │   └── PublishModal.tsx                # Modal Setujui & Publish, QRIS, Copy Rekening, Upload TF, Export HTML
@@ -122,6 +134,7 @@ ai-landing-generator/
         ├── aiClient.ts                     # Klien Google Gemini (gemini-3.5-flash-lite JSON Mode) & Tes Koneksi
         ├── agentEngine.ts                  # Engine 3 Agent lokal, deteksi industri & multi-intent revision fallback
         ├── siteStorage.ts                  # CRUD localStorage (ai_lp_sites) & pembentuk URL /site/ + &mode=live
+        ├── orderStorage.ts                 # Penyimpanan transaksi per situs (ai_lp_orders_<slug>) & formatter Rupiah
         ├── quotaStorage.ts                 # Helper penghitung kuota ai_lp_usage_count
         └── htmlExporter.ts                 # Generator file HTML mandiri berbasis Tailwind CDN
 ```

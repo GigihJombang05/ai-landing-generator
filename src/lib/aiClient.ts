@@ -5,12 +5,16 @@ import {
   detectPaletteFromText,
   normalizeWhatsappNumber,
   processAssistantBriefMessage,
+  resolveBusinessFlow,
   runFrontendAgent,
   runUiUxAgent,
   type UiUxBlueprint,
 } from "@/lib/agentEngine";
 import type {
   AgentLogEntry,
+  BusinessFlowConfig,
+  BusinessFlowItem,
+  BusinessFlowType,
   ClientBrief,
   FeatureIconKey,
   LandingFaqItem,
@@ -46,6 +50,14 @@ const VALID_ICONS = new Set<FeatureIconKey>([
   "clock",
   "check",
   "trending",
+]);
+
+const VALID_BUSINESS_FLOW_TYPES = new Set<BusinessFlowType>([
+  "booking_schedule",
+  "catalog_cart",
+  "package_registration",
+  "appointment",
+  "lead_consultation",
 ]);
 
 export function getGeminiApiKey(): string {
@@ -536,6 +548,24 @@ interface GeminiRevisionSiteInput {
     question?: string;
     answer?: string;
   }>;
+  businessFlow?: {
+    businessFlowType?: string;
+    businessFlowTitle?: string;
+    businessFlowSubtitle?: string;
+    businessFlowSteps?: string[];
+    availableSlots?: string[];
+    businessFlowItems?: Array<{
+      id?: string;
+      name?: string;
+      category?: string;
+      price?: number;
+      unitLabel?: string;
+      durationOrQuota?: string;
+      quotaRemaining?: number;
+      description?: string;
+      badge?: string;
+    }>;
+  };
 }
 
 interface GeminiRevisionJson {
@@ -650,6 +680,110 @@ function sanitizeFaqItems(
   return sanitized.length > 0
     ? sanitized
     : fallback.map((item) => ({ ...item }));
+}
+
+function sanitizeBusinessFlow(
+  incoming: GeminiRevisionSiteInput["businessFlow"],
+  fallback: BusinessFlowConfig
+): BusinessFlowConfig {
+  if (!incoming || typeof incoming !== "object") {
+    return {
+      ...fallback,
+      businessFlowItems: fallback.businessFlowItems.map((item) => ({ ...item })),
+      businessFlowSteps: [...fallback.businessFlowSteps],
+      availableSlots: fallback.availableSlots
+        ? [...fallback.availableSlots]
+        : undefined,
+    };
+  }
+
+  const flowType =
+    incoming.businessFlowType &&
+    VALID_BUSINESS_FLOW_TYPES.has(incoming.businessFlowType as BusinessFlowType)
+      ? (incoming.businessFlowType as BusinessFlowType)
+      : fallback.businessFlowType;
+
+  const incomingItems = Array.isArray(incoming.businessFlowItems)
+    ? incoming.businessFlowItems
+        .filter(
+          (item) =>
+            item &&
+            typeof item.name === "string" &&
+            item.name.trim().length > 0
+        )
+        .slice(0, 8)
+        .map((item, idx): BusinessFlowItem => {
+          const parsedPrice =
+            typeof item.price === "number" &&
+            Number.isFinite(item.price) &&
+            item.price >= 0
+              ? Math.round(item.price)
+              : fallback.businessFlowItems[idx]?.price ?? 50000;
+          const parsedQuota =
+            typeof item.quotaRemaining === "number" &&
+            Number.isFinite(item.quotaRemaining) &&
+            item.quotaRemaining >= 0
+              ? Math.round(item.quotaRemaining)
+              : flowType === "package_registration"
+                ? (fallback.businessFlowItems[idx]?.quotaRemaining ?? 12)
+                : undefined;
+
+          return {
+            id: asNonEmptyString(item.id) || `bf-ai-${Date.now()}-${idx}`,
+            name: (item.name || "").trim(),
+            category: asNonEmptyString(item.category) || "Pilihan Utama",
+            price: parsedPrice,
+            unitLabel:
+              asNonEmptyString(item.unitLabel) ||
+              fallback.businessFlowItems[0]?.unitLabel ||
+              "/ item",
+            durationOrQuota:
+              asNonEmptyString(item.durationOrQuota) ||
+              (flowType === "booking_schedule"
+                ? "60 Menit"
+                : flowType === "package_registration"
+                  ? `Sisa ${parsedQuota ?? 12} Seat`
+                  : "Siap Layanan"),
+            quotaRemaining: parsedQuota,
+            description:
+              asNonEmptyString(item.description) ||
+              "Layanan berkualitas dengan rincian harga transparan.",
+            badge: asNonEmptyString(item.badge) || undefined,
+          };
+        })
+    : [];
+
+  const steps =
+    Array.isArray(incoming.businessFlowSteps) &&
+    incoming.businessFlowSteps.length >= 2
+      ? incoming.businessFlowSteps
+          .filter((s): s is string => typeof s === "string" && s.trim().length > 0)
+          .slice(0, 4)
+      : [...fallback.businessFlowSteps];
+
+  const slots =
+    Array.isArray(incoming.availableSlots) && incoming.availableSlots.length > 0
+      ? incoming.availableSlots
+          .filter((s): s is string => typeof s === "string" && s.trim().length > 0)
+          .slice(0, 14)
+      : fallback.availableSlots
+        ? [...fallback.availableSlots]
+        : undefined;
+
+  return {
+    businessFlowType: flowType,
+    businessFlowTitle:
+      asNonEmptyString(incoming.businessFlowTitle) || fallback.businessFlowTitle,
+    businessFlowSubtitle:
+      asNonEmptyString(incoming.businessFlowSubtitle) ||
+      fallback.businessFlowSubtitle,
+    businessFlowItems:
+      incomingItems.length > 0
+        ? incomingItems
+        : fallback.businessFlowItems.map((item) => ({ ...item })),
+    businessFlowSteps: steps.length > 0 ? steps : [...fallback.businessFlowSteps],
+    availableSlots: slots,
+  };
 }
 
 function mergeSafeLandingPage(
@@ -854,6 +988,10 @@ function mergeSafeLandingPage(
       currentSite.faqTitle ||
       `Pertanyaan Umum (FAQ) ${currentSite.brandName}`,
     faqItems: resolvedFaqItems,
+    businessFlow: sanitizeBusinessFlow(
+      incoming.businessFlow,
+      resolveBusinessFlow(currentSite)
+    ),
     seo: {
       ...currentSite.seo,
       title: `${asNonEmptyString(incoming.brandName) || currentSite.brandName} — ${asNonEmptyString(incoming.categoryLabel) || currentSite.categoryLabel}`,
@@ -947,11 +1085,19 @@ Keluarkan HANYA 1 objek JSON valid dengan struktur EKSAK berikut:
     "aboutHighlights": ["string", "string", "string"],
     "showFaq": boolean,
     "faqTitle": "string",
-    "faqItems": [{ "id": "string", "question": "string", "answer": "string" }]
+    "faqItems": [{ "id": "string", "question": "string", "answer": "string" }],
+    "businessFlow": {
+      "businessFlowType": "booking_schedule | catalog_cart | package_registration | appointment | lead_consultation",
+      "businessFlowTitle": "string",
+      "businessFlowSubtitle": "string",
+      "businessFlowSteps": ["string", "string", "string", "string"],
+      "availableSlots": ["08:00 - 09:00", "... (khusus booking_schedule / appointment)"],
+      "businessFlowItems": [{ "id": "string", "name": "string", "category": "string", "price": 55000, "unitLabel": "/ jam | / pax | / cup | / sesi", "durationOrQuota": "string", "quotaRemaining": 12, "description": "string", "badge": "string" }]
+    }
   },
   "changes": ["Daftar perubahan spesifik yang dilakukan dalam Bahasa Indonesia"],
   "reply": "Balasan konfirmasi ramah, jelas, natural dalam Bahasa Indonesia (1-2 kalimat, enak dibacakan suara)",
-  "scrollTargetId": "top | about | tentang | fitur | testimoni | faq | cta | null"
+  "scrollTargetId": "top | about | tentang | fitur | transaksi | testimoni | faq | cta | null"
 }
 
 ATURAN PENTING:
@@ -960,7 +1106,8 @@ ATURAN PENTING:
 3. Jika user menyebut nomor HP (misal 0812...), ubah ke format "62812..." pada "ctaWhatsappNumber".
 4. Jika user meminta/menanyakan section About/Tentang Kami, set "showAbout": true, isi konten relevan brand, dan set "scrollTargetId": "about". Jika meminta hapus About, set "showAbout": false.
 5. Jika user meminta/menanyakan section FAQ/Tanya Jawab, set "showFaq": true, isi 3-5 pasang question & answer relevan dengan bisnis brand, dan set "scrollTargetId": "faq". Jika meminta hapus FAQ, set "showFaq": false.
-6. JANGAN menyentuh teks/badge garansi KECUALI user secara eksplisit menyebut garansi/jaminan/uang kembali.`;
+6. Jika user mengubah harga, menambah/menghapus paket, menu, lapangan, layanan, atau slot jam pada modul transaksi (misal "ubah harga lapangan 1 jadi 60 ribu", "tambah paket umroh Ramadhan 35 juta", "tambah menu es kopi matcha 22 ribu"), perbarui "businessFlow.businessFlowItems" (dengan angka Rupiah integer realistis, misal 60000 / 35000000 / 22000) dan set "scrollTargetId": "transaksi".
+7. JANGAN menyentuh teks/badge garansi KECUALI user secara eksplisit menyebut garansi/jaminan/uang kembali.`;
 
   const currentSiteSnapshot: GeminiRevisionSiteInput = {
     brandName: currentSite.brandName,
@@ -986,6 +1133,7 @@ ATURAN PENTING:
     showFaq: Boolean(currentSite.showFaq),
     faqTitle: currentSite.faqTitle ?? `Pertanyaan Umum (FAQ) ${currentSite.brandName}`,
     faqItems: currentSite.faqItems ?? [],
+    businessFlow: resolveBusinessFlow(currentSite),
   };
 
   const userPrompt = `Data LandingPageData saat ini:
@@ -1027,6 +1175,7 @@ Instruksi revisi klien:
       "about",
       "tentang",
       "fitur",
+      "transaksi",
       "testimoni",
       "faq",
       "cta",
@@ -1231,6 +1380,7 @@ interface GeminiFrontendJson {
   aboutTitle?: string;
   aboutDescription?: string;
   aboutHighlights?: string[];
+  businessFlow?: GeminiRevisionSiteInput["businessFlow"];
 }
 
 export async function runFrontendAgentWithAI(
@@ -1301,7 +1451,17 @@ ATURAN:
   "ctaWhatsappMessage": "pesan otomatis WhatsApp yang natural untuk brand ini",
   "aboutTitle": "Tentang <Nama Brand>",
   "aboutDescription": "paragraf profil singkat 2-3 kalimat yang kredibel",
-  "aboutHighlights": ["3 poin nilai utama brand"]
+  "aboutHighlights": ["3 poin nilai utama brand"],
+  "businessFlow": {
+    "businessFlowType": "booking_schedule (sewa lapangan/venue) | package_registration (travel umroh/haji/tour/kursus) | catalog_cart (kafe/kuliner/toko/percetakan/kasir) | appointment (klinik/salon/servis/properti) | lead_consultation",
+    "businessFlowTitle": "judul modul transaksi interaktif sesuai industri",
+    "businessFlowSubtitle": "deskripsi singkat cara transaksi",
+    "businessFlowSteps": ["4 langkah alur transaksi dari pilih hingga selesai"],
+    "availableSlots": ["jam operasional untuk booking_schedule / appointment, misal 08:00 - 09:00"],
+    "businessFlowItems": [
+      { "id": "item-1", "name": "nama lapangan/paket/menu/layanan", "category": "kategori", "price": 55000, "unitLabel": "/ jam | / jamaah | / cup | / sesi", "durationOrQuota": "info durasi atau sisa seat", "quotaRemaining": 12, "description": "deskripsi singkat", "badge": "label opsional" }
+    ]
+  }
 }`;
 
   const userPrompt = `Brief Klien:
@@ -1424,6 +1584,10 @@ ${JSON.stringify({
       aboutDescription:
         asNonEmptyString(aiData.aboutDescription) || base.aboutDescription,
       aboutHighlights,
+      businessFlow: sanitizeBusinessFlow(
+        aiData.businessFlow,
+        resolveBusinessFlow(base)
+      ),
       seo: {
         ...base.seo,
         description: (

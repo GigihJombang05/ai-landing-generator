@@ -1,6 +1,8 @@
 import { THEME_PALETTES } from "@/data/presets";
 import type {
   AgentLogEntry,
+  BusinessFlowConfig,
+  BusinessFlowItem,
   ClientBrief,
   LandingFeature,
   LandingPageData,
@@ -34,6 +36,742 @@ interface IndustryTemplate {
 }
 
 export const DEFAULT_WHATSAPP_NUMBER = "6281234567890";
+
+export function buildDefaultBusinessFlowFromText(
+  brandName: string,
+  contextText: string
+): BusinessFlowConfig {
+  const brand = brandName.trim() || "Brand Unggulan";
+  const lower = `${brand} ${contextText}`.toLowerCase();
+
+  // 1. Booking Schedule: Badminton, Futsal, Mini Soccer, Padel, GOR, Lapangan
+  if (
+    /(bulu\s*tangkis|badminton|futsal|lapangan|padel|mini\s+soccer|olahraga|\bgor\b|venue)/i.test(
+      lower
+    )
+  ) {
+    const isFutsal = /(futsal|mini\s+soccer)/i.test(lower);
+    const isPadel = /padel/i.test(lower);
+    const sportLabel = isPadel
+      ? "Lapangan Padel"
+      : isFutsal
+        ? "Lapangan Futsal"
+        : "Lapangan Bulu Tangkis";
+
+    return {
+      businessFlowType: "booking_schedule",
+      businessFlowTitle: `Cek Jadwal & Booking ${sportLabel}`,
+      businessFlowSubtitle: `Pilih ${sportLabel.toLowerCase()}, tanggal main, dan slot jam kosong secara real-time di ${brand}.`,
+      businessFlowSteps: [
+        "Pilih Lapangan & Tanggal Main",
+        "Pilih Slot Jam Tersedia",
+        "Isi Nama & Nomor WhatsApp",
+        "Terima Kode Booking Instan",
+      ],
+      availableSlots: [
+        "08:00 - 09:00",
+        "09:00 - 10:00",
+        "10:00 - 11:00",
+        "13:00 - 14:00",
+        "15:00 - 16:00",
+        "16:00 - 17:00",
+        "18:00 - 19:00",
+        "19:00 - 20:00",
+        "20:00 - 21:00",
+        "21:00 - 22:00",
+      ],
+      businessFlowItems: isPadel
+        ? [
+            {
+              id: "court-1",
+              name: "Court 1 — Panoramic Indoor",
+              category: "Standar Turnamen",
+              price: 220000,
+              unitLabel: "/ jam",
+              durationOrQuota: "60 Menit • Max 4 Pemain",
+              description:
+                "Kaca panoramic standar FIP dengan rumput sintetis empuk & pencahayaan LED anti-silau.",
+              badge: "Favorit",
+            },
+            {
+              id: "court-2",
+              name: "Court 2 — Club Indoor",
+              category: "Standar Club",
+              price: 195000,
+              unitLabel: "/ jam",
+              durationOrQuota: "60 Menit • Max 4 Pemain",
+              description:
+                "Nyaman untuk latihan rutin, sparing komunitas, dan pemula lengkap dengan sewa raket.",
+            },
+            {
+              id: "court-3",
+              name: "Court 3 — VIP Private Court",
+              category: "VIP AC & Lounge",
+              price: 280000,
+              unitLabel: "/ jam",
+              durationOrQuota: "60 Menit • Ruang Tunggu Privat",
+              description:
+                "Dilengkapi area lounge privat, pendingin ruangan, dan gratis air mineral.",
+              badge: "VIP",
+            },
+          ]
+        : isFutsal
+          ? [
+              {
+                id: "court-1",
+                name: "Lapangan 1 — Vinyl Interlock Pro",
+                category: "Indoor Vinyl",
+                price: 140000,
+                unitLabel: "/ jam",
+                durationOrQuota: "60 Menit • 5 vs 5",
+                description:
+                  "Permukaan vinyl anti-slip standar kompetisi dengan bola & rompi tim siap pakai.",
+                badge: "Terlaris",
+              },
+              {
+                id: "court-2",
+                name: "Lapangan 2 — Rumput Sintetis FIFA",
+                category: "Rumput Sintetis",
+                price: 165000,
+                unitLabel: "/ jam",
+                durationOrQuota: "60 Menit • 5 vs 5",
+                description:
+                  "Rumput sintetis empuk anti-lecet, lampu LED terang, dan papan skor digital.",
+              },
+              {
+                id: "court-3",
+                name: "Lapangan 3 — Mini Soccer Arena",
+                category: "Semi-Outdoor",
+                price: 350000,
+                unitLabel: "/ jam",
+                durationOrQuota: "60 Menit • 7 vs 7",
+                description:
+                  "Lapangan luas ideal untuk fun match kantor, sparing klub, dan turnamen komunitas.",
+                badge: "Komunitas",
+              },
+            ]
+          : [
+              {
+                id: "court-1",
+                name: "Lapangan 1 — Karpet BWF Pro",
+                category: "Karpet Standar BWF",
+                price: 55000,
+                unitLabel: "/ jam",
+                durationOrQuota: "60 Menit • Indoor LED",
+                description:
+                  "Karpet hijau standar turnamen BWF empuk anti-cedera dengan lampu LED merata.",
+                badge: "Paling Diminati",
+              },
+              {
+                id: "court-2",
+                name: "Lapangan 2 — Karpet BWF Pro",
+                category: "Karpet Standar BWF",
+                price: 55000,
+                unitLabel: "/ jam",
+                durationOrQuota: "60 Menit • Indoor LED",
+                description:
+                  "Sirkulasi udara sejuk, jarak antar lapangan lega, cocok untuk sparing ganda & komunitas.",
+              },
+              {
+                id: "court-3",
+                name: "Lapangan 3 — VIP AC & Tribun",
+                category: "VIP Arena",
+                price: 75000,
+                unitLabel: "/ jam",
+                durationOrQuota: "60 Menit • Full AC + Parkir VIP",
+                description:
+                  "Lapangan eksklusif ber-AC dengan bangku tribun penonton & ruang ganti prioritas.",
+                badge: "VIP",
+              },
+            ],
+    };
+  }
+
+  // 2. Package Registration: Travel Umroh / Haji / Wisata / Tour
+  if (isTravelUmrohText(lower)) {
+    return {
+      businessFlowType: "package_registration",
+      businessFlowTitle: "Pendaftaran Paket Umroh & Cek Kuota Seat",
+      businessFlowSubtitle: `Pilih paket keberangkatan ${brand}, tentukan jumlah jamaah, dan amankan kuota seat secara langsung.`,
+      businessFlowSteps: [
+        "Pilih Paket Umroh & Jadwal",
+        "Tentukan Jumlah Jamaah",
+        "Isi Data Calon Jamaah",
+        "Dapatkan Kode Registrasi & Konfirmasi WA",
+      ],
+      businessFlowItems: [
+        {
+          id: "pkg-reguler",
+          name: "Paket Umroh Reguler 9 Hari",
+          category: "Keberangkatan Terdekat",
+          price: 28500000,
+          unitLabel: "/ jamaah",
+          durationOrQuota: "9 Hari • Hotel Bintang 4 • Sisa 16 Seat",
+          quotaRemaining: 16,
+          description:
+            "Sudah termasuk tiket PP direct, visa resmi, hotel nyaman dekat masjid, makan 3x, manasik & muthawwif.",
+          badge: "Best Seller",
+        },
+        {
+          id: "pkg-vip",
+          name: "Paket Umroh VIP Ring 1 (10 Hari)",
+          category: "Ramah Lansia & Keluarga",
+          price: 36900000,
+          unitLabel: "/ jamaah",
+          durationOrQuota: "10 Hari • Hotel Bintang 5 Pelataran • Sisa 9 Seat",
+          quotaRemaining: 9,
+          description:
+            "Hotel bintang 5 tepat di pelataran Masjidil Haram & Nabawi, kereta cepat Haramain, dan handling VIP.",
+          badge: "VIP Ring 1",
+        },
+        {
+          id: "pkg-ramadhan",
+          name: "Paket Umroh Ramadhan Spesial (12 Hari)",
+          category: "Musim Spesial",
+          price: 41500000,
+          unitLabel: "/ jamaah",
+          durationOrQuota: "12 Hari • Sahur & Iftar • Sisa 6 Seat",
+          quotaRemaining: 6,
+          description:
+            "Rasakan kekhusyukan ibadah Ramadhan di Tanah Suci dengan bimbingan ustadz & fasilitas premium.",
+          badge: "Seat Terbatas",
+        },
+      ],
+    };
+  }
+
+  if (isGeneralTravelText(lower)) {
+    return {
+      businessFlowType: "package_registration",
+      businessFlowTitle: `Pendaftaran Paket Wisata ${brand}`,
+      businessFlowSubtitle:
+        "Pilih paket perjalanan favorit, tentukan jumlah peserta, dan kunci jadwal keberangkatan Anda.",
+      businessFlowSteps: [
+        "Pilih Paket Wisata",
+        "Atur Jumlah Peserta",
+        "Lengkapi Data Pemesan",
+        "Konfirmasi Seat via WhatsApp",
+      ],
+      businessFlowItems: [
+        {
+          id: "tour-family",
+          name: "Paket Family Escape 3H2M",
+          category: "Private / Keluarga",
+          price: 1850000,
+          unitLabel: "/ orang",
+          durationOrQuota: "3 Hari 2 Malam • Sisa 14 Seat",
+          quotaRemaining: 14,
+          description:
+            "Hotel bintang 4, transportasi AC, tiket wisata, makan lengkap, dan tour leader profesional.",
+          badge: "Favorit Keluarga",
+        },
+        {
+          id: "tour-explore",
+          name: "Paket Explore Nusantara 4H3M",
+          category: "Open Trip / Rombongan",
+          price: 2750000,
+          unitLabel: "/ orang",
+          durationOrQuota: "4 Hari 3 Malam • Sisa 10 Seat",
+          quotaRemaining: 10,
+          description:
+            "Eksplorasi destinasi ikonik, dokumentasi foto/video, penginapan strategis, dan kuliner khas.",
+          badge: "Populer",
+        },
+        {
+          id: "tour-corporate",
+          name: "Paket Corporate Gathering VIP",
+          category: "Perusahaan & Instansi",
+          price: 2250000,
+          unitLabel: "/ orang",
+          durationOrQuota: "3 Hari • Min. 10 Peserta • Sisa 25 Seat",
+          quotaRemaining: 25,
+          description:
+            "Termasuk fun games team building, gala dinner, dokumentasi drone, dan itinerary custom.",
+          badge: "Corporate",
+        },
+      ],
+    };
+  }
+
+  // 3. Package Registration: Akademi / Kursus / Pelatihan / Bootcamp
+  if (
+    /(akademi|kursus|pelatihan|bootcamp|bimbel|mentoring|kelas|edukasi|belajar)/i.test(
+      lower
+    )
+  ) {
+    return {
+      businessFlowType: "package_registration",
+      businessFlowTitle: `Pendaftaran Program & Batch ${brand}`,
+      businessFlowSubtitle:
+        "Pilih kelas sesuai level karier Anda, amankan kuota peserta, dan mulai bangun portofolio nyata.",
+      businessFlowSteps: [
+        "Pilih Program Kelas",
+        "Tentukan Jumlah Peserta",
+        "Isi Data Pendaftar",
+        "Dapatkan Kode Registrasi & Silabus via WA",
+      ],
+      businessFlowItems: [
+        {
+          id: "class-starter",
+          name: "Fundamental Class (4 Minggu)",
+          category: "Pemula",
+          price: 499000,
+          unitLabel: "/ peserta",
+          durationOrQuota: "8 Sesi Live • Sisa 15 Kursi",
+          quotaRemaining: 15,
+          description:
+            "Materi dasar terstruktur, akses rekaman seumur hidup, latihan proyek, dan e-sertifikat.",
+          badge: "Paling Populer",
+        },
+        {
+          id: "class-bootcamp",
+          name: "Intensive Career Bootcamp (8 Minggu)",
+          category: "Siap Kerja & Freelance",
+          price: 1290000,
+          unitLabel: "/ peserta",
+          durationOrQuota: "16 Sesi + 1-on-1 Review • Sisa 8 Kursi",
+          quotaRemaining: 8,
+          description:
+            "Bangun 3 proyek portofolio nyata dengan review langsung dari mentor praktisi & akses komunitas alumni.",
+          badge: "Best Value",
+        },
+        {
+          id: "class-private",
+          name: "Private Mentoring 1-on-1",
+          category: "Eksekutif / Custom",
+          price: 2450000,
+          unitLabel: "/ peserta",
+          durationOrQuota: "Jadwal Fleksibel • Sisa 4 Kursi",
+          quotaRemaining: 4,
+          description:
+            "Kurikulum disesuaikan target pribadi/bisnis Anda dengan pendampingan intensif personal.",
+          badge: "Eksklusif",
+        },
+      ],
+    };
+  }
+
+  // 4. Appointment: Klinik Kecantikan / Salon / Spa / Dokter / Bengkel / Properti
+  if (
+    /(klinik|kecantikan|skincare|glow|wajah|kulit|aesthetic|dokter|salon|spa)/i.test(
+      lower
+    )
+  ) {
+    return {
+      businessFlowType: "appointment",
+      businessFlowTitle: "Reservasi Treatment & Janji Dokter",
+      businessFlowSubtitle: `Pilih perawatan wajah di ${brand}, tentukan tanggal & jam kedatangan, lalu terima tiket reservasi instan.`,
+      businessFlowSteps: [
+        "Pilih Layanan Treatment",
+        "Pilih Tanggal & Jam Kunjungan",
+        "Isi Data Pasien & Keluhan Kulit",
+        "Terima Kartu Reservasi & Konfirmasi WA",
+      ],
+      availableSlots: ["09:00", "10:30", "13:00", "14:30", "16:00", "18:30"],
+      businessFlowItems: [
+        {
+          id: "srv-consult",
+          name: "Konsultasi Dokter & Skin Mapping",
+          category: "Analisis Awal",
+          price: 0,
+          unitLabel: "/ sesi",
+          durationOrQuota: "30 Menit • Dokter Estetika",
+          description:
+            "Pemeriksaan kondisi kulit mendalam untuk rekomendasi perawatan yang paling aman dan tepat sasaran.",
+          badge: "Gratis",
+        },
+        {
+          id: "srv-hydro",
+          name: "Hydro Glow Facial Treatment",
+          category: "Best Seller",
+          price: 275000,
+          unitLabel: "/ sesi",
+          durationOrQuota: "60 Menit • Tanpa Downtime",
+          description:
+            "Deep cleansing, hidrasi intensif, dan serum brightening untuk kulit cerah seketika.",
+          badge: "Favorit",
+        },
+        {
+          id: "srv-acne",
+          name: "Acne Calm Laser & Medical Peel",
+          category: "Solusi Jerawat",
+          price: 450000,
+          unitLabel: "/ sesi",
+          durationOrQuota: "45 Menit • Medis Steril",
+          description:
+            "Meredakan peradangan jerawat aktif, memudarkan bekas kemerahan, dan menenangkan kulit sensitif.",
+        },
+        {
+          id: "srv-booster",
+          name: "Glass Skin DNA Salmon Booster",
+          category: "Premium Care",
+          price: 690000,
+          unitLabel: "/ sesi",
+          durationOrQuota: "60 Menit • VIP Room",
+          description:
+            "Peremajaan kulit intensif untuk elastisitas, pori lebih halus, dan kilau sehat alami.",
+          badge: "Premium",
+        },
+      ],
+    };
+  }
+
+  if (/(bengkel|servis|motor|mobil|otomotif)/i.test(lower)) {
+    return {
+      businessFlowType: "appointment",
+      businessFlowTitle: `Booking Antrean Servis ${brand}`,
+      businessFlowSubtitle:
+        "Amankan jadwal servis kendaraan tanpa antre panjang dengan estimasi biaya transparan.",
+      businessFlowSteps: [
+        "Pilih Paket Servis",
+        "Pilih Tanggal & Jam Kedatangan",
+        "Isi Data Kendaraan & Keluhan",
+        "Terima Nomor Antrean & Konfirmasi WA",
+      ],
+      availableSlots: ["08:30", "10:00", "11:30", "13:30", "15:00", "16:30"],
+      businessFlowItems: [
+        {
+          id: "srv-oli",
+          name: "Servis Berkala + Ganti Oli",
+          category: "Perawatan Rutin",
+          price: 185000,
+          unitLabel: "/ unit",
+          durationOrQuota: "45 Menit • Garansi 7 Hari",
+          description:
+            "Pengecekan 20 titik mesin, pembersihan filter udara, dan penggantian oli resmi.",
+          badge: "Terlaris",
+        },
+        {
+          id: "srv-tuneup",
+          name: "Tune Up Injeksi & Ruang Bakar",
+          category: "Performa Mesin",
+          price: 260000,
+          unitLabel: "/ unit",
+          durationOrQuota: "60 Menit • Scanner ECU",
+          description:
+            "Mengembalikan tarikan responsif dan efisiensi BBM menggunakan peralatan diagnostik modern.",
+        },
+        {
+          id: "srv-rem",
+          name: "Cek Rem, Kaki-Kaki & AC",
+          category: "Keselamatan",
+          price: 150000,
+          unitLabel: "/ unit",
+          durationOrQuota: "45 Menit • Inspeksi Lengkap",
+          description:
+            "Pengecekan kampas rem, suspensi, dan suhu kabin agar kendaraan nyaman untuk perjalanan jauh.",
+        },
+      ],
+    };
+  }
+
+  if (/(properti|rumah|kost|villa|hunian|perumahan)/i.test(lower)) {
+    return {
+      businessFlowType: "appointment",
+      businessFlowTitle: "Jadwalkan Survei Lokasi & Cek Tipe Unit",
+      businessFlowSubtitle: `Pilih tipe unit di ${brand} dan atur jadwal kunjungan langsung bersama konsultan resmi kami.`,
+      businessFlowSteps: [
+        "Pilih Tipe Unit / Cluster",
+        "Pilih Tanggal & Jam Survei",
+        "Isi Nama & Nomor WhatsApp",
+        "Terima Konfirmasi Jadwal Survei",
+      ],
+      availableSlots: ["09:00", "11:00", "13:30", "15:00", "16:30"],
+      businessFlowItems: [
+        {
+          id: "unit-type45",
+          name: "Tipe 45/72 — Modern Minimalis",
+          category: "2 KT • 1 KM",
+          price: 485000000,
+          unitLabel: "/ unit",
+          durationOrQuota: "SHM Ready • Booking Fee Ringan",
+          description:
+            "Cocok untuk keluarga muda dengan carport luas, taman depan, dan tata ruang lega.",
+          badge: "Favorit",
+        },
+        {
+          id: "unit-type65",
+          name: "Tipe 65/90 — Family Signature",
+          category: "3 KT • 2 KM",
+          price: 695000000,
+          unitLabel: "/ unit",
+          durationOrQuota: "SHM Ready • 2 Lantai",
+          description:
+            "Desain 2 lantai modern dengan sirkulasi cahaya maksimal di area cluster one-gate system.",
+          badge: "Best Seller",
+        },
+        {
+          id: "unit-type90",
+          name: "Tipe 90/120 — Executive Corner",
+          category: "4 KT • 3 KM",
+          price: 980000000,
+          unitLabel: "/ unit",
+          durationOrQuota: "Unit Hook Terbatas • SHM",
+          description:
+            "Hunian prestisius di posisi sudut dengan balkon luas dan potensi kenaikan nilai investasi tinggi.",
+          badge: "Eksklusif",
+        },
+      ],
+    };
+  }
+
+  // 5. Catalog & Cart: Desain & Print / Percetakan
+  if (
+    /(desain|print|cetak|kemasan|banner|branding|studio|sablon|percetakan)/i.test(
+      lower
+    )
+  ) {
+    return {
+      businessFlowType: "catalog_cart",
+      businessFlowTitle: "Katalog Layanan Cetak & Pemesanan Instan",
+      businessFlowSubtitle: `Pilih produk desain & cetak di ${brand}, masukkan ke keranjang, lalu checkout langsung ke tim produksi via WhatsApp.`,
+      businessFlowSteps: [
+        "Pilih Produk Desain / Cetak",
+        "Atur Jumlah di Keranjang",
+        "Tulis Catatan Ukuran & Deadline",
+        "Checkout & Kirim Order ke WhatsApp",
+      ],
+      businessFlowItems: [
+        {
+          id: "prt-stiker",
+          name: "Cetak Stiker Kemasan Vinyl (100 pcs)",
+          category: "Label & Kemasan",
+          price: 85000,
+          unitLabel: "/ paket",
+          durationOrQuota: "Estimasi 1 Hari • Anti Air",
+          description:
+            "Bahan vinyl tahan air & minyak, cutting presisi siap tempel untuk botol, pouch, dan box makanan.",
+          badge: "Terlaris",
+        },
+        {
+          id: "prt-banner",
+          name: "X-Banner / Roll Banner HD (60x160 cm)",
+          category: "Display Promosi",
+          price: 145000,
+          unitLabel: "/ set",
+          durationOrQuota: "Estimasi 24 Jam • Termasuk Rangka",
+          description:
+            "Cetakan warna tajam resolusi tinggi dengan bahan albatros/flexy tebal siap pakai untuk toko & event.",
+        },
+        {
+          id: "prt-logo",
+          name: "Paket Desain Logo + Brand Kit",
+          category: "Desain Grafis",
+          price: 350000,
+          unitLabel: "/ paket",
+          durationOrQuota: "2–3 Hari • Free 3x Revisi",
+          description:
+            "Dapat 2 konsep logo orisinal, palet warna, file master vector (AI/PDF/PNG), dan template kemasan.",
+          badge: "UMKM Ready",
+        },
+        {
+          id: "prt-pouch",
+          name: "Standing Pouch Full Print (500 pcs)",
+          category: "Kemasan Premium",
+          price: 490000,
+          unitLabel: "/ paket",
+          durationOrQuota: "3–5 Hari • Food Grade",
+          description:
+            "Kemasan standing pouch zipper laminasi doff/glossy yang membuat produk tampil kelas atas.",
+          badge: "Hemat",
+        },
+      ],
+    };
+  }
+
+  // 6. Catalog & Cart: Kasir / POS / Toko Bangunan / Aplikasi Bisnis
+  if (
+    /(kasir|\bpos\b|point\s+of\s+sale|stok|struk|toko\s+bangunan|inventori|gudang)/i.test(
+      lower
+    )
+  ) {
+    return {
+      businessFlowType: "catalog_cart",
+      businessFlowTitle: `Pilih Paket Sistem & Perangkat ${brand}`,
+      businessFlowSubtitle:
+        "Susun paket aplikasi kasir, perangkat printer, dan pelatihan tim sesuai skala usaha Anda.",
+      businessFlowSteps: [
+        "Pilih Paket Aplikasi / Hardware",
+        "Cek Estimasi Biaya di Keranjang",
+        "Isi Nama Usaha & Jumlah Cabang",
+        "Checkout & Jadwalkan Aktivasi via WA",
+      ],
+      businessFlowItems: [
+        {
+          id: "pos-umkm",
+          name: "Paket Kasir UMKM (1 Cabang)",
+          category: "Lisensi Software",
+          price: 199000,
+          unitLabel: "/ bulan",
+          durationOrQuota: "Unlimited Transaksi • Cloud Backup",
+          description:
+            "Transaksi kasir cepat, cetak struk thermal, nota WhatsApp, dan laporan omzet harian otomatis.",
+          badge: "Populer",
+        },
+        {
+          id: "pos-pro",
+          name: "Paket Pro + Kontrol Stok Gudang",
+          category: "Multi-Kasir",
+          price: 349000,
+          unitLabel: "/ bulan",
+          durationOrQuota: "Hingga 5 Kasir • Stok Real-Time",
+          description:
+            "Kelola stok keluar-masuk, peringatan stok menipis, piutang proyek, dan laporan laba rugi lengkap.",
+          badge: "Rekomendasi",
+        },
+        {
+          id: "pos-printer",
+          name: "Printer Struk Thermal Bluetooth 58mm",
+          category: "Perangkat Kasir",
+          price: 385000,
+          unitLabel: "/ unit",
+          durationOrQuota: "Garansi 1 Tahun • Bonus 5 Roll Kertas",
+          description:
+            "Cetak struk cepat tanpa tinta, kompatibel langsung dengan HP Android, tablet, dan laptop.",
+        },
+        {
+          id: "pos-setup",
+          name: "Setup Awal & Training Kasir",
+          category: "Layanan Pendampingan",
+          price: 450000,
+          unitLabel: "/ sesi",
+          durationOrQuota: "Input Data Awal + Panduan Tim",
+          description:
+            "Bantu impor daftar barang & harga awal serta pelatihan kasir hingga operasional berjalan mulus.",
+        },
+      ],
+    };
+  }
+
+  // 7. Catalog & Cart: Kafe / Kopi / Matcha / Kuliner / Resto / Bakery / Catering
+  if (
+    /(kopi|kafe|cafe|matcha|kuliner|makanan|minuman|resto|bakery|kue|catering|warung|kedai)/i.test(
+      lower
+    )
+  ) {
+    return {
+      businessFlowType: "catalog_cart",
+      businessFlowTitle: `Pemesanan Menu & Keranjang ${brand}`,
+      businessFlowSubtitle:
+        "Pilih menu favoritmu, atur jumlah di keranjang, dan kirim pesanan pre-order cepat langsung ke WhatsApp kasir.",
+      businessFlowSteps: [
+        "Pilih Menu Favorit",
+        "Atur Jumlah di Keranjang",
+        "Isi Nama & Catatan Pesanan",
+        "Checkout & Kirim ke WhatsApp",
+      ],
+      businessFlowItems: [
+        {
+          id: "menu-matcha",
+          name: "Ceremonial Matcha Latte",
+          category: "Signature Drink",
+          price: 28000,
+          unitLabel: "/ cup",
+          durationOrQuota: "Siap 4 Menit • Hot / Iced",
+          description:
+            "Bubuk matcha grade ceremonial autentik dengan susu creamy yang lembut dan seimbang.",
+          badge: "Best Seller",
+        },
+        {
+          id: "menu-kopi",
+          name: "Es Kopi Susu Gula Aren",
+          category: "Coffee Signature",
+          price: 24000,
+          unitLabel: "/ cup",
+          durationOrQuota: "Siap 3 Menit • Arabika House Blend",
+          description:
+            "Espresso 100% arabika lokal dipadukan gula aren organik dan susu segar pilihan.",
+          badge: "Favorit",
+        },
+        {
+          id: "menu-pastry",
+          name: "Butter Croissant Hangat",
+          category: "Artisan Pastry",
+          price: 22000,
+          unitLabel: "/ pcs",
+          durationOrQuota: "Fresh Baked • Renyah Berlapis",
+          description:
+            "Dipanggang segar setiap pagi dengan mentega premium, pas untuk teman ngopi atau sarapan.",
+        },
+        {
+          id: "menu-bundle",
+          name: "Paket Bundling Ngopi Berdua",
+          category: "Paket Hemat",
+          price: 46000,
+          unitLabel: "/ paket",
+          durationOrQuota: "2 Minuman Signature • Hemat 12%",
+          description:
+            "Bebas pilih 2 minuman favorit untuk teman kerja, meeting santai, atau dibawa pulang.",
+          badge: "Hemat",
+        },
+      ],
+    };
+  }
+
+  // 8. Default: Lead Consultation / Custom Service Packages
+  return {
+    businessFlowType: "lead_consultation",
+    businessFlowTitle: `Pilih Layanan & Mulai Konsultasi ${brand}`,
+    businessFlowSubtitle:
+      "Pilih paket layanan yang sesuai kebutuhan Anda, isi data singkat, dan tim kami akan segera menghubungi Anda.",
+    businessFlowSteps: [
+      "Pilih Paket Layanan",
+      "Lengkapi Data & Kebutuhan",
+      "Kirim Permintaan Konsultasi",
+      "Terhubung Langsung via WhatsApp",
+    ],
+    businessFlowItems: [
+      {
+        id: "svc-starter",
+        name: "Paket Konsultasi & Evaluasi Awal",
+        category: "Konsultasi",
+        price: 0,
+        unitLabel: "/ sesi",
+        durationOrQuota: "30 Menit • Online / WhatsApp",
+        description:
+          "Diskusi pemetaan kebutuhan bisnis dan rekomendasi solusi terbaik tanpa biaya awal.",
+        badge: "Gratis",
+      },
+      {
+        id: "svc-growth",
+        name: "Paket Implementasi Profesional",
+        category: "Paling Diminati",
+        price: 1500000,
+        unitLabel: "/ paket",
+        durationOrQuota: "Pendampingan Penuh • Terukur",
+        description:
+          "Eksekusi menyeluruh dengan laporan progres transparan dan dukungan tim responsif.",
+        badge: "Rekomendasi",
+      },
+      {
+        id: "svc-enterprise",
+        name: "Paket Custom & Skala Bisnis",
+        category: "Enterprise",
+        price: 3500000,
+        unitLabel: "/ paket",
+        durationOrQuota: "Prioritas VIP • Custom SLA",
+        description:
+          "Solusi khusus yang disesuaikan penuh dengan target pertumbuhan dan alur operasional bisnis Anda.",
+        badge: "VIP",
+      },
+    ],
+  };
+}
+
+export function resolveBusinessFlow(page: LandingPageData): BusinessFlowConfig {
+  if (
+    page.businessFlow &&
+    Array.isArray(page.businessFlow.businessFlowItems) &&
+    page.businessFlow.businessFlowItems.length > 0
+  ) {
+    return page.businessFlow;
+  }
+
+  return buildDefaultBusinessFlowFromText(
+    page.brandName,
+    `${page.categoryLabel} ${page.tagline} ${page.hero.headline} ${page.hero.subheadline} ${page.features.sectionSubtitle}`
+  );
+}
 
 export function normalizeWhatsappNumber(raw: string): string {
   const digits = raw.replace(/\D/g, "");
@@ -1264,6 +2002,11 @@ export function runFrontendAgent(
       `${brief.businessChallenge} ${brief.primaryGoal}`
     );
 
+  const businessFlow = buildDefaultBusinessFlowFromText(
+    brand,
+    `${brief.businessChallenge} ${brief.targetAudience} ${brief.primaryGoal} ${blueprint.categoryLabel}`
+  );
+
   const pageData: LandingPageData = {
     brandName: brand,
     tagline: blueprint.tagline,
@@ -1342,6 +2085,10 @@ export function runFrontendAgent(
           `Fokus menghadirkan ${goal.toLowerCase().replace(/\.$/, "")}`,
           "Dukungan tim responsif dengan standar layanan transparan",
         ],
+    showFaq: false,
+    faqTitle: `Pertanyaan Umum (FAQ) ${brand}`,
+    faqItems: [],
+    businessFlow,
     seo: {
       title: `${brand} — ${industry.categoryLabel}`,
       description: enrichedSubheadline.slice(0, 155),
@@ -1620,6 +2367,45 @@ export interface RevisionEngineResult {
   scrollTargetId?: string;
 }
 
+function parseIndonesianPrice(text: string): number | null {
+  const jutaMatch = text.match(/(\d+(?:[.,]\d+)?)\s*(?:juta|jt)\b/i);
+  if (jutaMatch) {
+    const val = Number.parseFloat(jutaMatch[1].replace(",", "."));
+    if (Number.isFinite(val) && val > 0) {
+      return Math.round(val * 1_000_000);
+    }
+  }
+
+  const ribuMatch = text.match(/(\d+(?:[.,]\d+)?)\s*(?:ribu|rb|k)\b/i);
+  if (ribuMatch) {
+    const val = Number.parseFloat(ribuMatch[1].replace(",", "."));
+    if (Number.isFinite(val) && val > 0) {
+      return Math.round(val * 1_000);
+    }
+  }
+
+  const rpMatch = text.match(
+    /(?:rp\.?\s*|jadi\s+|harga\s+)(\d{1,3}(?:\.\d{3})+|\d{4,9})\b/i
+  );
+  if (rpMatch) {
+    const digits = Number.parseInt(rpMatch[1].replace(/\./g, ""), 10);
+    if (Number.isFinite(digits) && digits >= 1000) {
+      return digits;
+    }
+  }
+
+  return null;
+}
+
+function formatPriceShortIdr(amount: number): string {
+  if (amount <= 0) return "Gratis";
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
 function buildQuestionGuidanceReply(
   instruction: string,
   brandName: string
@@ -1682,6 +2468,18 @@ export function applyRevisionInstruction(
       cta: { ...current.cta },
       aboutHighlights: [...(current.aboutHighlights ?? [])],
       faqItems: (current.faqItems ?? []).map((item) => ({ ...item })),
+      businessFlow: current.businessFlow
+        ? {
+            ...current.businessFlow,
+            businessFlowItems: current.businessFlow.businessFlowItems.map((i) => ({
+              ...i,
+            })),
+            businessFlowSteps: [...current.businessFlow.businessFlowSteps],
+            availableSlots: current.businessFlow.availableSlots
+              ? [...current.businessFlow.availableSlots]
+              : undefined,
+          }
+        : undefined,
       seo: { ...current.seo },
     };
 
@@ -1752,6 +2550,15 @@ export function applyRevisionInstruction(
     current.faqItems && current.faqItems.length > 0
       ? current.faqItems.map((item) => ({ ...item }))
       : [];
+  const baseFlow = resolveBusinessFlow(current);
+  let nextBusinessFlow: BusinessFlowConfig = {
+    ...baseFlow,
+    businessFlowItems: baseFlow.businessFlowItems.map((item) => ({ ...item })),
+    businessFlowSteps: [...baseFlow.businessFlowSteps],
+    availableSlots: baseFlow.availableSlots
+      ? [...baseFlow.availableSlots]
+      : undefined,
+  };
 
   for (const clause of clauses) {
     const lower = clause.toLowerCase();
@@ -1867,6 +2674,145 @@ export function applyRevisionInstruction(
         );
       }
       continue;
+    }
+
+    // 1c. Business Flow Items Revision (price edits, add/remove menu, paket, lapangan, layanan)
+    const parsedPrice = parseIndonesianPrice(clause);
+    const mentionsBusinessItem =
+      /(harga|tarif|biaya|sewa|lapangan|court|paket|menu|produk|katalog|layanan|treatment|servis|slot\s+jam)/i.test(
+        lower
+      ) && !/(promo|diskon|voucher|cashback)/i.test(lower);
+
+    if (
+      mentionsBusinessItem &&
+      (parsedPrice !== null || /(tambah(?:kan)?|hapus|hilangkan)/i.test(lower))
+    ) {
+      const wantsAdd =
+        /^(?:tolong\s+)?(?:tambah(?:kan)?|masukkan|buat(?:kan)?)\b/i.test(lower);
+      const wantsRemove = /^(?:tolong\s+)?(?:hapus|hilangkan|buang)\b/i.test(
+        lower
+      );
+
+      if (wantsAdd) {
+        const cleanedItemName = clause
+          .replace(
+            /^(?:tolong\s+)?(?:tambahkan|tambah|masukkan|buatkan|buat)\s+(?:item\s+)?(?:menu|produk|paket|lapangan|court|layanan|treatment|servis)?\s*/i,
+            ""
+          )
+          .replace(
+            /\s*(?:dengan\s+)?(?:harga|tarif|biaya|seharga|rp\.?)?\s*\d+(?:[.,]\d+)?\s*(?:juta|jt|ribu|rb|k)?\b.*$/i,
+            ""
+          )
+          .trim();
+
+        const itemLabel =
+          cleanedItemName.length >= 2
+            ? formatBrandName(cleanedItemName)
+            : `Paket Spesial ${nextBusinessFlow.businessFlowItems.length + 1}`;
+        const priceVal =
+          parsedPrice ??
+          (nextBusinessFlow.businessFlowItems[0]?.price || 50000);
+        const defaultUnit =
+          nextBusinessFlow.businessFlowItems[0]?.unitLabel || "/ item";
+
+        const newItem: BusinessFlowItem = {
+          id: `flow-item-${Date.now()}-${nextBusinessFlow.businessFlowItems.length}`,
+          name: itemLabel,
+          category: "Baru Ditambahkan",
+          price: priceVal,
+          unitLabel: defaultUnit,
+          durationOrQuota:
+            nextBusinessFlow.businessFlowType === "package_registration"
+              ? "Kuota Baru • Sisa 12 Seat"
+              : nextBusinessFlow.businessFlowType === "booking_schedule"
+                ? "60 Menit • Siap Booking"
+                : "Tersedia Hari Ini",
+          quotaRemaining:
+            nextBusinessFlow.businessFlowType === "package_registration"
+              ? 12
+              : undefined,
+          description: `Opsi ${itemLabel} yang ditambahkan khusus di ${current.brandName} dengan harga transparan.`,
+          badge: "Baru",
+        };
+
+        nextBusinessFlow = {
+          ...nextBusinessFlow,
+          businessFlowItems: [...nextBusinessFlow.businessFlowItems, newItem],
+        };
+        scrollTargetId = "transaksi";
+        changes.push(
+          `Menambahkan "${itemLabel}" (${formatPriceShortIdr(priceVal)}${defaultUnit}) ke modul transaksi`
+        );
+        continue;
+      }
+
+      if (wantsRemove && nextBusinessFlow.businessFlowItems.length > 1) {
+        const targetWords = lower
+          .replace(
+            /^(?:tolong\s+)?(?:hapus|hilangkan|buang)\s+(?:item\s+)?(?:menu|produk|paket|lapangan|court|layanan|treatment|servis)?\s*/i,
+            ""
+          )
+          .trim();
+        const idx = nextBusinessFlow.businessFlowItems.findIndex((item) =>
+          targetWords ? item.name.toLowerCase().includes(targetWords) : false
+        );
+        const removeIdx =
+          idx >= 0 ? idx : nextBusinessFlow.businessFlowItems.length - 1;
+        const removed = nextBusinessFlow.businessFlowItems[removeIdx];
+        nextBusinessFlow = {
+          ...nextBusinessFlow,
+          businessFlowItems: nextBusinessFlow.businessFlowItems.filter(
+            (_, i) => i !== removeIdx
+          ),
+        };
+        scrollTargetId = "transaksi";
+        changes.push(`Menghapus "${removed.name}" dari daftar modul transaksi`);
+        continue;
+      }
+
+      if (parsedPrice !== null) {
+        const numberIdxMatch = clause.match(
+          /(?:lapangan|court|paket|menu|layanan|item)\s*(?:nomor\s*|ke-?)?(\d)\b/i
+        );
+        let matchedIdx = -1;
+        if (numberIdxMatch) {
+          const candidateIdx = Number(numberIdxMatch[1]) - 1;
+          if (
+            candidateIdx >= 0 &&
+            candidateIdx < nextBusinessFlow.businessFlowItems.length
+          ) {
+            matchedIdx = candidateIdx;
+          }
+        }
+        if (matchedIdx === -1) {
+          matchedIdx = nextBusinessFlow.businessFlowItems.findIndex((item) => {
+            const tokens = item.name
+              .toLowerCase()
+              .split(/\s+/)
+              .filter(
+                (t) => t.length >= 4 && !/^(paket|menu|sewa|harga)$/.test(t)
+              );
+            return tokens.some((tok) => lower.includes(tok));
+          });
+        }
+        if (matchedIdx === -1) {
+          matchedIdx = 0;
+        }
+
+        const targetItem = nextBusinessFlow.businessFlowItems[matchedIdx];
+        nextBusinessFlow = {
+          ...nextBusinessFlow,
+          businessFlowItems: nextBusinessFlow.businessFlowItems.map(
+            (item, idx) =>
+              idx === matchedIdx ? { ...item, price: parsedPrice } : item
+          ),
+        };
+        scrollTargetId = "transaksi";
+        changes.push(
+          `Mengubah harga "${targetItem.name}" menjadi ${formatPriceShortIdr(parsedPrice)}${targetItem.unitLabel}`
+        );
+        continue;
+      }
     }
 
     // 2. Color / theme detection (supports dark, light, matcha, ocean, crimson/maroon, gold/mewah, royal, sunset/hangat, monochrome/minimalis, rose)
@@ -2390,6 +3336,7 @@ export function applyRevisionInstruction(
     showFaq: nextShowFaq,
     faqTitle: nextFaqTitle,
     faqItems: nextFaqItems,
+    businessFlow: nextBusinessFlow,
     seo: {
       ...current.seo,
       generatedAt: new Date().toISOString(),

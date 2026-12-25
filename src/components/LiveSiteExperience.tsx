@@ -313,6 +313,21 @@ export function LiveSiteExperience() {
             showFaq: Boolean(updatedSite.showFaq),
             faqTitle: updatedSite.faqTitle,
             faqItems: (updatedSite.faqItems ?? []).map((item) => ({ ...item })),
+            businessFlow: updatedSite.businessFlow
+              ? {
+                  ...updatedSite.businessFlow,
+                  businessFlowItems:
+                    updatedSite.businessFlow.businessFlowItems.map((i) => ({
+                      ...i,
+                    })),
+                  businessFlowSteps: [
+                    ...updatedSite.businessFlow.businessFlowSteps,
+                  ],
+                  availableSlots: updatedSite.businessFlow.availableSlots
+                    ? [...updatedSite.businessFlow.availableSlots]
+                    : undefined,
+                }
+              : undefined,
             seo: { ...updatedSite.seo, slug: latestRecord.slug },
           };
 
