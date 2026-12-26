@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Akses literasi tanpa batas, pinjam buku jadi lebih cerdas dan transparan. |
 | **Slug URL** | `pustakadigital` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 3 revisi |
-| **Terakhir Disinkronkan** | 26 Desember 2026 pukul 18.57.15 |
+| **Total Revisi Final** | 4 revisi |
+| **Terakhir Disinkronkan** | 26 Desember 2026 pukul 18.58.49 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pustakadigital |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pustakadigital&mode=live |
 
@@ -38,7 +38,7 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 - **Hero Headline:** Temukan Koleksi Buku Favoritmu dan Kelola Peminjaman dengan Transparan
 - **Hero Subheadline:** Platform pintar untuk pelajar, mahasiswa, dan akademisi mencari buku, memantau batas pinjam, serta status denda secara real-time.
 - **Metrik Social Proof:** **10.000+** (Koleksi Buku) • **Real-time** (Status Denda) • **24/7** (Akses Peminjaman)
-- **CTA WhatsApp Aktif:** `Chat WhatsApp Admin` → `https://wa.me/6281234567890?text=Halo%20Admin%20PustakaDigital%2C%20saya%20ingin%20mendaftar%20menjadi%20anggota%20dan%20mulai%20meminjam%20buku.%20Mohon%20bantuannya%20ya!`
+- **CTA WhatsApp Aktif:** `Chat WhatsApp Admin` → `https://wa.me/6282179783208?text=Halo%20Admin%20PustakaDigital%2C%20saya%20ingin%20mendaftar%20menjadi%20anggota%20dan%20mulai%20meminjam%20buku.%20Mohon%20bantuannya%20ya!`
 
 ---
 
@@ -88,9 +88,10 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[18.57]** "belum berubah ke nomor saya" → Nomor WhatsApp admin telah diperbarui ke nomor Anda (format 62...)
-2. **[18.56]** "ubah nomor whatsapp nya jadi nomor saya 082179783208" → Memperbarui nomor WhatsApp admin menjadi 6282179783208 sesuai permintaan.
-3. **[18.54]** "Implementasikan modul peminjaman buku dengan input durasi pinjam (misal: 3, 7, 14 hari). Tambahkan status 'Sedang Dipinjam', 'Jatuh Tempo', dan 'Terlambat' pada Dashboard Member. Buat sistem kalkulasi denda otomatis per hari keterlambatan (misal: Rp1.000/hari) serta tampilkan riwayat denda aktif pada halaman profil pengguna dengan tombol konfirmasi pembayaran." → Menambahkan input durasi pinjam (3, 7, 14 hari) pada modul peminjaman buku; Memperbarui status member menjadi 'Sedang Dipinjam', 'Jatuh Tempo', dan 'Terlambat' pada item katalog; Menambahkan sistem kalkulasi denda otomatis Rp1.000/hari beserta riwayat denda aktif dan tombol konfirmasi pembayaran
+1. **[18.58]** "https://wa.me/6281234567890?text=Halo%20Admin%20PustakaDigital%2C%20saya%20ingin%20mendaftar%20menjadi%20anggota%20dan%20mulai%20meminjam%20buku.%20Mohon%20bantuannya%20ya! nah ini belum berubah ke nomor saya 082179783208" → Memperbarui nomor WhatsApp admin ke 6282179783208 sesuai permintaan.
+2. **[18.57]** "belum berubah ke nomor saya" → Nomor WhatsApp admin telah diperbarui ke nomor Anda (format 62...)
+3. **[18.56]** "ubah nomor whatsapp nya jadi nomor saya 082179783208" → Memperbarui nomor WhatsApp admin menjadi 6282179783208 sesuai permintaan.
+4. **[18.54]** "Implementasikan modul peminjaman buku dengan input durasi pinjam (misal: 3, 7, 14 hari). Tambahkan status 'Sedang Dipinjam', 'Jatuh Tempo', dan 'Terlambat' pada Dashboard Member. Buat sistem kalkulasi denda otomatis per hari keterlambatan (misal: Rp1.000/hari) serta tampilkan riwayat denda aktif pada halaman profil pengguna dengan tombol konfirmasi pembayaran." → Menambahkan input durasi pinjam (3, 7, 14 hari) pada modul peminjaman buku; Memperbarui status member menjadi 'Sedang Dipinjam', 'Jatuh Tempo', dan 'Terlambat' pada item katalog; Menambahkan sistem kalkulasi denda otomatis Rp1.000/hari beserta riwayat denda aktif dan tombol konfirmasi pembayaran
 
 ---
 
