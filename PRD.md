@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Akses literasi tanpa batas, pinjam buku jadi lebih cerdas dan transparan. |
 | **Slug URL** | `pustakadigital` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 26 Desember 2026 pukul 18.51.11 |
+| **Total Revisi Final** | 1 revisi |
+| **Terakhir Disinkronkan** | 26 Desember 2026 pukul 18.54.26 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pustakadigital |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pustakadigital&mode=live |
 
@@ -44,24 +44,24 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 4. Alur Bisnis Fungsional Produksi (`catalog_cart`)
 
-- **Judul Modul:** Katalog & Keranjang Peminjaman Buku
-- **Deskripsi Modul:** Pilih buku favorit Anda, masukkan ke keranjang pinjam (maksimal 3 buku), dan ajukan peminjaman secara instan.
+- **Judul Modul:** Modul Peminjaman & Dashboard Member
+- **Deskripsi Modul:** Pilih durasi pinjam (3, 7, 14 hari), pantau status 'Sedang Dipinjam', 'Jatuh Tempo', hingga kalkulasi denda otomatis Rp1.000/hari dengan tombol konfirmasi pembayaran.
 - **Slot Jam Operasional:** `08:00 - 12:00 WIB`, `13:00 - 17:00 WIB`
 
 ### Langkah Alur Transaksi End-to-End
-1. Cari dan pilih buku yang diinginkan dari katalog
-2. Masukkan buku ke keranjang pinjam (maksimal 3 buku)
-3. Konfirmasi jadwal pinjam dan verifikasi anggota
-4. Ambil buku atau nikmati akses digital langsung
+1. Pilih buku dan tentukan durasi peminjaman (3, 7, atau 14 hari)
+2. Masukkan buku ke keranjang dan ajukan peminjaman
+3. Pantau status peminjaman dan denda real-time di dashboard member
+4. Konfirmasi pengembalian atau pembayaran denda dengan mudah
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Metodologi Penelitian & Penulisan Ilmiah** | Akademik | Gratis / pinjam | Stok: 5 Eksemplar |
-| 2 | **Pemrograman Web Modern dengan React & Node.js** | Teknologi | Gratis / pinjam | Stok: 3 Eksemplar |
-| 3 | **Sejarah Dunia yang Disembunyikan** | Sejarah & Sosial | Gratis / pinjam | Stok: 8 Eksemplar |
-| 4 | **Psikologi Komunikasi & Public Speaking** | Pengembangan Diri | Gratis / pinjam | Stok: 4 Eksemplar |
+| 1 | **Metodologi Penelitian & Penulisan Ilmiah** | Akademik | Gratis / pinjam | Durasi: 3/7/14 Hari |
+| 2 | **Pemrograman Web Modern dengan React & Node.js** | Teknologi | Gratis / pinjam | Durasi: 3/7/14 Hari |
+| 3 | **Sejarah Dunia yang Disembunyikan** | Sejarah & Sosial | Rp 1.000 / hari denda | Durasi: 3/7/14 Hari |
+| 4 | **Psikologi Komunikasi & Public Speaking** | Pengembangan Diri | Gratis / pinjam | Durasi: 3/7/14 Hari |
 
 ---
 
@@ -88,7 +88,7 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
+1. **[18.54]** "Implementasikan modul peminjaman buku dengan input durasi pinjam (misal: 3, 7, 14 hari). Tambahkan status 'Sedang Dipinjam', 'Jatuh Tempo', dan 'Terlambat' pada Dashboard Member. Buat sistem kalkulasi denda otomatis per hari keterlambatan (misal: Rp1.000/hari) serta tampilkan riwayat denda aktif pada halaman profil pengguna dengan tombol konfirmasi pembayaran." → Menambahkan input durasi pinjam (3, 7, 14 hari) pada modul peminjaman buku; Memperbarui status member menjadi 'Sedang Dipinjam', 'Jatuh Tempo', dan 'Terlambat' pada item katalog; Menambahkan sistem kalkulasi denda otomatis Rp1.000/hari beserta riwayat denda aktif dan tombol konfirmasi pembayaran
 
 ---
 
