@@ -8,44 +8,44 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 26 Desember 2026 pukul 18.33.12 |
-| **Brand / Produk Klien** | PrintCepat |
-| **Slug Proyek** | `printcepat` |
-| **Jenis Alur Bisnis** | Spesifikasi Custom Order & Estimasi Harga (`custom_order`) |
+| **Terakhir Diperbarui** | 26 Desember 2026 pukul 18.51.09 |
+| **Brand / Produk Klien** | PustakaDigital |
+| **Slug Proyek** | `pustakadigital` |
+| **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
 | **Total Revisi** | 0 revisi |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printcepat |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printcepat&mode=live |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pustakadigital |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pustakadigital&mode=live |
 
 ---
 
 ## 2. Prompt Asli Klien
 
-> Buatkan website percetakan dan desain kemasan custom bernama PrintCepat dengan form spesifikasi ukuran, bahan, jumlah, dan estimasi harga otomatis
+> Buatkan website perpustakaan digital dengan beranda hero section pencarian buku pintar, kategori buku populer, sistem keranjang pinjam buku (maksimal 3 buku), halaman riwayat peminjaman dengan status denda real-time, dan dashboard admin untuk manajemen inventaris buku serta verifikasi anggota.
 
 ---
 
 ## 3. Konteks & Brief Bisnis Terstruktur
 
-- **Nama Brand / Produk:** PrintCepat
-- **Tantangan Bisnis:** Sering kehabisan waktu dalam melayani konsultasi spesifikasi bahan dan estimasi harga kemasan custom secara manual melalui chat.
-- **Target Pasar:** Pelaku UMKM, pemilik brand kuliner, dan online shop yang membutuhkan cetak kemasan custom berkualitas dengan cepat.
-- **Kebutuhan / Alur Utama:** Form kalkulator spesifikasi ukuran, pilihan bahan, jumlah cetak, dan estimasi harga otomatis serta integrasi pemesanan WhatsApp.
-- **Nuansa & Warna:** Profesional, dinamis, dan terpercaya dengan kombinasi warna biru tua, cyan, dan aksen putih bersih.
+- **Nama Brand / Produk:** PustakaDigital
+- **Tantangan Bisnis:** Kesulitan anggota dalam mencari koleksi buku, memantau batas peminjaman, serta mengelola status denda secara transparan dan real-time.
+- **Target Pasar:** Pelajar, mahasiswa, akademisi, dan masyarakat umum yang aktif membaca serta membutuhkan akses peminjaman buku praktis.
+- **Kebutuhan / Alur Utama:** Hero section pencarian buku pintar, kategori buku populer, sistem keranjang pinjam maksimal 3 buku, halaman riwayat peminjaman dengan status denda real-time, serta dashboard admin untuk inventaris dan verifikasi anggota.
+- **Nuansa & Warna:** Nuansa intelektual dan terpercaya dengan kombinasi biru tua, abu-abu modern, dan aksen hijau edukasi.
 
 ---
 
 ## 4. Alur Kerja & Instruksi Teknis 3 AI Agent
 
 ### 1. UI/UX Agent (Arsitek Visual & Copywriting)
-- **Fokus:** Menjaga keselarasan visual brand **PrintCepat** dengan palet **Biru Ocean Modern** (`ocean` — Primary `#0F62FE`, Secondary `#0EA5E9`) dan nuansa *Profesional, dinamis, dan terpercaya dengan kombinasi warna biru tua, cyan, dan aksen putih bersih.*.
-- **Target Audiens:** Pelaku UMKM, pemilik brand kuliner, dan online shop yang membutuhkan cetak kemasan custom berkualitas dengan cepat..
-- **Keputusan Terakhir:** Palet "Biru Ocean Modern" & arsitektur 9 section dirancang khusus untuk PrintCepat.
+- **Fokus:** Menjaga keselarasan visual brand **PustakaDigital** dengan palet **Biru Ocean Modern** (`ocean` — Primary `#0F62FE`, Secondary `#0EA5E9`) dan nuansa *Nuansa intelektual dan terpercaya dengan kombinasi biru tua, abu-abu modern, dan aksen hijau edukasi.*.
+- **Target Audiens:** Pelajar, mahasiswa, akademisi, dan masyarakat umum yang aktif membaca serta membutuhkan akses peminjaman buku praktis..
+- **Keputusan Terakhir:** Palet "Biru Ocean Modern" & arsitektur 8 section dirancang khusus untuk PustakaDigital.
 
 ### 2. Frontend Agent (Komponen Interaktif & Business Flow)
-- **Modul Fungsional Wajib:** Spesifikasi Custom Order & Estimasi Harga (`custom_order`)
-- **Instruksi Teknis:** Render form spesifikasi produksi (Ukuran, Bahan/Finishing, Jumlah/Qty + diskon grosir otomatis, Target Selesai), kalkulator estimasi harga real-time, dan konfirmasi order (`ORD-...`) ke `/api/orders`.
-- **Status Implementasi:** Seluruh komponen responsif & copywriting spesifik berhasil dirakit untuk PrintCepat.
+- **Modul Fungsional Wajib:** Katalog Produk & Keranjang Belanja (`catalog_cart`)
+- **Instruksi Teknis:** Render katalog produk/menu dengan filter kategori & pencarian, keranjang belanja real-time (`+/-`), subtotal otomatis, opsi Ambil/Delivery, dan Invoice (`INV-...`) ke `/api/orders`.
+- **Status Implementasi:** Seluruh komponen responsif & copywriting spesifik berhasil dirakit untuk PustakaDigital.
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
