@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Akses literasi tanpa batas, pinjam buku jadi lebih cerdas dan transparan. |
 | **Slug URL** | `pustakadigital` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 6 revisi |
-| **Terakhir Disinkronkan** | 26 Desember 2026 pukul 19.00.45 |
+| **Total Revisi Final** | 7 revisi |
+| **Terakhir Disinkronkan** | 26 Desember 2026 pukul 19.02.39 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pustakadigital |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pustakadigital&mode=live |
 
@@ -88,12 +88,12 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[19.00]** "https://wa.me/6281234567890?text=Halo%20Admin%20PustakaDigital%2C%20saya%20membuat%20pesanan%20baru%3A%0A%E2%80%A2%20No.%20Invoice%3A%20INV-20261628%0A%E2%80%A2%20Metode%3A%20Ambil%20di%20Tempat%0A-%20Metodologi%20Penelitian%20%26%20Penulisan%20Ilmiah%20(2x)%20%3D%20Gratis%0A%E2%80%A2%20Subtotal%3A%20Gratis%0A%E2%80%A2%20Pemesan%3A%20Gigih%20Susanto%20(082179783208) ini masih bukan nomor saya" → Memastikan nomor WhatsApp tujuan tetap menggunakan nomor yang benar (6282179783208) sesuai permintaan koreksi nomor HP.
-2. **[18.59]** "buatkan semuanya yang bersangkutan dengan whatsapp nomor nya ubah jadi 082179783208" → Nomor WhatsApp admin telah diperbarui ke nomor 6282179783208 secara konsisten di seluruh tombol dan tautan situs.
-3. **[18.58]** "https://wa.me/6281234567890?text=Halo%20Admin%20PustakaDigital%2C%20saya%20ingin%20mendaftar%20menjadi%20anggota%20dan%20mulai%20meminjam%20buku.%20Mohon%20bantuannya%20ya! nah ini belum berubah ke nomor saya 082179783208" → Memperbarui nomor WhatsApp admin ke 6282179783208 sesuai permintaan.
-4. **[18.57]** "belum berubah ke nomor saya" → Nomor WhatsApp admin telah diperbarui ke nomor Anda (format 62...)
-5. **[18.56]** "ubah nomor whatsapp nya jadi nomor saya 082179783208" → Memperbarui nomor WhatsApp admin menjadi 6282179783208 sesuai permintaan.
-6. **[18.54]** "Implementasikan modul peminjaman buku dengan input durasi pinjam (misal: 3, 7, 14 hari). Tambahkan status 'Sedang Dipinjam', 'Jatuh Tempo', dan 'Terlambat' pada Dashboard Member. Buat sistem kalkulasi denda otomatis per hari keterlambatan (misal: Rp1.000/hari) serta tampilkan riwayat denda aktif pada halaman profil pengguna dengan tombol konfirmasi pembayaran." → Menambahkan input durasi pinjam (3, 7, 14 hari) pada modul peminjaman buku; Memperbarui status member menjadi 'Sedang Dipinjam', 'Jatuh Tempo', dan 'Terlambat' pada item katalog; Menambahkan sistem kalkulasi denda otomatis Rp1.000/hari beserta riwayat denda aktif dan tombol konfirmasi pembayaran
+1. **[19.02]** "buatkan semuanya dari sebelum di revisi sampai sesudah revisi" → Menampilkan riwayat data landing page lengkap dari kondisi awal sebelum revisi hingga versi saat ini tanpa ada perubahan data.
+2. **[19.00]** "https://wa.me/6281234567890?text=Halo%20Admin%20PustakaDigital%2C%20saya%20membuat%20pesanan%20baru%3A%0A%E2%80%A2%20No.%20Invoice%3A%20INV-20261628%0A%E2%80%A2%20Metode%3A%20Ambil%20di%20Tempat%0A-%20Metodologi%20Penelitian%20%26%20Penulisan%20Ilmiah%20(2x)%20%3D%20Gratis%0A%E2%80%A2%20Subtotal%3A%20Gratis%0A%E2%80%A2%20Pemesan%3A%20Gigih%20Susanto%20(082179783208) ini masih bukan nomor saya" → Memastikan nomor WhatsApp tujuan tetap menggunakan nomor yang benar (6282179783208) sesuai permintaan koreksi nomor HP.
+3. **[18.59]** "buatkan semuanya yang bersangkutan dengan whatsapp nomor nya ubah jadi 082179783208" → Nomor WhatsApp admin telah diperbarui ke nomor 6282179783208 secara konsisten di seluruh tombol dan tautan situs.
+4. **[18.58]** "https://wa.me/6281234567890?text=Halo%20Admin%20PustakaDigital%2C%20saya%20ingin%20mendaftar%20menjadi%20anggota%20dan%20mulai%20meminjam%20buku.%20Mohon%20bantuannya%20ya! nah ini belum berubah ke nomor saya 082179783208" → Memperbarui nomor WhatsApp admin ke 6282179783208 sesuai permintaan.
+5. **[18.57]** "belum berubah ke nomor saya" → Nomor WhatsApp admin telah diperbarui ke nomor Anda (format 62...)
+6. **[18.56]** "ubah nomor whatsapp nya jadi nomor saya 082179783208" → Memperbarui nomor WhatsApp admin menjadi 6282179783208 sesuai permintaan.
 
 ---
 
