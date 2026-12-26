@@ -688,7 +688,24 @@ export default function HomePage() {
     }
   };
 
-  const handleDeleteSavedSite = (slug: string) => {
+  const handleDeleteSavedSite = async (slug: string) => {
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+
+    // 1. Hapus dari database PostgreSQL (Supabase via Vercel)
+    if (apiUrl) {
+      try {
+        const res = await fetch(`${apiUrl}/api/sites/${encodeURIComponent(slug)}`, {
+          method: "DELETE",
+        });
+        if (!res.ok) {
+          console.error("Gagal menghapus dari database:", await res.text());
+        }
+      } catch (error) {
+        console.error("Error koneksi saat menghapus dari database:", error);
+      }
+    }
+
+    // 2. Hapus dari cache lokal (localStorage) & perbarui tampilan
     deleteSite(slug);
     const remaining = listSites();
     setSavedSites(remaining);
