@@ -13,7 +13,6 @@ import {
   createIdleAgentLogs,
   DEMO_PRESETS,
   EMPTY_BRIEF,
-  INITIAL_BRIEF,
 } from "@/data/presets";
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
 import { resolveBusinessFlow, runBackendAgent } from "@/lib/agentEngine";
@@ -41,14 +40,13 @@ import {
 import {
   createUniqueSlug,
   deleteSite,
-  getSite,
   listSites,
   listSitesAsync,
   savePaymentProof,
   savePaymentProofAsync,
   saveSiteAsync,
 } from "@/lib/siteStorage";
-import { clearSavedDraft, loadSavedDraft, saveDraft } from "@/lib/storage";
+import { clearSavedDraft } from "@/lib/storage";
 import type {
   AgentLogEntry,
   ChatMessage,
@@ -83,10 +81,8 @@ function createWelcomeMessages(): ChatMessage[] {
 
 export default function HomePage() {
   const [theme, setTheme] = useState<"light" | "dark">("dark");
-  const [brief, setBrief] = useState<ClientBrief>(INITIAL_BRIEF);
-  const [selectedPresetId, setSelectedPresetId] = useState<string | null>(
-    DEMO_PRESETS[0].id
-  );
+  const [brief, setBrief] = useState<ClientBrief>(() => ({ ...EMPTY_BRIEF }));
+  const [selectedPresetId, setSelectedPresetId] = useState<string | null>(null);
   const [resetSignal, setResetSignal] = useState(0);
   const [generateCount, setGenerateCount] = useState(0);
   const [hasGeminiKey, setHasGeminiKey] = useState(false);
@@ -120,8 +116,6 @@ export default function HomePage() {
   const isGeneratingRef = useRef(false);
   const isUnderstandingBriefRef = useRef(false);
   const timersRef = useRef<number[]>([]);
-  const hydratedRef = useRef(false);
-  const skipNextDraftSaveRef = useRef(false);
 
   useEffect(() => {
     interactionModeRef.current = interactionMode;
@@ -140,9 +134,11 @@ export default function HomePage() {
     timersRef.current = [];
   }, []);
 
-  // Load persisted theme, draft & saved sites safely on client mount
+  // Load persisted theme & saved sites from PostgreSQL on mount — always start with clean empty generator state
   useEffect(() => {
+    let cancelled = false;
     const hydrateTimer = window.setTimeout(() => {
+      if (cancelled) return;
       if (typeof window !== "undefined") {
         try {
           const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
@@ -158,57 +154,25 @@ export default function HomePage() {
         }
       }
 
-      const sites = listSites();
-      setSavedSites(sites);
+      // Pastikan tidak memulihkan draft / sesi aktif sebelumnya saat refresh
+      clearSavedDraft();
+      setActiveSite(null);
       setGenerateCount(getGenerateCount());
       setHasGeminiKey(hasGeminiApiKey());
 
+      // Tetap muat daftar Riwayat Website Tersimpan dari cache & sinkron dari PostgreSQL
+      const cachedSites = listSites();
+      setSavedSites(cachedSites);
+
       void listSitesAsync().then((syncedSites) => {
-        if (syncedSites.length > 0) {
+        if (!cancelled) {
           setSavedSites(syncedSites);
         }
       });
-
-      const draft = loadSavedDraft();
-      if (draft) {
-        setBrief(draft.brief);
-        briefRef.current = draft.brief;
-        if (typeof draft.selectedPresetId !== "undefined") {
-          setSelectedPresetId(draft.selectedPresetId);
-        } else {
-          const matchedPreset = DEMO_PRESETS.find(
-            (p) => p.brief.brandName === draft.brief.brandName
-          );
-          setSelectedPresetId(matchedPreset ? matchedPreset.id : null);
-        }
-        if (draft.agentLogs && draft.agentLogs.length === 3) {
-          setAgentLogs(draft.agentLogs);
-        }
-        if (draft.chatMessages && draft.chatMessages.length > 0) {
-          setChatMessages(draft.chatMessages);
-          chatMessagesRef.current = draft.chatMessages;
-        }
-        if (draft.interactionMode) {
-          setInteractionMode(draft.interactionMode);
-        }
-        setLastSavedAt(
-          draft.updatedAt ? formatShortTime(new Date(draft.updatedAt)) : null
-        );
-
-        const matchedSite = draft.activeSiteSlug
-          ? getSite(draft.activeSiteSlug)
-          : sites[0] ?? null;
-        if (matchedSite) {
-          setActiveSite(matchedSite);
-        }
-      } else if (sites.length > 0) {
-        setActiveSite(sites[0]);
-      }
-
-      hydratedRef.current = true;
     }, 0);
 
     return () => {
+      cancelled = true;
       window.clearTimeout(hydrateTimer);
       clearTimers();
     };
@@ -241,37 +205,6 @@ export default function HomePage() {
       cancelled = true;
     };
   }, [activeSite?.slug]);
-
-  // Persist portal draft automatically to localStorage after hydration
-  useEffect(() => {
-    if (!hydratedRef.current || isGenerating) {
-      return;
-    }
-    if (skipNextDraftSaveRef.current) {
-      skipNextDraftSaveRef.current = false;
-      return;
-    }
-    saveDraft({
-      brief,
-      landingPage: activeSite?.landingPage ?? null,
-      agentLogs,
-      revisions: activeSite?.revisions ?? [],
-      chatMessages,
-      interactionMode,
-      selectedPresetId,
-      activeSiteSlug: activeSite?.slug ?? null,
-      publishedAt: activeSite?.publishedAt ?? null,
-      updatedAt: new Date().toISOString(),
-    });
-  }, [
-    isGenerating,
-    brief,
-    activeSite,
-    agentLogs,
-    chatMessages,
-    interactionMode,
-    selectedPresetId,
-  ]);
 
   const waitStep = useCallback(
     (ms: number) =>
@@ -800,7 +733,6 @@ export default function HomePage() {
   }, []);
 
   const handleResetDraft = () => {
-    skipNextDraftSaveRef.current = true;
     clearTimers();
     tts.stop();
     runIdRef.current += 1;
