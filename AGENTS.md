@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 26 Desember 2026 pukul 19.09.55 |
+| **Terakhir Diperbarui** | 26 Desember 2026 pukul 19.12.37 |
 | **Brand / Produk Klien** | BersihPro Cleaning |
 | **Slug Proyek** | `bersihpro-cleaning` |
 | **Jenis Alur Bisnis** | Reservasi & Janji Temu (`appointment`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 1 revisi |
+| **Total Revisi** | 2 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=bersihpro-cleaning |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=bersihpro-cleaning&mode=live |
 
@@ -53,7 +53,25 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (1)
+## 5. Riwayat Revisi Klien Terkini (2)
+
+### Revisi #2 — 19.12 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Kartu Antrean / Reservasi Digital
+BersihPro Cleaning
+APT-20262319
+✓ Terkonfirmasi
+Pelanggan
+Gigih Susanto
+082179783208
+Detail Transaksi
+Deep Cleaning Menyeluruh • 2026-12-26 (08:00 - 11:00 (Sesi Pagi))
+Total Biaya
+Rp 350.000
+Tersimpan di PostgreSQL
+Kirim Order ke WhatsApp di sebelah Kirim Order ke WhatsApp buatkan tombol bayar sekarang yang langsung ke halaman pembayaran transfer bank"
+- **Perubahan Diterapkan:**
+  - Memperbarui teks tombol utama CTA menjadi 'Bayar Sekarang' untuk memfasilitasi pembayaran transfer bank pesanan reservasi.
+  - Menyesuaikan pesan otomatis WhatsApp dengan menyertakan detail nomor pesanan reservasi Gigih Susanto.
 
 ### Revisi #1 — 19.09 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Kartu Antrean / Reservasi Digital
