@@ -994,7 +994,7 @@ export function LiveSiteExperience() {
         <button
           type="button"
           onClick={() => setIsConsultantOpen((prev) => !prev)}
-          className="inline-flex items-center gap-2 rounded-full border border-cyan-400/45 bg-slate-950/95 px-4 py-3 text-xs font-extrabold text-white shadow-[0_12px_40px_rgba(0,0,0,0.5)] backdrop-blur-xl transition hover:scale-105 hover:border-cyan-400"
+          className="inline-flex h-[52px] items-center gap-2 rounded-full border border-cyan-400/45 bg-slate-950/95 px-4 text-xs font-extrabold text-white shadow-[0_12px_40px_rgba(0,0,0,0.5)] backdrop-blur-xl transition hover:scale-105 hover:border-cyan-400"
         >
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-cyan-500 to-indigo-600 text-white">
             <Bot className="h-4 w-4" />
