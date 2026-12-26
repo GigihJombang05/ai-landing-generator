@@ -1001,7 +1001,9 @@ export function LiveSiteExperience() {
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-cyan-500 to-indigo-600 text-white">
             <Bot className="h-4 w-4" />
           </span>
-          <span>{isConsultantOpen ? "Tutup AI Consultant" : "AI Consultant"}</span>
+          <span>
+            {isConsultantOpen ? "Tutup AI Consultant" : "AI Consultant Bot"}
+          </span>
         </button>
       </div>
 

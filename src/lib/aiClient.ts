@@ -1754,15 +1754,36 @@ export interface ConsultantHistoryMessage {
   text: string;
 }
 
+export interface ConsultantAttachmentMeta {
+  name: string;
+  type: string;
+  sizeKb: number;
+  dataUrl?: string;
+}
+
+export interface ConsultantDesignOption {
+  id: string;
+  label: string;
+  title: string;
+  styleBadge: string;
+  summary: string;
+  prompt: string;
+}
+
+export type ConsultantAgentRole = "CS" | "Data Analis" | "UI/UX";
+
 export interface ConsultWithAIInput {
   mode: "generator" | "revision";
   message: string;
   history: ConsultantHistoryMessage[];
   currentSite?: LandingPageData;
+  attachment?: ConsultantAttachmentMeta;
 }
 
 export interface ConsultWithAIResult {
   reply: string;
+  agentRoles: ConsultantAgentRole[];
+  options: ConsultantDesignOption[];
   recommendedPrompt?: string;
   suggestedFlowLabel?: string;
   usedGemini: boolean;
@@ -1770,6 +1791,15 @@ export interface ConsultWithAIResult {
 
 interface GeminiConsultantJson {
   reply?: string;
+  agentRoles?: string[];
+  options?: Array<{
+    id?: string;
+    label?: string;
+    title?: string;
+    styleBadge?: string;
+    summary?: string;
+    prompt?: string;
+  }>;
   recommendedPrompt?: string | null;
   suggestedFlowLabel?: string | null;
 }
@@ -1779,193 +1809,348 @@ function buildLocalConsultantFallback(
 ): ConsultWithAIResult {
   const raw = input.message.trim();
   const lower = raw.toLowerCase();
+  const attachmentNote = input.attachment
+    ? `Saya juga telah mencatat referensi lampiran "${input.attachment.name}" (${input.attachment.sizeKb} KB). `
+    : "";
 
   if (input.mode === "revision" && input.currentSite) {
     const site = input.currentSite;
     const flow = resolveBusinessFlow(site);
 
-    if (/(warna|tema|gelap|dark|mewah|elegan|tampilan|desain)/i.test(lower)) {
-      return {
-        reply: `Untuk membuat ${site.brandName} terlihat lebih premium dan berkelas, saya sarankan mencoba tema gelap elegan (Obsidian Gold) atau merapikan tata letak agar fokus ke tombol aksi utama. Anda bisa langsung menerapkan rekomendasi revisi di bawah ini:`,
-        recommendedPrompt:
-          "Ubah tema warna website menjadi gelap elegan (Obsidian Gold), pertajam kontras teks, dan buat tombol CTA utama lebih menonjol",
-        suggestedFlowLabel: "Peningkatan Visual & Kontras",
-        usedGemini: false,
-      };
-    }
+    const opt1: ConsultantDesignOption = {
+      id: "rev-opt-1",
+      label: "Opsi 1",
+      title: "Fokus Konversi, Promo & Trust Pelanggan",
+      styleBadge: "Data Analis • Konversi",
+      summary:
+        "Menambahkan banner promo terbatas, melengkapi FAQ & Tentang Kami sebelum transaksi, serta mempertegas CTA WhatsApp.",
+      prompt: `Tambahkan banner promo Diskon 20% khusus minggu ini, tampilkan section FAQ & Tentang Kami yang kredibel, dan ubah tombol WA jadi Pesan & Konsultasi Cepat via WA`,
+    };
 
-    if (/(promo|diskon|sepi|penjualan|konversi|laku|omzet|menarik)/i.test(lower)) {
-      return {
-        reply: `Agar pengunjung ${site.brandName} lebih cepat memutuskan untuk order, kombinasikan banner promo penawaran terbatas di bagian atas, lengkapi FAQ sebelum checkout, dan buat tombol WhatsApp lebih persuasif.`,
-        recommendedPrompt: `Tambahkan banner promo Diskon 20% khusus pemesanan minggu ini, tampilkan section FAQ sebelum transaksi, dan ubah tombol WA jadi Pesan & Klaim Promo via WA`,
-        suggestedFlowLabel: "Boost Konversi & Promo",
-        usedGemini: false,
-      };
-    }
+    const opt2: ConsultantDesignOption = {
+      id: "rev-opt-2",
+      label: "Opsi 2",
+      title: "Upgrade Visual Dark Luxury & Layout Ringkas",
+      styleBadge: "UI/UX • Premium",
+      summary:
+        "Mengubah nuansa visual ke tema gelap elegan (Obsidian Gold), merapikan tata letak agar makin nyaman di HP, dan menonjolkan tombol aksi utama.",
+      prompt: `Ubah tema warna website menjadi gelap elegan (Obsidian Gold), buat tata letak lebih simpel & ringkas di layar mobile, dan pertajam kontras tombol CTA utama`,
+    };
 
-    if (/(faq|tanya|bingung|ragu|percaya|trust|tentang|about)/i.test(lower)) {
-      return {
-        reply: `Untuk membangun kepercayaan calon pelanggan baru di ${site.brandName}, sangat efektif menambahkan section Tentang Kami (profil & standar layanan) serta FAQ interaktif yang menjawab pertanyaan soal harga, cara pesan, dan jaminan layanan.`,
-        recommendedPrompt: `Tampilkan section Tentang Kami yang kuat dan tambahkan section FAQ (Tanya Jawab) lengkap dengan 4 pertanyaan utama seputar harga, proses layanan, dan cara pemesanan`,
-        suggestedFlowLabel: "Konten & Kepercayaan Klien",
-        usedGemini: false,
-      };
-    }
-
-    if (/(harga|paket|menu|produk|slot|jadwal|wa|whatsapp|nomor)/i.test(lower)) {
-      return {
-        reply: `Anda dapat langsung menambah varian paket/item baru atau menyesuaikan harga di modul ${flow.businessFlowTitle} sekaligus memperbarui tombol WhatsApp agar lebih jelas. Berikut draf instruksi revisi siap pakai:`,
-        recommendedPrompt:
+    if (/(harga|paket|menu|produk|slot|jadwal|order|booking|alur)/i.test(lower)) {
+      const flowOpt1: ConsultantDesignOption = {
+        id: "rev-flow-1",
+        label: "Opsi 1",
+        title: "Tambah Paket / Varian Best Seller",
+        styleBadge: "Data Analis • Alur Bisnis",
+        summary: `Menambah pilihan paket unggulan di modul ${flow.businessFlowTitle} untuk menaikkan nilai transaksi rata-rata.`,
+        prompt:
           flow.businessFlowType === "catalog_cart"
-            ? "Tambahkan paket bundling best seller hemat di katalog menu/produk dan ubah tombol CTA jadi Pesan Cepat via WhatsApp"
+            ? "Tambahkan paket bundling best seller hemat di katalog menu/produk dan tambahkan promo gratis ongkir"
             : flow.businessFlowType === "custom_order"
-              ? "Tambahkan opsi layanan Cetak Ekspres 24 Jam di modul custom order dan perjelas jaminan ketepatan deadline"
+              ? "Tambahkan layanan Cetak Ekspres 24 Jam di modul custom order dan perjelas jaminan ketepatan deadline"
               : flow.businessFlowType === "booking_schedule" ||
                   flow.businessFlowType === "appointment"
                 ? "Tambahkan opsi paket Member Hemat / Kunjungan Pertama dan ubah teks tombol WA menjadi Booking & Cek Jadwal via WA"
-                : "Tambahkan paket Konsultasi & Evaluasi Awal Gratis di daftar layanan dan perkuat CTA menjadi Ajukan Penawaran via WA",
-        suggestedFlowLabel: "Optimasi Alur Bisnis",
+                : "Tambahkan paket Audit & Konsultasi Awal Gratis di daftar layanan serta perkuat tombol Ajukan Penawaran via WA",
+      };
+
+      return {
+        reply: `${attachmentNote}Tim CS, Data Analis, dan UI/UX kami menyiapkan 2 opsi penyempurnaan untuk ${site.brandName}. Pilih opsi yang paling sesuai lalu klik "Gunakan Opsi Ini" agar Build Bot langsung mengeksekusinya:`,
+        agentRoles: ["CS", "Data Analis", "UI/UX"],
+        options: [flowOpt1, opt2],
+        recommendedPrompt: flowOpt1.prompt,
+        suggestedFlowLabel: "Optimasi Alur & UI/UX",
         usedGemini: false,
       };
     }
 
     return {
-      reply: `Berdasarkan struktur website ${site.brandName} saat ini (${flow.businessFlowTitle}), ada 3 langkah cepat yang paling berdampak: (1) tampilkan banner promo ringan di atas hero, (2) pastikan FAQ & Tentang Kami aktif untuk menjawab keraguan pembeli, dan (3) pertajam teks tombol CTA utama. Klik tombol di bawah untuk langsung menerapkan:`,
-      recommendedPrompt:
-        "Tambahkan banner promo penawaran spesial bulan ini, lengkapi section FAQ & Tentang Kami, serta optimalkan tata letak agar lebih ringkas di mobile dengan CTA utama yang tegas",
-      suggestedFlowLabel: "Rekomendasi Revisi Menyeluruh",
+      reply: `${attachmentNote}Berdasarkan audit ${site.brandName} (${flow.businessFlowTitle}), kami menyiapkan 2 opsi desain & peningkatan konversi yang bisa langsung Anda kirim ke Build Bot:`,
+      agentRoles: ["CS", "Data Analis", "UI/UX"],
+      options: [opt1, opt2],
+      recommendedPrompt: opt1.prompt,
+      suggestedFlowLabel: "2 Opsi Peningkatan UI/UX",
       usedGemini: false,
     };
   }
 
-  // Generator Mode Local Smart Consultant
-  if (/(katering|catering|makanan|nasi\s+box|kuliner|resto|warung|bakery|kue)/i.test(lower)) {
-    return {
-      reply:
-        "Untuk usaha kuliner / katering, fitur website yang paling efektif adalah: (1) Katalog menu berkategori lengkap dengan harga per porsi/paket, (2) Keranjang belanja dengan hitung subtotal otomatis, (3) Pilihan metode Ambil di Tempat / Delivery, dan (4) Checkout langsung ke WhatsApp admin lengkap dengan kode invoice. Berikut draf prompt siap pakai untuk Anda:",
-      recommendedPrompt:
-        "Buatkan website usaha katering dan kuliner bernama Dapur Rasa Nusantara untuk acara keluarga dan kantor, lengkap dengan katalog paket menu, keranjang belanja hitung total otomatis, opsi pengiriman, testimoni pelanggan, dan checkout cepat via WhatsApp bernuansa hangat menggugah selera.",
-      suggestedFlowLabel: "Katalog Menu & Keranjang Checkout",
-      usedGemini: false,
-    };
-  }
+  // Generator Mode: ALWAYS provide 2 distinct structured visual/concept options
+  if (/(katering|catering|makanan|nasi\s+box|kuliner|resto|warung|bakery|kue|kopi|kafe|cafe|matcha)/i.test(lower)) {
+    const isCafe = /(kopi|kafe|cafe|matcha)/i.test(lower);
+    const options: ConsultantDesignOption[] = [
+      {
+        id: "gen-fnb-1",
+        label: "Opsi 1",
+        title: isCafe
+          ? "Artisanal Matcha & Warm Pre-Order"
+          : "Hangat Menggugah Selera + Paket Menu",
+        styleBadge: isCafe ? "UI/UX • Matcha Hangat" : "UI/UX • Sunset Hangat",
+        summary:
+          "Fokus pada katalog menu berkategori, keranjang belanja real-time, opsi Ambil/Delivery, dan checkout instan via WhatsApp.",
+        prompt: isCafe
+          ? "Buatkan website kafe kopi dan matcha bernama Kopi Senja dengan nuansa hijau matcha hangat, katalog menu signature, keranjang belanja hitung total otomatis, opsi takeaway/delivery, dan checkout cepat via WhatsApp."
+          : "Buatkan website usaha katering dan kuliner bernama Dapur Rasa Nusantara dengan nuansa hangat menggugah selera, katalog paket menu kantor & keluarga, keranjang belanja otomatis, opsi delivery, dan checkout WhatsApp.",
+      },
+      {
+        id: "gen-fnb-2",
+        label: "Opsi 2",
+        title: "Modern Editorial Gelap + Bundling Promo",
+        styleBadge: "UI/UX • Obsidian Elegan",
+        summary:
+          "Tampilan premium gelap kontras tinggi untuk menonjolkan foto/signature menu, promo bundling hemat, dan testimoni pelanggan.",
+        prompt: isCafe
+          ? "Buatkan website specialty coffee & cafe bernama Noir Roastery dengan tema gelap elegan (Obsidian Gold), katalog minuman & pastry, paket bundling hemat di keranjang belanja, FAQ, dan pemesanan cepat via WhatsApp."
+          : "Buatkan website catering premium & event box bernama Savoir Catering dengan tema gelap elegan, katalog paket VIP & reguler, keranjang hitung subtotal otomatis, testimoni klien korporat, dan checkout WhatsApp.",
+      },
+    ];
 
-  if (/(kopi|kafe|cafe|matcha|minuman|boba|kedai)/i.test(lower)) {
     return {
-      reply:
-        "Untuk bisnis kafe / kedai kopi, website sebaiknya memudahkan pelanggan melihat menu signature, memilih jumlah cup di keranjang, dan langsung pre-order via WhatsApp supaya tidak antre saat jam ramai. Gunakan draf prompt ini untuk langsung membuat websitenya:",
-      recommendedPrompt:
-        "Buatkan website kafe kopi dan matcha bernama Kopi Senja dengan katalog menu signature, keranjang belanja otomatis, pilihan takeaway atau delivery, promo bundling, dan checkout pre-order via WhatsApp dengan nuansa hijau matcha hangat.",
-      suggestedFlowLabel: "Pre-Order Kafe & Keranjang",
+      reply: `${attachmentNote}Untuk bisnis F&B/kuliner Anda, Data Analis kami merekomendasikan alur Katalog + Keranjang + Checkout WhatsApp. Berikut 2 opsi konsep visual UI/UX yang siap langsung dikirim ke Build Bot:`,
+      agentRoles: ["CS", "Data Analis", "UI/UX"],
+      options,
+      recommendedPrompt: options[0].prompt,
+      suggestedFlowLabel: "Katalog & Keranjang Checkout",
       usedGemini: false,
     };
   }
 
   if (/(cetak|percetakan|print|sablon|konveksi|kemasan|stiker|banner|custom|manufaktur|furniture|mebel)/i.test(lower)) {
+    const options: ConsultantDesignOption[] = [
+      {
+        id: "gen-custom-1",
+        label: "Opsi 1",
+        title: "Industrial Modern & Kalkulator Grosir",
+        styleBadge: "UI/UX • Sunset Kontras",
+        summary:
+          "Desain industrial tegas dengan kalkulator spesifikasi (ukuran, bahan, jumlah, diskon grosir otomatis) & target deadline.",
+        prompt:
+          "Buatkan website percetakan digital dan produksi custom order bernama KaryaKilat Print bertema industrial modern kontras (Sunset), dilengkapi form spesifikasi ukuran, bahan, jumlah dengan diskon grosir otomatis, estimasi harga instan, dan konfirmasi order WhatsApp.",
+      },
+      {
+        id: "gen-custom-2",
+        label: "Opsi 2",
+        title: "Minimalis Studio B2B & Packaging Brand",
+        styleBadge: "UI/UX • Minimalis Monokrom",
+        summary:
+          "Nuansa studio desain yang bersih & editorial, menonjolkan kualitas finishing kemasan, portofolio keunggulan, dan order custom.",
+        prompt:
+          "Buatkan website studio kemasan custom dan percetakan kreatif bernama BentukStudio Packaging dengan tema minimalis monokrom bersih, form custom order (ukuran, material finishing, jumlah batch), estimasi biaya otomatis, FAQ, dan konfirmasi WhatsApp.",
+      },
+    ];
+
     return {
-      reply:
-        "Untuk usaha percetakan / konveksi / custom order, pelanggan paling butuh kejelasan spesifikasi dan estimasi biaya cepat. Fitur inti yang saya rekomendasikan: pemilihan produk custom, pilihan ukuran & bahan/finishing, input jumlah pesanan dengan diskon grosir otomatis, target deadline, serta konfirmasi order ke WhatsApp.",
-      recommendedPrompt:
-        "Buatkan website percetakan dan produksi custom order bernama KaryaKilat Print untuk UMKM dan perusahaan, dilengkapi form spesifikasi produk (ukuran, bahan, jumlah), kalkulator estimasi harga & diskon grosir otomatis, target deadline, dan konfirmasi order ke WhatsApp bernuansa industrial modern kontras.",
-      suggestedFlowLabel: "Custom Order & Kalkulator Estimasi",
+      reply: `${attachmentNote}Untuk usaha percetakan/custom order, fitur terpenting adalah form spesifikasi (ukuran, bahan, jumlah) dengan estimasi harga instan. Pilih salah satu dari 2 opsi UI/UX berikut:`,
+      agentRoles: ["CS", "Data Analis", "UI/UX"],
+      options,
+      recommendedPrompt: options[0].prompt,
+      suggestedFlowLabel: "Custom Order & Estimasi Harga",
       usedGemini: false,
     };
   }
 
-  if (/(lapangan|badminton|bulu\s*tangkis|futsal|padel|rental|sewa|studio|villa|kos)/i.test(lower)) {
+  if (/(lapangan|badminton|bulu\s*tangkis|futsal|padel|rental|sewa|studio|klinik|kecantikan|skincare|salon|barber|bengkel)/i.test(lower)) {
+    const isClinic = /(klinik|kecantikan|skincare|salon|spa)/i.test(lower);
+    const options: ConsultantDesignOption[] = isClinic
+      ? [
+          {
+            id: "gen-clinic-1",
+            label: "Opsi 1",
+            title: "Rose Pearl Lembut & Menenangkan",
+            styleBadge: "UI/UX • Clean Clinical",
+            summary:
+              "Nuansa lembut dan higienis dengan daftar treatment transparan, booking tanggal & jam dokter, serta kartu reservasi.",
+            prompt:
+              "Buatkan website klinik kecantikan bernama Aura Glow Aesthetic Clinic dengan nuansa rose pearl bersih dan menenangkan, daftar treatment wajah, form reservasi tanggal & jam kunjungan, catatan keluhan kulit, dan konfirmasi WhatsApp.",
+          },
+          {
+            id: "gen-clinic-2",
+            label: "Opsi 2",
+            title: "Modern Minimalis Medis & Terpercaya",
+            styleBadge: "UI/UX • Ocean Clean",
+            summary:
+              "Tampilan medis modern yang sangat bersih dan kredibel untuk menonjolkan sertifikasi dokter, testimoni hasil, dan antrean online.",
+            prompt:
+              "Buatkan website klinik perawatan kulit dan estetika bernama DermaPure Medical Clinic dengan tema biru bersih profesional, katalog treatment medis, booking jadwal dokter real-time, FAQ, dan kode reservasi otomatis via WhatsApp.",
+          },
+        ]
+      : [
+          {
+            id: "gen-book-1",
+            label: "Opsi 1",
+            title: "Sporty Segar & Grid Slot Real-Time",
+            styleBadge: "UI/UX • Matcha Sporty",
+            summary:
+              "Fokus kecepatan booking: pilih lapangan/unit, tanggal, slot jam hijau/merah live, hitung total per jam, dan E-Tiket instan.",
+            prompt:
+              "Buatkan website penyewaan lapangan bulu tangkis dan arena olahraga bernama Arena Prima Sport dengan tema hijau sporty segar, pilihan lapangan, kalender tanggal, grid slot jam real-time tersedia/terbooked, kalkulasi tarif per jam, dan E-Tiket kode booking WhatsApp.",
+          },
+          {
+            id: "gen-book-2",
+            label: "Opsi 2",
+            title: "Arena Night Club Gelap & Eksklusif",
+            styleBadge: "UI/UX • Obsidian VIP",
+            summary:
+              "Nuansa gelap modern yang kontras untuk menonjolkan lapangan VIP indoor, jadwal main malam, dan paket member komunitas.",
+            prompt:
+              "Buatkan website arena olahraga indoor VIP bernama Apex Sport Arena dengan tema gelap elegan (Obsidian Gold), booking jadwal lapangan multi-jam, paket member komunitas, testimoni pemain, dan e-tiket booking via WhatsApp.",
+          },
+        ];
+
     return {
-      reply:
-        "Untuk bisnis sewa lapangan / rental / venue, alur terbaik adalah menampilkan daftar unit/lapangan, pemilih tanggal, dan grid slot jam real-time (hijau = tersedia, merah = terbooked) yang langsung mengunci jadwal dan mengeluarkan E-Tiket Kode Booking otomatis.",
-      recommendedPrompt:
-        "Buatkan website penyewaan lapangan bulu tangkis dan arena olahraga bernama Arena Prima Sport lengkap dengan pilih lapangan, kalender tanggal, grid slot jam real-time tersedia/terbooked, kalkulasi tarif otomatis per jam, dan E-Tiket kode booking via WhatsApp.",
-      suggestedFlowLabel: "Booking Jadwal & Slot Real-Time",
+      reply: `${attachmentNote}Berdasarkan analisis alur jasa & reservasi Anda, sistem jadwal real-time + kode booking akan menghilangkan antrean chat manual. Silakan pilih dari 2 opsi desain UI/UX berikut:`,
+      agentRoles: ["CS", "Data Analis", "UI/UX"],
+      options,
+      recommendedPrompt: options[0].prompt,
+      suggestedFlowLabel: "Booking Jadwal & Reservasi",
       usedGemini: false,
     };
   }
 
-  if (/(klinik|kecantikan|skincare|salon|spa|barber|barbershop|dokter|gigi|bengkel|servis)/i.test(lower)) {
-    return {
-      reply:
-        "Untuk bisnis jasa layanan / klinik / barbershop / bengkel, klien sangat terbantu dengan daftar layanan transparan, pemilihan tanggal & jam kedatangan tanpa antre, form catatan/keluhan singkat, serta kartu reservasi digital.",
-      recommendedPrompt:
-        /(barber|potong\s+rambut)/i.test(lower)
-          ? "Buatkan website barbershop modern bernama Gentleman Cut dengan katalog paket haircut & grooming, reservasi tanggal dan jam kursi online tanpa antre, testimoni pelanggan, serta kartu antrean digital bertema gelap elegan."
-          : /(bengkel|motor|mobil|servis)/i.test(lower)
-            ? "Buatkan website bengkel dan servis kendaraan bernama AutoPrima Workshop dengan pilihan paket servis rutin, booking tanggal & jam kedatangan tanpa antre, form catatan kendaraan, dan nomor antrean digital bertema industrial modern."
-            : "Buatkan website klinik kecantikan dan perawatan kulit bernama Aura Glow Aesthetic Clinic lengkap dengan daftar treatment transparan, booking tanggal & jam kunjungan, form keluhan singkat, dan kartu reservasi otomatis bernuansa bersih dan menenangkan.",
-      suggestedFlowLabel: "Reservasi Layanan & Jadwal",
-      usedGemini: false,
-    };
-  }
-
-  if (/(umroh|umrah|haji|travel|wisata|tour|kursus|akademi|bootcamp)/i.test(lower)) {
-    return {
-      reply:
-        "Untuk bisnis travel umroh / wisata / akademi, fitur paling krusial adalah katalog paket lengkap (Reguler/VIP/Spesial), indikator sisa kuota seat secara live, kalkulator total biaya berdasarkan jumlah peserta/jamaah, serta tombol registrasi cepat ke WhatsApp.",
-      recommendedPrompt:
-        /(kursus|akademi|bootcamp)/i.test(lower)
-          ? "Buatkan website akademi digital dan bootcamp bernama Lumina Skill Academy dengan pilihan program kelas, info sisa kuota kursi, kalkulator jumlah peserta, silabus keunggulan, testimoni alumni, dan pendaftaran cepat via WhatsApp."
-          : "Buatkan website travel umroh resmi bernama SafarMulia Umroh & Haji lengkap dengan katalog paket Reguler, VIP, dan Ramadhan, sisa kuota seat real-time, kalkulator jumlah jamaah, legalitas resmi, testimoni jamaah, dan pendaftaran via WhatsApp.",
-      suggestedFlowLabel: "Pendaftaran Paket & Kuota Seat",
-      usedGemini: false,
-    };
-  }
-
-  if (/(konsultan|agensi|agency|b2b|software|jasa|perusahaan|kantor|proyek|kontraktor)/i.test(lower)) {
-    return {
-      reply:
-        "Untuk bisnis jasa B2B / konsultan / agensi, website perlu menonjolkan kredibilitas, pilihan paket layanan yang jelas, serta form pengajuan kebutuhan proyek (nama perusahaan, estimasi budget, dan target timeline) agar tim sales langsung menerima lead berkualitas.",
-      recommendedPrompt:
-        "Buatkan website agensi dan konsultan bisnis B2B bernama MitraSolusi Strategi dengan pilihan paket layanan, form pengajuan kebutuhan proyek (perusahaan, estimasi budget, target timeline), cara kerja 4 langkah, FAQ, dan tombol pengajuan penawaran via WhatsApp bertema korporat tegas.",
-      suggestedFlowLabel: "Paket B2B & Pengajuan Penawaran",
-      usedGemini: false,
-    };
-  }
+  // Default / B2B / General Business: ALWAYS return 2 distinct UI/UX options
+  const cleanTopic = raw.slice(0, 110);
+  const options: ConsultantDesignOption[] = [
+    {
+      id: "gen-b2b-1",
+      label: "Opsi 1",
+      title: "Korporat Modern & Fokus Konversi B2B",
+      styleBadge: "UI/UX • Ocean Profesional",
+      summary:
+        "Tampilan bersih, tegas, dan tepercaya dengan pilihan paket layanan, form kebutuhan proyek (budget & timeline), serta FAQ.",
+      prompt: `Buatkan website bisnis profesional bertema korporat biru ocean yang tegas dan tepercaya untuk kebutuhan: ${cleanTopic}. Lengkapi dengan pilihan paket layanan, form pengajuan kebutuhan proyek (perusahaan, budget, timeline), alur cara kerja 4 langkah, testimoni, FAQ, dan tombol penawaran via WhatsApp.`,
+    },
+    {
+      id: "gen-b2b-2",
+      label: "Opsi 2",
+      title: "Eksekutif Gelap Elegan & High-Contrast",
+      styleBadge: "UI/UX • Obsidian Gold",
+      summary:
+        "Nuansa gelap mewah beraksen emas untuk memosisikan brand sebagai layanan premium berkelas tinggi dengan CTA dominan.",
+      prompt: `Buatkan website bisnis eksekutif bertema gelap elegan (Obsidian Gold) untuk kebutuhan: ${cleanTopic}. Lengkapi dengan katalog layanan/paket transparan, alur transaksi/konsultasi interaktif, section Tentang Kami, testimoni klien, FAQ, dan konfirmasi cepat via WhatsApp.`,
+    },
+  ];
 
   return {
-    reply: `Ide yang menarik! Agar website dari permintaan "${raw.slice(0, 90)}" benar-benar menghasilkan transaksi (bukan sekadar profil biasa), saya sarankan memadukan: (1) Hero yang menjelaskan keunggulan utama dalam 1 kalimat tajam, (2) Modul pemesanan/booking/katalog interaktif sesuai usaha Anda, (3) Alur cara kerja 4 langkah & testimoni, serta (4) Konfirmasi cepat ke WhatsApp. Anda bisa langsung pakai draf prompt berikut atau ceritakan detail usaha Anda lebih lanjut:`,
-    recommendedPrompt: `Buatkan website bisnis profesional berdasarkan kebutuhan: ${raw}. Lengkapi dengan katalog layanan/paket beserta harga transparan, formulir pemesanan atau booking interaktif yang langsung terhubung ke WhatsApp, alur cara kerja, testimoni pelanggan, dan FAQ.`,
-    suggestedFlowLabel: "Website Bisnis Interaktif Lengkap",
+    reply: `${attachmentNote}Tim CS, Data Analis, dan UI/UX kami telah merumuskan 2 opsi arah desain & alur bisnis terbaik untuk ide Anda. Klik "Gunakan Opsi Ini" pada opsi favorit Anda untuk langsung mengirimkannya ke Build Bot:`,
+    agentRoles: ["CS", "Data Analis", "UI/UX"],
+    options,
+    recommendedPrompt: options[0].prompt,
+    suggestedFlowLabel: "2 Opsi Konsep Website",
     usedGemini: false,
   };
+}
+
+function sanitizeConsultantOptions(
+  incoming: GeminiConsultantJson["options"],
+  fallback: ConsultantDesignOption[]
+): ConsultantDesignOption[] {
+  if (!Array.isArray(incoming) || incoming.length < 2) {
+    return fallback;
+  }
+  const cleaned = incoming
+    .filter(
+      (item) =>
+        item &&
+        typeof item.title === "string" &&
+        item.title.trim().length > 0 &&
+        typeof item.prompt === "string" &&
+        item.prompt.trim().length > 0
+    )
+    .slice(0, 3)
+    .map((item, idx) => ({
+      id: asNonEmptyString(item.id) || `ai-opt-${idx + 1}`,
+      label: asNonEmptyString(item.label) || `Opsi ${idx + 1}`,
+      title: (item.title || "").trim(),
+      styleBadge: asNonEmptyString(item.styleBadge) || "UI/UX • Rekomendasi",
+      summary:
+        asNonEmptyString(item.summary) ||
+        "Konsep visual dan alur bisnis siap pakai.",
+      prompt: (item.prompt || "").trim(),
+    }));
+
+  return cleaned.length >= 2 ? cleaned : fallback;
 }
 
 export async function consultWithAI(
   input: ConsultWithAIInput
 ): Promise<ConsultWithAIResult> {
   const cleaned = input.message.trim();
-  if (!cleaned) {
+  if (!cleaned && !input.attachment) {
     return {
       reply:
-        "Ceritakan jenis usaha, kendala, atau ide yang sedang Anda pikirkan — saya siap membantu menyusun konsep website dan fitur terbaiknya.",
+        "Ceritakan bisnis, kendala, atau unggah referensi desain (.jpg/.png/.pdf) — tim CS, Data Analis, dan UI/UX siap membantu.",
+      agentRoles: ["CS", "Data Analis", "UI/UX"],
+      options: [],
       usedGemini: false,
     };
   }
 
+  const fallback = buildLocalConsultantFallback(input);
   const apiKey = getGeminiApiKey();
   if (!apiKey) {
-    return buildLocalConsultantFallback(input);
+    return fallback;
   }
 
   const systemPrompt =
     input.mode === "generator"
-      ? `Kamu adalah AI Business & Product Consultant senior dari TerasTech yang ramah, praktis, dan cerdas.
-Tugasmu: membantu klien yang masih bingung menentukan konsep website, fitur, dan alur transaksi bisnisnya (F&B/katalog keranjang, jasa/booking jadwal, percetakan/custom order spesifikasi & estimasi harga, paket/kuota seat, atau konsultasi/B2B lead).
+      ? `Kamu adalah AI Consultant Bot dari TerasTech yang menggabungkan 3 peran: CS (Customer Service ramah), Data Analis (merancang alur bisnis & konversi), dan UI/UX Designer.
+ATURAN WAJIB:
+- Selalu berikan MINIMAL 2 OPSI DESAIN VISUAL / KONSEP yang berbeda (Opsi 1 & Opsi 2) pada array "options" — misalnya perbedaan gaya warna, nuansa, atau pendekatan alur bisnis.
+- Setiap opsi WAJIB memiliki "prompt" lengkap siap langsung dipakai untuk men-generate website fungsional (Katalog & Keranjang / Booking Jadwal / Custom Order / Registrasi Paket / Penawaran B2B).
+- Jika klien melampirkan gambar/PDF, rujuk konteks lampiran tersebut dalam analisis UI/UX.
 
-Keluarkan HANYA 1 objek JSON valid dengan format:
+Keluarkan HANYA 1 objek JSON valid:
 {
-  "reply": "Jawaban konsultasi ramah, terstruktur, dan ringkas dalam Bahasa Indonesia (2-4 kalimat atau poin singkat yang enak dibaca dan enak dibacakan suara)",
-  "recommendedPrompt": "Satu kalimat prompt lengkap, konkret, dan siap langsung dipakai untuk men-generate website bisnis klien (sebutkan nama brand saran bila belum ada, fitur alur transaksi spesifik, dan nuansa warna yang cocok)",
-  "suggestedFlowLabel": "Label singkat alur bisnis yang disarankan (mis. Katalog & Keranjang / Booking Jadwal / Custom Order / Penawaran B2B)"
+  "reply": "Balasan konsultasi ramah & tajam dalam Bahasa Indonesia (2-3 kalimat)",
+  "agentRoles": ["CS", "Data Analis", "UI/UX"],
+  "suggestedFlowLabel": "Label singkat alur bisnis utama",
+  "options": [
+    {
+      "id": "opsi-1",
+      "label": "Opsi 1",
+      "title": "Nama konsep desain opsi 1",
+      "styleBadge": "UI/UX • Palet/Gaya",
+      "summary": "Penjelasan singkat keunggulan opsi 1 (1 kalimat)",
+      "prompt": "Prompt lengkap siap pakai untuk Build Bot / Generate"
+    },
+    {
+      "id": "opsi-2",
+      "label": "Opsi 2",
+      "title": "Nama konsep desain opsi 2 yang berbeda karakter",
+      "styleBadge": "UI/UX • Palet/Gaya berbeda",
+      "summary": "Penjelasan singkat keunggulan opsi 2 (1 kalimat)",
+      "prompt": "Prompt lengkap siap pakai untuk Build Bot / Generate"
+    }
+  ]
 }`
-      : `Kamu adalah AI Conversion & UX Consultant senior dari TerasTech yang membantu klien menyempurnakan website hasil generate yang sedang aktif.
-Tugasmu: menganalisis website klien saat ini, menjawab pertanyaan klien, lalu memberikan saran revisi yang konkret, berdampak tinggi pada konversi/UX, dan siap langsung dieksekusi oleh AI Revision Engine.
+      : `Kamu adalah AI Consultant Bot dari TerasTech (peran: CS, Data Analis, dan UI/UX) yang membantu klien menyempurnakan website hasil generate sebelum dieksekusi oleh Build Bot (Coding, Testing, Security).
+ATURAN WAJIB:
+- Selalu berikan MINIMAL 2 OPSI REVISI / PENINGKATAN yang berbeda (Opsi 1 & Opsi 2) pada array "options" yang relevan dengan website aktif.
+- Setiap opsi WAJIB memiliki "prompt" berupa instruksi revisi konkret yang siap langsung dieksekusi Build Bot.
 
-Keluarkan HANYA 1 objek JSON valid dengan format:
+Keluarkan HANYA 1 objek JSON valid:
 {
-  "reply": "Jawaban konsultasi revisi yang ramah, spesifik terhadap website aktif, dan praktis dalam Bahasa Indonesia (2-3 kalimat)",
-  "recommendedPrompt": "Satu instruksi revisi konkret siap pakai untuk AI Revisi (contoh: ubah warna tema, tambah FAQ/About, tambah banner promo, ubah paket/harga, atau perbarui tombol WhatsApp)",
-  "suggestedFlowLabel": "Label singkat fokus peningkatan (mis. Optimasi Konversi / Peningkatan Visual / Alur Bisnis)"
+  "reply": "Analisis singkat & ramah terhadap website aktif dalam Bahasa Indonesia (2-3 kalimat)",
+  "agentRoles": ["CS", "Data Analis", "UI/UX"],
+  "suggestedFlowLabel": "Fokus peningkatan",
+  "options": [
+    {
+      "id": "opsi-1",
+      "label": "Opsi 1",
+      "title": "Judul opsi revisi 1",
+      "styleBadge": "Data Analis • Konversi",
+      "summary": "Dampak opsi revisi 1",
+      "prompt": "Instruksi revisi konkret siap kirim ke Build Bot"
+    },
+    {
+      "id": "opsi-2",
+      "label": "Opsi 2",
+      "title": "Judul opsi revisi 2",
+      "styleBadge": "UI/UX • Visual",
+      "summary": "Dampak opsi revisi 2",
+      "prompt": "Instruksi revisi konkret siap kirim ke Build Bot"
+    }
+  ]
 }`;
 
   const historySummary = input.history
@@ -1975,32 +2160,103 @@ Keluarkan HANYA 1 objek JSON valid dengan format:
 
   const siteContext =
     input.mode === "revision" && input.currentSite
-      ? `\nKonteks Website Aktif:\n- Brand: ${input.currentSite.brandName}\n- Kategori: ${input.currentSite.categoryLabel}\n- Palet: ${input.currentSite.paletteId}\n- Flow Bisnis: ${resolveBusinessFlow(input.currentSite).businessFlowType} (${resolveBusinessFlow(input.currentSite).businessFlowTitle})\n- Promo Aktif: ${input.currentSite.promoBanner.enabled ? "Ya" : "Tidak"}\n- About Aktif: ${input.currentSite.showAbout ? "Ya" : "Tidak"}\n- FAQ Aktif: ${input.currentSite.showFaq ? "Ya" : "Tidak"}\n- CTA: ${input.currentSite.ctaText}\n`
+      ? `\nKonteks Website Aktif:\n- Brand: ${input.currentSite.brandName}\n- Kategori: ${input.currentSite.categoryLabel}\n- Palet: ${input.currentSite.paletteId}\n- Flow Bisnis: ${resolveBusinessFlow(input.currentSite).businessFlowType}\n- Promo: ${input.currentSite.promoBanner.enabled ? "Aktif" : "Belum"}\n- About: ${input.currentSite.showAbout ? "Aktif" : "Belum"}\n- FAQ: ${input.currentSite.showFaq ? "Aktif" : "Belum"}\n`
       : "";
 
-  const userPrompt = `${siteContext}${historySummary ? `Riwayat percakapan sebelumnya:\n${historySummary}\n\n` : ""}Pesan klien terbaru:
-"${cleaned}"`;
+  const attachmentContext = input.attachment
+    ? `\nLampiran file klien: ${input.attachment.name} (${input.attachment.type}, ${input.attachment.sizeKb} KB)\n`
+    : "";
+
+  const userPrompt = `${siteContext}${attachmentContext}${historySummary ? `Riwayat percakapan:\n${historySummary}\n\n` : ""}Pesan klien terbaru:
+"${cleaned || "Analisis lampiran dan berikan 2 opsi desain UI/UX."}"`;
 
   try {
-    const aiRes = await callGeminiJson<GeminiConsultantJson>(
-      systemPrompt,
-      userPrompt,
-      apiKey
-    );
-
-    const reply = asNonEmptyString(aiRes.reply);
-    if (!reply) {
-      throw new Error("Respons konsultasi kosong.");
+    // Support multimodal image attachment when uploaded (.jpg / .png)
+    const parts: Array<Record<string, unknown>> = [{ text: userPrompt }];
+    if (
+      input.attachment?.dataUrl &&
+      /^data:image\/(jpeg|jpg|png);base64,/i.test(input.attachment.dataUrl)
+    ) {
+      const [header, base64Data] = input.attachment.dataUrl.split(",");
+      const mimeMatch = header.match(/data:(image\/[a-z]+);base64/i);
+      if (base64Data) {
+        parts.push({
+          inlineData: {
+            mimeType: mimeMatch ? mimeMatch[1] : "image/png",
+            data: base64Data,
+          },
+        });
+      }
     }
 
+    const requestBody = {
+      systemInstruction: { parts: [{ text: systemPrompt }] },
+      contents: [{ role: "user", parts }],
+      generationConfig: {
+        responseMimeType: "application/json",
+        temperature: 0.4,
+      },
+    };
+
+    let aiRes: GeminiConsultantJson | null = null;
+    for (const modelId of GEMINI_MODEL_FALLBACK_CHAIN) {
+      const result = await postGeminiModelWithRetry(
+        modelId,
+        requestBody,
+        apiKey.trim(),
+        24000
+      );
+      if (result.ok && result.payload) {
+        const rawText =
+          result.payload.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (rawText) {
+          aiRes = safeParseJsonObject<GeminiConsultantJson>(rawText);
+          break;
+        }
+      }
+      if (
+        result.status !== 503 &&
+        result.status !== 429 &&
+        result.status !== 404
+      ) {
+        break;
+      }
+    }
+
+    if (!aiRes || !asNonEmptyString(aiRes.reply)) {
+      return fallback;
+    }
+
+    const sanitizedOptions = sanitizeConsultantOptions(
+      aiRes.options,
+      fallback.options
+    );
+    const validRoles = new Set<ConsultantAgentRole>([
+      "CS",
+      "Data Analis",
+      "UI/UX",
+    ]);
+    const parsedRoles = Array.isArray(aiRes.agentRoles)
+      ? aiRes.agentRoles.filter((r): r is ConsultantAgentRole =>
+          validRoles.has(r as ConsultantAgentRole)
+        )
+      : [];
+
     return {
-      reply,
-      recommendedPrompt: asNonEmptyString(aiRes.recommendedPrompt) || undefined,
+      reply: asNonEmptyString(aiRes.reply) || fallback.reply,
+      agentRoles:
+        parsedRoles.length > 0 ? parsedRoles : ["CS", "Data Analis", "UI/UX"],
+      options: sanitizedOptions,
+      recommendedPrompt:
+        sanitizedOptions[0]?.prompt ||
+        asNonEmptyString(aiRes.recommendedPrompt) ||
+        fallback.recommendedPrompt,
       suggestedFlowLabel:
-        asNonEmptyString(aiRes.suggestedFlowLabel) || undefined,
+        asNonEmptyString(aiRes.suggestedFlowLabel) ||
+        fallback.suggestedFlowLabel,
       usedGemini: true,
     };
   } catch {
-    return buildLocalConsultantFallback(input);
+    return fallback;
   }
 }

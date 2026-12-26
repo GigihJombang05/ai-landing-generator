@@ -4,16 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import {
   Bot,
   ChevronDown,
+  Code2,
   Loader2,
   Palette,
   SlidersHorizontal,
   Sparkles,
+  VolumeX,
 } from "lucide-react";
+import { AIComposerBar } from "@/components/AIComposerBar";
 import { ConsultantPanel } from "@/components/ConsultantPanel";
-import {
-  VoiceChatInput,
-  VoiceChatModeToggle,
-} from "@/components/VoiceChatInput";
 import { APP_CONFIG } from "@/config/appConfig";
 import { DEMO_PRESETS, PALETTE_LIST, THEME_PALETTES } from "@/data/presets";
 import { canGenerateMore, getRemainingQuota } from "@/lib/quotaStorage";
@@ -84,12 +83,9 @@ export function ClientChallengePortal({
   generateCount,
   hasGeminiKey,
   isUnderstandingBrief,
-  interactionMode,
   chatMessages,
   isGenerating,
   isAiSpeaking,
-  isSpeechSynthesisSupported,
-  lastSpokenText,
   onChangeMode,
   onSubmitAssistantMessage,
   onStopAiSpeaking,
@@ -130,22 +126,13 @@ export function ClientChallengePortal({
     });
   };
 
-  const handleModeSwitch = (nextMode: InteractionMode) => {
-    if (nextMode === "chat" && isAiSpeaking) {
-      onStopAiSpeaking();
-    }
-    onChangeMode(nextMode);
-  };
-
   const handleSubmitForm = (event: React.FormEvent) => {
     event.preventDefault();
     onGenerate();
   };
 
-  const handleUseConsultantIdea = (ideaPrompt: string) => {
-    if (interactionMode === "voice") {
-      handleModeSwitch("chat");
-    }
+  const handleUseConsultantOption = (ideaPrompt: string) => {
+    onChangeMode("chat");
     setChatInput(ideaPrompt);
     onSubmitAssistantMessage(ideaPrompt, "chat");
   };
@@ -165,51 +152,64 @@ export function ClientChallengePortal({
 
   return (
     <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/90 shadow-sm backdrop-blur-md transition-colors duration-300 dark:border-slate-800/90 dark:bg-slate-900/70">
-      {/* Header — Identical layout & Teks | Suara toggle to AI Consultant */}
+      {/* Header with Build Bot Role Badges (Coding | Testing | Security) */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-200/75 px-5 py-4 dark:border-slate-800/80">
-        <div>
-          <h2 className="text-sm font-bold tracking-tight text-slate-900 dark:text-white sm:text-base">
-            Deskripsikan Bisnis Anda
-          </h2>
-          <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
-            AI otomatis menyesuaikan desain &amp; alur transaksi bisnis Anda.
-          </p>
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 text-white shadow-xs">
+            <Code2 className="h-4 w-4" />
+          </div>
+          <div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <h2 className="text-sm font-bold tracking-tight text-slate-900 dark:text-white sm:text-base">
+                Build Bot Workspace
+              </h2>
+              <div className="flex items-center gap-1">
+                {["Coding", "Testing", "Security"].map((role) => (
+                  <span
+                    key={`gen-${role}`}
+                    className="rounded-md bg-indigo-50 px-1.5 py-0.5 text-[9px] font-bold text-indigo-700 dark:bg-slate-800 dark:text-indigo-300"
+                  >
+                    {role}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+              Ketik atau ucapkan kebutuhan bisnis — atau diskusikan dulu dengan
+              AI Consultant Bot.
+            </p>
+          </div>
         </div>
 
-        <VoiceChatModeToggle
-          mode={interactionMode}
-          onChangeMode={handleModeSwitch}
-          surface="auto"
-          ariaLabel="Mode input AI Generator"
-        />
+        {isAiSpeaking && (
+          <button
+            type="button"
+            onClick={onStopAiSpeaking}
+            className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-300"
+          >
+            <VolumeX className="h-3.5 w-3.5" />
+            <span>Stop Suara</span>
+          </button>
+        )}
       </div>
 
       <div className="space-y-5 p-5">
-        {/* Shared Identical Voice & Chat Input Component */}
-        <VoiceChatInput
-          mode={interactionMode}
+        {/* Unified ChatGPT/Gemini Capsule Bar: [Mic] -> [Textarea] -> [Send] (NO Upload on Build Bot) */}
+        <AIComposerBar
           surface="auto"
+          allowUpload={false}
           value={chatInput}
           onValueChange={setChatInput}
-          rows={3}
-          placeholder="Contoh: Buatkan website percetakan custom kemasan dengan form ukuran, bahan, jumlah, dan estimasi harga otomatis..."
-          voicePromptHint='Ceritakan jenis bisnis, layanan, dan alur pemesanan yang diinginkan, misal: "Buatkan website booking barbershop modern"'
-          sendLabel="Kirim"
-          processingLabel="Analisa..."
+          placeholder="Ketik atau klik mikrofon untuk menjelaskan website bisnis yang ingin dibuat..."
           isProcessing={isUnderstandingBrief}
-          isAiSpeaking={isAiSpeaking}
-          isSpeechSynthesisSupported={isSpeechSynthesisSupported}
-          lastAiCaption={lastSpokenText || latestAiMessage?.text}
-          hasGeminiKey={hasGeminiKey}
           resetSignal={resetSignal}
-          onSwitchToChat={() => handleModeSwitch("chat")}
-          onStopAiSpeaking={onStopAiSpeaking}
           onSubmit={(text, source) => {
-            onSubmitAssistantMessage(text, source);
+            onChangeMode(source === "voice" ? "voice" : "chat");
+            onSubmitAssistantMessage(text, source === "voice" ? "voice" : "chat");
           }}
         />
 
-        {/* Compact Latest AI Feedback Banner */}
+        {/* Compact Latest AI Feedback Bubble */}
         {(isUnderstandingBrief ||
           (clientMessagesCount > 0 && latestAiMessage)) && (
           <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 px-3.5 py-2.5 text-xs dark:border-slate-800 dark:bg-slate-950/70">
@@ -281,34 +281,32 @@ export function ClientChallengePortal({
         )}
 
         {/* Quick Business-Flow Presets */}
-        {interactionMode === "chat" && (
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-              <span className="font-semibold">Contoh Alur Bisnis Cepat</span>
-              <span>1-klik langsung isi</span>
-            </div>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {BUSINESS_FLOW_QUICK_PROMPTS.map((item) => (
-                <button
-                  key={item.label}
-                  type="button"
-                  disabled={isUnderstandingBrief}
-                  onClick={() => onSubmitAssistantMessage(item.prompt, "chat")}
-                  className="group flex flex-col rounded-xl border border-slate-200/80 bg-slate-50/60 px-3 py-2.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-500/45 hover:bg-white hover:shadow-xs disabled:opacity-50 dark:border-slate-800 dark:bg-slate-950/60 dark:hover:border-cyan-500/45 dark:hover:bg-slate-900"
-                >
-                  <span className="text-xs font-semibold text-slate-800 group-hover:text-cyan-700 dark:text-slate-100 dark:group-hover:text-cyan-300">
-                    {item.label}
-                  </span>
-                  <span className="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400">
-                    {item.flowTag}
-                  </span>
-                </button>
-              ))}
-            </div>
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+            <span className="font-semibold">Contoh Alur Bisnis Cepat</span>
+            <span>1-klik langsung isi</span>
           </div>
-        )}
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {BUSINESS_FLOW_QUICK_PROMPTS.map((item) => (
+              <button
+                key={item.label}
+                type="button"
+                disabled={isUnderstandingBrief}
+                onClick={() => onSubmitAssistantMessage(item.prompt, "chat")}
+                className="group flex flex-col rounded-xl border border-slate-200/80 bg-slate-50/60 px-3 py-2.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-500/45 hover:bg-white hover:shadow-xs disabled:opacity-50 dark:border-slate-800 dark:bg-slate-950/60 dark:hover:border-cyan-500/45 dark:hover:bg-slate-900"
+              >
+                <span className="text-xs font-semibold text-slate-800 group-hover:text-cyan-700 dark:text-slate-100 dark:group-hover:text-cyan-300">
+                  {item.label}
+                </span>
+                <span className="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400">
+                  {item.flowTag}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
 
-        {/* Active Brief Summary + Collapsible Detailed Editor + Uniform Action Row */}
+        {/* Active Brief Summary + Collapsible Detailed Editor + Dual-Bot Horizontal Action Row */}
         <form onSubmit={handleSubmitForm} className="space-y-4">
           <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-slate-50/60 dark:border-slate-800 dark:bg-slate-950/60">
             <button
@@ -485,8 +483,18 @@ export function ClientChallengePortal({
             )}
           </div>
 
-          {/* Primary Action Row: Generate + AI Consultant (Uniform height, radius & equal horizontal proportion) */}
+          {/* Dual-Bot Action Row: LEFT = AI Consultant Bot | RIGHT = Generate Website (Build Bot) */}
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <button
+              type="button"
+              onClick={() => setIsConsultantOpen(true)}
+              title="Konsultasi ide, upload referensi desain (.jpg/.png/.pdf), dan dapatkan 2 opsi UI/UX"
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-cyan-500/45 bg-cyan-50/80 px-4 text-sm font-bold text-cyan-900 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-500 hover:bg-cyan-100/80 dark:border-cyan-500/40 dark:bg-cyan-500/10 dark:text-cyan-200 dark:hover:border-cyan-400 dark:hover:bg-cyan-500/20"
+            >
+              <Bot className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
+              <span>AI Consultant Bot</span>
+            </button>
+
             <button
               type="submit"
               disabled={
@@ -510,16 +518,6 @@ export function ClientChallengePortal({
                 </>
               )}
             </button>
-
-            <button
-              type="button"
-              onClick={() => setIsConsultantOpen(true)}
-              title="Diskusi ide website & alur bisnis via Teks atau Suara bersama AI Consultant"
-              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-cyan-500/45 bg-cyan-50/80 px-4 text-sm font-bold text-cyan-900 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-500 hover:bg-cyan-100/80 dark:border-cyan-500/40 dark:bg-cyan-500/10 dark:text-cyan-200 dark:hover:border-cyan-400 dark:hover:bg-cyan-500/20"
-            >
-              <Bot className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
-              <span>AI Consultant</span>
-            </button>
           </div>
 
           {APP_CONFIG.LIMIT_ENABLED && (
@@ -538,7 +536,7 @@ export function ClientChallengePortal({
         hasGeminiKey={hasGeminiKey}
         isBusyAction={isGenerating || isUnderstandingBrief}
         onClose={() => setIsConsultantOpen(false)}
-        onApplyRecommendation={handleUseConsultantIdea}
+        onApplyRecommendation={handleUseConsultantOption}
       />
     </section>
   );

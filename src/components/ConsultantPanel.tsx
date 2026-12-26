@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   Bot,
+  FileText,
   KeyRound,
   Loader2,
   Sparkles,
@@ -14,29 +15,31 @@ import {
   X,
 } from "lucide-react";
 import {
-  VoiceChatInput,
-  VoiceChatModeToggle,
-} from "@/components/VoiceChatInput";
+  AIComposerBar,
+  type ComposerAttachment,
+} from "@/components/AIComposerBar";
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
 import {
   consultWithAI,
   hasGeminiApiKey,
+  type ConsultantAgentRole,
+  type ConsultantDesignOption,
   type ConsultantHistoryMessage,
 } from "@/lib/aiClient";
-import type { InteractionMode, LandingPageData } from "@/types/generator";
+import type { LandingPageData } from "@/types/generator";
 
 interface ConsultantChatItem {
   id: string;
   role: "user" | "assistant";
   text: string;
-  recommendedPrompt?: string;
-  suggestedFlowLabel?: string;
+  agentRoles?: ConsultantAgentRole[];
+  options?: ConsultantDesignOption[];
+  attachment?: ComposerAttachment;
   timestamp: string;
 }
 
 interface QuickIdeaChip {
   label: string;
-  tag: string;
   prompt: string;
 }
 
@@ -52,57 +55,50 @@ interface ConsultantPanelProps {
   onApplyRecommendation: (recommendedPrompt: string) => void;
 }
 
+const CONSULTANT_ROLE_BADGES: ConsultantAgentRole[] = [
+  "CS",
+  "Data Analis",
+  "UI/UX",
+];
+
 const GENERATOR_QUICK_IDEAS: QuickIdeaChip[] = [
   {
     label: "F&B / Kafe & Katering",
-    tag: "Katalog + Keranjang",
     prompt:
-      "Saya punya usaha kafe atau katering tapi bingung fitur apa saja yang paling cocok agar pelanggan bisa langsung pesan di website",
+      "Saya punya usaha kafe / katering dan ingin tahu 2 opsi konsep tampilan UI/UX serta fitur terbaik di website",
   },
   {
     label: "Jasa / Booking & Klinik",
-    tag: "Jadwal & Slot Waktu",
     prompt:
-      "Saya punya bisnis jasa booking lapangan atau klinik, bagaimana konsep website dan alur reservasi jadwal yang paling mudah dipakai pelanggan?",
+      "Saya membuka usaha sewa lapangan atau klinik, tolong berikan 2 opsi desain UI/UX dan alur booking terbaik",
   },
   {
     label: "Percetakan / Custom Order",
-    tag: "Spesifikasi & Estimasi",
     prompt:
-      "Usaha saya percetakan, kemasan custom, dan sablon — fitur spesifikasi dan hitung estimasi harga apa yang sebaiknya ada di website?",
+      "Usaha saya percetakan dan kemasan custom, tolong sarankan 2 opsi tampilan UI/UX beserta form spesifikasi order",
   },
   {
     label: "B2B / Agensi & Konsultan",
-    tag: "Penawaran Proyek",
     prompt:
-      "Saya menjalankan jasa konsultan atau agensi B2B, bagaimana menyusun paket layanan dan alur pengajuan proyek agar klien korporat cepat percaya?",
+      "Saya menjalankan agensi / konsultan B2B, tolong berikan 2 opsi konsep UI/UX dan paket penawaran proyek",
   },
 ];
 
 const REVISION_QUICK_IDEAS: QuickIdeaChip[] = [
   {
-    label: "Boost Konversi & Promo",
-    tag: "Penawaran",
+    label: "2 Opsi Boost Konversi",
     prompt:
-      "Apa revisi terbaik agar pengunjung website ini lebih cepat melakukan order atau booking?",
+      "Tolong analisis website saya saat ini dan berikan 2 opsi revisi UI/UX agar pengunjung lebih cepat transaksi",
   },
   {
-    label: "Tambah FAQ & Kredibilitas",
-    tag: "Trust",
+    label: "2 Opsi Upgrade Tampilan",
     prompt:
-      "Rekomendasikan tambahan section FAQ dan Tentang Kami supaya calon pembeli baru lebih percaya sebelum transaksi",
+      "Berikan 2 opsi peningkatan desain visual, warna, dan tata letak agar website terlihat lebih modern dan premium",
   },
   {
-    label: "Optimasi Alur & Harga",
-    tag: "Alur Bisnis",
+    label: "Optimasi Alur & Trust",
     prompt:
-      "Bagaimana cara menyempurnakan paket, harga, dan tombol WhatsApp agar alur transaksi lebih mulus?",
-  },
-  {
-    label: "Upgrade Visual Premium",
-    tag: "Desain",
-    prompt:
-      "Saran ubah tema warna dan tata letak agar tampilan website terasa lebih elegan, modern, dan nyaman di HP",
+      "Berikan 2 opsi perbaikan alur pemesanan, FAQ, dan bagian kepercayaan klien",
   },
 ];
 
@@ -120,10 +116,11 @@ function createInitialConsultantMessage(
   return {
     id: `consult-welcome-${contextMode}`,
     role: "assistant",
+    agentRoles: ["CS", "Data Analis", "UI/UX"],
     text:
       contextMode === "generator"
-        ? "Halo! Saya AI Consultant TerasTech. Ceritakan usaha atau kendala Anda lewat Teks atau Suara — saya bantu sarankan fitur, alur bisnis, dan susunkan prompt siap generate."
-        : `Halo! Saya AI Consultant untuk ${brandName || "website Anda"}. Ceritakan bagian yang ingin ditingkatkan lewat Teks atau Suara — saya bantu rumuskan instruksi revisi siap pakai.`,
+        ? "Halo! Saya AI Consultant Bot (CS, Data Analis & UI/UX). Ceritakan ide bisnis lewat chat/suara atau unggah referensi desain (.jpg, .png, .pdf) — saya akan siapkan minimal 2 opsi konsep UI/UX siap kirim ke Build Bot."
+        : `Halo! Saya AI Consultant Bot (CS, Data Analis & UI/UX) untuk ${brandName || "website Anda"}. Ceritakan kendala atau unggah referensi desain (.jpg, .png, .pdf) — saya siapkan 2 opsi revisi terbaik untuk Build Bot.`,
     timestamp: "Siaga",
   };
 }
@@ -139,8 +136,6 @@ export function ConsultantPanel({
   onClose,
   onApplyRecommendation,
 }: ConsultantPanelProps) {
-  const [interactionMode, setInteractionMode] =
-    useState<InteractionMode>("chat");
   const [messages, setMessages] = useState<ConsultantChatItem[]>(() => [
     createInitialConsultantMessage(contextMode, activePage?.brandName),
   ]);
@@ -192,9 +187,13 @@ export function ConsultantPanel({
   }, [isOpen, onClose]);
 
   const handleSendMessage = useCallback(
-    async (rawText: string, source: "chat" | "voice") => {
+    async (
+      rawText: string,
+      source: "chat" | "voice",
+      attachment?: ComposerAttachment
+    ) => {
       const cleaned = rawText.trim();
-      if (!cleaned || isThinkingRef.current) return;
+      if ((!cleaned && !attachment) || isThinkingRef.current) return;
 
       isThinkingRef.current = true;
       setIsThinking(true);
@@ -202,7 +201,10 @@ export function ConsultantPanel({
       const userMsg: ConsultantChatItem = {
         id: `c-user-${Date.now()}`,
         role: "user",
-        text: cleaned,
+        text:
+          cleaned ||
+          `Lampiran referensi: ${attachment?.name || "Dokumen"}`,
+        attachment,
         timestamp: formatNowTime(),
       };
       const withUser = [...messagesRef.current, userMsg];
@@ -222,14 +224,15 @@ export function ConsultantPanel({
           message: cleaned,
           history: historyPayload,
           currentSite: activePage,
+          attachment,
         });
 
         const aiMsg: ConsultantChatItem = {
           id: `c-ai-${Date.now() + 1}`,
           role: "assistant",
           text: res.reply,
-          recommendedPrompt: res.recommendedPrompt,
-          suggestedFlowLabel: res.suggestedFlowLabel,
+          agentRoles: res.agentRoles,
+          options: res.options,
           timestamp: formatNowTime(),
         };
 
@@ -248,19 +251,12 @@ export function ConsultantPanel({
     [contextMode, activePage, tts]
   );
 
-  const handleModeSwitch = (nextMode: InteractionMode) => {
-    if (nextMode === "chat" && tts.isSpeaking) {
-      tts.stop();
-    }
-    setInteractionMode(nextMode);
-  };
-
   const handleCloseSafe = () => {
     if (tts.isSpeaking) tts.stop();
     onClose();
   };
 
-  const handleUseAction = (promptText: string) => {
+  const handleSelectOption = (promptText: string) => {
     if (tts.isSpeaking) tts.stop();
     onApplyRecommendation(promptText);
     onClose();
@@ -274,72 +270,63 @@ export function ConsultantPanel({
     typeof hasGeminiKey === "boolean" ? hasGeminiKey : localGeminiReady;
   const quickIdeas =
     contextMode === "generator" ? GENERATOR_QUICK_IDEAS : REVISION_QUICK_IDEAS;
-  const actionButtonLabel =
-    contextMode === "generator"
-      ? "Gunakan sebagai Prompt"
-      : "Terapkan ke AI Revisi";
-  const latestAiText = [...messages]
-    .reverse()
-    .find((m) => m.role === "assistant")?.text;
 
   const panelContent = (
     <div
       className={`flex flex-col overflow-hidden rounded-2xl border shadow-2xl ${
         isFloating
-          ? "max-h-[74vh] w-[calc(100vw-2rem)] max-w-[400px] border-slate-700/80 bg-slate-950/95 text-slate-100 shadow-[0_20px_70px_rgba(0,0,0,0.65)] backdrop-blur-xl"
-          : "max-h-[88vh] w-full max-w-2xl border-slate-200/80 bg-white/95 text-slate-900 backdrop-blur-md dark:border-slate-800/90 dark:bg-slate-900/95 dark:text-slate-100"
+          ? "h-[min(74vh,580px)] w-[calc(100vw-2rem)] max-w-[400px] border-slate-700/80 bg-slate-950/95 text-slate-100 shadow-[0_20px_70px_rgba(0,0,0,0.65)] backdrop-blur-xl"
+          : "h-[min(86vh,680px)] w-full max-w-2xl border-slate-200/85 bg-white text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
       }`}
       onClick={(e) => e.stopPropagation()}
     >
-      {/* Header — 100% Identical Anatomy to ClientChallengePortal (Generator) & FloatingRevisionWidget (Site) */}
+      {/* Header with CS, Data Analis, UI/UX Role Badges */}
       <div
-        className={`border-b ${
+        className={`shrink-0 border-b ${
           isFloating
             ? "border-slate-800 bg-slate-900/95 px-4 py-3"
-            : "border-slate-200/75 px-5 py-4 dark:border-slate-800/80"
+            : "border-slate-200/80 bg-slate-50/80 px-5 py-3.5 dark:border-slate-800 dark:bg-slate-950/80"
         }`}
       >
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex items-start justify-between gap-2.5">
           <div className="flex min-w-0 items-center gap-2.5">
-            {isFloating && (
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 text-white shadow-md">
-                <Bot className="h-4 w-4" />
-              </div>
-            )}
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 text-white shadow-sm">
+              <Bot className="h-4 w-4" />
+            </div>
             <div className="min-w-0">
-              <h2
-                className={`truncate tracking-tight ${
-                  isFloating
-                    ? "text-xs font-extrabold text-white"
-                    : "text-sm font-bold text-slate-900 dark:text-white sm:text-base"
-                }`}
-              >
-                AI Consultant
-              </h2>
-              <p
-                className={`truncate ${
-                  isFloating
-                    ? "text-[10px] text-slate-400"
-                    : "mt-0.5 text-[11px] text-slate-500 dark:text-slate-400"
-                }`}
-              >
-                {contextMode === "generator"
-                  ? "Diskusi ide bisnis, fitur & susun prompt otomatis."
-                  : `Konsultasi peningkatan & ide revisi ${activePage?.brandName || "website"}`}
-              </p>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <h2
+                  className={`truncate text-xs font-extrabold tracking-tight sm:text-sm ${
+                    isFloating
+                      ? "text-white"
+                      : "text-slate-900 dark:text-white"
+                  }`}
+                >
+                  AI Consultant Bot
+                </h2>
+                <span className="rounded-full bg-cyan-500/15 px-2 py-0.5 text-[9px] font-bold text-cyan-600 dark:text-cyan-300">
+                  Konsultan &amp; Desain
+                </span>
+              </div>
+              {/* Role Pills: CS | Data Analis | UI/UX */}
+              <div className="mt-1 flex flex-wrap items-center gap-1">
+                {CONSULTANT_ROLE_BADGES.map((role) => (
+                  <span
+                    key={role}
+                    className={`rounded-md px-1.5 py-0.5 text-[9px] font-bold ${
+                      isFloating
+                        ? "bg-slate-800 text-cyan-300"
+                        : "bg-cyan-50 text-cyan-700 dark:bg-slate-800 dark:text-cyan-300"
+                    }`}
+                  >
+                    {role}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5">
-            {!isFloating && (
-              <VoiceChatModeToggle
-                mode={interactionMode}
-                onChangeMode={handleModeSwitch}
-                surface="auto"
-                ariaLabel="Mode input AI Consultant"
-              />
-            )}
-
+          <div className="flex shrink-0 items-center gap-1">
             {tts.isSupported && (
               <button
                 type="button"
@@ -355,7 +342,7 @@ export function ConsultantPanel({
                 className={`rounded-lg p-1.5 transition ${
                   isFloating
                     ? "text-slate-400 hover:bg-slate-800 hover:text-white"
-                    : "text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+                    : "text-slate-500 hover:bg-slate-200/70 dark:text-slate-400 dark:hover:bg-slate-800"
                 }`}
               >
                 {voiceReplyEnabled ? (
@@ -371,15 +358,14 @@ export function ConsultantPanel({
                 )}
               </button>
             )}
-
             <button
               type="button"
               onClick={handleCloseSafe}
-              aria-label="Tutup AI Consultant"
+              aria-label="Tutup AI Consultant Bot"
               className={`rounded-lg p-1.5 transition ${
                 isFloating
                   ? "text-slate-400 hover:bg-slate-800 hover:text-white"
-                  : "text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+                  : "text-slate-500 hover:bg-slate-200/70 dark:text-slate-400 dark:hover:bg-slate-800"
               }`}
             >
               <X className="h-4 w-4" />
@@ -387,7 +373,7 @@ export function ConsultantPanel({
           </div>
         </div>
 
-        {/* Floating Mode AI Status Bar — Matches FloatingRevisionWidget identically */}
+        {/* Floating AI Status Strip — Matches Build Bot */}
         {isFloating && (
           <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/90 px-2.5 py-1.5">
             {effectiveGeminiKey ? (
@@ -420,223 +406,223 @@ export function ConsultantPanel({
         )}
       </div>
 
-      {/* Floating Full-Width Teks | Suara Bar — Identical to FloatingRevisionWidget */}
-      {isFloating && (
-        <div className="border-b border-slate-800/80 bg-slate-950 px-3.5 py-2.5">
-          <VoiceChatModeToggle
-            mode={interactionMode}
-            onChangeMode={handleModeSwitch}
-            surface="dark"
-            fullWidth
-            ariaLabel="Mode interaksi AI Consultant"
-          />
-        </div>
-      )}
-
-      {/* Body — Identical Top-to-Bottom Flow: VoiceChatInput -> Quick Idea Chips -> Chat Feed */}
-      <div
-        className={`flex-1 space-y-4 overflow-y-auto ${
-          isFloating ? "p-3.5" : "p-5"
-        }`}
-      >
-        {/* 1. Shared Identical Voice & Chat Input Component */}
-        <VoiceChatInput
-          mode={interactionMode}
-          surface={surface}
-          rows={isFloating ? 2 : 3}
-          placeholder={
-            contextMode === "generator"
-              ? "Contoh: Saya punya usaha kafe tapi bingung mau fitur apa saja di website..."
-              : "Tanyakan saran revisi, peningkatan konversi, atau tampilan website..."
-          }
-          voicePromptHint={
-            contextMode === "generator"
-              ? 'Ceritakan usaha Anda, misal: "Saya punya usaha kafe tapi bingung fitur apa yang cocok di website"'
-              : 'Tanyakan ide revisi, misal: "Apa revisi terbaik agar pengunjung cepat order?"'
-          }
-          sendLabel="Kirim"
-          processingLabel="Merumuskan..."
-          isProcessing={isThinking}
-          isAiSpeaking={tts.isSpeaking}
-          isSpeechSynthesisSupported={tts.isSupported}
-          lastAiCaption={tts.lastSpokenText || latestAiText}
-          hasGeminiKey={effectiveGeminiKey}
-          onSwitchToChat={() => handleModeSwitch("chat")}
-          onStopAiSpeaking={tts.stop}
-          onSubmit={(text, source) => {
-            void handleSendMessage(text, source);
-          }}
-        />
-
-        {/* 2. Quick Idea Chips (Shown when conversation is fresh) */}
-        {messages.length <= 1 && !isThinking && (
-          <div className="space-y-2">
+      {/* Scrollable Chat Bubbles Area */}
+      <div className="flex-1 space-y-3 overflow-y-auto p-4">
+        {messages.map((msg) => {
+          const isAssistant = msg.role === "assistant";
+          return (
             <div
-              className={`flex items-center justify-between text-[11px] ${
+              key={msg.id}
+              className={`flex items-start gap-2 ${
+                isAssistant ? "justify-start" : "justify-end"
+              }`}
+            >
+              {isAssistant && (
+                <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-cyan-500/15 text-cyan-600 dark:text-cyan-300">
+                  <Bot className="h-3.5 w-3.5" />
+                </div>
+              )}
+
+              <div
+                className={`max-w-[88%] space-y-2.5 rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
+                  isAssistant
+                    ? isFloating
+                      ? "border border-slate-800 bg-slate-900/90 text-slate-200"
+                      : "border border-slate-200/85 bg-slate-50 text-slate-800 dark:border-slate-800 dark:bg-slate-950/80 dark:text-slate-200"
+                    : "bg-gradient-to-br from-cyan-600 to-indigo-600 text-white shadow-xs"
+                }`}
+              >
+                {/* Role Badges on Assistant Bubble */}
+                {isAssistant && msg.agentRoles && msg.agentRoles.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1">
+                    {msg.agentRoles.map((role) => (
+                      <span
+                        key={`${msg.id}-${role}`}
+                        className="rounded-md bg-cyan-500/15 px-1.5 py-0.5 text-[9px] font-bold text-cyan-700 dark:text-cyan-300"
+                      >
+                        {role}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                {/* Uploaded File Preview inside User Bubble */}
+                {!isAssistant && msg.attachment && (
+                  <div className="flex items-center gap-2 rounded-xl bg-white/15 px-2.5 py-1.5 text-[11px]">
+                    {msg.attachment.dataUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={msg.attachment.dataUrl}
+                        alt={msg.attachment.name}
+                        className="h-8 w-8 shrink-0 rounded-md object-cover"
+                      />
+                    ) : (
+                      <FileText className="h-4 w-4 shrink-0" />
+                    )}
+                    <div className="min-w-0">
+                      <div className="truncate font-semibold">
+                        {msg.attachment.name}
+                      </div>
+                      <div className="text-[9px] opacity-80">
+                        {msg.attachment.sizeKb} KB
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <p className="whitespace-pre-line">{msg.text}</p>
+
+                {/* Structured Minimum 2 Design / Concept Options (Opsi 1 & Opsi 2) */}
+                {isAssistant && msg.options && msg.options.length > 0 && (
+                  <div className="space-y-2 pt-1">
+                    {msg.options.map((opt) => (
+                      <div
+                        key={`${msg.id}-${opt.id}`}
+                        className={`rounded-xl border p-3 transition ${
+                          isFloating
+                            ? "border-slate-700/80 bg-slate-950/90 hover:border-cyan-500/50"
+                            : "border-slate-200/90 bg-white hover:border-cyan-500/50 dark:border-slate-800 dark:bg-slate-900"
+                        }`}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-1.5">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-cyan-500/15 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-cyan-700 dark:text-cyan-300">
+                            <Sparkles className="h-2.5 w-2.5" />
+                            <span>{opt.label}</span>
+                          </span>
+                          <span className="text-[9px] font-semibold text-slate-400">
+                            {opt.styleBadge}
+                          </span>
+                        </div>
+
+                        <h4
+                          className={`mt-1.5 text-xs font-extrabold ${
+                            isFloating
+                              ? "text-white"
+                              : "text-slate-900 dark:text-white"
+                          }`}
+                        >
+                          {opt.title}
+                        </h4>
+                        <p
+                          className={`mt-0.5 text-[11px] leading-relaxed ${
+                            isFloating
+                              ? "text-slate-300"
+                              : "text-slate-600 dark:text-slate-300"
+                          }`}
+                        >
+                          {opt.summary}
+                        </p>
+
+                        <button
+                          type="button"
+                          disabled={isBusyAction}
+                          onClick={() => handleSelectOption(opt.prompt)}
+                          className="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-cyan-600 to-indigo-600 px-3 py-2 text-[11px] font-bold text-white shadow-xs transition hover:from-cyan-500 hover:to-indigo-500 disabled:opacity-50"
+                        >
+                          <Wand2 className="h-3.5 w-3.5" />
+                          <span>Gunakan Opsi Ini</span>
+                          <ArrowRight className="h-3 w-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div
+                  className={`text-[9px] ${
+                    isAssistant
+                      ? "text-slate-400 dark:text-slate-500"
+                      : "text-cyan-100/80"
+                  }`}
+                >
+                  {msg.timestamp}
+                </div>
+              </div>
+
+              {!isAssistant && (
+                <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">
+                  <User className="h-3.5 w-3.5" />
+                </div>
+              )}
+            </div>
+          );
+        })}
+
+        {isThinking && (
+          <div className="flex items-start gap-2">
+            <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-cyan-500/15 text-cyan-500">
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            </div>
+            <div
+              className={`rounded-2xl border px-3.5 py-2 text-xs font-medium ${
+                isFloating
+                  ? "border-cyan-500/30 bg-cyan-500/10 text-cyan-200"
+                  : "border-cyan-200 bg-cyan-50/70 text-cyan-800 dark:border-cyan-500/30 dark:bg-cyan-500/10 dark:text-cyan-200"
+              }`}
+            >
+              CS, Data Analis &amp; UI/UX sedang menyiapkan 2 opsi desain...
+            </div>
+          </div>
+        )}
+
+        {/* Quick Idea Chips when chat is fresh */}
+        {messages.length <= 1 && !isThinking && (
+          <div className="space-y-1.5 pt-1">
+            <div
+              className={`text-[10px] font-semibold uppercase tracking-wider ${
                 isFloating
                   ? "text-slate-400"
                   : "text-slate-500 dark:text-slate-400"
               }`}
             >
-              <span className="font-semibold">
-                {contextMode === "generator"
-                  ? "Ide Cepat Berdasarkan Usaha"
-                  : "Ide Revisi Cepat"}
-              </span>
-              <span className="text-[10px]">1-klik tanyakan AI</span>
+              Minta 2 Opsi Desain Cepat
             </div>
-
-            {isFloating ? (
-              <div className="flex flex-wrap gap-1.5">
-                {quickIdeas.map((chip) => (
-                  <button
-                    key={chip.label}
-                    type="button"
-                    onClick={() => void handleSendMessage(chip.prompt, "chat")}
-                    className="rounded-full border border-slate-800 bg-slate-900 px-2.5 py-1 text-[10px] font-medium text-slate-300 transition hover:border-cyan-400/60 hover:bg-cyan-500/10 hover:text-cyan-200"
-                  >
-                    + {chip.label}
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {quickIdeas.map((chip) => (
-                  <button
-                    key={chip.label}
-                    type="button"
-                    onClick={() => void handleSendMessage(chip.prompt, "chat")}
-                    className="group flex flex-col rounded-xl border border-slate-200/80 bg-slate-50/60 px-3 py-2.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-500/45 hover:bg-white hover:shadow-xs dark:border-slate-800 dark:bg-slate-950/60 dark:hover:border-cyan-500/45 dark:hover:bg-slate-900"
-                  >
-                    <span className="text-xs font-semibold text-slate-800 group-hover:text-cyan-700 dark:text-slate-100 dark:group-hover:text-cyan-300">
-                      {chip.label}
-                    </span>
-                    <span className="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400">
-                      {chip.tag}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            )}
+            <div className="flex flex-wrap gap-1.5">
+              {quickIdeas.map((chip) => (
+                <button
+                  key={chip.label}
+                  type="button"
+                  onClick={() => void handleSendMessage(chip.prompt, "chat")}
+                  className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold transition ${
+                    isFloating
+                      ? "border-slate-800 bg-slate-900 text-slate-300 hover:border-cyan-400/60 hover:bg-cyan-500/10 hover:text-cyan-200"
+                      : "border-slate-200/90 bg-slate-50 text-slate-700 hover:border-cyan-500/50 hover:bg-cyan-50/70 hover:text-cyan-800 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300"
+                  }`}
+                >
+                  + {chip.label}
+                </button>
+              ))}
+            </div>
           </div>
         )}
 
-        {/* 3. Two-Way AI Consultant Conversation Feed with 1-Click Apply */}
-        <div
-          className={`space-y-2.5 overflow-y-auto rounded-2xl border p-3 ${
-            isFloating
-              ? "max-h-60 border-slate-800/90 bg-slate-900/60"
-              : "max-h-64 border-slate-200/80 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-950/60"
-          }`}
-        >
-          {messages.map((msg) => {
-            const isAssistant = msg.role === "assistant";
-            return (
-              <div
-                key={msg.id}
-                className={`flex items-start gap-2 ${
-                  isAssistant ? "justify-start" : "justify-end"
-                }`}
-              >
-                {isAssistant && (
-                  <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-cyan-500/15 text-cyan-600 dark:text-cyan-300">
-                    <Bot className="h-3.5 w-3.5" />
-                  </div>
-                )}
+        <div ref={messagesEndRef} />
+      </div>
 
-                <div
-                  className={`max-w-[86%] space-y-2 rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
-                    isAssistant
-                      ? isFloating
-                        ? "border border-slate-800 bg-slate-950/90 text-slate-200"
-                        : "border border-slate-200/80 bg-white text-slate-800 shadow-2xs dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
-                      : "bg-gradient-to-br from-cyan-600 to-indigo-600 text-white shadow-xs"
-                  }`}
-                >
-                  <p className="whitespace-pre-line">{msg.text}</p>
-
-                  {isAssistant && msg.recommendedPrompt && (
-                    <div
-                      className={`rounded-xl border p-2.5 ${
-                        isFloating
-                          ? "border-cyan-500/35 bg-cyan-500/10"
-                          : "border-cyan-500/30 bg-cyan-50/40 dark:border-cyan-500/30 dark:bg-cyan-500/10"
-                      }`}
-                    >
-                      <div className="mb-1 inline-flex items-center gap-1 text-[10px] font-bold text-cyan-700 dark:text-cyan-300">
-                        <Sparkles className="h-3 w-3" />
-                        <span>
-                          {msg.suggestedFlowLabel || "Rekomendasi Siap Pakai"}
-                        </span>
-                      </div>
-                      <p
-                        className={`text-[11px] italic leading-relaxed ${
-                          isFloating
-                            ? "text-slate-200"
-                            : "text-slate-700 dark:text-slate-200"
-                        }`}
-                      >
-                        &ldquo;{msg.recommendedPrompt}&rdquo;
-                      </p>
-                      <button
-                        type="button"
-                        disabled={isBusyAction}
-                        onClick={() => handleUseAction(msg.recommendedPrompt!)}
-                        className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-indigo-600 px-3 py-2 text-[11px] font-bold text-white shadow-xs transition hover:from-cyan-500 hover:to-indigo-500 disabled:opacity-50"
-                      >
-                        <Wand2 className="h-3.5 w-3.5" />
-                        <span>{actionButtonLabel}</span>
-                        <ArrowRight className="h-3 w-3" />
-                      </button>
-                    </div>
-                  )}
-
-                  <div
-                    className={`text-[9px] ${
-                      isAssistant
-                        ? "text-slate-400 dark:text-slate-500"
-                        : "text-cyan-100/80"
-                    }`}
-                  >
-                    {msg.timestamp}
-                  </div>
-                </div>
-
-                {!isAssistant && (
-                  <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">
-                    <User className="h-3.5 w-3.5" />
-                  </div>
-                )}
-              </div>
-            );
-          })}
-
-          {isThinking && (
-            <div className="flex items-start gap-2">
-              <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-cyan-500/15 text-cyan-500">
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              </div>
-              <div
-                className={`rounded-2xl border px-3.5 py-2 text-xs font-medium ${
-                  isFloating
-                    ? "border-cyan-500/30 bg-cyan-500/10 text-cyan-200"
-                    : "border-cyan-200 bg-cyan-50/70 text-cyan-800 dark:border-cyan-500/30 dark:bg-cyan-500/10 dark:text-cyan-200"
-                }`}
-              >
-                AI Consultant sedang merumuskan rekomendasi...
-              </div>
-            </div>
-          )}
-
-          <div ref={messagesEndRef} />
-        </div>
+      {/* Bottom Capsule Composer: [Upload (.jpg/.png/.pdf)] -> [Mic] -> [Textarea] -> [Send] */}
+      <div
+        className={`shrink-0 border-t p-3 ${
+          isFloating
+            ? "border-slate-800 bg-slate-950/95"
+            : "border-slate-200/80 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-950/80"
+        }`}
+      >
+        <AIComposerBar
+          surface={surface}
+          allowUpload={true}
+          placeholder="Ceritakan bisnis Anda atau lampirkan referensi .jpg/.png/.pdf..."
+          isProcessing={isThinking}
+          onSubmit={(text, source, attachment) => {
+            void handleSendMessage(text, source, attachment);
+          }}
+        />
       </div>
     </div>
   );
 
   if (isFloating) {
     return (
-      <div className="mb-3" role="dialog" aria-label="Panel AI Consultant">
+      <div className="mb-3" role="dialog" aria-label="AI Consultant Bot">
         {panelContent}
       </div>
     );
@@ -647,7 +633,7 @@ export function ConsultantPanel({
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-3 backdrop-blur-sm sm:p-5"
       role="dialog"
       aria-modal="true"
-      aria-label="Modal AI Consultant"
+      aria-label="Modal AI Consultant Bot"
       onClick={handleCloseSafe}
     >
       {panelContent}

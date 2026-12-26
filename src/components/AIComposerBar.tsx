@@ -1,0 +1,408 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import {
+  AlertCircle,
+  ArrowUp,
+  FileText,
+  Loader2,
+  Mic,
+  MicOff,
+  Paperclip,
+  X,
+} from "lucide-react";
+import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
+
+export interface ComposerAttachment {
+  name: string;
+  type: string;
+  sizeKb: number;
+  dataUrl?: string;
+}
+
+interface AIComposerBarProps {
+  surface?: "auto" | "dark";
+  allowUpload?: boolean;
+  value?: string;
+  onValueChange?: (next: string) => void;
+  placeholder: string;
+  isProcessing?: boolean;
+  resetSignal?: number;
+  onSubmit: (
+    text: string,
+    source: "chat" | "voice",
+    attachment?: ComposerAttachment
+  ) => void;
+}
+
+const ACCEPTED_MIME_TYPES = new Set([
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "application/pdf",
+]);
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
+
+export function AIComposerBar({
+  surface = "auto",
+  allowUpload = false,
+  value,
+  onValueChange,
+  placeholder,
+  isProcessing = false,
+  resetSignal = 0,
+  onSubmit,
+}: AIComposerBarProps) {
+  const isControlled =
+    typeof value === "string" && typeof onValueChange === "function";
+  const [internalText, setInternalText] = useState("");
+  const [attachment, setAttachment] = useState<ComposerAttachment | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [usedVoiceForDraft, setUsedVoiceForDraft] = useState(false);
+
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const lastTranscriptRef = useRef<{ text: string; at: number }>({
+    text: "",
+    at: 0,
+  });
+
+  const textValue = isControlled ? value : internalText;
+  const setTextValue = (next: string) => {
+    if (isControlled && onValueChange) {
+      onValueChange(next);
+    } else {
+      setInternalText(next);
+    }
+  };
+  const textValueRef = useRef(textValue);
+
+  useEffect(() => {
+    textValueRef.current = textValue;
+  }, [textValue]);
+
+  const speech = useSpeechRecognition({
+    lang: "id-ID",
+    onResult: (transcript) => {
+      const cleaned = transcript.trim();
+      if (!cleaned) return;
+      const now = Date.now();
+      if (
+        lastTranscriptRef.current.text.toLowerCase() ===
+          cleaned.toLowerCase() &&
+        now - lastTranscriptRef.current.at < 1800
+      ) {
+        return;
+      }
+      lastTranscriptRef.current = { text: cleaned, at: now };
+      const existing = textValueRef.current.trim();
+      const combined = existing ? `${existing} ${cleaned}` : cleaned;
+      setTextValue(combined);
+      setUsedVoiceForDraft(true);
+    },
+  });
+
+  const stopListeningRef = useRef(speech.stopListening);
+  const clearSpeechErrorRef = useRef(speech.clearError);
+
+  useEffect(() => {
+    stopListeningRef.current = speech.stopListening;
+    clearSpeechErrorRef.current = speech.clearError;
+  }, [speech.stopListening, speech.clearError]);
+
+  useEffect(() => {
+    if (resetSignal === 0) return;
+    stopListeningRef.current();
+    clearSpeechErrorRef.current();
+    const timer = window.setTimeout(() => {
+      setInternalText("");
+      setAttachment(null);
+      setUploadError(null);
+      setUsedVoiceForDraft(false);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [resetSignal]);
+
+  const effectiveDisplayValue =
+    speech.isListening && speech.interimTranscript
+      ? textValue.trim()
+        ? `${textValue.trim()} ${speech.interimTranscript}`
+        : speech.interimTranscript
+      : textValue;
+
+  // Smooth auto-resize textarea
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    const nextHeight = Math.min(120, Math.max(38, el.scrollHeight));
+    el.style.height = `${nextHeight}px`;
+  }, [effectiveDisplayValue]);
+
+  const isDarkSurface = surface === "dark";
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    const lowerName = file.name.toLowerCase();
+    const validExtension =
+      lowerName.endsWith(".jpg") ||
+      lowerName.endsWith(".jpeg") ||
+      lowerName.endsWith(".png") ||
+      lowerName.endsWith(".pdf");
+
+    if (!ACCEPTED_MIME_TYPES.has(file.type) && !validExtension) {
+      setUploadError("Format file didukung: .jpg, .png, atau .pdf.");
+      return;
+    }
+
+    if (file.size > MAX_UPLOAD_BYTES) {
+      setUploadError("Ukuran file maksimal 5 MB.");
+      return;
+    }
+
+    setUploadError(null);
+    const sizeKb = Math.max(1, Math.round(file.size / 1024));
+
+    if (file.type.startsWith("image/") || /\.(jpg|jpeg|png)$/i.test(lowerName)) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        setAttachment({
+          name: file.name,
+          type: file.type || "image/png",
+          sizeKb,
+          dataUrl: typeof reader.result === "string" ? reader.result : undefined,
+        });
+      };
+      reader.readAsDataURL(file);
+    } else {
+      setAttachment({
+        name: file.name,
+        type: file.type || "application/pdf",
+        sizeKb,
+      });
+    }
+  };
+
+  const triggerSubmit = () => {
+    const finalText = effectiveDisplayValue.trim();
+    if ((!finalText && !attachment) || isProcessing) return;
+    if (speech.isListening) {
+      speech.stopListening();
+    }
+    const payloadText =
+      finalText ||
+      (attachment
+        ? `Tolong analisis file lampiran "${attachment.name}" dan berikan rekomendasi desain UI/UX terbaik.`
+        : "");
+    onSubmit(
+      payloadText,
+      usedVoiceForDraft ? "voice" : "chat",
+      allowUpload && attachment ? attachment : undefined
+    );
+    setTextValue("");
+    setAttachment(null);
+    setUploadError(null);
+    setUsedVoiceForDraft(false);
+  };
+
+  const handleFormSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    triggerSubmit();
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      triggerSubmit();
+    }
+  };
+
+  const canSend =
+    (effectiveDisplayValue.trim().length > 0 || Boolean(attachment)) &&
+    !isProcessing;
+
+  return (
+    <div className="space-y-2">
+      {/* Live Voice Listening Pill */}
+      {speech.isListening && (
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-[11px] font-semibold text-rose-500 dark:text-rose-300">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="h-2 w-2 shrink-0 animate-ping rounded-full bg-rose-500" />
+            <span className="truncate">
+              Mendengarkan suara Anda (id-ID)...
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={speech.stopListening}
+            className="shrink-0 text-[10px] font-bold underline"
+          >
+            Selesai
+          </button>
+        </div>
+      )}
+
+      {/* Upload / Speech Error */}
+      {(uploadError || speech.errorMessage) && (
+        <div className="flex items-start gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 px-3 py-1.5 text-[11px] text-amber-700 dark:text-amber-200">
+          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
+          <span>{uploadError || speech.errorMessage}</span>
+        </div>
+      )}
+
+      {/* Attachment Preview Chip (Strictly ONLY when allowUpload === true) */}
+      {allowUpload && attachment && (
+        <div
+          className={`flex items-center justify-between gap-2.5 rounded-xl border px-3 py-2 ${
+            isDarkSurface
+              ? "border-cyan-500/35 bg-slate-900/90 text-slate-200"
+              : "border-cyan-500/30 bg-cyan-50/60 text-slate-800 dark:border-cyan-500/30 dark:bg-slate-900 dark:text-slate-200"
+          }`}
+        >
+          <div className="flex min-w-0 items-center gap-2.5">
+            {attachment.dataUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={attachment.dataUrl}
+                alt={attachment.name}
+                className="h-9 w-9 shrink-0 rounded-lg border border-black/10 object-cover dark:border-white/15"
+              />
+            ) : (
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-rose-500/15 text-rose-500">
+                <FileText className="h-4 w-4" />
+              </div>
+            )}
+            <div className="min-w-0">
+              <div className="truncate text-xs font-semibold">
+                {attachment.name}
+              </div>
+              <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                {attachment.type.includes("pdf") ? "Dokumen PDF" : "Referensi Gambar"}{" "}
+                • {attachment.sizeKb} KB
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setAttachment(null)}
+            aria-label="Hapus lampiran"
+            className="rounded-lg p-1 text-slate-400 transition hover:bg-rose-500/15 hover:text-rose-500"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
+      {/* Unified Capsule Bar: [Upload (Consultant only)] -> [Mic] -> [Textarea] -> [Send] */}
+      <form
+        onSubmit={handleFormSubmit}
+        className={`flex items-end gap-1.5 rounded-2xl border p-2 shadow-xs transition-all duration-200 focus-within:border-cyan-500/70 focus-within:ring-4 focus-within:ring-cyan-500/10 ${
+          isDarkSurface
+            ? "border-slate-700/85 bg-slate-900/95"
+            : "border-slate-200/90 bg-white dark:border-slate-700/80 dark:bg-slate-950/90"
+        }`}
+      >
+        {/* 1. [Upload] — ONLY for AI Consultant Bot (allowUpload={true}) */}
+        {allowUpload && (
+          <>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
+              onChange={handleFileChange}
+              className="hidden"
+            />
+            <button
+              type="button"
+              disabled={isProcessing}
+              onClick={() => fileInputRef.current?.click()}
+              title="Unggah referensi desain / brief (.jpg, .png, .pdf)"
+              aria-label="Unggah file referensi (.jpg, .png, .pdf)"
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-all duration-200 active:scale-95 disabled:opacity-45 ${
+                attachment
+                  ? "border-cyan-500/60 bg-cyan-500/15 text-cyan-500"
+                  : isDarkSurface
+                    ? "border-slate-700/80 bg-slate-800/80 text-slate-300 hover:border-cyan-400/60 hover:text-cyan-300"
+                    : "border-slate-200 bg-slate-50 text-slate-600 hover:border-cyan-400 hover:text-cyan-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-cyan-400/60 dark:hover:text-cyan-300"
+              }`}
+            >
+              <Paperclip className="h-4 w-4" />
+            </button>
+          </>
+        )}
+
+        {/* 2. [Voice / Mikrofon] — Always on the left (after Upload if present) */}
+        <button
+          type="button"
+          disabled={isProcessing || !speech.isSupported}
+          onClick={speech.toggleListening}
+          title={
+            !speech.isSupported
+              ? "Browser belum mendukung Web Speech API"
+              : speech.isListening
+                ? "Hentikan input suara"
+                : "Bicara dengan suara (Bahasa Indonesia)"
+          }
+          aria-label={
+            speech.isListening
+              ? "Hentikan mendengarkan suara"
+              : "Mulai input suara"
+          }
+          className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-all duration-200 active:scale-95 disabled:opacity-40 ${
+            speech.isListening
+              ? "border-rose-400 bg-rose-500 text-white shadow-md shadow-rose-500/35"
+              : isDarkSurface
+                ? "border-slate-700/80 bg-slate-800/80 text-cyan-300 hover:border-cyan-400/60 hover:bg-slate-800"
+                : "border-slate-200 bg-slate-50 text-cyan-600 hover:border-cyan-400 hover:bg-cyan-50/70 dark:border-slate-800 dark:bg-slate-900 dark:text-cyan-400 dark:hover:border-cyan-400/60"
+          }`}
+        >
+          {speech.isListening && (
+            <span className="pointer-events-none absolute inset-0 animate-ping rounded-xl bg-rose-500 opacity-35" />
+          )}
+          {speech.isListening ? (
+            <MicOff className="relative z-10 h-4 w-4" />
+          ) : (
+            <Mic className="relative z-10 h-4 w-4" />
+          )}
+        </button>
+
+        {/* 3. [Input Chat / Auto-Resize Textarea] — Center */}
+        <textarea
+          ref={textareaRef}
+          rows={1}
+          value={effectiveDisplayValue}
+          onChange={(e) => {
+            setUsedVoiceForDraft(false);
+            setTextValue(e.target.value);
+          }}
+          onKeyDown={handleKeyDown}
+          placeholder={placeholder}
+          className={`min-h-[38px] max-h-[120px] min-w-0 flex-1 resize-none bg-transparent px-1.5 py-2 text-xs leading-relaxed outline-none sm:text-[13px] ${
+            isDarkSurface
+              ? "text-white placeholder-slate-500"
+              : "text-slate-900 placeholder-slate-400 dark:text-white dark:placeholder-slate-500"
+          }`}
+        />
+
+        {/* 4. [Tombol Kirim] — Right */}
+        <button
+          type="submit"
+          disabled={!canSend}
+          aria-label="Kirim pesan"
+          title="Kirim (Enter)"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-cyan-600 to-indigo-600 text-white shadow-sm transition-all duration-200 hover:from-cyan-500 hover:to-indigo-500 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          {isProcessing ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <ArrowUp className="h-4 w-4" />
+          )}
+        </button>
+      </form>
+    </div>
+  );
+}
