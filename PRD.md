@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Solusi Kebersihan Premium untuk Hunian dan Kantor yang Lebih Sehat |
 | **Slug URL** | `bersihpro-cleaning` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 1 revisi |
-| **Terakhir Disinkronkan** | 26 Desember 2026 pukul 19.09.57 |
+| **Total Revisi Final** | 2 revisi |
+| **Terakhir Disinkronkan** | 26 Desember 2026 pukul 19.12.39 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=bersihpro-cleaning |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=bersihpro-cleaning&mode=live |
 
@@ -38,7 +38,7 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 - **Hero Headline:** Hunian dan Kantor Bersih Sempurna Tanpa Repot
 - **Hero Subheadline:** Solusi cleaning service profesional panggilan harian atau berkala untuk apartemen, rumah, dan kantor di kota Anda dengan staf terlatih.
 - **Metrik Social Proof:** **1.200+** (Hunian & Kantor Dibersihkan) • **100%** (Staf Terverifikasi & Terlatih) • **4.9/5** (Kepuasan Pelanggan Setia)
-- **CTA WhatsApp Aktif:** `Pesan Cleaning Sekarang` → `https://wa.me/6282179783208?text=Halo%20BersihPro%20Cleaning%2C%20saya%20ingin%20memesan%20layanan%20kebersihan%20dan%20melakukan%20pembayaran%20online%20via%20transfer%20bank%20atau%20QRIS.`
+- **CTA WhatsApp Aktif:** `Bayar Sekarang` → `https://wa.me/6282179783208?text=Halo%20BersihPro%20Cleaning%2C%20saya%20ingin%20melanjutkan%20pembayaran%20order%20APT-20262319%20atas%20nama%20Gigih%20Susanto%20via%20transfer%20bank.`
 
 ---
 
@@ -88,7 +88,20 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[19.09]** "Kartu Antrean / Reservasi Digital
+1. **[19.12]** "Kartu Antrean / Reservasi Digital
+BersihPro Cleaning
+APT-20262319
+✓ Terkonfirmasi
+Pelanggan
+Gigih Susanto
+082179783208
+Detail Transaksi
+Deep Cleaning Menyeluruh • 2026-12-26 (08:00 - 11:00 (Sesi Pagi))
+Total Biaya
+Rp 350.000
+Tersimpan di PostgreSQL
+Kirim Order ke WhatsApp di sebelah Kirim Order ke WhatsApp buatkan tombol bayar sekarang yang langsung ke halaman pembayaran transfer bank" → Memperbarui teks tombol utama CTA menjadi 'Bayar Sekarang' untuk memfasilitasi pembayaran transfer bank pesanan reservasi.; Menyesuaikan pesan otomatis WhatsApp dengan menyertakan detail nomor pesanan reservasi Gigih Susanto.
+2. **[19.09]** "Kartu Antrean / Reservasi Digital
 BersihPro Cleaning
 APT-20262319
 ✓ Terkonfirmasi
