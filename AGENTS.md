@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 26 Desember 2026 pukul 19.07.45 |
+| **Terakhir Diperbarui** | 26 Desember 2026 pukul 19.09.55 |
 | **Brand / Produk Klien** | BersihPro Cleaning |
 | **Slug Proyek** | `bersihpro-cleaning` |
 | **Jenis Alur Bisnis** | Reservasi & Janji Temu (`appointment`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 0 revisi |
+| **Total Revisi** | 1 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=bersihpro-cleaning |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=bersihpro-cleaning&mode=live |
 
@@ -49,10 +49,25 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
-- **Status Penyimpanan:** Metadata SEO tervalidasi, tersimpan di PostgreSQL (terastech_db), dan link Preview + Website Asli aktif.
+- **Status Penyimpanan:** Metadata SEO tervalidasi, tersimpan di ai_lp_sites, dan link Preview + Website Asli aktif.
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (0)
+## 5. Riwayat Revisi Klien Terkini (1)
 
-_Belum ada revisi tambahan dari klien. Website menggunakan hasil generate awal 3 AI Agent._
+### Revisi #1 — 19.09 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Kartu Antrean / Reservasi Digital
+BersihPro Cleaning
+APT-20262319
+✓ Terkonfirmasi
+Pelanggan
+Gigih Susanto
+082179783208
+Detail Transaksi
+Deep Cleaning Menyeluruh • 2026-12-26 (08:00 - 11:00 (Sesi Pagi))
+Total Biaya
+Rp 350.000
+Tersimpan di PostgreSQL
+Kirim Order ke WhatsApp di bagian ini tambahkan untuk bayar online via payment gateway transfer bank atau qris"
+- **Perubahan Diterapkan:**
+  - Menambahkan opsi pembayaran online via transfer bank atau QRIS pada alur transaksi dan pesan WhatsApp.
