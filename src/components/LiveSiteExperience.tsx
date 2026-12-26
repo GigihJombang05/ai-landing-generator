@@ -984,7 +984,9 @@ export function LiveSiteExperience() {
           contextMode="revision"
           variant="floating-left"
           activePage={siteRecord.landingPage}
+          hasGeminiKey={hasGeminiKey}
           isBusyAction={isRevising}
+          onOpenAiSettings={() => setIsAiSettingsOpen(true)}
           onClose={() => setIsConsultantOpen(false)}
           onApplyRecommendation={(instruction) => {
             void handleApplyRevision(instruction, "chip");

@@ -485,19 +485,19 @@ export function ClientChallengePortal({
             )}
           </div>
 
-          {/* Primary Action Row: Generate + AI Consultant (Uniform height, radius & proportion) */}
-          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-stretch">
+          {/* Primary Action Row: Generate + AI Consultant (Uniform height, radius & equal horizontal proportion) */}
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             <button
               type="submit"
               disabled={
                 isGenerating || (APP_CONFIG.LIMIT_ENABLED && !quotaAllowed)
               }
-              className="group flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-600 to-indigo-600 px-5 text-sm font-bold text-white shadow-md shadow-indigo-500/20 transition-all duration-200 hover:-translate-y-0.5 hover:from-cyan-500 hover:to-indigo-500 hover:shadow-lg active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-65 disabled:hover:translate-y-0"
+              className="group flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-600 to-indigo-600 px-4 text-sm font-bold text-white shadow-md shadow-indigo-500/20 transition-all duration-200 hover:-translate-y-0.5 hover:from-cyan-500 hover:to-indigo-500 hover:shadow-lg active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-65 disabled:hover:translate-y-0"
             >
               {isGenerating ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Membangun Website...</span>
+                  <span>Membangun...</span>
                 </>
               ) : APP_CONFIG.LIMIT_ENABLED && !quotaAllowed ? (
                 <span>
@@ -515,7 +515,7 @@ export function ClientChallengePortal({
               type="button"
               onClick={() => setIsConsultantOpen(true)}
               title="Diskusi ide website & alur bisnis via Teks atau Suara bersama AI Consultant"
-              className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl border border-cyan-500/45 bg-cyan-50/80 px-5 text-sm font-bold text-cyan-900 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-500 hover:bg-cyan-100/80 dark:border-cyan-500/40 dark:bg-cyan-500/10 dark:text-cyan-200 dark:hover:border-cyan-400 dark:hover:bg-cyan-500/20"
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-cyan-500/45 bg-cyan-50/80 px-4 text-sm font-bold text-cyan-900 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-500 hover:bg-cyan-100/80 dark:border-cyan-500/40 dark:bg-cyan-500/10 dark:text-cyan-200 dark:hover:border-cyan-400 dark:hover:bg-cyan-500/20"
             >
               <Bot className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
               <span>AI Consultant</span>
@@ -535,6 +535,7 @@ export function ClientChallengePortal({
         isOpen={isConsultantOpen}
         contextMode="generator"
         variant="modal"
+        hasGeminiKey={hasGeminiKey}
         isBusyAction={isGenerating || isUnderstandingBrief}
         onClose={() => setIsConsultantOpen(false)}
         onApplyRecommendation={handleUseConsultantIdea}

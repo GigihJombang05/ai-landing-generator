@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   Bot,
+  KeyRound,
   Loader2,
   Sparkles,
   User,
@@ -33,26 +34,76 @@ interface ConsultantChatItem {
   timestamp: string;
 }
 
+interface QuickIdeaChip {
+  label: string;
+  tag: string;
+  prompt: string;
+}
+
 interface ConsultantPanelProps {
   isOpen: boolean;
   contextMode: "generator" | "revision";
   variant: "modal" | "floating-left";
   activePage?: LandingPageData;
+  hasGeminiKey?: boolean;
   isBusyAction?: boolean;
+  onOpenAiSettings?: () => void;
   onClose: () => void;
   onApplyRecommendation: (recommendedPrompt: string) => void;
 }
 
-const GENERATOR_STARTERS = [
-  "Saya punya usaha katering tapi bingung mau fitur apa saja di website",
-  "Usaha saya percetakan & sablon, alur pemesanan apa yang paling cocok?",
-  "Saya buka penyewaan lapangan badminton, bagaimana konsep booking-nya?",
+const GENERATOR_QUICK_IDEAS: QuickIdeaChip[] = [
+  {
+    label: "F&B / Kafe & Katering",
+    tag: "Katalog + Keranjang",
+    prompt:
+      "Saya punya usaha kafe atau katering tapi bingung fitur apa saja yang paling cocok agar pelanggan bisa langsung pesan di website",
+  },
+  {
+    label: "Jasa / Booking & Klinik",
+    tag: "Jadwal & Slot Waktu",
+    prompt:
+      "Saya punya bisnis jasa booking lapangan atau klinik, bagaimana konsep website dan alur reservasi jadwal yang paling mudah dipakai pelanggan?",
+  },
+  {
+    label: "Percetakan / Custom Order",
+    tag: "Spesifikasi & Estimasi",
+    prompt:
+      "Usaha saya percetakan, kemasan custom, dan sablon — fitur spesifikasi dan hitung estimasi harga apa yang sebaiknya ada di website?",
+  },
+  {
+    label: "B2B / Agensi & Konsultan",
+    tag: "Penawaran Proyek",
+    prompt:
+      "Saya menjalankan jasa konsultan atau agensi B2B, bagaimana menyusun paket layanan dan alur pengajuan proyek agar klien korporat cepat percaya?",
+  },
 ];
 
-const REVISION_STARTERS = [
-  "Apa revisi terbaik agar pengunjung lebih cepat order?",
-  "Rekomendasikan tambahan section supaya pembeli lebih percaya",
-  "Saran ubah tampilan agar terasa lebih elegan & premium",
+const REVISION_QUICK_IDEAS: QuickIdeaChip[] = [
+  {
+    label: "Boost Konversi & Promo",
+    tag: "Penawaran",
+    prompt:
+      "Apa revisi terbaik agar pengunjung website ini lebih cepat melakukan order atau booking?",
+  },
+  {
+    label: "Tambah FAQ & Kredibilitas",
+    tag: "Trust",
+    prompt:
+      "Rekomendasikan tambahan section FAQ dan Tentang Kami supaya calon pembeli baru lebih percaya sebelum transaksi",
+  },
+  {
+    label: "Optimasi Alur & Harga",
+    tag: "Alur Bisnis",
+    prompt:
+      "Bagaimana cara menyempurnakan paket, harga, dan tombol WhatsApp agar alur transaksi lebih mulus?",
+  },
+  {
+    label: "Upgrade Visual Premium",
+    tag: "Desain",
+    prompt:
+      "Saran ubah tema warna dan tata letak agar tampilan website terasa lebih elegan, modern, dan nyaman di HP",
+  },
 ];
 
 function formatNowTime(): string {
@@ -71,8 +122,8 @@ function createInitialConsultantMessage(
     role: "assistant",
     text:
       contextMode === "generator"
-        ? "Halo! Saya AI Consultant TerasTech. Ceritakan usaha atau ide Anda lewat Teks maupun Suara — saya bantu rekomendasikan fitur, alur bisnis, dan draf prompt siap generate."
-        : `Halo! Saya AI Consultant untuk ${brandName || "website Anda"}. Ceritakan apa yang ingin ditingkatkan lewat Teks atau Suara — saya bantu sarankan revisi terbaik yang bisa langsung diterapkan.`,
+        ? "Halo! Saya AI Consultant TerasTech. Ceritakan usaha atau kendala Anda lewat Teks atau Suara — saya bantu sarankan fitur, alur bisnis, dan susunkan prompt siap generate."
+        : `Halo! Saya AI Consultant untuk ${brandName || "website Anda"}. Ceritakan bagian yang ingin ditingkatkan lewat Teks atau Suara — saya bantu rumuskan instruksi revisi siap pakai.`,
     timestamp: "Siaga",
   };
 }
@@ -82,7 +133,9 @@ export function ConsultantPanel({
   contextMode,
   variant,
   activePage,
+  hasGeminiKey,
   isBusyAction = false,
+  onOpenAiSettings,
   onClose,
   onApplyRecommendation,
 }: ConsultantPanelProps) {
@@ -93,7 +146,7 @@ export function ConsultantPanel({
   ]);
   const [isThinking, setIsThinking] = useState(false);
   const [voiceReplyEnabled, setVoiceReplyEnabled] = useState(true);
-  const [geminiReady, setGeminiReady] = useState(false);
+  const [localGeminiReady, setLocalGeminiReady] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const messagesRef = useRef<ConsultantChatItem[]>(messages);
@@ -117,7 +170,7 @@ export function ConsultantPanel({
   useEffect(() => {
     if (!isOpen) return;
     const t = window.setTimeout(() => {
-      setGeminiReady(hasGeminiApiKey());
+      setLocalGeminiReady(hasGeminiApiKey());
     }, 0);
     return () => window.clearTimeout(t);
   }, [isOpen]);
@@ -217,8 +270,10 @@ export function ConsultantPanel({
 
   const isFloating = variant === "floating-left";
   const surface = isFloating ? "dark" : "auto";
-  const starters =
-    contextMode === "generator" ? GENERATOR_STARTERS : REVISION_STARTERS;
+  const effectiveGeminiKey =
+    typeof hasGeminiKey === "boolean" ? hasGeminiKey : localGeminiReady;
+  const quickIdeas =
+    contextMode === "generator" ? GENERATOR_QUICK_IDEAS : REVISION_QUICK_IDEAS;
   const actionButtonLabel =
     contextMode === "generator"
       ? "Gunakan sebagai Prompt"
@@ -232,11 +287,11 @@ export function ConsultantPanel({
       className={`flex flex-col overflow-hidden rounded-2xl border shadow-2xl ${
         isFloating
           ? "max-h-[74vh] w-[calc(100vw-2rem)] max-w-[400px] border-slate-700/80 bg-slate-950/95 text-slate-100 shadow-[0_20px_70px_rgba(0,0,0,0.65)] backdrop-blur-xl"
-          : "max-h-[86vh] w-full max-w-2xl border-slate-200/80 bg-white/95 text-slate-900 backdrop-blur-md dark:border-slate-800/90 dark:bg-slate-900/95 dark:text-slate-100"
+          : "max-h-[88vh] w-full max-w-2xl border-slate-200/80 bg-white/95 text-slate-900 backdrop-blur-md dark:border-slate-800/90 dark:bg-slate-900/95 dark:text-slate-100"
       }`}
       onClick={(e) => e.stopPropagation()}
     >
-      {/* Header — Matches ClientChallengePortal (modal) OR FloatingRevisionWidget (floating-left) */}
+      {/* Header — 100% Identical Anatomy to ClientChallengePortal (Generator) & FloatingRevisionWidget (Site) */}
       <div
         className={`border-b ${
           isFloating
@@ -253,10 +308,10 @@ export function ConsultantPanel({
             )}
             <div className="min-w-0">
               <h2
-                className={`truncate font-bold tracking-tight ${
+                className={`truncate tracking-tight ${
                   isFloating
                     ? "text-xs font-extrabold text-white"
-                    : "text-sm text-slate-900 dark:text-white sm:text-base"
+                    : "text-sm font-bold text-slate-900 dark:text-white sm:text-base"
                 }`}
               >
                 AI Consultant
@@ -269,14 +324,13 @@ export function ConsultantPanel({
                 }`}
               >
                 {contextMode === "generator"
-                  ? "Diskusi ide bisnis, fitur & susun prompt siap generate."
-                  : `Konsultasi peningkatan & revisi ${activePage?.brandName || "website"}`}
+                  ? "Diskusi ide bisnis, fitur & susun prompt otomatis."
+                  : `Konsultasi peningkatan & ide revisi ${activePage?.brandName || "website"}`}
               </p>
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
-            {/* In Generator Modal: put Teks | Suara toggle right in the header identically to ClientChallengePortal */}
+          <div className="flex shrink-0 items-center gap-1.5">
             {!isFloating && (
               <VoiceChatModeToggle
                 mode={interactionMode}
@@ -332,9 +386,41 @@ export function ConsultantPanel({
             </button>
           </div>
         </div>
+
+        {/* Floating Mode AI Status Bar — Matches FloatingRevisionWidget identically */}
+        {isFloating && (
+          <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/90 px-2.5 py-1.5">
+            {effectiveGeminiKey ? (
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-300">
+                <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
+                <span>AI Aktif (Gemini)</span>
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-300">
+                <span className="h-2 w-2 rounded-full bg-amber-400" />
+                <span>Mode Lokal</span>
+              </span>
+            )}
+
+            {onOpenAiSettings && (
+              <button
+                type="button"
+                onClick={onOpenAiSettings}
+                className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-bold transition ${
+                  effectiveGeminiKey
+                    ? "border border-slate-700 bg-slate-900 text-slate-300 hover:border-cyan-500/50 hover:text-white"
+                    : "border border-amber-400/50 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25"
+                }`}
+              >
+                <KeyRound className="h-3 w-3" />
+                <span>{effectiveGeminiKey ? "Kelola Key" : "Atur API Key"}</span>
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
-      {/* In Floating Revision Mode: put full-width Teks | Suara tab bar identically to FloatingRevisionWidget */}
+      {/* Floating Full-Width Teks | Suara Bar — Identical to FloatingRevisionWidget */}
       {isFloating && (
         <div className="border-b border-slate-800/80 bg-slate-950 px-3.5 py-2.5">
           <VoiceChatModeToggle
@@ -347,17 +433,99 @@ export function ConsultantPanel({
         </div>
       )}
 
-      {/* Body: Identical VoiceChatInput + Clean Two-Way Conversation */}
+      {/* Body — Identical Top-to-Bottom Flow: VoiceChatInput -> Quick Idea Chips -> Chat Feed */}
       <div
-        className={`flex-1 space-y-3.5 overflow-y-auto ${
+        className={`flex-1 space-y-4 overflow-y-auto ${
           isFloating ? "p-3.5" : "p-5"
         }`}
       >
-        {/* Two-Way Conversation Feed */}
+        {/* 1. Shared Identical Voice & Chat Input Component */}
+        <VoiceChatInput
+          mode={interactionMode}
+          surface={surface}
+          rows={isFloating ? 2 : 3}
+          placeholder={
+            contextMode === "generator"
+              ? "Contoh: Saya punya usaha kafe tapi bingung mau fitur apa saja di website..."
+              : "Tanyakan saran revisi, peningkatan konversi, atau tampilan website..."
+          }
+          voicePromptHint={
+            contextMode === "generator"
+              ? 'Ceritakan usaha Anda, misal: "Saya punya usaha kafe tapi bingung fitur apa yang cocok di website"'
+              : 'Tanyakan ide revisi, misal: "Apa revisi terbaik agar pengunjung cepat order?"'
+          }
+          sendLabel="Kirim"
+          processingLabel="Merumuskan..."
+          isProcessing={isThinking}
+          isAiSpeaking={tts.isSpeaking}
+          isSpeechSynthesisSupported={tts.isSupported}
+          lastAiCaption={tts.lastSpokenText || latestAiText}
+          hasGeminiKey={effectiveGeminiKey}
+          onSwitchToChat={() => handleModeSwitch("chat")}
+          onStopAiSpeaking={tts.stop}
+          onSubmit={(text, source) => {
+            void handleSendMessage(text, source);
+          }}
+        />
+
+        {/* 2. Quick Idea Chips (Shown when conversation is fresh) */}
+        {messages.length <= 1 && !isThinking && (
+          <div className="space-y-2">
+            <div
+              className={`flex items-center justify-between text-[11px] ${
+                isFloating
+                  ? "text-slate-400"
+                  : "text-slate-500 dark:text-slate-400"
+              }`}
+            >
+              <span className="font-semibold">
+                {contextMode === "generator"
+                  ? "Ide Cepat Berdasarkan Usaha"
+                  : "Ide Revisi Cepat"}
+              </span>
+              <span className="text-[10px]">1-klik tanyakan AI</span>
+            </div>
+
+            {isFloating ? (
+              <div className="flex flex-wrap gap-1.5">
+                {quickIdeas.map((chip) => (
+                  <button
+                    key={chip.label}
+                    type="button"
+                    onClick={() => void handleSendMessage(chip.prompt, "chat")}
+                    className="rounded-full border border-slate-800 bg-slate-900 px-2.5 py-1 text-[10px] font-medium text-slate-300 transition hover:border-cyan-400/60 hover:bg-cyan-500/10 hover:text-cyan-200"
+                  >
+                    + {chip.label}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {quickIdeas.map((chip) => (
+                  <button
+                    key={chip.label}
+                    type="button"
+                    onClick={() => void handleSendMessage(chip.prompt, "chat")}
+                    className="group flex flex-col rounded-xl border border-slate-200/80 bg-slate-50/60 px-3 py-2.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-500/45 hover:bg-white hover:shadow-xs dark:border-slate-800 dark:bg-slate-950/60 dark:hover:border-cyan-500/45 dark:hover:bg-slate-900"
+                  >
+                    <span className="text-xs font-semibold text-slate-800 group-hover:text-cyan-700 dark:text-slate-100 dark:group-hover:text-cyan-300">
+                      {chip.label}
+                    </span>
+                    <span className="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400">
+                      {chip.tag}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* 3. Two-Way AI Consultant Conversation Feed with 1-Click Apply */}
         <div
           className={`space-y-2.5 overflow-y-auto rounded-2xl border p-3 ${
             isFloating
-              ? "max-h-56 border-slate-800/90 bg-slate-900/60"
+              ? "max-h-60 border-slate-800/90 bg-slate-900/60"
               : "max-h-64 border-slate-200/80 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-950/60"
           }`}
         >
@@ -462,66 +630,6 @@ export function ConsultantPanel({
 
           <div ref={messagesEndRef} />
         </div>
-
-        {/* Shared Identical Voice & Chat Input Component */}
-        <VoiceChatInput
-          mode={interactionMode}
-          surface={surface}
-          rows={isFloating ? 2 : 3}
-          placeholder={
-            contextMode === "generator"
-              ? "Contoh: Saya punya usaha katering tapi bingung mau fitur apa saja di website..."
-              : "Tanyakan saran revisi, peningkatan konversi, atau tampilan website..."
-          }
-          voicePromptHint={
-            contextMode === "generator"
-              ? 'Ceritakan usaha Anda, misal: "Saya buka katering harian, fitur apa yang cocok untuk website saya?"'
-              : 'Tanyakan ide revisi, misal: "Apa revisi terbaik agar pengunjung cepat order?"'
-          }
-          sendLabel="Kirim"
-          processingLabel="Merumuskan..."
-          isProcessing={isThinking}
-          isAiSpeaking={tts.isSpeaking}
-          isSpeechSynthesisSupported={tts.isSupported}
-          lastAiCaption={tts.lastSpokenText || latestAiText}
-          hasGeminiKey={geminiReady}
-          onSwitchToChat={() => handleModeSwitch("chat")}
-          onStopAiSpeaking={tts.stop}
-          onSubmit={(text, source) => {
-            void handleSendMessage(text, source);
-          }}
-        />
-
-        {/* Quick Starter Suggestions */}
-        {messages.length <= 1 && !isThinking && (
-          <div className="space-y-1.5">
-            <div
-              className={`text-[10px] font-semibold uppercase tracking-wider ${
-                isFloating
-                  ? "text-slate-400"
-                  : "text-slate-500 dark:text-slate-400"
-              }`}
-            >
-              Contoh Pertanyaan Cepat
-            </div>
-            <div className="flex flex-col gap-1.5">
-              {starters.map((starter) => (
-                <button
-                  key={starter}
-                  type="button"
-                  onClick={() => void handleSendMessage(starter, "chat")}
-                  className={`rounded-xl border px-3 py-2 text-left text-[11px] font-medium transition ${
-                    isFloating
-                      ? "border-slate-800 bg-slate-900/75 text-slate-300 hover:border-cyan-500/50 hover:text-cyan-200"
-                      : "border-slate-200/80 bg-slate-50/70 text-slate-700 hover:border-cyan-500/45 hover:bg-white dark:border-slate-800 dark:bg-slate-950/70 dark:text-slate-300 dark:hover:border-cyan-500/45"
-                  }`}
-                >
-                  &ldquo;{starter}&rdquo;
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );
