@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   ArrowRight,
   Bot,
@@ -275,8 +276,8 @@ export function ConsultantPanel({
     <div
       className={`flex flex-col overflow-hidden rounded-2xl border shadow-2xl ${
         isFloating
-          ? "h-[min(74vh,580px)] w-[calc(100vw-2rem)] max-w-[400px] border-slate-700/80 bg-slate-950/95 text-slate-100 shadow-[0_20px_70px_rgba(0,0,0,0.65)] backdrop-blur-xl"
-          : "h-[min(86vh,680px)] w-full max-w-2xl border-slate-200/85 bg-white text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
+          ? "h-[min(calc(100dvh-9rem),560px)] max-h-[calc(100dvh-9rem)] w-[calc(100vw-2rem)] max-w-[400px] border-slate-700/80 bg-slate-950/95 text-slate-100 shadow-[0_20px_70px_rgba(0,0,0,0.65)] backdrop-blur-xl"
+          : "h-[min(calc(100dvh-6.5rem),680px)] max-h-[calc(100dvh-6.5rem)] w-full max-w-2xl border-slate-200/85 bg-white text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
       }`}
       onClick={(e) => e.stopPropagation()}
     >
@@ -407,7 +408,7 @@ export function ConsultantPanel({
       </div>
 
       {/* Scrollable Chat Bubbles Area */}
-      <div className="flex-1 space-y-3 overflow-y-auto p-4">
+      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
         {messages.map((msg) => {
           const isAssistant = msg.role === "assistant";
           return (
@@ -628,9 +629,9 @@ export function ConsultantPanel({
     );
   }
 
-  return (
+  const modalOverlay = (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-3 backdrop-blur-sm sm:p-5"
+      className="fixed inset-0 z-[100] flex items-start justify-center bg-slate-950/65 px-3 pb-4 pt-20 backdrop-blur-sm sm:items-center sm:px-5 sm:pb-6 sm:pt-20"
       role="dialog"
       aria-modal="true"
       aria-label="Modal AI Consultant Bot"
@@ -639,4 +640,10 @@ export function ConsultantPanel({
       {panelContent}
     </div>
   );
+
+  if (typeof document !== "undefined") {
+    return createPortal(modalOverlay, document.body);
+  }
+
+  return modalOverlay;
 }

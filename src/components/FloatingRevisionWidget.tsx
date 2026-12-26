@@ -92,11 +92,11 @@ export function FloatingRevisionWidget({
   const chronologicalRevisions = [...revisions.slice(0, 6)].reverse();
 
   return (
-    <div className="fixed bottom-4 right-4 z-40 flex flex-col items-end sm:bottom-6 sm:right-6">
+    <div className="fixed bottom-4 right-4 z-[60] flex flex-col items-end sm:bottom-6 sm:right-6">
       {isOpen && (
         <aside
           aria-label="Build Bot — AI Revisi"
-          className="mb-3 flex h-[min(74vh,580px)] w-[calc(100vw-2rem)] max-w-[400px] flex-col overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-950/95 text-slate-100 shadow-[0_20px_70px_rgba(0,0,0,0.65)] backdrop-blur-xl"
+          className="mb-3 flex h-[min(calc(100dvh-9rem),560px)] max-h-[calc(100dvh-9rem)] w-[calc(100vw-2rem)] max-w-[400px] flex-col overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-950/95 text-slate-100 shadow-[0_20px_70px_rgba(0,0,0,0.65)] backdrop-blur-xl"
         >
           {/* Header with Coding, Testing, Security Role Badges — Symmetrical to AI Consultant Bot */}
           <div className="shrink-0 border-b border-slate-800 bg-slate-900/95 px-4 py-3">
@@ -191,7 +191,7 @@ export function FloatingRevisionWidget({
           </div>
 
           {/* Scrollable Chat Thread & Execution Logs */}
-          <div className="flex-1 space-y-3 overflow-y-auto p-4">
+          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
             {/* Initial Build Bot Welcome Bubble */}
             <div className="flex items-start gap-2">
               <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-indigo-500/20 text-indigo-300">
