@@ -10,7 +10,6 @@ import {
   Database,
   History,
   KeyRound,
-  Lightbulb,
   Loader2,
   MessageSquareText,
   Mic,
@@ -52,7 +51,6 @@ interface FloatingRevisionWidgetProps {
   isSpeechSynthesisSupported: boolean;
   lastSpokenText: string;
   onOpenAiSettings: () => void;
-  onOpenConsultant?: () => void;
   onChangeMode: (mode: InteractionMode) => void;
   onStopAiSpeaking: () => void;
   onApplyRevision: (
@@ -86,7 +84,6 @@ export function FloatingRevisionWidget({
   isSpeechSynthesisSupported,
   lastSpokenText,
   onOpenAiSettings,
-  onOpenConsultant,
   onChangeMode,
   onStopAiSpeaking,
   onApplyRevision,
@@ -185,17 +182,6 @@ export function FloatingRevisionWidget({
               </div>
 
               <div className="flex items-center gap-1.5">
-                {onOpenConsultant && (
-                  <button
-                    type="button"
-                    onClick={onOpenConsultant}
-                    title="Buka saran ide revisi AI"
-                    className="inline-flex items-center gap-1 rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-2 py-1 text-[10px] font-bold text-cyan-200 transition hover:bg-cyan-500/25"
-                  >
-                    <Lightbulb className="h-3 w-3 text-amber-300" />
-                    <span>Ide Revisi</span>
-                  </button>
-                )}
                 {canUndo && (
                   <button
                     type="button"
