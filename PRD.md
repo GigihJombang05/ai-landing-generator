@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (PrintCepat)
+# PRD.md — Spesifikasi Hasil Akhir Produk (PustakaDigital)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,24 +8,24 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | PrintCepat |
-| **Kategori Industri** | Percetakan & Kemasan Custom |
-| **Tagline** | Solusi Cetak Kemasan Custom Cepat, Akurat, dan Langsung Jadi |
-| **Slug URL** | `printcepat` |
+| **Nama Brand / Produk** | PustakaDigital |
+| **Kategori Industri** | SaaS / Akademi / Perpustakaan Digital |
+| **Tagline** | Akses literasi tanpa batas, pinjam buku jadi lebih cerdas dan transparan. |
+| **Slug URL** | `pustakadigital` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
 | **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 26 Desember 2026 pukul 18.33.13 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printcepat |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printcepat&mode=live |
+| **Terakhir Disinkronkan** | 26 Desember 2026 pukul 18.51.11 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pustakadigital |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pustakadigital&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buatkan website percetakan dan desain kemasan custom bernama PrintCepat dengan form spesifikasi ukuran, bahan, jumlah, dan estimasi harga otomatis
-- **Masalah / Tantangan yang Diselesaikan:** Sering kehabisan waktu dalam melayani konsultasi spesifikasi bahan dan estimasi harga kemasan custom secara manual melalui chat.
-- **Target Pasar Utama:** Pelaku UMKM, pemilik brand kuliner, dan online shop yang membutuhkan cetak kemasan custom berkualitas dengan cepat.
-- **Tujuan & Konversi Utama:** Form kalkulator spesifikasi ukuran, pilihan bahan, jumlah cetak, dan estimasi harga otomatis serta integrasi pemesanan WhatsApp.
+- **Prompt Acuan Klien:** Buatkan website perpustakaan digital dengan beranda hero section pencarian buku pintar, kategori buku populer, sistem keranjang pinjam buku (maksimal 3 buku), halaman riwayat peminjaman dengan status denda real-time, dan dashboard admin untuk manajemen inventaris buku serta verifikasi anggota.
+- **Masalah / Tantangan yang Diselesaikan:** Kesulitan anggota dalam mencari koleksi buku, memantau batas peminjaman, serta mengelola status denda secara transparan dan real-time.
+- **Target Pasar Utama:** Pelajar, mahasiswa, akademisi, dan masyarakat umum yang aktif membaca serta membutuhkan akses peminjaman buku praktis.
+- **Tujuan & Konversi Utama:** Hero section pencarian buku pintar, kategori buku populer, sistem keranjang pinjam maksimal 3 buku, halaman riwayat peminjaman dengan status denda real-time, serta dashboard admin untuk inventaris dan verifikasi anggota.
 
 ---
 
@@ -33,35 +33,35 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 - **Palet Warna:** Biru Ocean Modern (`ocean`) — Bersih, Profesional & Terpercaya
   - Primary: `#0F62FE` | Secondary: `#0EA5E9` | Accent: `#14B8A6`
-- **Gaya Tata Letak & Tone:** `standard` — Profesional, Cepat, Terpercaya, Solutif
-- **Hero Badge:** Solusi Cetak Kemasan UMKM • Hitung & Pesan Instan
-- **Hero Headline:** Cetak Kemasan Custom Berkualitas Tinggi Tanpa Ribet dan Cepat
-- **Hero Subheadline:** Wujudkan kemasan produk impian Anda sekarang. Hitung spesifikasi dan estimasi harga otomatis, lalu langsung pesan via WhatsApp.
-- **Metrik Social Proof:** **100%** (Custom Sesuai Brand) • **24 Jam** (Respon Konsultasi Cepat) • **5.000+** (UMKM Telah Dilayani)
-- **CTA WhatsApp Aktif:** `Hitung Harga & Chat WhatsApp` → `https://wa.me/6281234567890?text=Halo%20PrintCepat%2C%20saya%20ingin%20konsultasi%20dan%20memesan%20kemasan%20custom%20dengan%20spesifikasi%20yang%20sudah%20saya%20hitung.%20Mohon%20bantuannya.`
+- **Gaya Tata Letak & Tone:** `standard` — Intelektual, tepercaya, dan solutif
+- **Hero Badge:** Perpustakaan Digital • Akses Literasi Praktis
+- **Hero Headline:** Temukan Koleksi Buku Favoritmu dan Kelola Peminjaman dengan Transparan
+- **Hero Subheadline:** Platform pintar untuk pelajar, mahasiswa, dan akademisi mencari buku, memantau batas pinjam, serta status denda secara real-time.
+- **Metrik Social Proof:** **10.000+** (Koleksi Buku) • **Real-time** (Status Denda) • **24/7** (Akses Peminjaman)
+- **CTA WhatsApp Aktif:** `Chat WhatsApp Admin` → `https://wa.me/6281234567890?text=Halo%20Admin%20PustakaDigital%2C%20saya%20ingin%20mendaftar%20menjadi%20anggota%20dan%20mulai%20meminjam%20buku.%20Mohon%20bantuannya%20ya!`
 
 ---
 
-## 4. Alur Bisnis Fungsional Produksi (`custom_order`)
+## 4. Alur Bisnis Fungsional Produksi (`catalog_cart`)
 
-- **Judul Modul:** Kalkulator & Pemesanan Kemasan Custom
-- **Deskripsi Modul:** Pilih spesifikasi kemasan, hitung estimasi harga otomatis, dan langsung kirim pesanan via WhatsApp
-- **Slot Jam Operasional:** `Senin - Jumat: 08.00 - 17.00 WIB`, `Sabtu: 08.00 - 15.00 WIB`, `Minggu / Hari Libur: Tutup (Tetap terima pesan WhatsApp)`
+- **Judul Modul:** Katalog & Keranjang Peminjaman Buku
+- **Deskripsi Modul:** Pilih buku favorit Anda, masukkan ke keranjang pinjam (maksimal 3 buku), dan ajukan peminjaman secara instan.
+- **Slot Jam Operasional:** `08:00 - 12:00 WIB`, `13:00 - 17:00 WIB`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih jenis kemasan dan bahan yang diinginkan
-2. Masukkan ukuran panjang, lebar, dan tinggi kemasan
-3. Tentukan jumlah kuantitas cetak untuk melihat estimasi harga
-4. Klik pesan untuk terhubung langsung dengan admin WhatsApp PrintCepat
+1. Cari dan pilih buku yang diinginkan dari katalog
+2. Masukkan buku ke keranjang pinjam (maksimal 3 buku)
+3. Konfirmasi jadwal pinjam dan verifikasi anggota
+4. Ambil buku atau nikmati akses digital langsung
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Box Makanan / Food Pail** | Kemasan Kuliner | Rp 1.250 / pcs | Min. Order 500 pcs |
-| 2 | **Box Kue / Cake Box** | Kemasan Bakery | Rp 2.800 / pcs | Min. Order 300 pcs |
-| 3 | **Standing Pouch Custom Print** | Kemasan Snack & Bubuk | Rp 1.800 / pcs | Min. Order 1000 pcs |
-| 4 | **Dus Kemasan Produk / Product Box** | Retail & Skincare | Rp 2.200 / pcs | Min. Order 500 pcs |
+| 1 | **Metodologi Penelitian & Penulisan Ilmiah** | Akademik | Gratis / pinjam | Stok: 5 Eksemplar |
+| 2 | **Pemrograman Web Modern dengan React & Node.js** | Teknologi | Gratis / pinjam | Stok: 3 Eksemplar |
+| 3 | **Sejarah Dunia yang Disembunyikan** | Sejarah & Sosial | Gratis / pinjam | Stok: 8 Eksemplar |
+| 4 | **Psikologi Komunikasi & Public Speaking** | Pengembangan Diri | Gratis / pinjam | Stok: 4 Eksemplar |
 
 ---
 
@@ -70,8 +70,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 ### Section Aktif
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
-3. Modul Alur Bisnis Produksi (#layanan — custom_order)
-4. Tentang Kami / About (#about — Tentang PrintCepat)
+3. Modul Alur Bisnis Produksi (#layanan — catalog_cart)
+4. Tentang Kami / About (#about — Tentang PustakaDigital)
 5. Tantangan & Solusi (#tentang)
 6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
 7. Testimoni Editorial 5-Bintang (#testimoni — 3 ulasan)
@@ -79,10 +79,10 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Kalkulator Estimasi Cepat** (Real-time Kalkulasi) — Hitung biaya cetak kemasan custom secara transparan dan instan tanpa harus menunggu lama.
-2. **Bahan Food Grade Berkualitas** (100% Aman & Higienis) — Tersedia pilihan kertas Kraft, Ivory, Duplex, dan Corrugated yang aman untuk produk makanan.
-3. **Cetak Full Color Tajam** (High Resolution) — Didukung mesin cetak digital dan offset berteknologi tinggi untuk hasil warna yang hidup dan memukau.
-4. **Pengerjaan Tepat Waktu** (On-Time Delivery) — Komitmen ketepatan waktu produksi agar stok kemasan brand Anda selalu aman.
+1. **Pencarian Buku Pintar** (Cari Cepat) — Temukan buku berdasarkan judul, penulis, atau kategori dengan filter instan.
+2. **Riwayat & Batas Pinjam** (Max 3 Buku) — Pantau jadwal pengembalian buku dan status peminjaman hingga maksimal 3 buku.
+3. **Denda Real-Time** (Transparan) — Transparansi perhitungan denda keterlambatan langsung dari dashboard akun Anda.
+4. **Verifikasi Anggota Cepat** (Akses Instan) — Pendaftaran dan verifikasi keanggotaan terpadu untuk akses layanan tanpa hambatan.
 
 ---
 
