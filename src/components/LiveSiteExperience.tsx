@@ -8,7 +8,6 @@ import {
   Check,
   CheckCircle2,
   Copy,
-  Download,
   Eye,
   EyeOff,
   ExternalLink,
@@ -32,7 +31,6 @@ import {
   hasGeminiApiKey,
 } from "@/lib/aiClient";
 import {
-  downloadMarkdownFile,
   generateAgentsMarkdown,
   generatePrdMarkdown,
   syncAgentsDoc,
@@ -733,50 +731,6 @@ export function LiveSiteExperience() {
     }
   };
 
-  const handleDownloadSiteAgents = () => {
-    const current = siteRecordRef.current;
-    if (!current) return;
-    const originalPrompt =
-      [...(current.chatMessages ?? [])]
-        .reverse()
-        .find((m) => m.sender === "client")?.text ||
-      `Website ${current.landingPage.brandName} — ${current.brief.businessChallenge}`;
-    const flow = resolveBusinessFlow(current.landingPage);
-    const md = generateAgentsMarkdown({
-      slug: current.slug,
-      brandName: current.landingPage.brandName,
-      businessFlowType: flow.businessFlowType,
-      originalPrompt,
-      brief: current.brief,
-      revisions: current.revisions,
-      agentLogs: current.agentLogs,
-      paletteId: current.landingPage.paletteId,
-      updatedAt: current.updatedAt,
-      status: current.publishedAt ? "published" : "draft",
-    });
-    downloadMarkdownFile("AGENTS.md", md);
-  };
-
-  const handleDownloadSitePrd = () => {
-    const current = siteRecordRef.current;
-    if (!current) return;
-    const originalPrompt =
-      [...(current.chatMessages ?? [])]
-        .reverse()
-        .find((m) => m.sender === "client")?.text ||
-      `Website ${current.landingPage.brandName} — ${current.brief.businessChallenge}`;
-    const md = generatePrdMarkdown(current.landingPage, {
-      slug: current.slug,
-      status: current.publishedAt ? "published" : "draft",
-      publishedAt: current.publishedAt,
-      revisionsCount: current.revisions.length,
-      brief: current.brief,
-      originalPrompt,
-      revisions: current.revisions,
-    });
-    downloadMarkdownFile("PRD.md", md);
-  };
-
   const handleSavePaymentProof = useCallback(
     (proof: PaymentProofRecord) => {
       const currentRecord = siteRecordRef.current;
@@ -941,26 +895,6 @@ export function LiveSiteExperience() {
                   <span className="hidden sm:inline">Mobile</span>
                 </button>
               </div>
-
-              <button
-                type="button"
-                onClick={handleDownloadSiteAgents}
-                title="Unduh file AGENTS.md (prompt & riwayat revisi klien)"
-                className="hidden items-center gap-1 rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-white xl:inline-flex"
-              >
-                <Download className="h-3 w-3 text-emerald-400" />
-                <span>AGENTS.md</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={handleDownloadSitePrd}
-                title="Unduh file PRD.md (spesifikasi hasil akhir website)"
-                className="hidden items-center gap-1 rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-white xl:inline-flex"
-              >
-                <Download className="h-3 w-3 text-cyan-400" />
-                <span>PRD.md</span>
-              </button>
 
               <button
                 type="button"

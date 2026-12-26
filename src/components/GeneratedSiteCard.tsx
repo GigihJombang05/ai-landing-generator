@@ -9,10 +9,8 @@ import {
   Clock,
   Copy,
   Database,
-  Download,
   ExternalLink,
   Eye,
-  FileText,
   FolderOpen,
   Globe,
   History,
@@ -26,11 +24,6 @@ import {
 } from "lucide-react";
 import { THEME_PALETTES } from "@/data/presets";
 import { resolveBusinessFlow, resolveCtaHref } from "@/lib/agentEngine";
-import {
-  downloadMarkdownFile,
-  generateAgentsMarkdown,
-  generatePrdMarkdown,
-} from "@/lib/docGenerator";
 import { formatHistoryTimestamp } from "@/lib/historyStorage";
 import {
   buildLiveSiteFullUrl,
@@ -108,48 +101,6 @@ export function GeneratedSiteCard({
     await copyRawText(buildLiveSiteFullUrl(slug));
     setCopiedLive(true);
     window.setTimeout(() => setCopiedLive(false), 2200);
-  };
-
-  const handleDownloadAgentsMd = () => {
-    if (!activeSite) return;
-    const originalPrompt =
-      [...(activeSite.chatMessages ?? [])]
-        .reverse()
-        .find((m) => m.sender === "client")?.text ||
-      `Website ${activeSite.landingPage.brandName} — ${activeSite.brief.businessChallenge}`;
-    const flow = resolveBusinessFlow(activeSite.landingPage);
-    const md = generateAgentsMarkdown({
-      slug: activeSite.slug,
-      brandName: activeSite.landingPage.brandName,
-      businessFlowType: flow.businessFlowType,
-      originalPrompt,
-      brief: activeSite.brief,
-      revisions: activeSite.revisions,
-      agentLogs: activeSite.agentLogs,
-      paletteId: activeSite.landingPage.paletteId,
-      updatedAt: activeSite.updatedAt,
-      status: activeSite.publishedAt ? "published" : "draft",
-    });
-    downloadMarkdownFile("AGENTS.md", md);
-  };
-
-  const handleDownloadPrdMd = () => {
-    if (!activeSite) return;
-    const originalPrompt =
-      [...(activeSite.chatMessages ?? [])]
-        .reverse()
-        .find((m) => m.sender === "client")?.text ||
-      `Website ${activeSite.landingPage.brandName} — ${activeSite.brief.businessChallenge}`;
-    const md = generatePrdMarkdown(activeSite.landingPage, {
-      slug: activeSite.slug,
-      status: activeSite.publishedAt ? "published" : "draft",
-      publishedAt: activeSite.publishedAt,
-      revisionsCount: activeSite.revisions.length,
-      brief: activeSite.brief,
-      originalPrompt,
-      revisions: activeSite.revisions,
-    });
-    downloadMarkdownFile("PRD.md", md);
   };
 
   const palette = activeSite
@@ -577,32 +528,6 @@ export function GeneratedSiteCard({
                       <ExternalLink className="h-3 w-3" />
                     </a>
                   </div>
-                </div>
-              </div>
-
-              {/* Docs Export Row */}
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/60 px-3.5 py-2.5 dark:border-slate-800 dark:bg-slate-950/60">
-                <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-400">
-                  <FileText className="h-3.5 w-3.5 text-indigo-500 dark:text-indigo-400" />
-                  <span>Dokumentasi Auto-Sync</span>
-                </div>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={handleDownloadAgentsMd}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/90 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-cyan-500/40 hover:text-cyan-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-cyan-500/40"
-                  >
-                    <Download className="h-3 w-3 text-cyan-600 dark:text-cyan-400" />
-                    <span>AGENTS.md</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleDownloadPrdMd}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/90 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-indigo-500/40 hover:text-indigo-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-indigo-500/40"
-                  >
-                    <Download className="h-3 w-3 text-indigo-600 dark:text-indigo-400" />
-                    <span>PRD.md</span>
-                  </button>
                 </div>
               </div>
 
