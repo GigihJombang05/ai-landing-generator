@@ -178,7 +178,6 @@ export function LiveWebsiteView({
   revisionFlash,
   highlightedSection = null,
   stickyTopOffsetClass = "top-0",
-  isLiveMode = false,
 }: LiveWebsiteViewProps) {
   const [openHistorySignal, setOpenHistorySignal] = useState(0);
   const [openFaqId, setOpenFaqId] = useState<string | null>(null);
@@ -1956,26 +1955,6 @@ export function LiveWebsiteView({
           </div>
         </div>
       </footer>
-
-      {/* Floating WhatsApp Button (Positioned bottom-right in Live Mode, bottom-left in Preview Mode so it never collides with AI Revision Widget) */}
-      {!isMobile && (
-        <a
-          href={ctaHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Chat WhatsApp ${page.brandName}`}
-          className={`fixed bottom-5 z-30 inline-flex items-center gap-2.5 rounded-full bg-emerald-500 px-4 py-3 text-xs font-extrabold text-white shadow-[0_14px_34px_rgba(16,185,129,0.45)] transition-all duration-300 hover:-translate-y-1 hover:bg-emerald-400 ${
-            isLiveMode ? "right-5 sm:bottom-6 sm:right-6" : "left-5 sm:bottom-6 sm:left-6"
-          }`}
-        >
-          <span className="relative flex h-2.5 w-2.5">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75" />
-            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-white" />
-          </span>
-          <MessageCircle className="h-4 w-4" />
-          <span>Chat WhatsApp</span>
-        </a>
-      )}
     </div>
   );
 

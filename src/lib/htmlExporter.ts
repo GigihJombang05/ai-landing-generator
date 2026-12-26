@@ -481,9 +481,6 @@ export function generateStandaloneHtml(page: LandingPageData): string {
       <div class="text-xs">&copy; ${year} ${safeBrand}. Hak cipta dilindungi.</div>
     </div>
   </footer>
-
-  <!-- Floating WhatsApp Button -->
-  <a href="${safeCtaHref}" target="_blank" rel="noopener noreferrer" class="fixed bottom-6 right-6 z-30 inline-flex items-center gap-2 rounded-full bg-emerald-500 px-5 py-3 text-xs font-extrabold text-white shadow-xl transition hover:-translate-y-1 hover:bg-emerald-400">Chat WhatsApp</a>
 </body>
 </html>`;
 }
