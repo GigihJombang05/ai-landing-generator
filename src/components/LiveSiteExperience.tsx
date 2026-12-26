@@ -11,6 +11,7 @@ import {
   Eye,
   EyeOff,
   ExternalLink,
+  Lightbulb,
   Monitor,
   Rocket,
   Smartphone,
@@ -23,6 +24,7 @@ import {
 } from "@/components/FloatingRevisionWidget";
 import { LiveWebsiteView } from "@/components/LiveWebsiteView";
 import { PublishModal } from "@/components/PublishModal";
+import { RevisionConsultantModal } from "@/components/RevisionConsultantModal";
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
 import { resolveBusinessFlow } from "@/lib/agentEngine";
 import {
@@ -117,6 +119,8 @@ export function LiveSiteExperience() {
   const [isRevising, setIsRevising] = useState(false);
   const [hasGeminiKey, setHasGeminiKey] = useState(false);
   const [isAiSettingsOpen, setIsAiSettingsOpen] = useState(false);
+  const [isRevisionConsultantOpen, setIsRevisionConsultantOpen] =
+    useState(false);
   const [lastErrorNotice, setLastErrorNotice] = useState<string | null>(null);
   const [revisionAgents, setRevisionAgents] = useState<RevisionAgentStep[]>(
     () => createIdleRevisionAgents()
@@ -898,6 +902,16 @@ export function LiveSiteExperience() {
 
               <button
                 type="button"
+                onClick={() => setIsRevisionConsultantOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-2.5 py-1.5 text-[11px] font-bold text-cyan-200 transition hover:bg-cyan-500/25"
+                title="Buka saran peningkatan alur bisnis & revisi AI"
+              >
+                <Lightbulb className="h-3.5 w-3.5 text-amber-300" />
+                <span>Konsultan Revisi</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={handleCopyLink}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:bg-slate-800"
               >
@@ -990,6 +1004,7 @@ export function LiveSiteExperience() {
         isSpeechSynthesisSupported={tts.isSupported}
         lastSpokenText={tts.lastSpokenText}
         onOpenAiSettings={() => setIsAiSettingsOpen(true)}
+        onOpenConsultant={() => setIsRevisionConsultantOpen(true)}
         onChangeMode={setInteractionMode}
         onStopAiSpeaking={tts.stop}
         onApplyRevision={handleApplyRevision}
@@ -1005,6 +1020,17 @@ export function LiveSiteExperience() {
           if (active) {
             setLastErrorNotice(null);
           }
+        }}
+      />
+
+      {/* Revision Consultant Modal */}
+      <RevisionConsultantModal
+        isOpen={isRevisionConsultantOpen}
+        page={siteRecord.landingPage}
+        isRevising={isRevising}
+        onClose={() => setIsRevisionConsultantOpen(false)}
+        onApplySuggestion={(instruction) => {
+          void handleApplyRevision(instruction, "chip");
         }}
       />
 

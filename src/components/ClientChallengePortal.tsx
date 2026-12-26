@@ -7,6 +7,7 @@ import {
   AudioLines,
   Bot,
   ChevronDown,
+  Lightbulb,
   Loader2,
   MessageSquareText,
   Mic,
@@ -17,6 +18,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
+import { IdeaConsultantModal } from "@/components/IdeaConsultantModal";
 import { APP_CONFIG } from "@/config/appConfig";
 import { DEMO_PRESETS, PALETTE_LIST, THEME_PALETTES } from "@/data/presets";
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
@@ -105,6 +107,7 @@ export function ClientChallengePortal({
   const [lastVoiceUtterance, setLastVoiceUtterance] = useState("");
   const [showBriefEditor, setShowBriefEditor] = useState(false);
   const [showConversationLog, setShowConversationLog] = useState(false);
+  const [isIdeaConsultantOpen, setIsIdeaConsultantOpen] = useState(false);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
   const isUnderstandingRef = useRef(isUnderstandingBrief);
   const lastVoiceSentRef = useRef<{ text: string; at: number }>({
@@ -218,6 +221,14 @@ export function ClientChallengePortal({
     onGenerate();
   };
 
+  const handleUseConsultantIdea = (ideaPrompt: string) => {
+    if (interactionMode === "voice") {
+      handleModeSwitch("chat");
+    }
+    setChatInput(ideaPrompt);
+    onSubmitAssistantMessage(ideaPrompt, "chat");
+  };
+
   const clientMessagesCount = chatMessages.filter(
     (msg) => msg.sender === "client"
   ).length;
@@ -233,8 +244,8 @@ export function ClientChallengePortal({
 
   return (
     <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/90 shadow-sm backdrop-blur-md transition-colors duration-300 dark:border-slate-800/90 dark:bg-slate-900/70">
-      {/* Clean Header + Mode Segmented Switch */}
-      <div className="flex items-center justify-between gap-2 border-b border-slate-200/75 px-5 py-4 dark:border-slate-800/80">
+      {/* Clean Header + Konsultan Ide + Mode Segmented Switch */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-200/75 px-5 py-4 dark:border-slate-800/80">
         <div>
           <h2 className="text-sm font-bold tracking-tight text-slate-900 dark:text-white sm:text-base">
             Deskripsikan Bisnis Anda
@@ -244,11 +255,22 @@ export function ClientChallengePortal({
           </p>
         </div>
 
-        <div
-          className="inline-flex shrink-0 rounded-xl border border-slate-200/80 bg-slate-100/85 p-1 dark:border-slate-800 dark:bg-slate-950"
-          role="tablist"
-          aria-label="Mode input AI"
-        >
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setIsIdeaConsultantOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/35 bg-cyan-50/85 px-3 py-1.5 text-xs font-semibold text-cyan-800 transition hover:border-cyan-500/60 hover:bg-cyan-100/80 dark:border-cyan-500/35 dark:bg-cyan-500/15 dark:text-cyan-200 dark:hover:bg-cyan-500/25"
+            title="Butuh inspirasi? Buka Konsultan Ide Website AI"
+          >
+            <Lightbulb className="h-3.5 w-3.5 text-amber-500 dark:text-amber-300" />
+            <span>Konsultan Ide</span>
+          </button>
+
+          <div
+            className="inline-flex shrink-0 rounded-xl border border-slate-200/80 bg-slate-100/85 p-1 dark:border-slate-800 dark:bg-slate-950"
+            role="tablist"
+            aria-label="Mode input AI"
+          >
           <button
             type="button"
             role="tab"
@@ -277,6 +299,7 @@ export function ClientChallengePortal({
             <AudioLines className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
             <span>Suara</span>
           </button>
+          </div>
         </div>
       </div>
 
@@ -739,6 +762,12 @@ export function ClientChallengePortal({
           )}
         </form>
       </div>
+
+      <IdeaConsultantModal
+        isOpen={isIdeaConsultantOpen}
+        onClose={() => setIsIdeaConsultantOpen(false)}
+        onUseIdea={handleUseConsultantIdea}
+      />
     </section>
   );
 }
