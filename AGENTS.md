@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 26 Desember 2026 pukul 18.58.47 |
+| **Terakhir Diperbarui** | 26 Desember 2026 pukul 18.59.45 |
 | **Brand / Produk Klien** | PustakaDigital |
 | **Slug Proyek** | `pustakadigital` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 4 revisi |
+| **Total Revisi** | 5 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pustakadigital |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pustakadigital&mode=live |
 
@@ -53,7 +53,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (4)
+## 5. Riwayat Revisi Klien Terkini (5)
+
+### Revisi #5 — 18.59 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "buatkan semuanya yang bersangkutan dengan whatsapp nomor nya ubah jadi 082179783208"
+- **Perubahan Diterapkan:**
+  - Nomor WhatsApp admin telah diperbarui ke nomor 6282179783208 secara konsisten di seluruh tombol dan tautan situs.
 
 ### Revisi #4 — 18.58 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "https://wa.me/6281234567890?text=Halo%20Admin%20PustakaDigital%2C%20saya%20ingin%20mendaftar%20menjadi%20anggota%20dan%20mulai%20meminjam%20buku.%20Mohon%20bantuannya%20ya! nah ini belum berubah ke nomor saya 082179783208"
