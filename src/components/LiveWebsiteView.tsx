@@ -12,12 +12,16 @@ import {
   Clock,
   Heart,
   HelpCircle,
+  MapPin,
+  Menu,
   MessageCircle,
+  Phone,
   Quote,
   Shield,
   Sparkles,
   Star,
   TrendingUp,
+  X,
   Zap,
 } from "lucide-react";
 import { BusinessFlowModule } from "@/components/BusinessFlowModule";
@@ -77,6 +81,97 @@ function getBentoSpanClass(total: number, index: number): string {
   return "md:col-span-6";
 }
 
+function getIndustryVisualProfile(
+  page: LandingPageData,
+  flowType: ReturnType<typeof resolveBusinessFlow>["businessFlowType"]
+): {
+  hoursLabel: string;
+  locationLabel: string;
+  responseSla: string;
+  surfaceRadius: string;
+  processTitle: string;
+  processSubtitle: string;
+} {
+  const lower = `${page.brandName} ${page.categoryLabel} ${page.tagline}`.toLowerCase();
+
+  if (
+    flowType === "custom_order" ||
+    /(percetakan|print|cetak|sablon|konveksi|manufaktur|otomotif|bengkel)/i.test(
+      lower
+    )
+  ) {
+    return {
+      hoursLabel: "Senin – Sabtu • 08:00 – 21:00 WIB",
+      locationLabel: "Workshop Produksi & Pengiriman Seluruh Indonesia",
+      responseSla: "Estimasi & Proofing Cepat (< 15 Menit)",
+      surfaceRadius: "rounded-2xl",
+      processTitle: `Alur Produksi & Pemesanan di ${page.brandName}`,
+      processSubtitle:
+        "Proses terstruktur mulai dari penentuan spesifikasi hingga kontrol kualitas dan pengiriman tepat waktu.",
+    };
+  }
+
+  if (
+    flowType === "catalog_cart" ||
+    /(kafe|cafe|kopi|resto|kuliner|bakery|matcha|catering)/i.test(lower)
+  ) {
+    return {
+      hoursLabel: "Buka Setiap Hari • 08:00 – 22:00 WIB",
+      locationLabel: "Dine-in, Takeaway & Delivery Instan",
+      responseSla: "Pesanan Disiapkan Segar dalam 5–10 Menit",
+      surfaceRadius: "rounded-3xl",
+      processTitle: `Cara Pesan Mudah di ${page.brandName}`,
+      processSubtitle:
+        "Dari pilih menu favorit hingga pesanan siap dinikmati tanpa perlu antre panjang.",
+    };
+  }
+
+  if (
+    flowType === "appointment" ||
+    /(klinik|kecantikan|skincare|salon|spa|dokter|barber)/i.test(lower)
+  ) {
+    return {
+      hoursLabel: "Senin – Minggu • 09:00 – 20:00 WIB",
+      locationLabel: "Ruang Perawatan Higienis & Reservasi Terjadwal",
+      responseSla: "Konfirmasi Slot Kedatangan Instan",
+      surfaceRadius: "rounded-3xl",
+      processTitle: `Tahapan Reservasi & Layanan ${page.brandName}`,
+      processSubtitle:
+        "Pengalaman kunjungan yang tenang, terjadwal rapi, dan ditangani oleh tenaga berpengalaman.",
+    };
+  }
+
+  if (flowType === "booking_schedule") {
+    return {
+      hoursLabel: "Buka Setiap Hari • 07:00 – 23:00 WIB",
+      locationLabel: "Fasilitas Terawat • Cek Slot Real-Time Online",
+      responseSla: "Kode E-Tiket Booking Aktif Seketika",
+      surfaceRadius: "rounded-2xl",
+      processTitle: `Cara Booking Online di ${page.brandName}`,
+      processSubtitle:
+        "Cek ketersediaan jadwal real-time, kunci jam pilihan Anda, dan langsung datang bermain.",
+    };
+  }
+
+  return {
+    hoursLabel: "Senin – Jumat • 09:00 – 18:00 WIB",
+    locationLabel: "Layanan Konsultasi Online & Tatap Muka",
+    responseSla: "Proposal & Respon Tim dalam 1 Hari Kerja",
+    surfaceRadius: "rounded-2xl",
+    processTitle: `Bagaimana Kami Bekerja di ${page.brandName}`,
+    processSubtitle:
+      "Pendekatan sistematis, transparan, dan berorientasi hasil nyata bagi pertumbuhan bisnis Anda.",
+  };
+}
+
+function formatDisplayWhatsapp(raw?: string): string {
+  const digits = (raw || "6281234567890").replace(/\D/g, "");
+  if (digits.startsWith("62")) {
+    return `+${digits.slice(0, 2)} ${digits.slice(2, 5)}-${digits.slice(5, 9)}-${digits.slice(9)}`;
+  }
+  return digits || "+62 812-3456-7890";
+}
+
 export function LiveWebsiteView({
   page,
   viewport,
@@ -87,6 +182,7 @@ export function LiveWebsiteView({
 }: LiveWebsiteViewProps) {
   const [openHistorySignal, setOpenHistorySignal] = useState(0);
   const [openFaqId, setOpenFaqId] = useState<string | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const palette = THEME_PALETTES[page.paletteId] ?? THEME_PALETTES.matcha;
   const isMobile = viewport === "mobile";
@@ -213,8 +309,14 @@ export function LiveWebsiteView({
       : "py-20 md:py-28 px-6";
 
   const showcaseItems = businessFlow.businessFlowItems.slice(0, 3);
+  const industryProfile = getIndustryVisualProfile(
+    page,
+    businessFlow.businessFlowType
+  );
+  const formattedWa = formatDisplayWhatsapp(page.ctaWhatsappNumber);
 
   const handleOpenHistoryFromNav = () => {
+    setMobileMenuOpen(false);
     setOpenHistorySignal((prev) => prev + 1);
     const el = document.getElementById("layanan");
     el?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -222,7 +324,7 @@ export function LiveWebsiteView({
 
   const content = (
     <div
-      className={`min-h-screen w-full transition-colors duration-300 ${
+      className={`min-h-screen w-full overflow-x-clip transition-colors duration-300 ${
         isMobile
           ? "mx-auto my-6 min-h-[780px] max-w-[395px] overflow-hidden rounded-[36px] border-[6px] border-slate-800 shadow-[0_28px_90px_rgba(0,0,0,0.58)]"
           : ""
@@ -323,12 +425,20 @@ export function LiveWebsiteView({
 
           {!isMobile && (
             <nav
+              aria-label="Navigasi utama"
               className="hidden items-center gap-1 rounded-full border px-2 py-1.5 text-xs font-semibold lg:flex"
               style={{
                 backgroundColor: palette.surfaceBg,
                 borderColor: palette.borderColor,
               }}
             >
+              <a
+                href="#top"
+                className="rounded-full px-3 py-1.5 transition hover:opacity-75"
+                style={{ color: palette.bodyText }}
+              >
+                Beranda
+              </a>
               <a
                 href="#layanan"
                 className="rounded-full px-3.5 py-1.5 font-bold transition hover:opacity-80"
@@ -340,21 +450,19 @@ export function LiveWebsiteView({
                 {flowNavLabel}
               </a>
               <a
+                href="#cara-kerja"
+                className="rounded-full px-3 py-1.5 transition hover:opacity-75"
+                style={{ color: palette.bodyText }}
+              >
+                Cara Kerja
+              </a>
+              <a
                 href="#fitur"
                 className="rounded-full px-3 py-1.5 transition hover:opacity-75"
                 style={{ color: palette.bodyText }}
               >
                 Keunggulan
               </a>
-              {page.showAbout && (
-                <a
-                  href="#about"
-                  className="rounded-full px-3 py-1.5 transition hover:opacity-75"
-                  style={{ color: palette.bodyText }}
-                >
-                  Tentang Kami
-                </a>
-              )}
               <a
                 href="#testimoni"
                 className="rounded-full px-3 py-1.5 transition hover:opacity-75"
@@ -362,41 +470,101 @@ export function LiveWebsiteView({
               >
                 Testimoni
               </a>
-              {shouldShowFaq && (
-                <a
-                  href="#faq"
-                  className="rounded-full px-3 py-1.5 transition hover:opacity-75"
-                  style={{ color: palette.bodyText }}
-                >
-                  FAQ
-                </a>
-              )}
-              <button
-                type="button"
-                onClick={handleOpenHistoryFromNav}
-                className="rounded-full px-3 py-1.5 font-semibold transition hover:opacity-75"
-                style={{ color: palette.primary }}
+              <a
+                href="#kontak"
+                className="rounded-full px-3 py-1.5 transition hover:opacity-75"
+                style={{ color: palette.bodyText }}
               >
-                Cek Pesanan Saya
-              </button>
+                Kontak
+              </a>
             </nav>
           )}
 
-          <a
-            href={ctaHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-xs font-extrabold transition-all duration-300 hover:-translate-y-0.5 hover:brightness-110"
+          <div className="flex shrink-0 items-center gap-2">
+            <a
+              href={ctaHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-xs font-extrabold transition-all duration-300 hover:-translate-y-0.5 hover:brightness-110"
+              style={{
+                backgroundColor: palette.primary,
+                color: palette.onPrimaryText,
+                boxShadow: `0 10px 26px -6px ${palette.primary}75`,
+              }}
+            >
+              {isWhatsapp && <MessageCircle className="h-3.5 w-3.5" />}
+              <span>{isMobile ? "Hubungi" : ctaLabel}</span>
+            </a>
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label="Buka menu navigasi"
+              className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border transition ${
+                isMobile ? "inline-flex" : "lg:hidden"
+              }`}
+              style={{
+                backgroundColor: palette.surfaceBg,
+                borderColor: palette.borderColor,
+                color: palette.headingText,
+              }}
+            >
+              {mobileMenuOpen ? (
+                <X className="h-4 w-4" />
+              ) : (
+                <Menu className="h-4 w-4" />
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Clean Responsive Mobile Menu Drawer */}
+        {mobileMenuOpen && (
+          <nav
+            aria-label="Navigasi mobile"
+            className="border-t px-5 py-3.5 lg:hidden"
             style={{
-              backgroundColor: palette.primary,
-              color: palette.onPrimaryText,
-              boxShadow: `0 10px 26px -6px ${palette.primary}75`,
+              backgroundColor: palette.surfaceBg,
+              borderColor: palette.borderColor,
             }}
           >
-            {isWhatsapp && <MessageCircle className="h-3.5 w-3.5" />}
-            <span>{isMobile ? "Hubungi" : ctaLabel}</span>
-          </a>
-        </div>
+            <div className="grid grid-cols-2 gap-2 text-xs font-semibold">
+              {[
+                { href: "#top", label: "Beranda" },
+                { href: "#layanan", label: flowNavLabel },
+                { href: "#cara-kerja", label: "Cara Kerja" },
+                { href: "#fitur", label: "Keunggulan" },
+                { href: "#testimoni", label: "Testimoni" },
+                { href: "#kontak", label: "Kontak" },
+              ].map((link) => (
+                <a
+                  key={`mob-${link.href}`}
+                  href={link.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-xl border px-3 py-2 text-center transition"
+                  style={{
+                    backgroundColor: palette.pageBg,
+                    borderColor: palette.borderColor,
+                    color: palette.headingText,
+                  }}
+                >
+                  {link.label}
+                </a>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={handleOpenHistoryFromNav}
+              className="mt-2.5 w-full rounded-xl px-3 py-2 text-center text-xs font-bold"
+              style={{
+                backgroundColor: palette.badgeBg,
+                color: palette.badgeText,
+              }}
+            >
+              Cek Pesanan Saya
+            </button>
+          </nav>
+        )}
       </header>
 
       {/* Modern 2-Column Interactive Hero Section */}
@@ -729,6 +897,62 @@ export function LiveWebsiteView({
         </div>
       </section>
 
+      {/* Full-Width Editorial Trust & Metric Highlight Band */}
+      <section
+        aria-label="Ringkasan performa layanan"
+        className="border-b"
+        style={{
+          backgroundColor: palette.surfaceBg,
+          borderColor: palette.borderColor,
+        }}
+      >
+        <div className="mx-auto max-w-6xl px-5 py-6 sm:px-6">
+          <div
+            className={`grid gap-4 ${
+              isMobile
+                ? "grid-cols-2"
+                : "grid-cols-2 md:grid-cols-4 md:divide-x"
+            }`}
+            style={{ borderColor: palette.borderColor }}
+          >
+            {page.hero.stats.slice(0, 3).map((stat, idx) => (
+              <div
+                key={`trust-band-${idx}`}
+                className="flex flex-col justify-center px-2 md:px-5"
+              >
+                <div
+                  className="text-xl font-extrabold tracking-tight sm:text-2xl"
+                  style={{ color: palette.primary }}
+                >
+                  {stat.value}
+                </div>
+                <div
+                  className="mt-0.5 text-xs font-medium"
+                  style={{ color: palette.mutedText }}
+                >
+                  {stat.label}
+                </div>
+              </div>
+            ))}
+            <div className="flex flex-col justify-center px-2 md:px-5">
+              <div
+                className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider"
+                style={{ color: palette.primary }}
+              >
+                <Clock className="h-3.5 w-3.5" />
+                <span>Operasional</span>
+              </div>
+              <div
+                className="mt-0.5 text-xs font-medium leading-snug"
+                style={{ color: palette.headingText }}
+              >
+                {industryProfile.hoursLabel}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Main Production Business Flow Workspace (#layanan / #booking / #transaksi) */}
       <BusinessFlowModule
         page={page}
@@ -741,6 +965,88 @@ export function LiveWebsiteView({
         }
         openHistorySignal={openHistorySignal}
       />
+
+      {/* Section Cara Kerja / Alur Layanan (#cara-kerja — Visual Numbered Timeline) */}
+      <section
+        id="cara-kerja"
+        className="scroll-mt-24 border-b"
+        style={{
+          backgroundColor: palette.subtleBg,
+          borderColor: palette.borderColor,
+        }}
+      >
+        <div className={`mx-auto max-w-6xl ${sectionSpacing}`}>
+          <div className="mx-auto max-w-2xl text-center">
+            <div
+              className="text-xs font-extrabold uppercase tracking-widest"
+              style={{ color: palette.primary }}
+            >
+              Cara Kerja &bull; Proses Cepat
+            </div>
+            <h2
+              className={`mt-2.5 font-extrabold leading-tight tracking-tight ${
+                isMobile ? "text-2xl" : "text-3xl md:text-4xl"
+              }`}
+              style={{ color: palette.headingText }}
+            >
+              {industryProfile.processTitle}
+            </h2>
+            <p
+              className="mt-3 text-sm leading-relaxed md:text-base"
+              style={{ color: palette.mutedText }}
+            >
+              {industryProfile.processSubtitle}
+            </p>
+          </div>
+
+          <div
+            className={`relative mt-12 grid gap-5 ${
+              isMobile ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
+            }`}
+          >
+            {businessFlow.businessFlowSteps.slice(0, 4).map((step, idx) => (
+              <div
+                key={`how-step-${idx}`}
+                className={`relative flex flex-col justify-between border p-6 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-md ${industryProfile.surfaceRadius}`}
+                style={{
+                  backgroundColor: palette.surfaceBg,
+                  borderColor: palette.borderColor,
+                }}
+              >
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span
+                      className="flex h-10 w-10 items-center justify-center rounded-xl font-mono text-sm font-extrabold"
+                      style={{
+                        background: brandGradient,
+                        color: palette.onPrimaryText,
+                      }}
+                    >
+                      0{idx + 1}
+                    </span>
+                    <span
+                      className="text-[10px] font-bold uppercase tracking-widest"
+                      style={{ color: palette.mutedText }}
+                    >
+                      Langkah {idx + 1}
+                    </span>
+                  </div>
+                  <h3
+                    className="mt-4 text-base font-extrabold leading-snug"
+                    style={{ color: palette.headingText }}
+                  >
+                    {step}
+                  </h3>
+                </div>
+                <div
+                  className="mt-4 h-1 w-10 rounded-full opacity-70"
+                  style={{ backgroundColor: palette.primary }}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* Section About / Tentang Kami (#about — dynamic via AI Revision) */}
       {page.showAbout && (
@@ -1423,90 +1729,230 @@ export function LiveWebsiteView({
         </div>
       </section>
 
-      {/* Clean Client-Only Footer (No TerasTech Branding) */}
+      {/* Complete Multi-Column Client Footer (#kontak — No TerasTech Branding) */}
       <footer
-        className="border-t px-6 py-10"
+        id="kontak"
+        className="scroll-mt-24 border-t"
         style={{
           backgroundColor: palette.surfaceBg,
           borderColor: palette.borderColor,
           color: palette.mutedText,
         }}
       >
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-5 text-center md:flex-row md:text-left">
-          <div className="flex items-center gap-3">
-            <span
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold"
-              style={{
-                background: brandGradient,
-                color: palette.onPrimaryText,
-              }}
-            >
-              {getInitials(page.brandName)}
-            </span>
-            <div>
+        <div className="mx-auto max-w-6xl px-5 py-14 sm:px-6 md:py-16">
+          <div
+            className={`grid gap-10 ${
+              isMobile ? "grid-cols-1" : "grid-cols-1 md:grid-cols-12"
+            }`}
+          >
+            {/* Col 1: Brand Identity & Short Description */}
+            <div className={isMobile ? "" : "md:col-span-4"}>
+              <div className="flex items-center gap-3">
+                <span
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold shadow-sm"
+                  style={{
+                    background: brandGradient,
+                    color: palette.onPrimaryText,
+                  }}
+                >
+                  {getInitials(page.brandName)}
+                </span>
+                <div>
+                  <div
+                    className="text-base font-extrabold tracking-tight"
+                    style={{ color: palette.headingText }}
+                  >
+                    {page.brandName}
+                  </div>
+                  <div className="text-[11px] font-semibold">
+                    {page.categoryLabel}
+                  </div>
+                </div>
+              </div>
+              <p className="mt-4 text-xs leading-relaxed sm:text-sm">
+                {page.aboutDescription || page.hero.subheadline}
+              </p>
+              <a
+                href={ctaHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-5 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-extrabold transition hover:brightness-110"
+                style={{
+                  backgroundColor: palette.primary,
+                  color: palette.onPrimaryText,
+                }}
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                <span>{ctaLabel}</span>
+              </a>
+            </div>
+
+            {/* Col 2: Navigasi Cepat */}
+            <div className={isMobile ? "" : "md:col-span-2"}>
               <div
-                className="text-base font-extrabold"
+                className="text-xs font-extrabold uppercase tracking-wider"
                 style={{ color: palette.headingText }}
               >
-                {page.brandName}
+                Navigasi
               </div>
-              <div className="text-xs">{page.tagline}</div>
+              <ul className="mt-4 space-y-2.5 text-xs font-medium">
+                <li>
+                  <a href="#top" className="transition hover:opacity-75">
+                    Beranda
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#layanan"
+                    className="font-semibold transition hover:opacity-75"
+                    style={{ color: palette.primary }}
+                  >
+                    {flowNavLabel}
+                  </a>
+                </li>
+                <li>
+                  <a href="#cara-kerja" className="transition hover:opacity-75">
+                    Cara Kerja
+                  </a>
+                </li>
+                <li>
+                  <a href="#fitur" className="transition hover:opacity-75">
+                    Keunggulan
+                  </a>
+                </li>
+                <li>
+                  <a href="#testimoni" className="transition hover:opacity-75">
+                    Testimoni
+                  </a>
+                </li>
+                {shouldShowFaq && (
+                  <li>
+                    <a href="#faq" className="transition hover:opacity-75">
+                      FAQ
+                    </a>
+                  </li>
+                )}
+              </ul>
+            </div>
+
+            {/* Col 3: Layanan / Produk Populer */}
+            <div className={isMobile ? "" : "md:col-span-3"}>
+              <div
+                className="text-xs font-extrabold uppercase tracking-wider"
+                style={{ color: palette.headingText }}
+              >
+                Layanan Populer
+              </div>
+              <ul className="mt-4 space-y-2.5 text-xs font-medium">
+                {showcaseItems.map((item) => (
+                  <li key={`footer-item-${item.id}`}>
+                    <a
+                      href="#layanan"
+                      className="flex items-center justify-between gap-2 transition hover:opacity-75"
+                    >
+                      <span className="truncate">{item.name}</span>
+                      <span
+                        className="shrink-0 font-bold"
+                        style={{ color: palette.primary }}
+                      >
+                        {formatRupiah(item.price)}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+                <li className="pt-1">
+                  <button
+                    type="button"
+                    onClick={handleOpenHistoryFromNav}
+                    className="font-bold underline transition hover:opacity-75"
+                    style={{ color: palette.primary }}
+                  >
+                    Cek Status / Riwayat Pesanan &rarr;
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            {/* Col 4: Info Kontak & Jam Operasional */}
+            <div className={isMobile ? "" : "md:col-span-3"}>
+              <div
+                className="text-xs font-extrabold uppercase tracking-wider"
+                style={{ color: palette.headingText }}
+              >
+                Kontak &amp; Jam Operasional
+              </div>
+              <ul className="mt-4 space-y-3 text-xs leading-relaxed">
+                <li className="flex items-start gap-2.5">
+                  <Phone
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                    style={{ color: palette.primary }}
+                  />
+                  <div>
+                    <div
+                      className="font-bold"
+                      style={{ color: palette.headingText }}
+                    >
+                      WhatsApp Layanan
+                    </div>
+                    <a
+                      href={ctaHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-mono hover:underline"
+                    >
+                      {formattedWa}
+                    </a>
+                  </div>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <Clock
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                    style={{ color: palette.primary }}
+                  />
+                  <div>
+                    <div
+                      className="font-bold"
+                      style={{ color: palette.headingText }}
+                    >
+                      Jam Operasional
+                    </div>
+                    <div>{industryProfile.hoursLabel}</div>
+                  </div>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <MapPin
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                    style={{ color: palette.primary }}
+                  />
+                  <div>
+                    <div
+                      className="font-bold"
+                      style={{ color: palette.headingText }}
+                    >
+                      Jangkauan &amp; Layanan
+                    </div>
+                    <div>{industryProfile.locationLabel}</div>
+                    <div
+                      className="mt-0.5 text-[11px] font-semibold"
+                      style={{ color: palette.primary }}
+                    >
+                      {industryProfile.responseSla}
+                    </div>
+                  </div>
+                </li>
+              </ul>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-5 text-xs font-semibold">
-            <a
-              href="#layanan"
-              className="transition hover:opacity-75"
-              style={{ color: palette.primary }}
-            >
-              {flowNavLabel}
-            </a>
-            <a
-              href="#fitur"
-              className="transition hover:opacity-75"
-              style={{ color: palette.bodyText }}
-            >
-              Keunggulan
-            </a>
-            {page.showAbout && (
-              <a
-                href="#about"
-                className="transition hover:opacity-75"
-                style={{ color: palette.bodyText }}
-              >
-                Tentang Kami
-              </a>
-            )}
-            <a
-              href="#testimoni"
-              className="transition hover:opacity-75"
-              style={{ color: palette.bodyText }}
-            >
-              Testimoni
-            </a>
-            <button
-              type="button"
-              onClick={handleOpenHistoryFromNav}
-              className="transition hover:opacity-75"
-              style={{ color: palette.bodyText }}
-            >
-              Riwayat Pesanan
-            </button>
-            <a
-              href={ctaHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="transition hover:opacity-75"
-              style={{ color: palette.primary }}
-            >
-              Kontak WA
-            </a>
-          </div>
-
-          <div className="text-xs">
-            &copy; {new Date().getFullYear()} {page.brandName}. Hak cipta
-            dilindungi.
+          <div
+            className="mt-12 flex flex-col items-center justify-between gap-3 border-t pt-6 text-center text-xs sm:flex-row sm:text-left"
+            style={{ borderColor: palette.borderColor }}
+          >
+            <div>
+              &copy; {new Date().getFullYear()} {page.brandName}. Hak cipta
+              dilindungi.
+            </div>
+            <div className="text-[11px]">{page.tagline}</div>
           </div>
         </div>
       </footer>

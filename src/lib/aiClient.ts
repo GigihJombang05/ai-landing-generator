@@ -1338,16 +1338,15 @@ export async function runUiUxAgentWithAI(
   }
 
   const systemPrompt = `Kamu adalah UI/UX Agent senior di TerasTech.
-Rancang konsep visual, pemilihan palet warna paling serasi dengan industri klien, struktur section, dan tone copywriting Bahasa Indonesia.
-Panduan pemilihan paletteId:
-- "matcha": travel umroh & haji (hijau zamrud & emas lembut), olahraga/bulu tangkis/sporty, kafe/kopi/matcha, organik, alam
-- "rose": klinik kecantikan, skincare, beauty, salon
-- "ocean": software/SaaS, aplikasi kasir/POS, korporat, teknologi, edukasi
-- "sunset": kuliner hangat, desain grafis & percetakan, UMKM kreatif
-- "royal": akademi digital, AI, startup inovatif
-- "crimson": otomotif, bengkel, promo berani
-- "obsidian": properti mewah, luxury, eksekutif, jam/perhiasan
-- "monochrome": arsitektur minimalis, editorial, fotografi
+Rancang konsep visual, pemilihan palet warna PALING SERASI dengan industri klien (jangan selalu memakai warna biru/cyan yang sama), struktur section lengkap layaknya website profesional asli, dan tone copywriting Bahasa Indonesia.
+Panduan wajib pemilihan paletteId sesuai industri:
+- F&B / Kafe / Resto / Bakery: "sunset" (hangat & menggugah selera) atau "matcha" (khusus matcha, kopi artisanal, organik)
+- Klinik / Kesehatan / Kecantikan / Skincare / Salon / Spa: "rose" (bersih, lembut, menenangkan)
+- Percetakan / Manufaktur / Custom Order / Kemasan: "sunset" (modern industrial & kontras) atau "crimson" (otomotif, bengkel, energi berani)
+- B2B / Konsultan / Agensi / Software / SaaS / Kasir / Korporat / Akademi: "ocean" (korporat, tegas, tepercaya) atau "royal" (startup inovatif)
+- Barbershop / Properti Mewah / Luxury / Hotel Eksekutif: "obsidian" (mewah & gelap eksekutif)
+- Travel Umroh & Haji / Olahraga / Sewa Lapangan: "matcha" (hijau zamrud / sporty segar)
+- Arsitektur / Fotografi / Editorial Minimalis: "monochrome"
 
 Keluarkan HANYA JSON valid:
 {
@@ -1355,8 +1354,8 @@ Keluarkan HANYA JSON valid:
   "categoryLabel": "label kategori bisnis spesifik",
   "toneLabel": "gaya bahasa & nuansa copywriting",
   "tagline": "tagline singkat premium",
-  "showAbout": boolean (true jika profil/cerita brand penting bagi kepercayaan klien di industri ini),
-  "sectionPlan": ["Hero Section", "Tentang Kami (opsional)", "Tantangan & Solusi", "4 Fitur Unggulan", "Testimoni", "CTA WhatsApp"],
+  "showAbout": true,
+  "sectionPlan": ["Navbar & Hero 2-Kolom", "Modul Bisnis Interaktif", "Cara Kerja", "Tentang Kami", "Tantangan & Solusi", "Keunggulan Bento Grid", "Testimoni & FAQ", "Footer Lengkap"],
   "uxNotes": ["2-3 catatan singkat keputusan UI/UX"]
 }`;
 

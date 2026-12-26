@@ -193,6 +193,7 @@ export function BusinessFlowModule({
   const [latestOrder, setLatestOrder] = useState<BusinessOrderRecord | null>(
     null
   );
+  const [orderNotice, setOrderNotice] = useState<string | null>(null);
   const [searchCode, setSearchCode] = useState<string>("");
   const [searchResult, setSearchResult] = useState<BusinessOrderRecord | null>(
     null
@@ -454,6 +455,14 @@ export function BusinessFlowModule({
         const savedOrder: BusinessOrderRecord = { ...newOrder, syncedToDb };
         setOrders(nextOrders);
         setLatestOrder(savedOrder);
+        setOrderNotice(
+          `Berhasil! Kode ${savedOrder.bookingCode} sudah dicatat${syncedToDb ? " ke database" : ""}. Klik tombol WhatsApp untuk konfirmasi cepat.`
+        );
+        window.setTimeout(() => {
+          document
+            .getElementById("latest-order-ticket")
+            ?.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 80);
         if (savedOrder.slots && savedOrder.slots.length > 0) {
           setRemoteBookedSlots((prev) =>
             Array.from(new Set([...prev, ...(savedOrder.slots ?? [])]))
@@ -1098,10 +1107,32 @@ export function BusinessFlowModule({
           })}
         </div>
 
+        {/* Live Confirmation Notification Banner */}
+        {orderNotice && activeTab === "flow" && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="mt-6 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-500/40 bg-emerald-500/12 px-4 py-3 text-xs font-semibold text-emerald-700 dark:text-emerald-300"
+          >
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+              <span>{orderNotice}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setOrderNotice(null)}
+              className="text-[11px] font-bold underline opacity-80 hover:opacity-100"
+            >
+              Tutup
+            </button>
+          </div>
+        )}
+
         {/* Latest Confirmed Digital E-Ticket / Invoice Card */}
         {latestOrder && activeTab === "flow" && (
           <div
-            className="mt-7 overflow-hidden rounded-3xl border-2 shadow-2xl"
+            id="latest-order-ticket"
+            className="mt-6 overflow-hidden rounded-3xl border-2 shadow-2xl"
             style={{
               backgroundColor: palette.surfaceBg,
               borderColor: palette.primary,

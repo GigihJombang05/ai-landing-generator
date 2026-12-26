@@ -1009,6 +1009,83 @@ function slugify(value: string): string {
   );
 }
 
+export function inferIndustryPalette(
+  contextText: string,
+  fallback: PaletteId = "ocean"
+): PaletteId {
+  const lower = contextText.toLowerCase();
+
+  // Klinik / Kesehatan / Kecantikan: bersih, lembut, menenangkan
+  if (
+    /(klinik|kecantikan|skincare|aesthetic|salon|spa|wajah|kulit|kesehatan|dokter|gigi|fisioterapi|beauty)/i.test(
+      lower
+    )
+  ) {
+    return "rose";
+  }
+
+  // Otomotif / Bengkel: industrial bold & kontras
+  if (/(bengkel|otomotif|motor|mobil|servis\s+kendaraan|detailing)/i.test(lower)) {
+    return "crimson";
+  }
+
+  // Percetakan / Manufaktur / Custom Order / Kemasan / Konveksi: industrial modern & kontras
+  if (
+    /(percetakan|print|cetak|sablon|konveksi|garment|manufaktur|pabrik|kemasan|custom\s+order|banner|furniture|mebel)/i.test(
+      lower
+    )
+  ) {
+    return "sunset";
+  }
+
+  // F&B / Kafe / Resto / Bakery: hangat & menggugah selera
+  if (/(matcha|teh\s+hijau|kopi\s+senja|organik)/i.test(lower)) {
+    return "matcha";
+  }
+  if (
+    /(kafe|cafe|kopi|coffee|resto|restoran|kuliner|bakery|kue|catering|makanan|minuman|warung|kedai|f&b)/i.test(
+      lower
+    )
+  ) {
+    return "sunset";
+  }
+
+  // Barbershop / Properti Mewah / Luxury / Executive
+  if (
+    /(barbershop|barber|pangkas|luxury|mewah|properti|villa|hotel|eksekutif|jam\s+tangan|perhiasan)/i.test(
+      lower
+    )
+  ) {
+    return "obsidian";
+  }
+
+  // Travel Umroh / Haji / Olahraga / Lapangan
+  if (
+    /(umroh|umrah|haji|wisata\s+religi|bulu\s*tangkis|badminton|futsal|padel|lapangan|\bgor\b|olahraga)/i.test(
+      lower
+    )
+  ) {
+    return "matcha";
+  }
+
+  // B2B / Konsultan / Agensi / Software / Kasir / Akademi: korporat, tegas, tepercaya
+  if (
+    /(konsultan|konsultasi|agensi|agency|\bb2b\b|software|saas|kasir|\bpos\b|korporat|hukum|legal|akuntansi|keuangan|teknologi|akademi|kursus|bootcamp)/i.test(
+      lower
+    )
+  ) {
+    return "ocean";
+  }
+
+  return fallback;
+}
+
+export function hasExplicitColorKeyword(text: string): boolean {
+  return /(minimalis|monokrom|monochrome|hitam\s+putih|abu-abu|matcha|hijau|green|merah|red|crimson|maroon|gelap|dark|hitam|emas|gold|obsidian|pink|rose|pastel|oranye|orange|sunset|kuning|ungu|purple|violet|royal|biru|blue|ocean)/i.test(
+    text
+  );
+}
+
 export function detectPaletteFromText(
   text: string,
   fallback: PaletteId
@@ -1986,15 +2063,17 @@ function extractChallengeBullets(challengeText: string): string[] {
 
 export function runUiUxAgent(brief: ClientBrief): UiUxBlueprint {
   const brand = brief.brandName.trim() || "Brand Unggulan Anda";
-  const detectedPalette = detectPaletteFromText(
-    brief.colorMood,
+  const fullContext = `${brief.brandName} ${brief.businessChallenge} ${brief.targetAudience} ${brief.primaryGoal}`;
+  const industryDefaultPalette = inferIndustryPalette(
+    fullContext,
     brief.paletteId
   );
+  const detectedPalette = hasExplicitColorKeyword(brief.colorMood)
+    ? detectPaletteFromText(brief.colorMood, industryDefaultPalette)
+    : industryDefaultPalette;
   const palette = THEME_PALETTES[detectedPalette];
   const industry = detectIndustry(brief);
-  const isUmrohBrief = isTravelUmrohText(
-    `${brief.brandName} ${brief.businessChallenge} ${brief.targetAudience} ${brief.primaryGoal}`
-  );
+  const isUmrohBrief = isTravelUmrohText(fullContext);
 
   const tagline = `${industry.categoryLabel} • ${palette.mood}`;
 
@@ -2003,22 +2082,23 @@ export function runUiUxAgent(brief: ClientBrief): UiUxBlueprint {
     categoryLabel: industry.categoryLabel,
     toneLabel: industry.toneLabel,
     tagline,
-    showAbout: isUmrohBrief,
+    showAbout: true,
     sectionPlan: isUmrohBrief
       ? [
-          "Hero Section",
-          "Tentang Kami & Legalitas PPIU",
-          "Tantangan & Solusi",
-          "4 Paket & Keunggulan Umroh",
-          "Testimoni Jamaah",
-          "Closing CTA WhatsApp",
+          "Navbar Sticky & Hero 2-Kolom",
+          "Pendaftaran Paket Umroh & Kuota Seat",
+          "Alur Cara Kerja & Legalitas PPIU",
+          "Tantangan & Solusi + Keunggulan",
+          "Testimoni Jamaah & FAQ",
+          "Closing CTA & Footer Lengkap",
         ]
       : [
-          "Hero Section",
-          "Tantangan & Solusi",
-          "4 Fitur Unggulan",
-          "Testimoni Pelanggan",
-          "Closing CTA WhatsApp",
+          "Navbar Sticky & Hero 2-Kolom",
+          "Modul Alur Bisnis Interaktif",
+          "Alur Cara Kerja & Tentang Kami",
+          "Tantangan & Solusi + Bento Keunggulan",
+          "Testimoni Klien & FAQ Accordion",
+          "Closing CTA & Footer Lengkap",
         ],
     log: {
       id: "uiux",
@@ -2026,13 +2106,11 @@ export function runUiUxAgent(brief: ClientBrief): UiUxBlueprint {
       role: "Arsitek Visual, Palet Warna & Copywriting",
       status: "completed",
       engineLabel: "Mode Lokal",
-      summary: `Palet "${palette.name}" dan tone "${industry.toneLabel}" ditetapkan untuk ${brand}.`,
+      summary: `Palet "${palette.name}" dan tone "${industry.toneLabel}" ditetapkan sesuai industri ${brand}.`,
       details: [
         `Kategori terdeteksi: ${industry.categoryLabel}`,
-        `Sistem warna aktif: ${palette.primary} (utama) & ${palette.accent} (aksen)`,
-        isUmrohBrief
-          ? `Blueprint section: Hero, Tentang Kami (Legalitas PPIU), Tantangan & Solusi, Paket Umroh, Testimoni Jamaah, dan CTA WA`
-          : `Blueprint section: Hero, Tantangan & Solusi, 4 Fitur Unggulan, Testimoni, dan Closing CTA`,
+        `Sistem warna aktif: ${palette.name} (${palette.primary} & ${palette.accent})`,
+        `Struktur website utuh: Navbar, Hero, Modul Bisnis Interaktif, Cara Kerja, Keunggulan, Tentang Kami, Testimoni, FAQ & Footer`,
       ],
       durationMs: 780,
     },
