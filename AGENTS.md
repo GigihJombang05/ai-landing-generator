@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 26 Desember 2026 pukul 18.59.45 |
+| **Terakhir Diperbarui** | 26 Desember 2026 pukul 19.00.42 |
 | **Brand / Produk Klien** | PustakaDigital |
 | **Slug Proyek** | `pustakadigital` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 5 revisi |
+| **Total Revisi** | 6 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pustakadigital |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pustakadigital&mode=live |
 
@@ -53,7 +53,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (5)
+## 5. Riwayat Revisi Klien Terkini (6)
+
+### Revisi #6 — 19.00 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "https://wa.me/6281234567890?text=Halo%20Admin%20PustakaDigital%2C%20saya%20membuat%20pesanan%20baru%3A%0A%E2%80%A2%20No.%20Invoice%3A%20INV-20261628%0A%E2%80%A2%20Metode%3A%20Ambil%20di%20Tempat%0A-%20Metodologi%20Penelitian%20%26%20Penulisan%20Ilmiah%20(2x)%20%3D%20Gratis%0A%E2%80%A2%20Subtotal%3A%20Gratis%0A%E2%80%A2%20Pemesan%3A%20Gigih%20Susanto%20(082179783208) ini masih bukan nomor saya"
+- **Perubahan Diterapkan:**
+  - Memastikan nomor WhatsApp tujuan tetap menggunakan nomor yang benar (6282179783208) sesuai permintaan koreksi nomor HP.
 
 ### Revisi #5 — 18.59 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "buatkan semuanya yang bersangkutan dengan whatsapp nomor nya ubah jadi 082179783208"
