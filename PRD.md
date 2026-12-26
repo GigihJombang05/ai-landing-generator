@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (Aura Glow Aesthetic Clinic)
+# PRD.md — Spesifikasi Hasil Akhir Produk (BersihPro Cleaning)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,60 +8,60 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | Aura Glow Aesthetic Clinic |
-| **Kategori Industri** | Klinik Kecantikan & Skincare |
-| **Tagline** | Kulit Sehat Alami, Pancarkan Aura Terbaikmu |
-| **Slug URL** | `aura-glow-aesthetic-clinic` |
+| **Nama Brand / Produk** | BersihPro Cleaning |
+| **Kategori Industri** | Jasa Layanan Kebersihan Profesional (Cleaning Service) |
+| **Tagline** | Solusi Kebersihan Premium untuk Hunian dan Kantor yang Lebih Sehat |
+| **Slug URL** | `bersihpro-cleaning` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
 | **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 26 Desember 2026 pukul 19.03.54 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=aura-glow-aesthetic-clinic |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=aura-glow-aesthetic-clinic&mode=live |
+| **Terakhir Disinkronkan** | 26 Desember 2026 pukul 19.07.47 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=bersihpro-cleaning |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=bersihpro-cleaning&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buatkan website Aura Glow Aesthetic Clinic — Calon pasien sering ragu mencoba treatment wajah karena takut hasilnya tidak natural, harga kurang transparan, dan bingung memilih perawatan yang cocok untuk kulit sensitif atau berjerawat.
-- **Masalah / Tantangan yang Diselesaikan:** Calon pasien sering ragu mencoba treatment wajah karena takut hasilnya tidak natural, harga kurang transparan, dan bingung memilih perawatan yang cocok untuk kulit sensitif atau berjerawat.
-- **Target Pasar Utama:** Wanita karier & ibu muda usia 23–45 tahun yang mencari perawatan kulit aman bersertifikat dokter
-- **Tujuan & Konversi Utama:** Mengonversi pengunjung menjadi booking konsultasi kulit gratis via WhatsApp
+- **Prompt Acuan Klien:** saya ingin membuat website klining servis, untuk nomor whatsapp nya pakai nomor saya 082179783208
+- **Masalah / Tantangan yang Diselesaikan:** Kesulitan mendapatkan kepercayaan pelanggan korporat dan rumah tangga untuk layanan kebersihan profesional yang tepercaya dan transparan.
+- **Target Pasar Utama:** Ibu rumah tangga sibuk, pemilik apartemen, dan manajer fasilitas kantor yang membutuhkan jasa cleaning service panggilan harian atau berkala.
+- **Tujuan & Konversi Utama:** Form pemesanan instan, kalkulator estimasi harga berdasarkan luas ruangan, pilihan layanan (deep cleaning, cuci sofa/kasur), dan tombol direct WhatsApp 082179783208
 
 ---
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Rose Pearl Aesthetic (`rose`) — Elegan, Lembut & Premium Beauty
-  - Primary: `#BE3E6A` | Secondary: `#E07A9A` | Accent: `#D4A373`
-- **Gaya Tata Letak & Tone:** `standard` — Lembut, menenangkan, elegan, dan penuh empati
-- **Hero Badge:** Buka Setiap Hari • Konsultasi Kulit Gratis
-- **Hero Headline:** Wujudkan Kulit Sehat Alami, Pancarkan Aura Terbaikmu
-- **Hero Subheadline:** Perawatan wajah aman bersertifikat dokter spesialis dengan hasil natural untuk wanita karier dan ibu muda di Aura Glow Aesthetic Clinic.
-- **Metrik Social Proof:** **10.000+** (Pasien Puas) • **100%** (Ditangani Dokter Ahli) • **4.9/5** (Rating Kepuasan Pasien)
-- **CTA WhatsApp Aktif:** `Konsultasi Dokter via WhatsApp` → `https://wa.me/6281234567890?text=Halo%20Kak%2C%20saya%20ingin%20konsultasi%20gratis%20mengenai%20perawatan%20kulit%20di%20Aura%20Glow%20Aesthetic%20Clinic.%20Mohon%20info%20jadwal%20dokter%20terdekat.`
+- **Palet Warna:** Biru Ocean Modern (`ocean`) — Bersih, Profesional & Terpercaya
+  - Primary: `#0F62FE` | Secondary: `#0EA5E9` | Accent: `#14B8A6`
+- **Gaya Tata Letak & Tone:** `standard` — Profesional, higienis, tepercaya, dan solutif
+- **Hero Badge:** Layanan Kebersihan Terpercaya • Booking Online Cepat
+- **Hero Headline:** Hunian dan Kantor Bersih Sempurna Tanpa Repot
+- **Hero Subheadline:** Solusi cleaning service profesional panggilan harian atau berkala untuk apartemen, rumah, dan kantor di kota Anda dengan staf terlatih.
+- **Metrik Social Proof:** **1.200+** (Hunian & Kantor Dibersihkan) • **100%** (Staf Terverifikasi & Terlatih) • **4.9/5** (Kepuasan Pelanggan Setia)
+- **CTA WhatsApp Aktif:** `Pesan Cleaning Sekarang` → `https://wa.me/6282179783208?text=Halo%20BersihPro%20Cleaning%2C%20saya%20ingin%20memesan%20layanan%20kebersihan%20untuk%20hunian%2Fkantor%20saya.%20Mohon%20info%20ketersediaan%20jadwal%20terdekat.`
 
 ---
 
 ## 4. Alur Bisnis Fungsional Produksi (`appointment`)
 
-- **Judul Modul:** Pilih Sesi Konsultasi & Treatment Favoritmu
-- **Deskripsi Modul:** Tentukan jenis perawatan atau jadwal konsultasi dokter yang paling pas untuk kebutuhan kulitmu
-- **Slot Jam Operasional:** `10:00 - 11:30 WIB`, `13:00 - 14:30 WIB`, `16:00 - 17:30 WIB`, `19:00 - 20:30 WIB`
+- **Judul Modul:** Pilih Layanan & Jadwalkan Cleaning Service
+- **Deskripsi Modul:** Pilih jenis layanan kebersihan sesuai kebutuhan Anda dan tentukan jadwal kedatangan tim profesional kami.
+- **Slot Jam Operasional:** `08:00 - 11:00 (Sesi Pagi)`, `13:00 - 16:00 (Sesi Siang)`, `16:30 - 19:30 (Sesi Sore)`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih jenis treatment atau sesi konsultasi dokter yang diinginkan
-2. Klik tombol booking dan tentukan jam kedatangan yang fleksibel
-3. Konfirmasi jadwal via WhatsApp dengan admin klinik kami
-4. Datang ke klinik sesuai jadwal dan nikmati perawatan kulitmu
+1. Pilih paket layanan cleaning (Deep Cleaning, Cuci Sofa, dll)
+2. Tentukan luas ruangan atau jumlah item yang akan dibersihkan
+3. Pilih tanggal dan jam kedatangan tim
+4. Konfirmasi pesanan langsung via WhatsApp
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Konsultasi Kulit & Analisis Wajah Dokter** | Konsultasi Medis | Gratis / sesi | 30 Menit |
-| 2 | **Aura Silk Acne Clear Facial** | Perawatan Jerawat | Rp 250.000 / sesi | 60 Menit |
-| 3 | **Rose Pearl Glowing Infusion** | Pencerah Kulit | Rp 350.000 / sesi | 75 Menit |
-| 4 | **Hydra Gentle Barrier Treatment** | Skin Barrier | Rp 300.000 / sesi | 60 Menit |
+| 1 | **General Cleaning Apartemen / Rumah** | Residential | Rp 150.000 / sesi (max 2 jam) | Durasi 2-3 Jam |
+| 2 | **Deep Cleaning Menyeluruh** | Residential & Office | Rp 350.000 / sesi | Durasi 4-5 Jam |
+| 3 | **Cuci Sofa & Jok Kursi** | Spesialis | Rp 50.000 / dudukan | Pengerjaan di Lokasi |
+| 4 | **Cuci Kasur / Springbed** | Spesialis | Rp 175.000 / kasur | Pengerjaan di Lokasi |
 
 ---
 
@@ -71,18 +71,18 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
 3. Modul Alur Bisnis Produksi (#layanan — appointment)
-4. Tentang Kami / About (#about — Tentang Aura Glow Aesthetic Clinic)
+4. Tentang Kami / About (#about — Tentang BersihPro Cleaning)
 5. Tantangan & Solusi (#tentang)
 6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
-7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
+7. Testimoni Editorial 5-Bintang (#testimoni — 3 ulasan)
 8. Tanya Jawab / FAQ Accordion (#faq — 4 pertanyaan)
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Dokter Bersertifikat Resmi** (100% Medis) — Seluruh tindakan medis dan konsultasi ditangani langsung oleh dokter estetik berpengalaman.
-2. **Formula Kulit Sensitif** (Aman & Lembut) — Produk dan bahan aktif pilihan yang dirancang ramah untuk kulit mudah meradang atau berjerawat.
-3. **Hasil Natural & Glowing** (Glowing Alami) — Mengembalikan kilau sehat kulit tanpa membuat wajah terlihat kaku atau berlebihan.
-4. **Booking Jadwal Fleksibel** (Tanpa Antre) — Atur jadwal kedatangan dengan mudah tanpa perlu antre lama di klinik.
+1. **Staf Terlatih & Bergaransi** (Garansi 100%) — Pembersih profesional yang jujur, cekatan, dan siap mengulang pembersihan jika kurang maksimal.
+2. **Peralatan & Disinfektan Modern** (Standar Medis) — Menggunakan vacuum cleaner HEPA filter dan cairan pembersih antibakteri aman untuk keluarga.
+3. **Jadwal Fleksibel** (On-Time) — Pesan layanan harian, mingguan, atau bulanan dengan mudah sesuai waktu luang Anda.
+4. **Hasil Wangi & Higienis** (Higienis Total) — Setiap ruangan disterilkan secara menyeluruh bebas debu, tungau, dan bau tidak sedap.
 
 ---
 
