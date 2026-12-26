@@ -125,6 +125,8 @@ export function GeneratedSiteCard({
       originalPrompt,
       brief: activeSite.brief,
       revisions: activeSite.revisions,
+      agentLogs: activeSite.agentLogs,
+      paletteId: activeSite.landingPage.paletteId,
       updatedAt: activeSite.updatedAt,
       status: activeSite.publishedAt ? "published" : "draft",
     });
@@ -133,11 +135,19 @@ export function GeneratedSiteCard({
 
   const handleDownloadPrdMd = () => {
     if (!activeSite) return;
+    const originalPrompt =
+      [...(activeSite.chatMessages ?? [])]
+        .reverse()
+        .find((m) => m.sender === "client")?.text ||
+      `Website ${activeSite.landingPage.brandName} — ${activeSite.brief.businessChallenge}`;
     const md = generatePrdMarkdown(activeSite.landingPage, {
       slug: activeSite.slug,
       status: activeSite.publishedAt ? "published" : "draft",
       publishedAt: activeSite.publishedAt,
       revisionsCount: activeSite.revisions.length,
+      brief: activeSite.brief,
+      originalPrompt,
+      revisions: activeSite.revisions,
     });
     downloadMarkdownFile("PRD.md", md);
   };

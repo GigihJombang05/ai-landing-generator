@@ -455,6 +455,8 @@ export function LiveSiteExperience() {
               originalPrompt,
               brief: nextRecord.brief,
               revisions: nextRecord.revisions,
+              agentLogs: nextRecord.agentLogs,
+              paletteId: nextRecord.landingPage.paletteId,
               updatedAt: nextRecord.updatedAt,
               status: (nextRecord.publishedAt ? "published" : "draft") as
                 | "published"
@@ -467,6 +469,9 @@ export function LiveSiteExperience() {
                 | "draft",
               publishedAt: nextRecord.publishedAt,
               revisionsCount: nextRecord.revisions.length,
+              brief: nextRecord.brief,
+              originalPrompt,
+              revisions: nextRecord.revisions,
             };
             const agentsMdContent = generateAgentsMarkdown(agentsPayload);
             const prdMdContent = generatePrdMarkdown(
@@ -627,6 +632,8 @@ export function LiveSiteExperience() {
       originalPrompt: undoOriginalPrompt,
       brief: nextRecord.brief,
       revisions: nextRecord.revisions,
+      agentLogs: nextRecord.agentLogs,
+      paletteId: nextRecord.landingPage.paletteId,
       updatedAt: nextRecord.updatedAt,
       status: nextRecord.publishedAt ? "published" : "draft",
     });
@@ -635,6 +642,9 @@ export function LiveSiteExperience() {
       status: nextRecord.publishedAt ? "published" : "draft",
       publishedAt: nextRecord.publishedAt,
       revisionsCount: nextRecord.revisions.length,
+      brief: nextRecord.brief,
+      originalPrompt: undoOriginalPrompt,
+      revisions: nextRecord.revisions,
     });
     showToast(
       "Revisi terakhir dibatalkan",
@@ -673,15 +683,46 @@ export function LiveSiteExperience() {
       publishedAt: nowLabel,
       updatedAt: now.toISOString(),
     };
+    const originalPrompt =
+      [...(updatedRecord.chatMessages ?? [])]
+        .reverse()
+        .find((m) => m.sender === "client")?.text ||
+      `Website ${updatedRecord.landingPage.brandName} — ${updatedRecord.brief.businessChallenge}`;
+    const flow = resolveBusinessFlow(updatedRecord.landingPage);
+    const agentsPayload = {
+      slug: updatedRecord.slug,
+      brandName: updatedRecord.landingPage.brandName,
+      businessFlowType: flow.businessFlowType,
+      originalPrompt,
+      brief: updatedRecord.brief,
+      revisions: updatedRecord.revisions,
+      agentLogs: updatedRecord.agentLogs,
+      paletteId: updatedRecord.landingPage.paletteId,
+      updatedAt: updatedRecord.updatedAt,
+      status: "published" as const,
+    };
+    const prdOptions = {
+      slug: updatedRecord.slug,
+      status: "published" as const,
+      publishedAt: nowLabel,
+      revisionsCount: updatedRecord.revisions.length,
+      brief: updatedRecord.brief,
+      originalPrompt,
+      revisions: updatedRecord.revisions,
+    };
+
     siteRecordRef.current = updatedRecord;
     setSiteRecord(updatedRecord);
     setLastSavedLabel(nowLabel);
     void saveSiteAsync(currentRecord.slug, updatedRecord, "published");
-    void syncPrdDoc(updatedRecord.landingPage, {
-      slug: updatedRecord.slug,
-      status: "published",
-      publishedAt: nowLabel,
-      revisionsCount: updatedRecord.revisions.length,
+    void syncAgentsDoc(agentsPayload);
+    void syncPrdDoc(updatedRecord.landingPage, prdOptions);
+    void savePromptHistoryAsync({
+      siteSlug: updatedRecord.slug,
+      actionType: "publish",
+      promptText: `Setujui & Publish ${updatedRecord.landingPage.brandName}`,
+      agentsMd: generateAgentsMarkdown(agentsPayload),
+      prdMd: generatePrdMarkdown(updatedRecord.landingPage, prdOptions),
     });
     setIsPublishOpen(true);
 
@@ -708,6 +749,8 @@ export function LiveSiteExperience() {
       originalPrompt,
       brief: current.brief,
       revisions: current.revisions,
+      agentLogs: current.agentLogs,
+      paletteId: current.landingPage.paletteId,
       updatedAt: current.updatedAt,
       status: current.publishedAt ? "published" : "draft",
     });
@@ -717,11 +760,19 @@ export function LiveSiteExperience() {
   const handleDownloadSitePrd = () => {
     const current = siteRecordRef.current;
     if (!current) return;
+    const originalPrompt =
+      [...(current.chatMessages ?? [])]
+        .reverse()
+        .find((m) => m.sender === "client")?.text ||
+      `Website ${current.landingPage.brandName} — ${current.brief.businessChallenge}`;
     const md = generatePrdMarkdown(current.landingPage, {
       slug: current.slug,
       status: current.publishedAt ? "published" : "draft",
       publishedAt: current.publishedAt,
       revisionsCount: current.revisions.length,
+      brief: current.brief,
+      originalPrompt,
+      revisions: current.revisions,
     });
     downloadMarkdownFile("PRD.md", md);
   };

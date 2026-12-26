@@ -150,6 +150,8 @@ export function PublishModal({
       originalPrompt: `Buatkan website ${page.brandName} — ${brief.businessChallenge}`,
       brief,
       revisions,
+      agentLogs,
+      paletteId: page.paletteId,
       status: publishedAt ? "published" : "draft",
     });
     downloadMarkdownFile("AGENTS.md", md);
@@ -161,6 +163,9 @@ export function PublishModal({
       status: publishedAt ? "published" : "draft",
       publishedAt,
       revisionsCount: revisions.length,
+      brief,
+      originalPrompt: `Buatkan website ${page.brandName} — ${brief.businessChallenge}`,
+      revisions,
     });
     downloadMarkdownFile("PRD.md", md);
   };

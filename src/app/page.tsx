@@ -446,6 +446,8 @@ export default function HomePage() {
           originalPrompt: latestClientPrompt,
           brief: newRecord.brief,
           revisions: [] as StoredSiteRecord["revisions"],
+          agentLogs: storageBackendLog,
+          paletteId: finalPage.paletteId,
           updatedAt: nowIso,
           status: "draft" as const,
         };
@@ -454,6 +456,9 @@ export default function HomePage() {
           status: "draft" as const,
           publishedAt: null,
           revisionsCount: 0,
+          brief: newRecord.brief,
+          originalPrompt: latestClientPrompt,
+          revisions: [] as StoredSiteRecord["revisions"],
         };
         const agentsMdContent = generateAgentsMarkdown(agentsPayload);
         const prdMdContent = generatePrdMarkdown(finalPage, prdOptions);
@@ -723,12 +728,43 @@ export default function HomePage() {
       publishedAt: nowLabel,
       updatedAt: now.toISOString(),
     };
-    void saveSiteAsync(activeSite.slug, updatedSite, "published");
-    void syncPrdDoc(updatedSite.landingPage, {
+    const originalPrompt =
+      [...(updatedSite.chatMessages ?? [])]
+        .reverse()
+        .find((m) => m.sender === "client")?.text ||
+      `Website ${updatedSite.landingPage.brandName} — ${updatedSite.brief.businessChallenge}`;
+    const flow = resolveBusinessFlow(updatedSite.landingPage);
+    const agentsPayload = {
       slug: updatedSite.slug,
-      status: "published",
+      brandName: updatedSite.landingPage.brandName,
+      businessFlowType: flow.businessFlowType,
+      originalPrompt,
+      brief: updatedSite.brief,
+      revisions: updatedSite.revisions,
+      agentLogs: updatedSite.agentLogs,
+      paletteId: updatedSite.landingPage.paletteId,
+      updatedAt: updatedSite.updatedAt,
+      status: "published" as const,
+    };
+    const prdOptions = {
+      slug: updatedSite.slug,
+      status: "published" as const,
       publishedAt: nowLabel,
       revisionsCount: updatedSite.revisions.length,
+      brief: updatedSite.brief,
+      originalPrompt,
+      revisions: updatedSite.revisions,
+    };
+
+    void saveSiteAsync(activeSite.slug, updatedSite, "published");
+    void syncAgentsDoc(agentsPayload);
+    void syncPrdDoc(updatedSite.landingPage, prdOptions);
+    void savePromptHistoryAsync({
+      siteSlug: updatedSite.slug,
+      actionType: "publish",
+      promptText: `Setujui & Publish ${updatedSite.landingPage.brandName}`,
+      agentsMd: generateAgentsMarkdown(agentsPayload),
+      prdMd: generatePrdMarkdown(updatedSite.landingPage, prdOptions),
     });
     setActiveSite(updatedSite);
     setSavedSites(listSites());
