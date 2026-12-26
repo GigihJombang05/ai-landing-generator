@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (PustakaDigital)
+# PRD.md — Spesifikasi Hasil Akhir Produk (Aura Glow Aesthetic Clinic)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,60 +8,60 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | PustakaDigital |
-| **Kategori Industri** | SaaS / Akademi / Perpustakaan Digital |
-| **Tagline** | Akses literasi tanpa batas, pinjam buku jadi lebih cerdas dan transparan. |
-| **Slug URL** | `pustakadigital` |
+| **Nama Brand / Produk** | Aura Glow Aesthetic Clinic |
+| **Kategori Industri** | Klinik Kecantikan & Skincare |
+| **Tagline** | Kulit Sehat Alami, Pancarkan Aura Terbaikmu |
+| **Slug URL** | `aura-glow-aesthetic-clinic` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 7 revisi |
-| **Terakhir Disinkronkan** | 26 Desember 2026 pukul 19.02.39 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pustakadigital |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pustakadigital&mode=live |
+| **Total Revisi Final** | 0 revisi |
+| **Terakhir Disinkronkan** | 26 Desember 2026 pukul 19.03.54 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=aura-glow-aesthetic-clinic |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=aura-glow-aesthetic-clinic&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buatkan website perpustakaan digital dengan beranda hero section pencarian buku pintar, kategori buku populer, sistem keranjang pinjam buku (maksimal 3 buku), halaman riwayat peminjaman dengan status denda real-time, dan dashboard admin untuk manajemen inventaris buku serta verifikasi anggota.
-- **Masalah / Tantangan yang Diselesaikan:** Kesulitan anggota dalam mencari koleksi buku, memantau batas peminjaman, serta mengelola status denda secara transparan dan real-time.
-- **Target Pasar Utama:** Pelajar, mahasiswa, akademisi, dan masyarakat umum yang aktif membaca serta membutuhkan akses peminjaman buku praktis.
-- **Tujuan & Konversi Utama:** Hero section pencarian buku pintar, kategori buku populer, sistem keranjang pinjam maksimal 3 buku, halaman riwayat peminjaman dengan status denda real-time, serta dashboard admin untuk inventaris dan verifikasi anggota.
+- **Prompt Acuan Klien:** Buatkan website Aura Glow Aesthetic Clinic — Calon pasien sering ragu mencoba treatment wajah karena takut hasilnya tidak natural, harga kurang transparan, dan bingung memilih perawatan yang cocok untuk kulit sensitif atau berjerawat.
+- **Masalah / Tantangan yang Diselesaikan:** Calon pasien sering ragu mencoba treatment wajah karena takut hasilnya tidak natural, harga kurang transparan, dan bingung memilih perawatan yang cocok untuk kulit sensitif atau berjerawat.
+- **Target Pasar Utama:** Wanita karier & ibu muda usia 23–45 tahun yang mencari perawatan kulit aman bersertifikat dokter
+- **Tujuan & Konversi Utama:** Mengonversi pengunjung menjadi booking konsultasi kulit gratis via WhatsApp
 
 ---
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Biru Ocean Modern (`ocean`) — Bersih, Profesional & Terpercaya
-  - Primary: `#0F62FE` | Secondary: `#0EA5E9` | Accent: `#14B8A6`
-- **Gaya Tata Letak & Tone:** `standard` — Intelektual, tepercaya, dan solutif
-- **Hero Badge:** Perpustakaan Digital • Akses Literasi Praktis
-- **Hero Headline:** Temukan Koleksi Buku Favoritmu dan Kelola Peminjaman dengan Transparan
-- **Hero Subheadline:** Platform pintar untuk pelajar, mahasiswa, dan akademisi mencari buku, memantau batas pinjam, serta status denda secara real-time.
-- **Metrik Social Proof:** **10.000+** (Koleksi Buku) • **Real-time** (Status Denda) • **24/7** (Akses Peminjaman)
-- **CTA WhatsApp Aktif:** `Chat WhatsApp Admin` → `https://wa.me/6282179783208?text=Halo%20Admin%20PustakaDigital%2C%20saya%20ingin%20mendaftar%20menjadi%20anggota%20dan%20mulai%20meminjam%20buku.%20Mohon%20bantuannya%20ya!`
+- **Palet Warna:** Rose Pearl Aesthetic (`rose`) — Elegan, Lembut & Premium Beauty
+  - Primary: `#BE3E6A` | Secondary: `#E07A9A` | Accent: `#D4A373`
+- **Gaya Tata Letak & Tone:** `standard` — Lembut, menenangkan, elegan, dan penuh empati
+- **Hero Badge:** Buka Setiap Hari • Konsultasi Kulit Gratis
+- **Hero Headline:** Wujudkan Kulit Sehat Alami, Pancarkan Aura Terbaikmu
+- **Hero Subheadline:** Perawatan wajah aman bersertifikat dokter spesialis dengan hasil natural untuk wanita karier dan ibu muda di Aura Glow Aesthetic Clinic.
+- **Metrik Social Proof:** **10.000+** (Pasien Puas) • **100%** (Ditangani Dokter Ahli) • **4.9/5** (Rating Kepuasan Pasien)
+- **CTA WhatsApp Aktif:** `Konsultasi Dokter via WhatsApp` → `https://wa.me/6281234567890?text=Halo%20Kak%2C%20saya%20ingin%20konsultasi%20gratis%20mengenai%20perawatan%20kulit%20di%20Aura%20Glow%20Aesthetic%20Clinic.%20Mohon%20info%20jadwal%20dokter%20terdekat.`
 
 ---
 
-## 4. Alur Bisnis Fungsional Produksi (`catalog_cart`)
+## 4. Alur Bisnis Fungsional Produksi (`appointment`)
 
-- **Judul Modul:** Modul Peminjaman & Dashboard Member
-- **Deskripsi Modul:** Pilih durasi pinjam (3, 7, 14 hari), pantau status 'Sedang Dipinjam', 'Jatuh Tempo', hingga kalkulasi denda otomatis Rp1.000/hari dengan tombol konfirmasi pembayaran.
-- **Slot Jam Operasional:** `08:00 - 12:00 WIB`, `13:00 - 17:00 WIB`
+- **Judul Modul:** Pilih Sesi Konsultasi & Treatment Favoritmu
+- **Deskripsi Modul:** Tentukan jenis perawatan atau jadwal konsultasi dokter yang paling pas untuk kebutuhan kulitmu
+- **Slot Jam Operasional:** `10:00 - 11:30 WIB`, `13:00 - 14:30 WIB`, `16:00 - 17:30 WIB`, `19:00 - 20:30 WIB`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih buku dan tentukan durasi peminjaman (3, 7, atau 14 hari)
-2. Masukkan buku ke keranjang dan ajukan peminjaman
-3. Pantau status peminjaman dan denda real-time di dashboard member
-4. Konfirmasi pengembalian atau pembayaran denda dengan mudah
+1. Pilih jenis treatment atau sesi konsultasi dokter yang diinginkan
+2. Klik tombol booking dan tentukan jam kedatangan yang fleksibel
+3. Konfirmasi jadwal via WhatsApp dengan admin klinik kami
+4. Datang ke klinik sesuai jadwal dan nikmati perawatan kulitmu
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Metodologi Penelitian & Penulisan Ilmiah** | Akademik | Gratis / pinjam | Durasi: 3/7/14 Hari |
-| 2 | **Pemrograman Web Modern dengan React & Node.js** | Teknologi | Gratis / pinjam | Durasi: 3/7/14 Hari |
-| 3 | **Sejarah Dunia yang Disembunyikan** | Sejarah & Sosial | Rp 1.000 / hari denda | Durasi: 3/7/14 Hari |
-| 4 | **Psikologi Komunikasi & Public Speaking** | Pengembangan Diri | Gratis / pinjam | Durasi: 3/7/14 Hari |
+| 1 | **Konsultasi Kulit & Analisis Wajah Dokter** | Konsultasi Medis | Gratis / sesi | 30 Menit |
+| 2 | **Aura Silk Acne Clear Facial** | Perawatan Jerawat | Rp 250.000 / sesi | 60 Menit |
+| 3 | **Rose Pearl Glowing Infusion** | Pencerah Kulit | Rp 350.000 / sesi | 75 Menit |
+| 4 | **Hydra Gentle Barrier Treatment** | Skin Barrier | Rp 300.000 / sesi | 60 Menit |
 
 ---
 
@@ -70,30 +70,25 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 ### Section Aktif
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
-3. Modul Alur Bisnis Produksi (#layanan — catalog_cart)
-4. Tentang Kami / About (#about — Tentang PustakaDigital)
+3. Modul Alur Bisnis Produksi (#layanan — appointment)
+4. Tentang Kami / About (#about — Tentang Aura Glow Aesthetic Clinic)
 5. Tantangan & Solusi (#tentang)
 6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
-7. Testimoni Editorial 5-Bintang (#testimoni — 3 ulasan)
+7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
 8. Tanya Jawab / FAQ Accordion (#faq — 4 pertanyaan)
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Pencarian Buku Pintar** (Cari Cepat) — Temukan buku berdasarkan judul, penulis, atau kategori dengan filter instan.
-2. **Riwayat & Batas Pinjam** (Max 3 Buku) — Pantau jadwal pengembalian buku dan status peminjaman hingga maksimal 3 buku.
-3. **Denda Real-Time** (Transparan) — Transparansi perhitungan denda keterlambatan langsung dari dashboard akun Anda.
-4. **Verifikasi Anggota Cepat** (Akses Instan) — Pendaftaran dan verifikasi keanggotaan terpadu untuk akses layanan tanpa hambatan.
+1. **Dokter Bersertifikat Resmi** (100% Medis) — Seluruh tindakan medis dan konsultasi ditangani langsung oleh dokter estetik berpengalaman.
+2. **Formula Kulit Sensitif** (Aman & Lembut) — Produk dan bahan aktif pilihan yang dirancang ramah untuk kulit mudah meradang atau berjerawat.
+3. **Hasil Natural & Glowing** (Glowing Alami) — Mengembalikan kilau sehat kulit tanpa membuat wajah terlihat kaku atau berlebihan.
+4. **Booking Jadwal Fleksibel** (Tanpa Antre) — Atur jadwal kedatangan dengan mudah tanpa perlu antre lama di klinik.
 
 ---
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[19.02]** "buatkan semuanya dari sebelum di revisi sampai sesudah revisi" → Menampilkan riwayat data landing page lengkap dari kondisi awal sebelum revisi hingga versi saat ini tanpa ada perubahan data.
-2. **[19.00]** "https://wa.me/6281234567890?text=Halo%20Admin%20PustakaDigital%2C%20saya%20membuat%20pesanan%20baru%3A%0A%E2%80%A2%20No.%20Invoice%3A%20INV-20261628%0A%E2%80%A2%20Metode%3A%20Ambil%20di%20Tempat%0A-%20Metodologi%20Penelitian%20%26%20Penulisan%20Ilmiah%20(2x)%20%3D%20Gratis%0A%E2%80%A2%20Subtotal%3A%20Gratis%0A%E2%80%A2%20Pemesan%3A%20Gigih%20Susanto%20(082179783208) ini masih bukan nomor saya" → Memastikan nomor WhatsApp tujuan tetap menggunakan nomor yang benar (6282179783208) sesuai permintaan koreksi nomor HP.
-3. **[18.59]** "buatkan semuanya yang bersangkutan dengan whatsapp nomor nya ubah jadi 082179783208" → Nomor WhatsApp admin telah diperbarui ke nomor 6282179783208 secara konsisten di seluruh tombol dan tautan situs.
-4. **[18.58]** "https://wa.me/6281234567890?text=Halo%20Admin%20PustakaDigital%2C%20saya%20ingin%20mendaftar%20menjadi%20anggota%20dan%20mulai%20meminjam%20buku.%20Mohon%20bantuannya%20ya! nah ini belum berubah ke nomor saya 082179783208" → Memperbarui nomor WhatsApp admin ke 6282179783208 sesuai permintaan.
-5. **[18.57]** "belum berubah ke nomor saya" → Nomor WhatsApp admin telah diperbarui ke nomor Anda (format 62...)
-6. **[18.56]** "ubah nomor whatsapp nya jadi nomor saya 082179783208" → Memperbarui nomor WhatsApp admin menjadi 6282179783208 sesuai permintaan.
+- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
 
 ---
 
