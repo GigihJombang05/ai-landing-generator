@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Solusi Kebersihan Premium untuk Hunian dan Kantor yang Lebih Sehat |
 | **Slug URL** | `bersihpro-cleaning` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 26 Desember 2026 pukul 19.07.47 |
+| **Total Revisi Final** | 1 revisi |
+| **Terakhir Disinkronkan** | 26 Desember 2026 pukul 19.09.57 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=bersihpro-cleaning |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=bersihpro-cleaning&mode=live |
 
@@ -38,20 +38,20 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 - **Hero Headline:** Hunian dan Kantor Bersih Sempurna Tanpa Repot
 - **Hero Subheadline:** Solusi cleaning service profesional panggilan harian atau berkala untuk apartemen, rumah, dan kantor di kota Anda dengan staf terlatih.
 - **Metrik Social Proof:** **1.200+** (Hunian & Kantor Dibersihkan) • **100%** (Staf Terverifikasi & Terlatih) • **4.9/5** (Kepuasan Pelanggan Setia)
-- **CTA WhatsApp Aktif:** `Pesan Cleaning Sekarang` → `https://wa.me/6282179783208?text=Halo%20BersihPro%20Cleaning%2C%20saya%20ingin%20memesan%20layanan%20kebersihan%20untuk%20hunian%2Fkantor%20saya.%20Mohon%20info%20ketersediaan%20jadwal%20terdekat.`
+- **CTA WhatsApp Aktif:** `Pesan Cleaning Sekarang` → `https://wa.me/6282179783208?text=Halo%20BersihPro%20Cleaning%2C%20saya%20ingin%20memesan%20layanan%20kebersihan%20dan%20melakukan%20pembayaran%20online%20via%20transfer%20bank%20atau%20QRIS.`
 
 ---
 
 ## 4. Alur Bisnis Fungsional Produksi (`appointment`)
 
 - **Judul Modul:** Pilih Layanan & Jadwalkan Cleaning Service
-- **Deskripsi Modul:** Pilih jenis layanan kebersihan sesuai kebutuhan Anda dan tentukan jadwal kedatangan tim profesional kami.
+- **Deskripsi Modul:** Pilih jenis layanan kebersihan sesuai kebutuhan Anda, lakukan pembayaran online via transfer bank / QRIS, dan tentukan jadwal kedatangan tim profesional kami.
 - **Slot Jam Operasional:** `08:00 - 11:00 (Sesi Pagi)`, `13:00 - 16:00 (Sesi Siang)`, `16:30 - 19:30 (Sesi Sore)`
 
 ### Langkah Alur Transaksi End-to-End
 1. Pilih paket layanan cleaning (Deep Cleaning, Cuci Sofa, dll)
 2. Tentukan luas ruangan atau jumlah item yang akan dibersihkan
-3. Pilih tanggal dan jam kedatangan tim
+3. Lakukan pembayaran online via transfer bank atau QRIS
 4. Konfirmasi pesanan langsung via WhatsApp
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
@@ -88,7 +88,19 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
+1. **[19.09]** "Kartu Antrean / Reservasi Digital
+BersihPro Cleaning
+APT-20262319
+✓ Terkonfirmasi
+Pelanggan
+Gigih Susanto
+082179783208
+Detail Transaksi
+Deep Cleaning Menyeluruh • 2026-12-26 (08:00 - 11:00 (Sesi Pagi))
+Total Biaya
+Rp 350.000
+Tersimpan di PostgreSQL
+Kirim Order ke WhatsApp di bagian ini tambahkan untuk bayar online via payment gateway transfer bank atau qris" → Menambahkan opsi pembayaran online via transfer bank atau QRIS pada alur transaksi dan pesan WhatsApp.
 
 ---
 
