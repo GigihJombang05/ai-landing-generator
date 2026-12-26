@@ -1,85 +1,104 @@
-# PRD.md — Spesifikasi Hasil Akhir Website
+# PRD.md — Spesifikasi Hasil Akhir Produk (PrintCepat)
 
-Dokumen spesifikasi produk ini dihasilkan otomatis oleh **TerasTech — AI Landing Page Generator** berdasarkan hasil racikan **3 AI Agent** (UI/UX, Frontend, Backend) dan revisi terakhir klien.
+Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
 ---
 
-## 1. Ringkasan Bisnis & Identitas Website
+## 1. Ringkasan Produk & Identitas Website
 
-| Field | Spesifikasi |
+| Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | Nawa Living Kost |
-| **Kategori Industri** | Manajemen Properti & Kos Eksklusif |
-| **Tagline** | Hunian Nyaman, Strategis, dan Modern untuk Gaya Hidup Urban Anda |
-| **Slug URL** | `nawa-living-kost` |
-| **Status Publikasi** | Draft / Preview |
-| **Total Revisi Diterapkan** | 0 revisi |
-| **Waktu Pembaruan** | 25 Desember 2026 pukul 17.08.50 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=nawa-living-kost |
-| **URL Website Live Bersih** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=nawa-living-kost&mode=live |
+| **Nama Brand / Produk** | PrintCepat |
+| **Kategori Industri** | Percetakan & Kemasan Custom |
+| **Tagline** | Solusi Cetak Kemasan Custom Cepat, Akurat, dan Langsung Jadi |
+| **Slug URL** | `printcepat` |
+| **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
+| **Total Revisi Final** | 0 revisi |
+| **Terakhir Disinkronkan** | 26 Desember 2026 pukul 18.33.13 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printcepat |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printcepat&mode=live |
 
 ---
 
-## 2. Desain Visual & Copywriting Utama
+## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Palet Warna:** Hijau Matcha Organik (`matcha`) — Hangat, Natural & Artisanal
-  - Primary: `#2F6B4F` | Secondary: `#5B8E70` | Accent: `#C89B54`
-- **Gaya Tata Letak & Tone:** `standard` — Hangat, ramah, profesional, dan meyakinkan
-- **Hero Badge:** Lokasi Strategis • Legalitas Lengkap
-- **Hero Headline:** Temukan Hunian Nyaman & Bernilai Investasi di Nawa Living Kost
-- **Hero Subheadline:** Dirancang untuk Mahasiswa rantau dan pekerja muda / profesional urban yang mencari hunian nyaman, strategis, dan fasilitas lengkap dengan spesifikasi bangunan transparan, lingkungan asri, dan kemudahan jadwal survei lokasi bersama Nawa Living Kost. Fokus solusi: Informasi ketersediaan kamar real-time, galeri foto lengkap, rincian fasilitas dan harga sewa, serta tombol pemesanan atau jadwal survei langsung ke WhatsApp.
-- **Metrik Social Proof:** **100%** (Legalitas SHM Terjamin) • **5 Menit** (Akses Fasilitas Utama) • **500+** (Unit Terhuni & Terjual)
-- **CTA WhatsApp Aktif:** `Booking Jadwal via WhatsApp` → `https://wa.me/6281234567890?text=Halo%20Nawa%20Living%20Kost%2C%20saya%20tertarik%20dengan%20informasi%20ketersediaan%20kamar%20real-time%2C%20galeri%20foto%20lengkap%2C%20rincian%20fasilitas%20dan%20harga%20sewa%2C%20serta%20tombol%20pemesanan%20atau%20jadwal%20survei%20langsung%20ke%20whatsapp.%20Boleh%20minta%20informasi%20lengkapnya%3F`
-
-### Daftar Section Aktif
-1. Sticky Glassmorphism Navbar
-2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
-3. Modul Alur Bisnis Produksi (#layanan — appointment)
-4. Tentang Kami / About (#about — Tentang Nawa Living Kost)
-5. Tantangan & Solusi (#tentang)
-6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
-7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
-8. Closing CTA Gradient (#cta) & Footer Klien
+- **Prompt Acuan Klien:** Buatkan website percetakan dan desain kemasan custom bernama PrintCepat dengan form spesifikasi ukuran, bahan, jumlah, dan estimasi harga otomatis
+- **Masalah / Tantangan yang Diselesaikan:** Sering kehabisan waktu dalam melayani konsultasi spesifikasi bahan dan estimasi harga kemasan custom secara manual melalui chat.
+- **Target Pasar Utama:** Pelaku UMKM, pemilik brand kuliner, dan online shop yang membutuhkan cetak kemasan custom berkualitas dengan cepat.
+- **Tujuan & Konversi Utama:** Form kalkulator spesifikasi ukuran, pilihan bahan, jumlah cetak, dan estimasi harga otomatis serta integrasi pemesanan WhatsApp.
 
 ---
 
-## 3. Modul Alur Bisnis Produksi (`appointment`)
+## 3. Desain Visual & Copywriting Final
 
-- **Judul Modul:** Jadwalkan Survei Lokasi & Cek Tipe Unit
-- **Deskripsi Modul:** Pilih tipe unit di Nawa Living Kost dan atur jadwal kunjungan langsung bersama konsultan resmi kami.
-- **Slot Jam Operasional:** `09:00`, `11:00`, `13:30`, `15:00`, `16:30`
+- **Palet Warna:** Biru Ocean Modern (`ocean`) — Bersih, Profesional & Terpercaya
+  - Primary: `#0F62FE` | Secondary: `#0EA5E9` | Accent: `#14B8A6`
+- **Gaya Tata Letak & Tone:** `standard` — Profesional, Cepat, Terpercaya, Solutif
+- **Hero Badge:** Solusi Cetak Kemasan UMKM • Hitung & Pesan Instan
+- **Hero Headline:** Cetak Kemasan Custom Berkualitas Tinggi Tanpa Ribet dan Cepat
+- **Hero Subheadline:** Wujudkan kemasan produk impian Anda sekarang. Hitung spesifikasi dan estimasi harga otomatis, lalu langsung pesan via WhatsApp.
+- **Metrik Social Proof:** **100%** (Custom Sesuai Brand) • **24 Jam** (Respon Konsultasi Cepat) • **5.000+** (UMKM Telah Dilayani)
+- **CTA WhatsApp Aktif:** `Hitung Harga & Chat WhatsApp` → `https://wa.me/6281234567890?text=Halo%20PrintCepat%2C%20saya%20ingin%20konsultasi%20dan%20memesan%20kemasan%20custom%20dengan%20spesifikasi%20yang%20sudah%20saya%20hitung.%20Mohon%20bantuannya.`
 
-### Langkah Alur Transaksi
-1. Pilih Tipe Unit / Cluster
-2. Pilih Tanggal & Jam Survei
-3. Isi Nama & Nomor WhatsApp
-4. Terima Konfirmasi Jadwal Survei
+---
 
-### Daftar Item Layanan / Paket / Produk & Harga
+## 4. Alur Bisnis Fungsional Produksi (`custom_order`)
+
+- **Judul Modul:** Kalkulator & Pemesanan Kemasan Custom
+- **Deskripsi Modul:** Pilih spesifikasi kemasan, hitung estimasi harga otomatis, dan langsung kirim pesanan via WhatsApp
+- **Slot Jam Operasional:** `Senin - Jumat: 08.00 - 17.00 WIB`, `Sabtu: 08.00 - 15.00 WIB`, `Minggu / Hari Libur: Tutup (Tetap terima pesan WhatsApp)`
+
+### Langkah Alur Transaksi End-to-End
+1. Pilih jenis kemasan dan bahan yang diinginkan
+2. Masukkan ukuran panjang, lebar, dan tinggi kemasan
+3. Tentukan jumlah kuantitas cetak untuk melihat estimasi harga
+4. Klik pesan untuk terhubung langsung dengan admin WhatsApp PrintCepat
+
+### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Tipe 45/72 — Modern Minimalis** | 2 KT • 1 KM | Rp 485.000.000 / unit | SHM Ready • Booking Fee Ringan |
-| 2 | **Tipe 65/90 — Family Signature** | 3 KT • 2 KM | Rp 695.000.000 / unit | SHM Ready • 2 Lantai |
-| 3 | **Tipe 90/120 — Executive Corner** | 4 KT • 3 KM | Rp 980.000.000 / unit | Unit Hook Terbatas • SHM |
+| 1 | **Box Makanan / Food Pail** | Kemasan Kuliner | Rp 1.250 / pcs | Min. Order 500 pcs |
+| 2 | **Box Kue / Cake Box** | Kemasan Bakery | Rp 2.800 / pcs | Min. Order 300 pcs |
+| 3 | **Standing Pouch Custom Print** | Kemasan Snack & Bubuk | Rp 1.800 / pcs | Min. Order 1000 pcs |
+| 4 | **Dus Kemasan Produk / Product Box** | Retail & Skincare | Rp 2.200 / pcs | Min. Order 500 pcs |
 
 ---
 
-## 4. Fitur & Keunggulan Utama
+## 5. Kebutuhan Fitur Final & Struktur Section
 
-1. **Informasi ketersediaan kamar real-time** (Prioritas Utama) — Dirancang khusus di Nawa Living Kost untuk mendukung informasi ketersediaan kamar real-time secara cepat, rapi, dan nyaman bagi mahasiswa rantau dan pekerja muda / profesional urban yang mencari hunian nyaman.
-2. **Galeri foto lengkap** (Siap Pakai) — Dirancang khusus di Nawa Living Kost untuk mendukung galeri foto lengkap secara cepat, rapi, dan nyaman bagi mahasiswa rantau dan pekerja muda / profesional urban yang mencari hunian nyaman.
-3. **Legalitas Aman & Transparan** (Verified SHM) — Dokumen kepemilikan lengkap dan jelas sehingga investasi maupun hunian Anda terasa tenang.
-4. **Desain Arsitektur Modern** (Modern Living) — Pencahayaan alami optimal, sirkulasi udara lega, dan material bangunan berkualitas tinggi.
+### Section Aktif
+1. Sticky Glassmorphism Navbar & Smooth Navigation
+2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
+3. Modul Alur Bisnis Produksi (#layanan — custom_order)
+4. Tentang Kami / About (#about — Tentang PrintCepat)
+5. Tantangan & Solusi (#tentang)
+6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
+7. Testimoni Editorial 5-Bintang (#testimoni — 3 ulasan)
+8. Tanya Jawab / FAQ Accordion (#faq — 4 pertanyaan)
+9. Closing CTA Gradient (#cta) & Footer Klien Bersih
+
+### Fitur & Keunggulan Utama
+1. **Kalkulator Estimasi Cepat** (Real-time Kalkulasi) — Hitung biaya cetak kemasan custom secara transparan dan instan tanpa harus menunggu lama.
+2. **Bahan Food Grade Berkualitas** (100% Aman & Higienis) — Tersedia pilihan kertas Kraft, Ivory, Duplex, dan Corrugated yang aman untuk produk makanan.
+3. **Cetak Full Color Tajam** (High Resolution) — Didukung mesin cetak digital dan offset berteknologi tinggi untuk hasil warna yang hidup dan memukau.
+4. **Pengerjaan Tepat Waktu** (On-Time Delivery) — Komitmen ketepatan waktu produksi agar stok kemasan brand Anda selalu aman.
 
 ---
 
-## 5. Integrasi PostgreSQL & Arsitektur Teknis
+## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
+
+- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
+
+---
+
+## 7. Integrasi Backend PostgreSQL & Arsitektur Teknis
 
 - **Frontend:** Next.js App Router + TypeScript + Tailwind CSS (Static Export: `output: 'export'`, `basePath: '/ai-landing-generator'`).
-- **Backend REST API Pusat:** `NEXT_PUBLIC_API_URL` (default `http://localhost:4000`) terhubung ke database PostgreSQL (`terastech_db`), dengan fallback otomatis ke `localStorage` saat server offline / diakses dari GitHub Pages.
-- **Endpoint & Tabel PostgreSQL:**
-  - `POST /api/sites` & `GET /api/sites/:slug` → tabel `public.sites` (penyimpanan website, revisi & status publikasi)
-  - `POST /api/orders` & `GET /api/orders/:slug` → tabel `public.business_orders` (transaksi booking, keranjang, registrasi paket & kunci slot terbooking)
-  - `POST /api/payment-proofs` → tabel `public.payment_proofs` (metadata bukti transfer QRIS manual)
-  - `POST /api/docs/agents` & `POST /api/docs/prd` → sinkronisasi otomatis file `AGENTS.md` dan `PRD.md` di root proyek.
+- **Backend REST API:** `NEXT_PUBLIC_API_URL` (lokal `http://localhost:4000` atau production Vercel) terhubung ke PostgreSQL (`terastech_db`).
+- **Endpoint Aktif:**
+  - `GET/POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug` → tabel `public.sites`
+  - `POST /api/orders` & `GET /api/orders/:slug` → tabel `public.business_orders`
+  - `POST /api/payment-proofs` → tabel `public.payment_proofs`
+  - `POST /api/history` & `GET /api/history/:slug` → tabel `public.prompt_history`
+  - `POST /api/docs/agents` & `POST /api/docs/prd` → penulisan otomatis langsung ke file `AGENTS.md` & `PRD.md` di root proyek saat lokal (dan fallback aman ke PostgreSQL saat berjalan di serverless Vercel).
