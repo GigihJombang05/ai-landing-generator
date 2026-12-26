@@ -883,22 +883,22 @@ export default function HomePage() {
           className="pointer-events-none absolute left-1/2 top-0 h-48 w-[min(90vw,680px)] -translate-x-1/2 rounded-full bg-gradient-to-r from-cyan-500/12 via-indigo-500/12 to-cyan-500/10 blur-3xl"
         />
         <div className="relative mx-auto max-w-[1380px] px-4 py-8 sm:px-6 lg:py-10">
-          <div className="max-w-2xl">
+          <div className="max-w-4xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/25 bg-white/85 px-3 py-1 text-[11px] font-semibold text-slate-700 shadow-2xs backdrop-blur-sm dark:border-cyan-500/25 dark:bg-slate-900/85 dark:text-slate-200">
               <span className="h-1.5 w-1.5 rounded-full bg-cyan-500" />
               <span>AI Business Website Builder</span>
             </div>
-            <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-3xl lg:text-4xl">
-              Buat website bisnis yang{" "}
-              <span className="bg-gradient-to-r from-cyan-600 to-indigo-600 bg-clip-text text-transparent dark:from-cyan-400 dark:to-indigo-400">
-                langsung berfungsi
+            <h1 className="mt-3 max-w-3xl text-2xl font-extrabold leading-tight tracking-tight text-slate-900 dark:text-white sm:text-3xl lg:text-4xl">
+              Transformasi Kebutuhan Operasional Menjadi{" "}
+              <span className="bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent">
+                Platform Web Bisnis yang Efisien
               </span>
-              .
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-              Tulis kebutuhan usaha Anda — AI merancang tampilan sekaligus alur
-              katalog, booking jadwal, custom order, atau penawaran proyek siap
-              pakai.
+            </h1>
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-[15px]">
+              Lebih dari sekadar halaman profil. TerasTech membantu Anda
+              merancang alur katalog, reservasi jadwal, custom order, hingga
+              pengajuan proyek dalam satu sistem yang terstruktur dan mudah
+              dikelola.
             </p>
           </div>
         </div>
