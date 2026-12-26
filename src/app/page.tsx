@@ -22,6 +22,7 @@ import {
   runFrontendAgentWithAI,
   runUiUxAgentWithAI,
 } from "@/lib/aiClient";
+import { API_URL } from "@/lib/apiClient";
 import {
   generateAgentsMarkdown,
   generatePrdMarkdown,
@@ -627,7 +628,7 @@ export default function HomePage() {
   };
 
   const handleDeleteSavedSite = async (slug: string) => {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+    const apiUrl = API_URL;
 
     // 1. Hapus dari database PostgreSQL (Supabase via Vercel)
     if (apiUrl) {

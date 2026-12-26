@@ -35,7 +35,7 @@ jobs:
 
       - name: Build static export
         env:
-          NEXT_PUBLIC_API_URL: ${{ secrets.NEXT_PUBLIC_API_URL }}
+          NEXT_PUBLIC_API_URL: https://terastech-api.vercel.app
         run: npm run build
 
       - name: Ensure .nojekyll exists
