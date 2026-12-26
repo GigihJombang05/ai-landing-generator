@@ -789,7 +789,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col overflow-x-clip">
       <HeaderBar
         theme={theme}
         generateCount={generateCount}
@@ -807,37 +807,96 @@ export default function HomePage() {
       />
 
       {/* Mobile View Switcher */}
-      <div className="sticky top-[69px] z-20 border-b border-slate-200/90 bg-white/90 px-4 py-2 backdrop-blur-md transition-colors duration-300 dark:border-slate-800/80 dark:bg-slate-950/90 lg:hidden">
-        <div className="mx-auto grid max-w-md grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-800 dark:bg-slate-900">
+      <div className="sticky top-[61px] z-20 border-b border-slate-200/80 bg-white/85 px-4 py-2 backdrop-blur-md transition-colors duration-300 dark:border-slate-800/80 dark:bg-slate-950/85 lg:hidden">
+        <div className="mx-auto grid max-w-md grid-cols-2 gap-1.5 rounded-xl border border-slate-200/80 bg-slate-100/90 p-1 dark:border-slate-800 dark:bg-slate-900">
           <button
             type="button"
             onClick={() => setMobileTab("portal")}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-all ${
               mobileTab === "portal"
-                ? "bg-emerald-500 text-white dark:text-slate-950"
-                : "text-slate-600 dark:text-slate-400"
+                ? "bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white"
+                : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
             }`}
           >
-            <Layers className="h-3.5 w-3.5" />
-            <span>Brief Klien</span>
+            <Layers className="h-3.5 w-3.5 text-cyan-600 dark:text-cyan-400" />
+            <span>Prompt &amp; Brief</span>
           </button>
           <button
             type="button"
             onClick={() => setMobileTab("status")}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-all ${
               mobileTab === "status"
-                ? "bg-emerald-500 text-white dark:text-slate-950"
-                : "text-slate-600 dark:text-slate-400"
+                ? "bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white"
+                : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
             }`}
           >
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>Agents &amp; Link Live</span>
+            <Sparkles className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+            <span>Preview &amp; Riwayat</span>
           </button>
         </div>
       </div>
 
+      {/* Subtle SaaS Hero Header with Grid & Radial Glow */}
+      <section className="relative border-b border-slate-200/70 dark:border-slate-800/70">
+        <div
+          aria-hidden="true"
+          className="bg-hero-grid pointer-events-none absolute inset-0"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 top-0 h-56 w-[min(90vw,780px)] -translate-x-1/2 rounded-full bg-gradient-to-r from-cyan-500/15 via-indigo-500/15 to-cyan-500/10 blur-3xl dark:from-cyan-500/15 dark:via-indigo-500/20 dark:to-cyan-500/10"
+        />
+        <div className="relative mx-auto max-w-[1440px] px-4 py-7 sm:px-6 lg:py-9">
+          <div className="flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-end">
+            <div className="max-w-2xl">
+              <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/25 bg-white/80 px-3 py-1 text-[11px] font-semibold text-slate-700 shadow-xs backdrop-blur-sm dark:border-cyan-500/25 dark:bg-slate-900/80 dark:text-slate-200">
+                <span className="h-1.5 w-1.5 rounded-full bg-cyan-500 shadow-[0_0_8px_rgba(6,182,212,0.85)]" />
+                <span>AI Multi-Agent Website Builder</span>
+                <span className="text-slate-300 dark:text-slate-700">•</span>
+                <span className="text-indigo-600 dark:text-indigo-300">
+                  Powered by TerasTech
+                </span>
+              </div>
+              <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-3xl lg:text-4xl">
+                Ubah ide bisnis jadi{" "}
+                <span className="bg-gradient-to-r from-cyan-600 to-indigo-600 bg-clip-text text-transparent dark:from-cyan-400 dark:to-indigo-400">
+                  website siap pakai
+                </span>{" "}
+                dalam hitungan detik.
+              </h2>
+              <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400 sm:text-sm">
+                Ketik atau bicarakan kebutuhan proyek Anda. Tiga AI Agent
+                merancang desain, alur transaksi bisnis, hingga halaman live
+                yang tersinkron otomatis ke database.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium text-slate-600 dark:text-slate-400">
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-white/75 px-3 py-1.5 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/70">
+                <span className="font-mono font-bold text-cyan-600 dark:text-cyan-400">
+                  01
+                </span>
+                <span>Prompt Chat / Voice</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-white/75 px-3 py-1.5 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/70">
+                <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">
+                  02
+                </span>
+                <span>3 AI Agent Build</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-white/75 px-3 py-1.5 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/70">
+                <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                  03
+                </span>
+                <span>Live Preview &amp; Publish</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Main 2-Column Portal Generator Workspace */}
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-6 lg:py-6">
+      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:py-8">
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           {/* Left Column: Client Challenge Portal (Mode Chat & Mode Voice 2 Arah) */}
           <div
@@ -869,7 +928,7 @@ export default function HomePage() {
 
           {/* Right Column: 3 AI Agent Orchestration + Live Website Publication Status */}
           <div
-            className={`space-y-5 lg:col-span-6 xl:col-span-7 ${
+            className={`space-y-6 lg:col-span-6 xl:col-span-7 ${
               mobileTab === "status" ? "block" : "hidden lg:block"
             }`}
           >
@@ -895,12 +954,12 @@ export default function HomePage() {
         </div>
       </main>
 
-      <footer className="border-t border-slate-200/90 bg-white/75 px-4 py-4 text-center text-xs text-slate-500 backdrop-blur-sm transition-colors duration-300 dark:border-slate-800/80 dark:bg-slate-950/75 dark:text-slate-400">
+      <footer className="border-t border-slate-200/80 bg-white/70 px-4 py-4 text-center text-xs text-slate-500 backdrop-blur-sm transition-colors duration-300 dark:border-slate-800/80 dark:bg-slate-950/70 dark:text-slate-400">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-center gap-x-2 gap-y-1">
           <span>
             &copy; 2026{" "}
             <strong className="font-bold text-slate-900 dark:text-white">
-              Teras<span className="text-emerald-600 dark:text-emerald-400">Tech</span>
+              Teras<span className="text-cyan-600 dark:text-cyan-400">Tech</span>
             </strong>{" "}
             — AI Landing Page Generator
           </span>

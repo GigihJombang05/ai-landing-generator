@@ -31,7 +31,7 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`dark ${plusJakarta.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased transition-colors duration-300 selection:bg-emerald-500/25 selection:text-emerald-900 dark:bg-slate-950 dark:text-slate-100 dark:selection:bg-emerald-500/30 dark:selection:text-emerald-200">
+      <body className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased transition-colors duration-300 selection:bg-cyan-500/20 selection:text-cyan-950 dark:bg-slate-950 dark:text-slate-100 dark:selection:bg-cyan-500/30 dark:selection:text-cyan-100">
         {children}
       </body>
     </html>
