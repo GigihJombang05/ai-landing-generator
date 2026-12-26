@@ -71,6 +71,7 @@ const VALID_BUSINESS_FLOW_TYPES = new Set<BusinessFlowType>([
   "catalog_cart",
   "package_registration",
   "appointment",
+  "custom_order",
   "lead_consultation",
 ]);
 
@@ -1186,7 +1187,7 @@ Keluarkan HANYA 1 objek JSON valid dengan struktur EKSAK berikut:
     "faqTitle": "string",
     "faqItems": [{ "id": "string", "question": "string", "answer": "string" }],
     "businessFlow": {
-      "businessFlowType": "booking_schedule | catalog_cart | package_registration | appointment | lead_consultation",
+      "businessFlowType": "booking_schedule | catalog_cart | package_registration | appointment | custom_order | lead_consultation",
       "businessFlowTitle": "string",
       "businessFlowSubtitle": "string",
       "businessFlowSteps": ["string", "string", "string", "string"],
@@ -1517,11 +1518,12 @@ ATURAN KETAT:
 - Semua copywriting, nama paket/produk/lapangan, harga Rupiah, testimoni, dan FAQ WAJIB 100% spesifik mengikuti niche & prompt klien.
 - DILARANG KERAS memakai teks generik seperti "Solusi Terbaik Anda", "Solusi Digital Nusantara", atau layanan yang tidak relevan dengan bisnis klien!
 - Pilih "businessFlowType" yang PALING TEPAT dengan alur bisnis nyata klien:
-  * "booking_schedule" -> sewa lapangan bulu tangkis/futsal/padel/GOR, studio foto/musik, kos/villa
-  * "catalog_cart" -> percetakan/jasa print, kafe, restoran, bakery, toko retail, kasir/POS
+  * "booking_schedule" -> sewa lapangan bulu tangkis/futsal/padel/GOR, rental kendaraan/alat, studio foto/musik, kos/villa
+  * "catalog_cart" -> kafe, restoran, bakery, F&B, toko retail, kasir/POS
+  * "custom_order" -> percetakan, digital printing, desain & print, sablon, konveksi, kemasan custom, manufaktur, furniture custom
   * "package_registration" -> travel umroh, haji, wisata/tour, bootcamp, kursus, event
-  * "appointment" -> klinik kecantikan, barbershop, salon, bengkel, dokter, survei properti
-  * "lead_consultation" -> jasa B2B/agensi khusus yang tidak masuk 4 kategori di atas
+  * "appointment" -> klinik kecantikan, barbershop, salon, bengkel, dokter, jasa servis, survei properti
+  * "lead_consultation" -> konsultasi, agensi digital, software house, layanan B2B & penawaran proyek
 - Sertakan 4 pertanyaan & jawaban FAQ yang relevan dan realistis pada "faqItems".
 - Kembalikan HANYA JSON valid dengan struktur:
 {
@@ -1570,7 +1572,7 @@ ATURAN KETAT:
     { "id": "faq-1", "question": "pertanyaan umum calon pelanggan di industri ini", "answer": "jawaban jelas, ramah & informatif" }
   ],
   "businessFlow": {
-    "businessFlowType": "booking_schedule | package_registration | catalog_cart | appointment | lead_consultation",
+    "businessFlowType": "booking_schedule | package_registration | catalog_cart | appointment | custom_order | lead_consultation",
     "businessFlowTitle": "judul modul transaksi interaktif sesuai industri",
     "businessFlowSubtitle": "deskripsi singkat cara transaksi",
     "businessFlowSteps": ["4 langkah alur transaksi dari pilih hingga selesai"],

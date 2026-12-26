@@ -59,8 +59,10 @@ function formatFlowTypeLabel(flowType: BusinessFlowType): string {
       return "Pendaftaran Paket & Kuota Seat (`package_registration`)";
     case "appointment":
       return "Reservasi & Janji Temu (`appointment`)";
+    case "custom_order":
+      return "Spesifikasi Custom Order & Estimasi Harga (`custom_order`)";
     default:
-      return "Konsultasi & Penawaran (`lead_consultation`)";
+      return "Konsultasi & Penawaran B2B (`lead_consultation`)";
   }
 }
 

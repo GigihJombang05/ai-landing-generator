@@ -836,7 +836,7 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* Subtle SaaS Hero Header with Grid & Radial Glow */}
+      {/* Clean, Airy SaaS Hero Header */}
       <section className="relative border-b border-slate-200/70 dark:border-slate-800/70">
         <div
           aria-hidden="true"
@@ -844,60 +844,33 @@ export default function HomePage() {
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-0 h-56 w-[min(90vw,780px)] -translate-x-1/2 rounded-full bg-gradient-to-r from-cyan-500/15 via-indigo-500/15 to-cyan-500/10 blur-3xl dark:from-cyan-500/15 dark:via-indigo-500/20 dark:to-cyan-500/10"
+          className="pointer-events-none absolute left-1/2 top-0 h-48 w-[min(90vw,680px)] -translate-x-1/2 rounded-full bg-gradient-to-r from-cyan-500/12 via-indigo-500/12 to-cyan-500/10 blur-3xl"
         />
-        <div className="relative mx-auto max-w-[1440px] px-4 py-7 sm:px-6 lg:py-9">
-          <div className="flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-end">
-            <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/25 bg-white/80 px-3 py-1 text-[11px] font-semibold text-slate-700 shadow-xs backdrop-blur-sm dark:border-cyan-500/25 dark:bg-slate-900/80 dark:text-slate-200">
-                <span className="h-1.5 w-1.5 rounded-full bg-cyan-500 shadow-[0_0_8px_rgba(6,182,212,0.85)]" />
-                <span>AI Multi-Agent Website Builder</span>
-                <span className="text-slate-300 dark:text-slate-700">•</span>
-                <span className="text-indigo-600 dark:text-indigo-300">
-                  Powered by TerasTech
-                </span>
-              </div>
-              <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-3xl lg:text-4xl">
-                Ubah ide bisnis jadi{" "}
-                <span className="bg-gradient-to-r from-cyan-600 to-indigo-600 bg-clip-text text-transparent dark:from-cyan-400 dark:to-indigo-400">
-                  website siap pakai
-                </span>{" "}
-                dalam hitungan detik.
-              </h2>
-              <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400 sm:text-sm">
-                Ketik atau bicarakan kebutuhan proyek Anda. Tiga AI Agent
-                merancang desain, alur transaksi bisnis, hingga halaman live
-                yang tersinkron otomatis ke database.
-              </p>
+        <div className="relative mx-auto max-w-[1380px] px-4 py-8 sm:px-6 lg:py-10">
+          <div className="max-w-2xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/25 bg-white/85 px-3 py-1 text-[11px] font-semibold text-slate-700 shadow-2xs backdrop-blur-sm dark:border-cyan-500/25 dark:bg-slate-900/85 dark:text-slate-200">
+              <span className="h-1.5 w-1.5 rounded-full bg-cyan-500" />
+              <span>AI Business Website Builder</span>
             </div>
-
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium text-slate-600 dark:text-slate-400">
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-white/75 px-3 py-1.5 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/70">
-                <span className="font-mono font-bold text-cyan-600 dark:text-cyan-400">
-                  01
-                </span>
-                <span>Prompt Chat / Voice</span>
+            <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-3xl lg:text-4xl">
+              Buat website bisnis yang{" "}
+              <span className="bg-gradient-to-r from-cyan-600 to-indigo-600 bg-clip-text text-transparent dark:from-cyan-400 dark:to-indigo-400">
+                langsung berfungsi
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-white/75 px-3 py-1.5 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/70">
-                <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">
-                  02
-                </span>
-                <span>3 AI Agent Build</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-white/75 px-3 py-1.5 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/70">
-                <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                  03
-                </span>
-                <span>Live Preview &amp; Publish</span>
-              </span>
-            </div>
+              .
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+              Tulis kebutuhan usaha Anda — AI merancang tampilan sekaligus alur
+              katalog, booking jadwal, custom order, atau penawaran proyek siap
+              pakai.
+            </p>
           </div>
         </div>
       </section>
 
-      {/* Main 2-Column Portal Generator Workspace */}
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:py-8">
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+      {/* Main 2-Column Clean Workspace */}
+      <main className="mx-auto w-full max-w-[1380px] flex-1 px-4 py-7 sm:px-6 lg:py-9">
+        <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-12">
           {/* Left Column: Client Challenge Portal (Mode Chat & Mode Voice 2 Arah) */}
           <div
             className={`lg:col-span-6 xl:col-span-5 ${

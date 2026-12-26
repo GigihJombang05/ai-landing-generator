@@ -2,17 +2,20 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
+  Briefcase,
   Calendar,
   CheckCircle2,
   ClipboardCheck,
   Clock,
   Database,
+  Layers,
   MapPin,
   MessageCircle,
   Minus,
   Package,
   Plus,
   ReceiptText,
+  Ruler,
   Search,
   ShoppingBag,
   Sparkles,
@@ -75,6 +78,32 @@ const DEFAULT_APPOINTMENT_SLOTS = [
   "18:30",
 ];
 
+const CUSTOM_SIZE_OPTIONS = [
+  { id: "standard", label: "Standar / A4", multiplier: 1 },
+  { id: "medium", label: "Medium / A3+", multiplier: 1.3 },
+  { id: "large", label: "Besar / Custom", multiplier: 1.65 },
+] as const;
+
+const CUSTOM_MATERIAL_OPTIONS = [
+  { id: "ekonomis", label: "Standar / Ekonomis", multiplier: 1 },
+  { id: "premium", label: "Premium / Anti Air", multiplier: 1.25 },
+  { id: "eksklusif", label: "Eksklusif / Doff + UV", multiplier: 1.5 },
+] as const;
+
+const B2B_BUDGET_OPTIONS = [
+  "< Rp 5 Juta",
+  "Rp 5 – 15 Juta",
+  "Rp 15 – 50 Juta",
+  "> Rp 50 Juta",
+] as const;
+
+const B2B_TIMELINE_OPTIONS = [
+  "Segera (1–2 Minggu)",
+  "1 Bulan",
+  "2–3 Bulan",
+  "Fleksibel",
+] as const;
+
 function buildWhatsappOrderUrl(
   page: LandingPageData,
   messageBody: string
@@ -97,8 +126,10 @@ function getFlowBadgeLabel(
       return "Pendaftaran Paket & Kuota";
     case "appointment":
       return "Reservasi & Janji Temu";
+    case "custom_order":
+      return "Custom Order & Estimasi Harga";
     default:
-      return "Konsultasi & Penawaran";
+      return "Konsultasi & Penawaran B2B";
   }
 }
 
@@ -144,6 +175,17 @@ export function BusinessFlowModule({
   const [fulfillmentMode, setFulfillmentMode] = useState<
     "Ambil di Tempat" | "Kirim / Delivery"
   >("Ambil di Tempat");
+  const [customSizeId, setCustomSizeId] = useState<string>("standard");
+  const [customMaterialId, setCustomMaterialId] = useState<string>("premium");
+  const [customQty, setCustomQty] = useState<number>(2);
+  const [customDeadline, setCustomDeadline] = useState<string>(() =>
+    getTodayIsoDate()
+  );
+  const [companyName, setCompanyName] = useState<string>("");
+  const [budgetRange, setBudgetRange] = useState<string>(B2B_BUDGET_OPTIONS[1]);
+  const [projectTimeline, setProjectTimeline] = useState<string>(
+    B2B_TIMELINE_OPTIONS[1]
+  );
   const [customerName, setCustomerName] = useState<string>("");
   const [customerPhone, setCustomerPhone] = useState<string>("");
   const [notes, setNotes] = useState<string>("");
@@ -295,6 +337,25 @@ export function BusinessFlowModule({
   const safeParticipantCount = Math.max(
     1,
     Math.min(participantCount, Math.max(1, selectedRemainingSeats))
+  );
+
+  const selectedSizeObj =
+    CUSTOM_SIZE_OPTIONS.find((s) => s.id === customSizeId) ??
+    CUSTOM_SIZE_OPTIONS[0];
+  const selectedMaterialObj =
+    CUSTOM_MATERIAL_OPTIONS.find((m) => m.id === customMaterialId) ??
+    CUSTOM_MATERIAL_OPTIONS[0];
+  const safeCustomQty = Math.max(1, Math.min(500, customQty));
+  const customDiscountPercent =
+    safeCustomQty >= 10 ? 15 : safeCustomQty >= 5 ? 10 : 0;
+  const customEstimatedUnit = Math.round(
+    (selectedItem?.price ?? 0) *
+      selectedSizeObj.multiplier *
+      selectedMaterialObj.multiplier
+  );
+  const customGrossSubtotal = customEstimatedUnit * safeCustomQty;
+  const customEstimatedTotal = Math.round(
+    customGrossSubtotal * (1 - customDiscountPercent / 100)
   );
 
   // Dynamic 3-step progress indicator
@@ -588,14 +649,82 @@ export function BusinessFlowModule({
       return;
     }
 
-    // lead_consultation
+    if (flow.businessFlowType === "custom_order") {
+      if (!selectedItem) return;
+      const specSummary = `Ukuran: ${selectedSizeObj.label} • Bahan: ${selectedMaterialObj.label} • Qty: ${safeCustomQty} • Deadline: ${customDeadline}${customDiscountPercent > 0 ? ` (Diskon Grosir ${customDiscountPercent}%)` : ""}`;
+      const combinedNotes = [specSummary, notes.trim()]
+        .filter(Boolean)
+        .join(" | ");
+      const waMsg = [
+        `Halo Admin ${page.brandName}, saya ingin konfirmasi Custom Order:`,
+        `• Kode Order: ${bookingCode}`,
+        `• Produk: ${selectedItem.name}`,
+        `• Ukuran: ${selectedSizeObj.label}`,
+        `• Bahan / Material: ${selectedMaterialObj.label}`,
+        `• Jumlah: ${safeCustomQty} ${selectedItem.unitLabel.replace(/^\//, "").trim() || "paket"}`,
+        `• Target Selesai: ${customDeadline}`,
+        `• Pengambilan: ${fulfillmentMode}`,
+        customDiscountPercent > 0
+          ? `• Diskon Grosir: ${customDiscountPercent}%`
+          : "",
+        `• Estimasi Total: ${formatRupiah(customEstimatedTotal)}`,
+        `• Pemesan: ${trimmedName} (${trimmedPhone})`,
+        notes.trim() ? `• Catatan Desain / File: ${notes.trim()}` : "",
+      ]
+        .filter(Boolean)
+        .join("\n");
+
+      const newOrder: BusinessOrderRecord = {
+        id: generateOrderId(),
+        bookingCode,
+        flowType: "custom_order",
+        customerName: trimmedName,
+        customerPhone: trimmedPhone,
+        notes: combinedNotes,
+        date: customDeadline,
+        itemId: selectedItem.id,
+        itemName: selectedItem.name,
+        quantity: safeCustomQty,
+        fulfillmentMode,
+        customSpecs: {
+          size: selectedSizeObj.label,
+          material: selectedMaterialObj.label,
+          deadline: customDeadline,
+          discountPercent: customDiscountPercent,
+        },
+        totalAmount: customEstimatedTotal,
+        status: "Menunggu Konfirmasi",
+        whatsappUrl: buildWhatsappOrderUrl(page, waMsg),
+        createdAt: nowLabel,
+        syncedToDb: dbConnected,
+      };
+
+      await persistOrder(newOrder);
+      setNotes("");
+      return;
+    }
+
+    // lead_consultation (Konsultasi / Agensi / B2B)
     if (!selectedItem) return;
+    const scopeSummary = [
+      companyName.trim() ? `Perusahaan: ${companyName.trim()}` : "",
+      `Budget: ${budgetRange}`,
+      `Timeline: ${projectTimeline}`,
+    ]
+      .filter(Boolean)
+      .join(" • ");
+    const combinedLeadNotes = [scopeSummary, notes.trim()]
+      .filter(Boolean)
+      .join(" | ");
     const waMsg = [
-      `Halo Admin ${page.brandName}, saya ingin menjadwalkan konsultasi:`,
-      `• Kode Konsultasi: ${bookingCode}`,
-      `• Paket Diminati: ${selectedItem.name} (${formatRupiah(selectedItem.price)})`,
-      `• Nama: ${trimmedName} (${trimmedPhone})`,
-      notes.trim() ? `• Kebutuhan: ${notes.trim()}` : "",
+      `Halo Tim ${page.brandName}, saya ingin mengajukan penawaran proyek:`,
+      `• Kode Penawaran: ${bookingCode}`,
+      `• Paket Layanan: ${selectedItem.name} (${formatRupiah(selectedItem.price)})`,
+      companyName.trim() ? `• Perusahaan / Brand: ${companyName.trim()}` : "",
+      `• Estimasi Budget: ${budgetRange}`,
+      `• Target Timeline: ${projectTimeline}`,
+      `• Kontak: ${trimmedName} (${trimmedPhone})`,
+      notes.trim() ? `• Ringkasan Kebutuhan: ${notes.trim()}` : "",
     ]
       .filter(Boolean)
       .join("\n");
@@ -606,10 +735,15 @@ export function BusinessFlowModule({
       flowType: "lead_consultation",
       customerName: trimmedName,
       customerPhone: trimmedPhone,
-      notes: notes.trim() || undefined,
+      notes: combinedLeadNotes,
       itemId: selectedItem.id,
       itemName: selectedItem.name,
       quantity: 1,
+      projectScope: {
+        companyName: companyName.trim() || undefined,
+        budgetRange,
+        timeline: projectTimeline,
+      },
       totalAmount: selectedItem.price,
       status: "Menunggu Konfirmasi",
       whatsappUrl: buildWhatsappOrderUrl(page, waMsg),
@@ -898,9 +1032,13 @@ export function BusinessFlowModule({
                   ? "Pilih unit, tanggal & jam kosong"
                   : flow.businessFlowType === "catalog_cart"
                     ? "Pilih produk/menu ke keranjang"
-                    : flow.businessFlowType === "package_registration"
-                      ? "Pilih paket & jumlah peserta"
-                      : "Pilih layanan & jam kedatangan",
+                    : flow.businessFlowType === "custom_order"
+                      ? "Pilih produk, ukuran, bahan & qty"
+                      : flow.businessFlowType === "package_registration"
+                        ? "Pilih paket & jumlah peserta"
+                        : flow.businessFlowType === "appointment"
+                          ? "Pilih layanan & jam kedatangan"
+                          : "Pilih paket & skala kebutuhan",
             },
             {
               step: 2,
@@ -985,9 +1123,13 @@ export function BusinessFlowModule({
                       ? "E-Tiket Booking Digital — Siap Tunjukkan"
                       : flow.businessFlowType === "catalog_cart"
                         ? "Invoice Pesanan Digital"
-                        : flow.businessFlowType === "package_registration"
-                          ? "Bukti Registrasi Resmi"
-                          : "Kartu Antrean / Reservasi Digital"}
+                        : flow.businessFlowType === "custom_order"
+                          ? "Konfirmasi Custom Order & Estimasi Produksi"
+                          : flow.businessFlowType === "package_registration"
+                            ? "Bukti Registrasi Resmi"
+                            : flow.businessFlowType === "appointment"
+                              ? "Kartu Antrean / Reservasi Digital"
+                              : "Pengajuan Penawaran & Konsultasi Proyek"}
                   </div>
                   <div className="text-sm font-extrabold">
                     {page.brandName}
@@ -1612,11 +1754,13 @@ export function BusinessFlowModule({
                       ? "Keranjang Belanja Real-Time"
                       : flow.businessFlowType === "booking_schedule"
                         ? "Pilih Tanggal & Slot Jam"
-                        : flow.businessFlowType === "package_registration"
-                          ? "Kalkulator Biaya & Biodata Pendaftar"
-                          : flow.businessFlowType === "appointment"
-                            ? "Pilih Jadwal Kedatangan"
-                            : "Formulir Konsultasi"}
+                        : flow.businessFlowType === "custom_order"
+                          ? "Spesifikasi Produksi & Estimasi Harga"
+                          : flow.businessFlowType === "package_registration"
+                            ? "Kalkulator Biaya & Biodata Pendaftar"
+                            : flow.businessFlowType === "appointment"
+                              ? "Pilih Jadwal Kedatangan"
+                              : "Detail Kebutuhan Proyek & Penawaran"}
                   </div>
                   <div
                     className="mt-1 text-base font-extrabold"
@@ -1937,17 +2081,368 @@ export function BusinessFlowModule({
                     </div>
                   )}
 
+                {/* D. CUSTOM ORDER: SIZE, MATERIAL, QTY & DEADLINE */}
+                {flow.businessFlowType === "custom_order" && selectedItem && (
+                  <div className="mt-4 space-y-3.5">
+                    {/* Ukuran */}
+                    <div>
+                      <div
+                        className="mb-1.5 flex items-center gap-1.5 text-xs font-bold"
+                        style={{ color: palette.headingText }}
+                      >
+                        <Ruler
+                          className="h-3.5 w-3.5"
+                          style={{ color: palette.primary }}
+                        />
+                        <span>Pilih Ukuran / Dimensi</span>
+                      </div>
+                      <div className="grid grid-cols-3 gap-1.5">
+                        {CUSTOM_SIZE_OPTIONS.map((opt) => {
+                          const active = customSizeId === opt.id;
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() => setCustomSizeId(opt.id)}
+                              className="rounded-xl border px-2 py-2 text-center text-[10px] font-bold transition"
+                              style={{
+                                backgroundColor: active
+                                  ? palette.subtleBg
+                                  : palette.pageBg,
+                                borderColor: active
+                                  ? palette.primary
+                                  : palette.borderColor,
+                                color: active
+                                  ? palette.primary
+                                  : palette.mutedText,
+                              }}
+                            >
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Bahan / Material */}
+                    <div>
+                      <div
+                        className="mb-1.5 flex items-center gap-1.5 text-xs font-bold"
+                        style={{ color: palette.headingText }}
+                      >
+                        <Layers
+                          className="h-3.5 w-3.5"
+                          style={{ color: palette.primary }}
+                        />
+                        <span>Pilih Bahan / Finishing</span>
+                      </div>
+                      <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
+                        {CUSTOM_MATERIAL_OPTIONS.map((opt) => {
+                          const active = customMaterialId === opt.id;
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() => setCustomMaterialId(opt.id)}
+                              className="rounded-xl border px-2.5 py-2 text-center text-[10px] font-bold transition"
+                              style={{
+                                backgroundColor: active
+                                  ? palette.subtleBg
+                                  : palette.pageBg,
+                                borderColor: active
+                                  ? palette.primary
+                                  : palette.borderColor,
+                                color: active
+                                  ? palette.primary
+                                  : palette.mutedText,
+                              }}
+                            >
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Quantity + Wholesale Discount */}
+                    <div
+                      className="rounded-2xl border p-3"
+                      style={{
+                        backgroundColor: palette.pageBg,
+                        borderColor: palette.borderColor,
+                      }}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div>
+                          <div
+                            className="text-xs font-bold"
+                            style={{ color: palette.headingText }}
+                          >
+                            Jumlah Pesanan ({selectedItem.unitLabel.replace(/^\//, "").trim() || "paket"})
+                          </div>
+                          <div
+                            className="text-[10px]"
+                            style={{ color: palette.mutedText }}
+                          >
+                            {customDiscountPercent > 0
+                              ? `Hemat ${customDiscountPercent}% harga grosir aktif!`
+                              : "Pesan ≥ 5 untuk diskon grosir 10%"}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setCustomQty((prev) => Math.max(1, prev - 1))
+                            }
+                            className="flex h-7 w-7 items-center justify-center rounded-full border"
+                            style={{
+                              borderColor: palette.borderColor,
+                              color: palette.headingText,
+                            }}
+                          >
+                            <Minus className="h-3 w-3" />
+                          </button>
+                          <span
+                            className="min-w-[28px] text-center text-sm font-extrabold"
+                            style={{ color: palette.headingText }}
+                          >
+                            {safeCustomQty}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setCustomQty((prev) => Math.min(500, prev + 1))
+                            }
+                            className="flex h-7 w-7 items-center justify-center rounded-full"
+                            style={{
+                              backgroundColor: palette.primary,
+                              color: palette.onPrimaryText,
+                            }}
+                          >
+                            <Plus className="h-3 w-3" />
+                          </button>
+                        </div>
+                      </div>
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {[1, 5, 10, 25].map((presetQty) => (
+                          <button
+                            key={`qty-${presetQty}`}
+                            type="button"
+                            onClick={() => setCustomQty(presetQty)}
+                            className="rounded-lg border px-2.5 py-1 text-[10px] font-bold transition"
+                            style={{
+                              backgroundColor:
+                                safeCustomQty === presetQty
+                                  ? palette.primary
+                                  : palette.surfaceBg,
+                              borderColor:
+                                safeCustomQty === presetQty
+                                  ? palette.primary
+                                  : palette.borderColor,
+                              color:
+                                safeCustomQty === presetQty
+                                  ? palette.onPrimaryText
+                                  : palette.mutedText,
+                            }}
+                          >
+                            {presetQty}x
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Deadline & Pengambilan */}
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      <div>
+                        <label
+                          htmlFor="bf-deadline"
+                          className="mb-1 block text-[11px] font-bold"
+                          style={{ color: palette.headingText }}
+                        >
+                          Target Selesai
+                        </label>
+                        <input
+                          id="bf-deadline"
+                          type="date"
+                          value={customDeadline}
+                          min={getTodayIsoDate()}
+                          onChange={(e) => setCustomDeadline(e.target.value)}
+                          className="w-full rounded-xl border px-3 py-2 text-xs font-semibold outline-none"
+                          style={{
+                            backgroundColor: palette.pageBg,
+                            borderColor: palette.borderColor,
+                            color: palette.headingText,
+                          }}
+                        />
+                      </div>
+                      <div>
+                        <div
+                          className="mb-1 text-[11px] font-bold"
+                          style={{ color: palette.headingText }}
+                        >
+                          Pengiriman
+                        </div>
+                        <div className="grid grid-cols-2 gap-1">
+                          {(
+                            ["Ambil di Tempat", "Kirim / Delivery"] as const
+                          ).map((mode) => {
+                            const active = fulfillmentMode === mode;
+                            return (
+                              <button
+                                key={`custom-${mode}`}
+                                type="button"
+                                onClick={() => setFulfillmentMode(mode)}
+                                className="rounded-xl border px-2 py-2 text-[10px] font-bold transition"
+                                style={{
+                                  backgroundColor: active
+                                    ? palette.subtleBg
+                                    : palette.pageBg,
+                                  borderColor: active
+                                    ? palette.primary
+                                    : palette.borderColor,
+                                  color: active
+                                    ? palette.primary
+                                    : palette.mutedText,
+                                }}
+                              >
+                                {mode === "Ambil di Tempat"
+                                  ? "Ambil"
+                                  : "Kirim"}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* E. LEAD CONSULTATION / B2B: COMPANY, BUDGET & TIMELINE */}
+                {flow.businessFlowType === "lead_consultation" && (
+                  <div className="mt-4 space-y-3">
+                    <div>
+                      <label
+                        htmlFor="bf-company"
+                        className="mb-1 flex items-center gap-1.5 text-xs font-bold"
+                        style={{ color: palette.headingText }}
+                      >
+                        <Briefcase
+                          className="h-3.5 w-3.5"
+                          style={{ color: palette.primary }}
+                        />
+                        <span>Nama Perusahaan / Brand (Opsional)</span>
+                      </label>
+                      <input
+                        id="bf-company"
+                        type="text"
+                        value={companyName}
+                        onChange={(e) => setCompanyName(e.target.value)}
+                        placeholder="Contoh: PT Maju Bersama / Nama Usaha"
+                        className="w-full rounded-xl border px-3.5 py-2 text-xs outline-none"
+                        style={{
+                          backgroundColor: palette.pageBg,
+                          borderColor: palette.borderColor,
+                          color: palette.headingText,
+                        }}
+                      />
+                    </div>
+
+                    <div>
+                      <div
+                        className="mb-1.5 text-xs font-bold"
+                        style={{ color: palette.headingText }}
+                      >
+                        Estimasi Budget Proyek
+                      </div>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {B2B_BUDGET_OPTIONS.map((opt) => {
+                          const active = budgetRange === opt;
+                          return (
+                            <button
+                              key={opt}
+                              type="button"
+                              onClick={() => setBudgetRange(opt)}
+                              className="rounded-xl border px-2.5 py-2 text-center text-[10px] font-bold transition"
+                              style={{
+                                backgroundColor: active
+                                  ? palette.subtleBg
+                                  : palette.pageBg,
+                                borderColor: active
+                                  ? palette.primary
+                                  : palette.borderColor,
+                                color: active
+                                  ? palette.primary
+                                  : palette.mutedText,
+                              }}
+                            >
+                              {opt}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div
+                        className="mb-1.5 text-xs font-bold"
+                        style={{ color: palette.headingText }}
+                      >
+                        Target Timeline
+                      </div>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {B2B_TIMELINE_OPTIONS.map((opt) => {
+                          const active = projectTimeline === opt;
+                          return (
+                            <button
+                              key={opt}
+                              type="button"
+                              onClick={() => setProjectTimeline(opt)}
+                              className="rounded-xl border px-2.5 py-2 text-center text-[10px] font-bold transition"
+                              style={{
+                                backgroundColor: active
+                                  ? palette.subtleBg
+                                  : palette.pageBg,
+                                borderColor: active
+                                  ? palette.primary
+                                  : palette.borderColor,
+                                color: active
+                                  ? palette.primary
+                                  : palette.mutedText,
+                              }}
+                            >
+                              {opt}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 {/* TOTAL COST BOX */}
                 <div
                   className="mt-4 flex items-center justify-between rounded-2xl px-4 py-3"
                   style={{ backgroundColor: palette.subtleBg }}
                 >
-                  <span
-                    className="text-xs font-bold"
-                    style={{ color: palette.mutedText }}
-                  >
-                    Total Biaya
-                  </span>
+                  <div>
+                    <span
+                      className="text-xs font-bold"
+                      style={{ color: palette.mutedText }}
+                    >
+                      {flow.businessFlowType === "custom_order"
+                        ? "Estimasi Harga Produksi"
+                        : flow.businessFlowType === "lead_consultation"
+                          ? "Estimasi Paket Awal"
+                          : "Total Biaya"}
+                    </span>
+                    {flow.businessFlowType === "custom_order" &&
+                      customDiscountPercent > 0 && (
+                        <div className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                          Termasuk diskon grosir {customDiscountPercent}%
+                        </div>
+                      )}
+                  </div>
                   <span
                     className="text-lg font-extrabold"
                     style={{ color: palette.primary }}
@@ -1959,11 +2454,14 @@ export function BusinessFlowModule({
                             activeSelectedSlots.length *
                               (selectedItem?.price ?? 0)
                           )
-                        : flow.businessFlowType === "package_registration"
-                          ? formatRupiah(
-                              safeParticipantCount * (selectedItem?.price ?? 0)
-                            )
-                          : formatRupiah(selectedItem?.price ?? 0)}
+                        : flow.businessFlowType === "custom_order"
+                          ? formatRupiah(customEstimatedTotal)
+                          : flow.businessFlowType === "package_registration"
+                            ? formatRupiah(
+                                safeParticipantCount *
+                                  (selectedItem?.price ?? 0)
+                              )
+                            : formatRupiah(selectedItem?.price ?? 0)}
                   </span>
                 </div>
 
@@ -2076,11 +2574,13 @@ export function BusinessFlowModule({
                         ? "Booking Sekarang"
                         : flow.businessFlowType === "catalog_cart"
                           ? "Buat Pesanan"
-                          : flow.businessFlowType === "package_registration"
-                            ? "Daftar Paket"
-                            : flow.businessFlowType === "appointment"
-                              ? "Konfirmasi Jadwal"
-                              : "Kirim Permintaan Konsultasi"}
+                          : flow.businessFlowType === "custom_order"
+                            ? "Konfirmasi Custom Order"
+                            : flow.businessFlowType === "package_registration"
+                              ? "Daftar Paket"
+                              : flow.businessFlowType === "appointment"
+                                ? "Konfirmasi Jadwal"
+                                : "Ajukan Penawaran Proyek"}
                   </span>
                 </button>
               </form>

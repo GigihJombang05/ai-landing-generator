@@ -107,45 +107,53 @@ export function LiveWebsiteView({
     businessFlow.businessFlowType === "booking_schedule"
       ? "Booking"
       : businessFlow.businessFlowType === "catalog_cart"
-        ? "Layanan & Pesan"
-        : businessFlow.businessFlowType === "package_registration"
-          ? "Paket & Daftar"
-          : businessFlow.businessFlowType === "appointment"
-            ? "Reservasi"
-            : "Layanan";
+        ? "Menu & Pesan"
+        : businessFlow.businessFlowType === "custom_order"
+          ? "Custom Order"
+          : businessFlow.businessFlowType === "package_registration"
+            ? "Paket & Daftar"
+            : businessFlow.businessFlowType === "appointment"
+              ? "Reservasi"
+              : "Konsultasi";
 
   const heroFlowCtaLabel =
     businessFlow.businessFlowType === "booking_schedule"
       ? "Booking Jadwal Sekarang"
       : businessFlow.businessFlowType === "catalog_cart"
         ? "Mulai Pesan Sekarang"
-        : businessFlow.businessFlowType === "package_registration"
-          ? "Daftar Paket Sekarang"
-          : businessFlow.businessFlowType === "appointment"
-            ? "Buat Janji Sekarang"
-            : "Mulai Transaksi Sekarang";
+        : businessFlow.businessFlowType === "custom_order"
+          ? "Hitung Estimasi & Order"
+          : businessFlow.businessFlowType === "package_registration"
+            ? "Daftar Paket Sekarang"
+            : businessFlow.businessFlowType === "appointment"
+              ? "Buat Janji Sekarang"
+              : "Ajukan Penawaran Proyek";
 
   const adaptiveHeroStatus =
     businessFlow.businessFlowType === "booking_schedule"
       ? "Buka Hari Ini • Booking Online Instan"
       : businessFlow.businessFlowType === "catalog_cart"
         ? "Tersedia Hari Ini • Pesan Cepat Online"
-        : businessFlow.businessFlowType === "package_registration"
-          ? "Pendaftaran Dibuka • Kuota Real-Time"
-          : businessFlow.businessFlowType === "appointment"
-            ? "Jadwal Terbuka • Reservasi Online"
-            : page.hero.badge;
+        : businessFlow.businessFlowType === "custom_order"
+          ? "Produksi Aktif • Estimasi Harga Instan"
+          : businessFlow.businessFlowType === "package_registration"
+            ? "Pendaftaran Dibuka • Kuota Real-Time"
+            : businessFlow.businessFlowType === "appointment"
+              ? "Jadwal Terbuka • Reservasi Online"
+              : page.hero.badge;
 
   const showcaseSectionHeading =
     businessFlow.businessFlowType === "booking_schedule"
       ? "Slot Jam Populer Hari Ini"
       : businessFlow.businessFlowType === "catalog_cart"
         ? "Menu & Layanan Best Seller"
-        : businessFlow.businessFlowType === "package_registration"
-          ? "Paket & Sisa Seat Real-Time"
-          : businessFlow.businessFlowType === "appointment"
-            ? "Jadwal Treatment / Kunjungan Terdekat"
-            : "Pilihan Layanan Prioritas";
+        : businessFlow.businessFlowType === "custom_order"
+          ? "Produk Custom & Estimasi Harga"
+          : businessFlow.businessFlowType === "package_registration"
+            ? "Paket & Sisa Seat Real-Time"
+            : businessFlow.businessFlowType === "appointment"
+              ? "Jadwal Treatment / Kunjungan Terdekat"
+              : "Paket Layanan & Penawaran B2B";
 
   const previewSlots = (
     businessFlow.availableSlots && businessFlow.availableSlots.length > 0

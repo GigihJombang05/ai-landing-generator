@@ -498,6 +498,7 @@ export function generateBookingCode(flowType: BusinessFlowType): string {
     catalog_cart: "INV",
     package_registration: "REG",
     appointment: "APT",
+    custom_order: "ORD",
     lead_consultation: "KNS",
   };
   const prefix = prefixMap[flowType] ?? "TRX";

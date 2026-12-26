@@ -146,6 +146,22 @@ export function GeneratedSiteCard({
     ? (THEME_PALETTES[activeSite.landingPage.paletteId] ??
       THEME_PALETTES.matcha)
     : null;
+  const activeFlow = activeSite
+    ? resolveBusinessFlow(activeSite.landingPage)
+    : null;
+
+  const activeFlowBadge =
+    activeFlow?.businessFlowType === "booking_schedule"
+      ? "Booking Jadwal & Slot"
+      : activeFlow?.businessFlowType === "catalog_cart"
+        ? "Katalog & Keranjang"
+        : activeFlow?.businessFlowType === "custom_order"
+          ? "Custom Order & Estimasi"
+          : activeFlow?.businessFlowType === "package_registration"
+            ? "Pendaftaran Paket"
+            : activeFlow?.businessFlowType === "appointment"
+              ? "Reservasi Layanan"
+              : "Konsultasi & Penawaran B2B";
 
   return (
     <section className="space-y-6">
@@ -164,6 +180,11 @@ export function GeneratedSiteCard({
 
           {activeSite && !isGenerating && (
             <div className="flex flex-wrap items-center gap-2">
+              {activeFlow && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-indigo-500/25 bg-indigo-50/80 px-2.5 py-1 text-[10px] font-semibold text-indigo-700 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300">
+                  {activeFlowBadge}
+                </span>
+              )}
               {activeSite.paymentProof?.status === "pending_verification" && (
                 <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-50 px-2.5 py-1 text-[10px] font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-200">
                   Menunggu Verifikasi

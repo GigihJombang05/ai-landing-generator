@@ -101,6 +101,7 @@ export type BusinessFlowType =
   | "catalog_cart"
   | "package_registration"
   | "appointment"
+  | "custom_order"
   | "lead_consultation";
 
 export interface BusinessFlowItem {
@@ -143,6 +144,17 @@ export interface BusinessOrderRecord {
     qty: number;
   }>;
   fulfillmentMode?: "Ambil di Tempat" | "Kirim / Delivery";
+  customSpecs?: {
+    size: string;
+    material: string;
+    deadline?: string;
+    discountPercent?: number;
+  };
+  projectScope?: {
+    companyName?: string;
+    budgetRange?: string;
+    timeline?: string;
+  };
   totalAmount: number;
   status: "Terkonfirmasi" | "Menunggu Konfirmasi";
   whatsappUrl: string;

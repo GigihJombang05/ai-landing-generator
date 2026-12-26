@@ -569,65 +569,66 @@ export function buildDefaultBusinessFlowFromText(
     };
   }
 
-  // 5. Catalog & Cart: Desain & Print / Percetakan
+  // 5. Custom Order & Price Estimator: Percetakan / Desain & Print / Sablon / Konveksi / Manufaktur / Furniture Custom
   if (
-    /(desain|print|cetak|kemasan|banner|branding|studio|sablon|percetakan)/i.test(
+    /(desain|print|cetak|kemasan|banner|branding|studio|sablon|percetakan|konveksi|garment|manufaktur|pabrik|custom\s+order|furniture|mebel|interior|box\s+custom)/i.test(
       lower
     )
   ) {
     return {
-      businessFlowType: "catalog_cart",
-      businessFlowTitle: "Katalog Layanan Cetak & Pemesanan Instan",
-      businessFlowSubtitle: `Pilih produk desain & cetak di ${brand}, masukkan ke keranjang, lalu checkout langsung ke tim produksi via WhatsApp.`,
+      businessFlowType: "custom_order",
+      businessFlowTitle: `Kalkulator Custom Order & Produksi ${brand}`,
+      businessFlowSubtitle:
+        "Pilih produk cetak/manufaktur, atur spesifikasi ukuran, bahan, dan jumlah untuk melihat estimasi harga instan lalu konfirmasi order.",
       businessFlowSteps: [
-        "Pilih Produk Desain / Cetak",
-        "Atur Jumlah di Keranjang",
-        "Tulis Catatan Ukuran & Deadline",
-        "Checkout & Kirim Order ke WhatsApp",
+        "Pilih Produk Custom",
+        "Atur Ukuran, Bahan & Jumlah",
+        "Cek Estimasi Harga Otomatis",
+        "Konfirmasi Order & Kirim WA",
       ],
       businessFlowItems: [
         {
           id: "prt-stiker",
-          name: "Cetak Stiker Kemasan Vinyl (100 pcs)",
+          name: "Cetak Stiker Kemasan Vinyl (per 100 pcs)",
           category: "Label & Kemasan",
           price: 85000,
           unitLabel: "/ paket",
-          durationOrQuota: "Estimasi 1 Hari • Anti Air",
+          durationOrQuota: "Estimasi 1 Hari • Cutting Presisi",
           description:
-            "Bahan vinyl tahan air & minyak, cutting presisi siap tempel untuk botol, pouch, dan box makanan.",
+            "Bahan vinyl tahan air & minyak, cutting die-cut/kiss-cut siap tempel untuk botol, pouch, dan box produk.",
           badge: "Terlaris",
         },
         {
           id: "prt-banner",
-          name: "X-Banner / Roll Banner HD (60x160 cm)",
+          name: "Spanduk / Roll Banner HD",
           category: "Display Promosi",
           price: 145000,
           unitLabel: "/ set",
-          durationOrQuota: "Estimasi 24 Jam • Termasuk Rangka",
+          durationOrQuota: "Estimasi 24 Jam • Warna Tajam",
           description:
-            "Cetakan warna tajam resolusi tinggi dengan bahan albatros/flexy tebal siap pakai untuk toko & event.",
-        },
-        {
-          id: "prt-logo",
-          name: "Paket Desain Logo + Brand Kit",
-          category: "Desain Grafis",
-          price: 350000,
-          unitLabel: "/ paket",
-          durationOrQuota: "2–3 Hari • Free 3x Revisi",
-          description:
-            "Dapat 2 konsep logo orisinal, palet warna, file master vector (AI/PDF/PNG), dan template kemasan.",
-          badge: "UMKM Ready",
+            "Cetakan resolusi tinggi tahan cuaca untuk outlet, pameran, maupun promosi grand opening.",
         },
         {
           id: "prt-pouch",
-          name: "Standing Pouch Full Print (500 pcs)",
-          category: "Kemasan Premium",
-          price: 490000,
-          unitLabel: "/ paket",
-          durationOrQuota: "3–5 Hari • Food Grade",
+          name: "Standing Pouch / Box Custom (per 250 pcs)",
+          category: "Kemasan Produksi",
+          price: 390000,
+          unitLabel: "/ batch",
+          durationOrQuota: "3–5 Hari Kerja • Food Grade",
           description:
-            "Kemasan standing pouch zipper laminasi doff/glossy yang membuat produk tampil kelas atas.",
-          badge: "Hemat",
+            "Kemasan custom full print sesuai identitas brand Anda dengan pilihan laminasi doff/glossy.",
+          badge: "Hemat Grosir",
+        },
+        {
+          id: "prt-apparel",
+          name: "Seragam / Kaos Sablon Custom (per 12 pcs)",
+          category: "Konveksi & Merchandise",
+          price: 660000,
+          unitLabel: "/ lusin",
+          durationOrQuota: "4–6 Hari Kerja • Jahitan Rapi",
+          description:
+            "Cocok untuk seragam tim, komunitas, dan merchandise event dengan sablon plastisol/DTF awet.",
+          badge: "Custom Specs",
         },
       ],
     };
