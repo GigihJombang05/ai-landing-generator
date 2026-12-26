@@ -23,7 +23,16 @@ import {
   runFrontendAgentWithAI,
   runUiUxAgentWithAI,
 } from "@/lib/aiClient";
-import { syncAgentsDoc, syncPrdDoc } from "@/lib/docGenerator";
+import {
+  generateAgentsMarkdown,
+  generatePrdMarkdown,
+  syncAgentsDoc,
+  syncPrdDoc,
+} from "@/lib/docGenerator";
+import {
+  fetchPromptHistoryAsync,
+  savePromptHistoryAsync,
+} from "@/lib/historyStorage";
 import {
   canGenerateMore,
   getGenerateCount,
@@ -47,6 +56,7 @@ import type {
   DemoPreset,
   InteractionMode,
   PaymentProofRecord,
+  PromptHistoryRecord,
   StoredSiteRecord,
 } from "@/types/generator";
 
@@ -92,6 +102,10 @@ export default function HomePage() {
   );
   const [activeSite, setActiveSite] = useState<StoredSiteRecord | null>(null);
   const [savedSites, setSavedSites] = useState<StoredSiteRecord[]>([]);
+  const [promptHistory, setPromptHistory] = useState<PromptHistoryRecord[]>([]);
+  const [historySource, setHistorySource] = useState<"database" | "cache">(
+    "cache"
+  );
   const [isGenerating, setIsGenerating] = useState(false);
   const [pipelineError, setPipelineError] = useState<string | null>(null);
   const [mobileTab, setMobileTab] = useState<"portal" | "status">("portal");
@@ -199,6 +213,34 @@ export default function HomePage() {
       clearTimers();
     };
   }, [clearTimers]);
+
+  // Sync prompt & revision history from PostgreSQL whenever activeSite changes
+  useEffect(() => {
+    let cancelled = false;
+    const slug = activeSite?.slug;
+    if (!slug) {
+      const clearTimer = window.setTimeout(() => {
+        if (!cancelled) {
+          setPromptHistory([]);
+          setHistorySource("cache");
+        }
+      }, 0);
+      return () => {
+        cancelled = true;
+        window.clearTimeout(clearTimer);
+      };
+    }
+
+    void fetchPromptHistoryAsync(slug).then((result) => {
+      if (cancelled) return;
+      setPromptHistory(result.items);
+      setHistorySource(result.source);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeSite?.slug]);
 
   // Persist portal draft automatically to localStorage after hydration
   useEffect(() => {
@@ -397,21 +439,48 @@ export default function HomePage() {
           `Buatkan website ${finalPage.brandName} — ${targetBrief.businessChallenge}`;
         const resolvedFlow = resolveBusinessFlow(finalPage);
 
-        void syncAgentsDoc({
+        const agentsPayload = {
           slug,
           brandName: finalPage.brandName,
           businessFlowType: resolvedFlow.businessFlowType,
           originalPrompt: latestClientPrompt,
           brief: newRecord.brief,
-          revisions: [],
+          revisions: [] as StoredSiteRecord["revisions"],
           updatedAt: nowIso,
-          status: "draft",
-        });
-        void syncPrdDoc(finalPage, {
+          status: "draft" as const,
+        };
+        const prdOptions = {
           slug,
-          status: "draft",
+          status: "draft" as const,
           publishedAt: null,
           revisionsCount: 0,
+        };
+        const agentsMdContent = generateAgentsMarkdown(agentsPayload);
+        const prdMdContent = generatePrdMarkdown(finalPage, prdOptions);
+
+        void syncAgentsDoc(agentsPayload);
+        void syncPrdDoc(finalPage, prdOptions);
+        void savePromptHistoryAsync({
+          siteSlug: slug,
+          actionType: "generate",
+          promptText: latestClientPrompt,
+          agentsMd: agentsMdContent,
+          prdMd: prdMdContent,
+        }).then(async ({ record, savedDb }) => {
+          if (runIdRef.current !== currentRun) return;
+          if (savedDb) {
+            const refreshed = await fetchPromptHistoryAsync(slug);
+            if (runIdRef.current === currentRun) {
+              setPromptHistory(refreshed.items);
+              setHistorySource(refreshed.source);
+            }
+          } else {
+            setPromptHistory((prev) => [
+              record,
+              ...prev.filter((item) => item.id !== record.id),
+            ]);
+            setHistorySource("cache");
+          }
         });
 
         const updatedSiteList = await listSitesAsync();
@@ -797,6 +866,8 @@ export default function HomePage() {
             <GeneratedSiteCard
               activeSite={activeSite}
               savedSites={savedSites}
+              promptHistory={promptHistory}
+              historySource={historySource}
               isGenerating={isGenerating}
               onQuickGenerate={handleGenerate}
               onOpenPublishModal={handleOpenPublishModal}

@@ -7,12 +7,14 @@ import {
   Check,
   CheckCircle2,
   Copy,
+  Database,
   Download,
   ExternalLink,
   Eye,
   FileText,
   FolderOpen,
   Globe,
+  History,
   MessageCircle,
   QrCode,
   Rocket,
@@ -26,6 +28,7 @@ import {
   generateAgentsMarkdown,
   generatePrdMarkdown,
 } from "@/lib/docGenerator";
+import { formatHistoryTimestamp } from "@/lib/historyStorage";
 import {
   buildLiveSiteFullUrl,
   buildLiveSitePublicPath,
@@ -33,11 +36,16 @@ import {
   buildSitePublicPath,
   buildSiteRelativeHref,
 } from "@/lib/siteStorage";
-import type { StoredSiteRecord } from "@/types/generator";
+import type {
+  PromptHistoryRecord,
+  StoredSiteRecord,
+} from "@/types/generator";
 
 interface GeneratedSiteCardProps {
   activeSite: StoredSiteRecord | null;
   savedSites: StoredSiteRecord[];
+  promptHistory?: PromptHistoryRecord[];
+  historySource?: "database" | "cache";
   isGenerating: boolean;
   onQuickGenerate: () => void;
   onOpenPublishModal: () => void;
@@ -48,6 +56,8 @@ interface GeneratedSiteCardProps {
 export function GeneratedSiteCard({
   activeSite,
   savedSites,
+  promptHistory = [],
+  historySource = "cache",
   isGenerating,
   onQuickGenerate,
   onOpenPublishModal,
@@ -366,6 +376,63 @@ export function GeneratedSiteCard({
                     </button>
                   </div>
                 </div>
+
+                {/* Synchronized Prompt & Revision History (Laptop & HP via PostgreSQL) */}
+                {promptHistory.length > 0 && (
+                  <div className="mt-3 rounded-xl border border-slate-200/90 bg-white/85 p-3.5 dark:border-slate-800 dark:bg-slate-950/80">
+                    <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-800 dark:text-slate-200">
+                        <History className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                        <span>
+                          Riwayat Prompt &amp; Revisi ({promptHistory.length})
+                        </span>
+                      </div>
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                          historySource === "database"
+                            ? "border border-emerald-500/30 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
+                            : "border border-amber-500/30 bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300"
+                        }`}
+                      >
+                        <Database className="h-2.5 w-2.5" />
+                        <span>
+                          {historySource === "database"
+                            ? "Sinkron PostgreSQL"
+                            : "Cache Lokal (Offline)"}
+                        </span>
+                      </span>
+                    </div>
+
+                    <div className="max-h-36 space-y-1.5 overflow-y-auto pr-1">
+                      {promptHistory.slice(0, 8).map((entry) => (
+                        <div
+                          key={entry.id}
+                          className="rounded-lg border border-slate-200/80 bg-slate-50/90 px-2.5 py-2 text-[11px] dark:border-slate-800 dark:bg-slate-900/75"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-1.5">
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider ${
+                                entry.actionType === "revision"
+                                  ? "bg-cyan-100 text-cyan-800 dark:bg-cyan-500/20 dark:text-cyan-200"
+                                  : "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200"
+                              }`}
+                            >
+                              {entry.actionType === "revision"
+                                ? "Revisi"
+                                : "Generate"}
+                            </span>
+                            <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                              {formatHistoryTimestamp(entry.createdAt)}
+                            </span>
+                          </div>
+                          <p className="mt-1 line-clamp-2 text-slate-700 dark:text-slate-200">
+                            &ldquo;{entry.promptText}&rdquo;
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Toggle Mini Preview / Share Snapshot */}
@@ -481,7 +548,7 @@ export function GeneratedSiteCard({
               </h3>
             </div>
             <span className="font-mono text-[10px] text-slate-400 dark:text-slate-500">
-              localStorage: ai_lp_sites
+              PostgreSQL + Cache Lokal
             </span>
           </div>
 

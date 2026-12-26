@@ -39,6 +39,10 @@ import {
   syncPrdDoc,
 } from "@/lib/docGenerator";
 import {
+  fetchPromptHistoryAsync,
+  savePromptHistoryAsync,
+} from "@/lib/historyStorage";
+import {
   buildSiteFullUrl,
   buildSiteRelativeHref,
   getSiteAsync,
@@ -52,6 +56,7 @@ import type {
   InteractionMode,
   LandingPageData,
   PaymentProofRecord,
+  PromptHistoryRecord,
   RevisionRecord,
   StoredSiteRecord,
 } from "@/types/generator";
@@ -94,6 +99,10 @@ export function LiveSiteExperience() {
 
   const [siteRecord, setSiteRecord] = useState<StoredSiteRecord | null>(null);
   const [availableSites, setAvailableSites] = useState<StoredSiteRecord[]>([]);
+  const [promptHistory, setPromptHistory] = useState<PromptHistoryRecord[]>([]);
+  const [historySource, setHistorySource] = useState<"database" | "cache">(
+    "cache"
+  );
   const [isLoaded, setIsLoaded] = useState(false);
   const [viewport, setViewport] = useState<"desktop" | "mobile">("desktop");
   const [showTopBar, setShowTopBar] = useState(true);
@@ -173,15 +182,22 @@ export function LiveSiteExperience() {
       if (!slugParam) {
         siteRecordRef.current = null;
         setSiteRecord(null);
+        setPromptHistory([]);
+        setHistorySource("cache");
         setLastSavedLabel(null);
         setIsLoaded(true);
         return;
       }
 
-      void getSiteAsync(slugParam).then((resolvedSite) => {
+      void Promise.all([
+        getSiteAsync(slugParam),
+        fetchPromptHistoryAsync(slugParam),
+      ]).then(([resolvedSite, historyRes]) => {
         if (cancelled) return;
         siteRecordRef.current = resolvedSite;
         setSiteRecord(resolvedSite);
+        setPromptHistory(historyRes.items);
+        setHistorySource(historyRes.source);
         setLastSavedLabel(
           resolvedSite?.updatedAt
             ? formatShortTime(new Date(resolvedSite.updatedAt))
@@ -432,7 +448,7 @@ export function LiveSiteExperience() {
                 .find((m) => m.sender === "client")?.text ||
               `Website ${nextRecord.landingPage.brandName} — ${nextRecord.brief.businessChallenge}`;
             const flow = resolveBusinessFlow(nextRecord.landingPage);
-            void syncAgentsDoc({
+            const agentsPayload = {
               slug: nextRecord.slug,
               brandName: nextRecord.landingPage.brandName,
               businessFlowType: flow.businessFlowType,
@@ -440,14 +456,51 @@ export function LiveSiteExperience() {
               brief: nextRecord.brief,
               revisions: nextRecord.revisions,
               updatedAt: nextRecord.updatedAt,
-              status: nextRecord.publishedAt ? "published" : "draft",
-            });
-            void syncPrdDoc(nextRecord.landingPage, {
+              status: (nextRecord.publishedAt ? "published" : "draft") as
+                | "published"
+                | "draft",
+            };
+            const prdOptions = {
               slug: nextRecord.slug,
-              status: nextRecord.publishedAt ? "published" : "draft",
+              status: (nextRecord.publishedAt ? "published" : "draft") as
+                | "published"
+                | "draft",
               publishedAt: nextRecord.publishedAt,
               revisionsCount: nextRecord.revisions.length,
+            };
+            const agentsMdContent = generateAgentsMarkdown(agentsPayload);
+            const prdMdContent = generatePrdMarkdown(
+              nextRecord.landingPage,
+              prdOptions
+            );
+
+            void syncAgentsDoc(agentsPayload);
+            void syncPrdDoc(nextRecord.landingPage, prdOptions);
+
+            const historySaveResult = await savePromptHistoryAsync({
+              siteSlug: nextRecord.slug,
+              actionType: "revision",
+              promptText: cleaned,
+              agentsMd: agentsMdContent,
+              prdMd: prdMdContent,
             });
+            if (revisionRunIdRef.current !== runId) return;
+
+            if (historySaveResult.savedDb) {
+              const refreshedHistory = await fetchPromptHistoryAsync(
+                nextRecord.slug
+              );
+              if (revisionRunIdRef.current === runId) {
+                setPromptHistory(refreshedHistory.items);
+                setHistorySource(refreshedHistory.source);
+              }
+            } else {
+              setPromptHistory((prev) => [
+                historySaveResult.record,
+                ...prev.filter((item) => item.id !== historySaveResult.record.id),
+              ]);
+              setHistorySource("cache");
+            }
             setLastSavedLabel(nowLabel);
             isRevisingRef.current = false;
             setIsRevising(false);
@@ -940,6 +993,8 @@ export function LiveSiteExperience() {
       <FloatingRevisionWidget
         interactionMode={interactionMode}
         revisions={siteRecord.revisions}
+        promptHistory={promptHistory}
+        historySource={historySource}
         canUndo={pageHistory.length > 0}
         undoCount={pageHistory.length}
         isRevising={isRevising}

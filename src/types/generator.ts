@@ -227,6 +227,19 @@ export interface RevisionRecord {
   timestamp: string;
 }
 
+export type PromptHistoryActionType = "generate" | "revision" | "publish";
+
+export interface PromptHistoryRecord {
+  id: string;
+  siteSlug: string;
+  actionType: PromptHistoryActionType;
+  promptText: string;
+  agentsMd?: string;
+  prdMd?: string;
+  createdAt: string;
+  syncedToDb?: boolean;
+}
+
 export type InteractionMode = "chat" | "voice";
 
 export interface ChatMessage {

@@ -7,6 +7,7 @@ import {
   AudioLines,
   Bot,
   CheckCircle2,
+  Database,
   History,
   KeyRound,
   Loader2,
@@ -21,7 +22,12 @@ import {
   X,
 } from "lucide-react";
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
-import type { InteractionMode, RevisionRecord } from "@/types/generator";
+import { formatHistoryTimestamp } from "@/lib/historyStorage";
+import type {
+  InteractionMode,
+  PromptHistoryRecord,
+  RevisionRecord,
+} from "@/types/generator";
 
 export interface RevisionAgentStep {
   id: "uiux" | "frontend" | "backend";
@@ -33,6 +39,8 @@ export interface RevisionAgentStep {
 interface FloatingRevisionWidgetProps {
   interactionMode: InteractionMode;
   revisions: RevisionRecord[];
+  promptHistory?: PromptHistoryRecord[];
+  historySource?: "database" | "cache";
   canUndo: boolean;
   undoCount: number;
   isRevising: boolean;
@@ -64,6 +72,8 @@ const FLOATING_QUICK_CHIPS = [
 export function FloatingRevisionWidget({
   interactionMode,
   revisions,
+  promptHistory = [],
+  historySource = "cache",
   canUndo,
   undoCount,
   isRevising,
@@ -585,41 +595,105 @@ export function FloatingRevisionWidget({
               </div>
             </div>
 
-            {/* Compact History */}
-            {revisions.length > 0 && (
+            {/* Synced Prompt & Revision History (PostgreSQL / Offline Cache) */}
+            {(promptHistory.length > 0 || revisions.length > 0) && (
               <div className="border-t border-slate-800 pt-2.5">
-                <div className="mb-1.5 flex items-center gap-1.5 text-[10px] font-semibold text-slate-400">
-                  <History className="h-3 w-3 text-emerald-400" />
-                  <span>Riwayat Revisi ({revisions.length})</span>
+                <div className="mb-1.5 flex items-center justify-between gap-2 text-[10px] font-semibold text-slate-400">
+                  <div className="flex items-center gap-1.5">
+                    <History className="h-3 w-3 text-emerald-400" />
+                    <span>
+                      Riwayat Prompt &amp; Revisi (
+                      {promptHistory.length > 0
+                        ? promptHistory.length
+                        : revisions.length}
+                      )
+                    </span>
+                  </div>
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-bold ${
+                      historySource === "database"
+                        ? "bg-emerald-500/15 text-emerald-300"
+                        : "bg-slate-800 text-slate-400"
+                    }`}
+                  >
+                    <Database className="h-2.5 w-2.5" />
+                    <span>
+                      {historySource === "database" ? "PostgreSQL" : "Cache"}
+                    </span>
+                  </span>
                 </div>
-                <div className="max-h-28 space-y-1.5 overflow-y-auto pr-1">
-                  {revisions.slice(0, 5).map((rev) => (
-                    <div
-                      key={rev.id}
-                      className="rounded-lg border border-slate-800/80 bg-slate-900/80 px-2.5 py-1.5 text-[10px]"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="truncate font-semibold text-white">
-                          &ldquo;{rev.instruction}&rdquo;
-                        </span>
-                        <span className="shrink-0 text-[9px] text-slate-400">
-                          {rev.engineUsed === "gemini"
-                            ? "Gemini"
-                            : rev.engineUsed === "local_fallback"
-                              ? "Fallback"
-                              : "Lokal"}
-                        </span>
-                      </div>
-                      <div className="text-emerald-300">
-                        → {rev.appliedSummary}
-                      </div>
-                      {rev.errorNotice && (
-                        <div className="mt-0.5 text-rose-300">
-                          ⚠ {rev.errorNotice}
+
+                <div className="max-h-36 space-y-1.5 overflow-y-auto pr-1">
+                  {promptHistory.length > 0
+                    ? promptHistory.slice(0, 8).map((entry) => {
+                        const matchedRev =
+                          entry.actionType === "revision"
+                            ? revisions.find(
+                                (r) =>
+                                  r.instruction.trim().toLowerCase() ===
+                                  entry.promptText.trim().toLowerCase()
+                              )
+                            : undefined;
+
+                        return (
+                          <div
+                            key={entry.id}
+                            className="rounded-lg border border-slate-800/80 bg-slate-900/80 px-2.5 py-1.5 text-[10px]"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span
+                                className={`rounded-full px-1.5 py-0.5 text-[8px] font-extrabold uppercase ${
+                                  entry.actionType === "revision"
+                                    ? "bg-cyan-500/20 text-cyan-200"
+                                    : "bg-emerald-500/20 text-emerald-200"
+                                }`}
+                              >
+                                {entry.actionType === "revision"
+                                  ? "Revisi"
+                                  : "Generate"}
+                              </span>
+                              <span className="shrink-0 text-[9px] text-slate-400">
+                                {formatHistoryTimestamp(entry.createdAt)}
+                              </span>
+                            </div>
+                            <div className="mt-1 line-clamp-2 font-semibold text-white">
+                              &ldquo;{entry.promptText}&rdquo;
+                            </div>
+                            {matchedRev && (
+                              <div className="mt-0.5 text-emerald-300">
+                                → {matchedRev.appliedSummary}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })
+                    : revisions.slice(0, 5).map((rev) => (
+                        <div
+                          key={rev.id}
+                          className="rounded-lg border border-slate-800/80 bg-slate-900/80 px-2.5 py-1.5 text-[10px]"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="truncate font-semibold text-white">
+                              &ldquo;{rev.instruction}&rdquo;
+                            </span>
+                            <span className="shrink-0 text-[9px] text-slate-400">
+                              {rev.engineUsed === "gemini"
+                                ? "Gemini"
+                                : rev.engineUsed === "local_fallback"
+                                  ? "Fallback"
+                                  : "Lokal"}
+                            </span>
+                          </div>
+                          <div className="text-emerald-300">
+                            → {rev.appliedSummary}
+                          </div>
+                          {rev.errorNotice && (
+                            <div className="mt-0.5 text-rose-300">
+                              ⚠ {rev.errorNotice}
+                            </div>
+                          )}
                         </div>
-                      )}
-                    </div>
-                  ))}
+                      ))}
                 </div>
               </div>
             )}

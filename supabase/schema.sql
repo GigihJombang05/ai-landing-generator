@@ -66,6 +66,17 @@ create table if not exists public.payment_proofs (
   updated_at timestamptz not null default now()
 );
 
+-- 4b. Tabel public.prompt_history — menyimpan riwayat prompt generate & revisi lintas perangkat
+create table if not exists public.prompt_history (
+  id bigserial primary key,
+  site_slug text not null,
+  action_type text not null default 'generate',
+  prompt_text text not null default '',
+  agents_md text,
+  prd_md text,
+  created_at timestamptz not null default now()
+);
+
 -- 5. Indexes untuk performa pencarian lintas perangkat & cek slot terbooking
 create index if not exists idx_sites_updated_at
   on public.sites (updated_at desc);
@@ -81,6 +92,9 @@ create index if not exists idx_business_orders_slot_lookup
 
 create index if not exists idx_payment_proofs_site_slug
   on public.payment_proofs (site_slug, created_at desc);
+
+create index if not exists idx_prompt_history_site_slug
+  on public.prompt_history (site_slug, created_at desc);
 
 -- 6. Triggers updated_at
 drop trigger if exists trg_sites_updated_at on public.sites;
@@ -142,3 +156,13 @@ create policy "Allow public insert payment_proofs"
 drop policy if exists "Allow public update payment_proofs" on public.payment_proofs;
 create policy "Allow public update payment_proofs"
   on public.payment_proofs for update using (true);
+
+alter table public.prompt_history enable row level security;
+
+drop policy if exists "Allow public read prompt_history" on public.prompt_history;
+create policy "Allow public read prompt_history"
+  on public.prompt_history for select using (true);
+
+drop policy if exists "Allow public insert prompt_history" on public.prompt_history;
+create policy "Allow public insert prompt_history"
+  on public.prompt_history for insert with check (true);

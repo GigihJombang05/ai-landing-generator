@@ -271,6 +271,7 @@ ${featuresList}
   - \`POST /api/sites\` & \`GET /api/sites/:slug\` → tabel \`public.sites\` (penyimpanan website, revisi & status publikasi)
   - \`POST /api/orders\` & \`GET /api/orders/:slug\` → tabel \`public.business_orders\` (transaksi booking, keranjang, registrasi paket & kunci slot terbooking)
   - \`POST /api/payment-proofs\` → tabel \`public.payment_proofs\` (metadata bukti transfer QRIS manual)
+  - \`POST /api/history\` & \`GET /api/history/:slug\` → tabel \`public.prompt_history\` (sinkronisasi riwayat prompt & revisi lintas perangkat)
   - \`POST /api/docs/agents\` & \`POST /api/docs/prd\` → sinkronisasi otomatis file \`AGENTS.md\` dan \`PRD.md\` di root proyek.
 `;
 }
