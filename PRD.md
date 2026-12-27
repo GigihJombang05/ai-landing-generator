@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (Pesantren Digital Al-Amin)
+# PRD.md — Spesifikasi Hasil Akhir Produk (Kopi Senja)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,59 +8,60 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | Pesantren Digital Al-Amin |
-| **Kategori Industri** | Pendidikan Islam & Pesantren Modern |
-| **Tagline** | Membentuk Generasi Unggul Berkarakter Qur'ani |
-| **Slug URL** | `pesantren-digital-al-amin` |
+| **Nama Brand / Produk** | Kopi Senja |
+| **Kategori Industri** | F&B / Kafe & Coffee Shop |
+| **Tagline** | Seduhan Terbaik untuk Hari yang Tenang |
+| **Slug URL** | `kopi-senja` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 8 revisi |
-| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 03.31.56 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pesantren-digital-al-amin |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pesantren-digital-al-amin&mode=live |
+| **Total Revisi Final** | 0 revisi |
+| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 03.36.09 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Create a modern Islamic boarding school portal landing page inspired by the attached image, featuring a deep navy blue and gold color scheme, professional typography, header navigation with Beranda, Tentang, Layanan, Informasi, Kontak, and Login button. Include a hero section with a welcome greeting, high-impact photography of the pesantren building, quick statistic cards (Total Santri, Tahun Ajaran, Pelayanan Digital), and a core services grid section (Data Santri, Pembayaran Santri, Dokumen Santri, Tentang Pesantren) with clear CTA buttons. Ensure fully responsive layout, clean CSS, and modern interactive hover states.
-- **Masalah / Tantangan yang Diselesaikan:** Menyajikan portal informasi modern dan transparan bagi wali santri sekaligus mendigitalisasi layanan administrasi serta akademik pesantren.
-- **Target Pasar Utama:** Orang tua calon santri, wali santri aktif, serta masyarakat luas yang membutuhkan informasi pendaftaran dan layanan pesantren.
-- **Tujuan & Konversi Utama:** Header navigasi lengkap, hero section interaktif dengan statistik santri, grid layanan digital terpadu (data, pembayaran, dokumen), serta tombol login dan kontak WhatsApp.
+- **Prompt Acuan Klien:** Buatkan website kafe kopi dan matcha bernama Kopi Senja dengan katalog menu, keranjang belanja, dan checkout pesanan WhatsApp
+- **Masalah / Tantangan yang Diselesaikan:** Menjangkau pelanggan lokal lebih luas secara online, memudahkan pemesanan menu kafe tanpa harus antre, serta meningkatkan penjualan produk kopi dan matcha secara digital.
+- **Target Pasar Utama:** Ancaman gen Z, pekerja kantoran, mahasiswa, dan penikmat kafe yang menyukai tempat nongkrong estetik serta memesan makanan dan minuman secara praktis.
+- **Tujuan & Konversi Utama:** Katalog menu interaktif, fitur keranjang belanja, integrasi checkout pesanan langsung ke WhatsApp, dan informasi lokasi kafe.
 
 ---
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Obsidian Gold Luxury (`obsidian`) — Mewah, Gelap & Eksekutif
-  - Primary: `#D9A441` | Secondary: `#F5D07E` | Accent: `#38BDF8`
-- **Gaya Tata Letak & Tone:** `standard` — Profesional, Islami, modern, dan tepercaya
-- **Hero Badge:** Penerimaan Santri Baru • Tahun Ajaran 2024/2025
-- **Hero Headline:** Membentuk Generasi Unggul Berkarakter Qur'ani dan Kompeten Digital
-- **Hero Subheadline:** Pesantren Digital Al-Amin memadukan kurikulum salafiyah klasik dengan teknologi modern untuk masa depan buah hati Anda.
-- **Metrik Social Proof:** **1.250+** (Santri Aktif) • **98%** (Kelulusan PTN & Al-Azhar) • **24/7** (Akses Pantau Wali Santri)
-- **CTA WhatsApp Aktif:** `Daftar Sekarang` → `https:///layanan.html`
+- **Palet Warna:** Hijau Matcha Organik (`matcha`) — Hangat, Natural & Artisanal
+  - Primary: `#2F6B4F` | Secondary: `#5B8E70` | Accent: `#C89B54`
+- **Gaya Tata Letak & Tone:** `standard` — Santai, estetik, ramah Gen Z, dan hangat
+- **Hero Badge:** Buka Hari Ini • Pesan Antre Tanpa Ribet
+- **Hero Headline:** Seduhan Terbaik untuk Hari yang Tenang di Kopi Senja
+- **Hero Subheadline:** Nikmati kopi pilihan dan matcha creamy favoritmu langsung dari genggaman. Pesan online, ambil di kafe atau nikmati di tempat tanpa antre panjang.
+- **Metrik Social Proof:** **15+** (Menu Kopi & Matcha) • **100%** (Biji Kopi Lokal Pilihan) • **4.9** (Rating Kepuasan Pelanggan)
+- **CTA WhatsApp Aktif:** `Pesan Menu via WhatsApp` → `https://wa.me/6281234567890?text=Halo%20Kak%2C%20saya%20mau%20pesan%20menu%20dari%20Kopi%20Senja%20nih.%20Bisa%20bantu%20proses%20pesanan%20saya%3F`
 
 ---
 
-## 4. Alur Bisnis Fungsional Produksi (`package_registration`)
+## 4. Alur Bisnis Fungsional Produksi (`catalog_cart`)
 
-- **Judul Modul:** Pilih Jenjang Pendidikan & Program Unggulan
-- **Deskripsi Modul:** Pilih program pendidikan terbaik untuk buah hati Anda dan drafarkan secara online melalui halaman layanan khusus.
-- **Slot Jam Operasional:** `Gelombang 1: 01 Oktober - 31 Desember`, `Gelombang 2: 01 Januari - 31 Maret`, `Gelombang 3: 01 April - 30 Juni`
+- **Judul Modul:** Katalog Menu Kopi Senja
+- **Deskripsi Modul:** Pilih menu kesukaanmu, masukkan keranjang, dan kirim pesanan langsung via WhatsApp.
+- **Slot Jam Operasional:** `08:00 - 10:00 (Morning Chill)`, `13:00 - 16:00 (Afternoon Break)`, `18:00 - 22:00 (Night Vibe)`
 
 ### Langkah Alur Transaksi End-to-End
-1. Akses halaman /layanan.html dengan navigasi breadcrumb
-2. Pilih jenjang pendidikan dan program santri
-3. Isi formulir data diri calon santri secara lengkap
-4. Klik tombol 'Daftar Sekarang' di akhir halaman untuk konfirmasi
+1. Pilih kategori menu (Kopi, Matcha, Non-Kopi, atau Pastry)
+2. Klik tombol tambah ke keranjang pada menu pilihan
+3. Periksa daftar pesanan di keranjang belanja
+4. Klik checkout untuk mengirim pesanan otomatis ke WhatsApp kafe
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **SMP Pesantren Unggulan (Boarding School)** | Tingkat Menengah Pertama | Rp 750.000 / pendaftaran | Sisa Kuota: 25 Kursi |
-| 2 | **SMA Pesantren Teknologi & Sains** | Tingkat Menengah Atas | Rp 850.000 / pendaftaran | Sisa Kuota: 18 Kursi |
-| 3 | **Madrasah Diniyah Takmiliyah (Program Khusus Kitab)** | Kajian Kitab Salaf | Rp 500.000 / pendaftaran | Sisa Kuota: 30 Kursi |
+| 1 | **Kopi Susu Senja** | Kopi Signature | Rp 25.000 / cup | Ready Stock |
+| 2 | **Kyoto Matcha Latte** | Matcha Series | Rp 32.000 / cup | Ready Stock |
+| 3 | **Americano Aren** | Kopi Klasik | Rp 22.000 / cup | Ready Stock |
+| 4 | **Croissant Butter Classic** | Pastry & Snack | Rp 20.000 / pcs | Freshly Baked |
 
 ---
 
@@ -69,30 +70,24 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 ### Section Aktif
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
-3. Modul Alur Bisnis Produksi (#layanan — package_registration)
-4. Tentang Kami / About (#about — Tentang Pesantren Digital Al-Amin)
+3. Modul Alur Bisnis Produksi (#layanan — catalog_cart)
+4. Tentang Kami / About (#about — Tentang Kopi Senja)
 5. Tantangan & Solusi (#tentang)
-6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
-7. Testimoni Editorial 5-Bintang (#testimoni — 3 ulasan)
+6. Fitur Unggulan Bento Grid (#fitur — 3 kartu)
+7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
 8. Tanya Jawab / FAQ Accordion (#faq — 4 pertanyaan)
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Portal Akademik & Tahfidz** (Real-time Update) — Pantau grafik kenaikan nilai rapor dan target hafalan Juz Al-Qur'an anak setiap pekan.
-2. **E-Payment Pesantren** (100% Transparan) — Bayar SPP, laundry, dan uang saku santri dengan aman tanpa perlu kirim uang tunai.
-3. **Perizinan & Absensi Online** (Proses Cepat) — Ajukan izin pulang atau kunjungan wali santri secara digital dengan verifikasi cepat.
-4. **Asrama Modern & Nyaman** (Kenyamanan Tinggi) — Kamar santri ber-AC dengan pengawasan keamanan CCTV 24 jam dan pembina asrama dedikatif.
+1. **Rasa Konsisten & Berkualitas** (100% Premium) — Menggunakan biji kopi pilihan nusantara dan bubuk matcha premium impor berkualitas tinggi.
+2. **Pesan Tanpa Antre** (Super Praktis) — Pilih menu lewat katalog digital kami dan checkout instan langsung terhubung ke WhatsApp barista.
+3. **Tempat Kerja & Nongkrong Nyaman** (Cozy & Estetik) — Dilengkapi Wi-Fi super cepat, stopkontak di setiap sudut, dan nuansa earthy yang menenangkan.
 
 ---
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[03.31]** "Buat file halaman baru untuk layanan utama (misal: layanan.html atau /layanan). Ubah tautan pada tombol layanan utama di landing page agar mengarah ke halaman baru tersebut. Tambahkan komponen navigasi breadcrumb di bagian atas halaman baru, pertahankan section visual yang sama persis seperti di landing page, dan tambahkan tombol CTA (Call to Action) 'Daftar Sekarang' di akhir halaman untuk mendorong konversi paket pendaftaran." → Membuat file halaman baru /layanan.html untuk layanan utama dengan navigasi breadcrumb; Menautkan tombol layanan utama ke halaman baru (/layanan.html); Menambahkan tombol CTA 'Daftar Sekarang' di akhir halaman baru untuk konversi pendaftaran; Memperbarui teks tombol CTA utama menjadi 'Daftar Sekarang'
-2. **[03.25]** "Ubah seluruh sistem navigasi dari anchor scroll (#layanan) menjadi multi-page routing sesungguhnya. Buat file halaman terpisah untuk layanan utama. Pastikan klik navbar 'Layanan' merender halaman baru secara penuh tanpa efek scroll, dengan tetap mempertahankan komponen navbar dan footer yang sama di setiap halaman." → Menyesuaikan arsitektur navigasi dari single-page anchor scroll menjadi multi-page routing dengan halaman layanan terpisah tanpa mengubah layout navbar dan footer.
-3. **[03.24]** "Implementasikan perpindahan halaman murni (bukan scroll) saat menu navbar diklik. Buat halaman layanan sebagai view/halaman terpisah yang independen. Tambahkan animasi transisi fade-in berdurasi 300ms saat halaman baru dimuat untuk meningkatkan kenyamanan visual, sambil tetap mempertahankan navbar dan footer agar tetap persisten di semua halaman." → Menambahkan konfigurasi navigasi berbasis perpindahan halaman independen (view switching) untuk menu navbar; Menerapkan animasi transisi fade-in 300ms saat perpindahan halaman dengan mempertahankan persistensi navbar dan footer
-4. **[03.23]** "Implementasikan state-based view switcher pada aplikasi. Ketika tombol 'Layanan Utama' di navbar diklik, ubah state aplikasi untuk menyembunyikan beranda dan menampilkan komponen halaman layanan secara instan dengan transisi fade-in. Tetap pertahankan Navbar dan Footer agar tidak ikut ter-reload." → Menambahkan implementasi state-based view switcher untuk transisi halaman layanan utama secara instan dengan efek fade-in tanpa reload navbar dan footer.
-5. **[03.23]** "Ubah struktur navigasi navbar pada tombol 'Layanan Utama' agar melakukan routing halaman penuh ke '/layanan' daripada menggunakan anchor scroll (#layanan). Pastikan komponen Navbar dan Footer tetap konsisten di layout utama, dan buat halaman baru khusus konten layanan dengan transisi halaman yang mulus." → Memperbarui navigasi navbar tombol 'Layanan Utama' menjadi routing halaman penuh ke `/layanan`; Menambahkan konfigurasi halaman khusus layanan dengan transisi mulus dan struktur layout utama yang konsisten
-6. **[03.20]** "Pecah struktur file saat ini menjadi arsitektur multi-file HTML (index.html, layanan.html, tentang.html, faq.html). Perbarui semua tag anchor <a> pada navbar agar mengarah langsung ke file HTML yang bersangkutan, serta pastikan footer di setiap halaman diset sticky bottom agar selalu rapi." → Menyiapkan struktur arsitektur multi-file HTML (index.html, layanan.html, tentang.html, faq.html).; Memperbarui tautan navigasi navbar ke file HTML masing-masing.; Menerapkan layout sticky bottom footer di setiap halaman agar selalu rapi.
+- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
 
 ---
 
