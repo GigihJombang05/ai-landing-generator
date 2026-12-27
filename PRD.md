@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Membentuk Generasi Unggul Berkarakter Qur'ani |
 | **Slug URL** | `pesantren-digital-al-amin` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 1 revisi |
-| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 03.04.52 |
+| **Total Revisi Final** | 2 revisi |
+| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 03.18.10 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pesantren-digital-al-amin |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pesantren-digital-al-amin&mode=live |
 
@@ -87,7 +87,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[03.04]** "Implementasikan sistem routing multi-halaman menggunakan React Router atau struktur folder HTML terpisah. Pastikan menu navigasi atas (Navbar) memiliki tautan aktif yang mengarahkan pengguna ke halaman Beranda, Layanan, Tentang Kami, dan Pendaftaran dengan transisi pemuatan halaman yang cepat." → Menambahkan dokumentasi arsitektur sistem navigasi multi-halaman berbasis React Router untuk halaman Beranda, Layanan, Tentang Kami, dan Pendaftaran.
+1. **[03.18]** "Ubah struktur website menjadi multi-page navigation di mana setiap klik menu navbar (seperti Layanan Utama, Tentang Kami, FAQ, Pendaftaran) memuat halaman terpisah yang relevan. Pastikan juga struktur container menggunakan CSS Flexbox (min-height: 100vh dengan flex-direction: column) agar elemen footer selalu berada di bagian paling bawah layar secara rapi." → Menyesuaikan struktur tata letak dengan navigasi multi-halaman pada menu navbar.; Mengatur struktur kontainer menggunakan CSS Flexbox (min-height: 100vh dan flex-direction: column) agar posisi footer selalu rapi di bagian bawah layar.
+2. **[03.04]** "Implementasikan sistem routing multi-halaman menggunakan React Router atau struktur folder HTML terpisah. Pastikan menu navigasi atas (Navbar) memiliki tautan aktif yang mengarahkan pengguna ke halaman Beranda, Layanan, Tentang Kami, dan Pendaftaran dengan transisi pemuatan halaman yang cepat." → Menambahkan dokumentasi arsitektur sistem navigasi multi-halaman berbasis React Router untuk halaman Beranda, Layanan, Tentang Kami, dan Pendaftaran.
 
 ---
 
