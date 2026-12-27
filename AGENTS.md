@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 28 Desember 2026 pukul 03.25.25 |
+| **Terakhir Diperbarui** | 28 Desember 2026 pukul 03.31.54 |
 | **Brand / Produk Klien** | Pesantren Digital Al-Amin |
 | **Slug Proyek** | `pesantren-digital-al-amin` |
 | **Jenis Alur Bisnis** | Pendaftaran Paket & Kuota Seat (`package_registration`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 7 revisi |
+| **Total Revisi** | 8 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pesantren-digital-al-amin |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pesantren-digital-al-amin&mode=live |
 
@@ -53,7 +53,15 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (7)
+## 5. Riwayat Revisi Klien Terkini (8)
+
+### Revisi #8 — 03.31 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Buat file halaman baru untuk layanan utama (misal: layanan.html atau /layanan). Ubah tautan pada tombol layanan utama di landing page agar mengarah ke halaman baru tersebut. Tambahkan komponen navigasi breadcrumb di bagian atas halaman baru, pertahankan section visual yang sama persis seperti di landing page, dan tambahkan tombol CTA (Call to Action) 'Daftar Sekarang' di akhir halaman untuk mendorong konversi paket pendaftaran."
+- **Perubahan Diterapkan:**
+  - Membuat file halaman baru /layanan.html untuk layanan utama dengan navigasi breadcrumb
+  - Menautkan tombol layanan utama ke halaman baru (/layanan.html)
+  - Menambahkan tombol CTA 'Daftar Sekarang' di akhir halaman baru untuk konversi pendaftaran
+  - Memperbarui teks tombol CTA utama menjadi 'Daftar Sekarang'
 
 ### Revisi #7 — 03.25 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Ubah seluruh sistem navigasi dari anchor scroll (#layanan) menjadi multi-page routing sesungguhnya. Buat file halaman terpisah untuk layanan utama. Pastikan klik navbar 'Layanan' merender halaman baru secara penuh tanpa efek scroll, dengan tetap mempertahankan komponen navbar dan footer yang sama di setiap halaman."
