@@ -191,7 +191,61 @@ export function buildDefaultBusinessFlowFromText(
     };
   }
 
-  // 2. Package Registration: Travel Umroh / Haji / Wisata / Tour
+  // 2. Package Registration: Pondok Pesantren / Madrasah / Salaf / PSB / Tahfidz
+  if (isPesantrenText(lower)) {
+    return {
+      businessFlowType: "package_registration",
+      businessFlowTitle: `Pendaftaran Santri Baru (PSB) & Program ${brand}`,
+      businessFlowSubtitle:
+        "Pilih program pendidikan pondok, cek kuota kamar & asrama tersisa secara real-time, lalu dapatkan nomor registrasi santri otomatis.",
+      businessFlowSteps: [
+        "Pilih Program Pendidikan & Gelombang PSB",
+        "Cek Kuota Seat Asrama Tersisa",
+        "Isi Data Calon Santri & Wali Santri",
+        "Terima Kode REG-... & Unggah Bukti Pembayaran",
+      ],
+      businessFlowItems: [
+        {
+          id: "psb-salafiyah",
+          name: "Program Salafiyah & Kitab Kuning (Mukim)",
+          category: "Program Utama",
+          price: 1850000,
+          unitLabel: "/ santri",
+          durationOrQuota: "Gelombang 1 • Asrama Putra & Putri • Sisa 24 Seat",
+          quotaRemaining: 24,
+          description:
+            "Pendalaman kitab kuning (Fiqh Syafi'i, Nahwu Shorof, Akhlak & Tasawuf) dengan metode sorogan, bandongan, dan musyawarah harian.",
+          badge: "Program Utama",
+        },
+        {
+          id: "psb-tahfidz",
+          name: "Program Tahfidz Al-Qur'an & Madrasah Diniyah",
+          category: "Tahfidz & Diniyah",
+          price: 2150000,
+          unitLabel: "/ santri",
+          durationOrQuota: "Gelombang 1 • Setoran Harian • Sisa 15 Seat",
+          quotaRemaining: 15,
+          description:
+            "Bimbingan hafalan Al-Qur'an 30 juz bersanad dipadukan kurikulum Madrasah Diniyah dan pembinaan adab santri.",
+          badge: "Unggulan",
+        },
+        {
+          id: "psb-madrasah",
+          name: "Program Madrasah Terpadu (MTs / MA + Pondok)",
+          category: "Pendidikan Formal & Pondok",
+          price: 2450000,
+          unitLabel: "/ santri",
+          durationOrQuota: "Tahun Ajaran Baru • Ijazah Resmi • Sisa 18 Seat",
+          quotaRemaining: 18,
+          description:
+            "Integrasi kurikulum pendidikan formal terakreditasi dengan kajian kitab klasik, bahasa Arab, dan kemandirian santri.",
+          badge: "Terpadu",
+        },
+      ],
+    };
+  }
+
+  // 2b. Package Registration: Travel Umroh / Haji / Wisata / Tour
   if (isTravelUmrohText(lower)) {
     return {
       businessFlowType: "package_registration",
@@ -1015,6 +1069,11 @@ export function inferIndustryPalette(
 ): PaletteId {
   const lower = contextText.toLowerCase();
 
+  // Pondok Pesantren / Madrasah / Pendidikan Islam: Hijau Zamrud (#2F6B4F) + Putih Bersih + Aksen Emas
+  if (isPesantrenText(lower)) {
+    return "matcha";
+  }
+
   // Klinik / Kesehatan / Kecantikan: bersih, lembut, menenangkan
   if (
     /(klinik|kecantikan|skincare|aesthetic|salon|spa|wajah|kulit|kesehatan|dokter|gigi|fisioterapi|beauty)/i.test(
@@ -1175,6 +1234,12 @@ export function detectPaletteFromText(
   return fallback;
 }
 
+export function isPesantrenText(text: string): boolean {
+  return /(pesantren|pondok|santri|salaf|syafii|syafi'?iyyah|kitab\s+kuning|madrasah|diniyah|tahfidz|asrama\s+santri|\bpsb\b|\bppdb\b|kyai|pengasuh|ngaji)/i.test(
+    text
+  );
+}
+
 function isTravelUmrohText(text: string): boolean {
   return /(umroh|umrah|haji|wisata\s+religi|ziarah|jamaah|ppiu|makkah|mekkah|madinah)/i.test(
     text
@@ -1190,6 +1255,84 @@ function isGeneralTravelText(text: string): boolean {
 function detectIndustry(brief: ClientBrief): IndustryTemplate {
   const combined =
     `${brief.brandName} ${brief.businessChallenge} ${brief.targetAudience} ${brief.primaryGoal}`.toLowerCase();
+
+  if (isPesantrenText(combined)) {
+    return {
+      categoryLabel: "Portal Resmi Pondok Pesantren & Pendidikan Islam",
+      toneLabel: "Religius, Berwibawa, Amanah & Modern",
+      heroBadge: "Assalamu'alaikum • Pendaftaran Santri Baru (PSB) Dibuka",
+      headlineTemplate: (brand) =>
+        `Mencetak Generasi Berilmu, Berakhlak Mulia & Berwawasan Luas di ${brand}`,
+      subheadlineTemplate: (brand, audience) =>
+        `Layanan informasi digital, pendaftaran santri baru (PSB), kajian kitab kuning, dan pembinaan akhlak bagi ${audience || "calon santri, wali santri, dan alumni"} secara transparan dan mudah diakses di ${brand}.`,
+      primaryCta: "Konsultasi PSB via WhatsApp",
+      secondaryCta: "Daftar Santri Baru Sekarang",
+      stats: [
+        { value: "1.250+", label: "Santri Aktif Mukim" },
+        { value: "2026/2027", label: "Tahun Ajaran PSB" },
+        { value: "24/7", label: "Layanan Portal Digital" },
+      ],
+      solutions: [
+        "Pendaftaran Santri Baru (PSB) dilakukan secara online lengkap dengan pemantauan kuota seat asrama dan nomor registrasi REG-... otomatis.",
+        "Wali santri dapat memantau status pendaftaran, unggah bukti pembayaran administrasi, dan mengunduh brosur serta jadwal kegiatan harian secara instan.",
+        "Kurikulum salafiyah berbasis kitab kuning dan tahfidz Al-Qur'an terjaga sanadnya sambil mengadopsi tata kelola informasi modern.",
+      ],
+      features: [
+        {
+          id: "feat-1",
+          icon: "award",
+          title: "Kajian Kitab Kuning & Kurikulum Salafiyah",
+          description:
+            "Pembelajaran mendalam kitab turats (Fiqh, Nahwu Shorof, Tauhid, dan Akhlak) melalui metode sorogan, bandongan, dan bahtsul masail.",
+          metric: "Sanad Keilmuan",
+        },
+        {
+          id: "feat-2",
+          icon: "shield",
+          title: "Pembinaan Akhlak & Lingkungan Asrama Aman",
+          description:
+            "Pendampingan 24 jam oleh asatidz dan pengurus asrama dalam lingkungan religius yang disiplin, bersih, dan kondusif.",
+          metric: "Asrama Terpadu",
+        },
+        {
+          id: "feat-3",
+          icon: "clock",
+          title: "PSB Online & Cek Status Registrasi Real-Time",
+          description:
+            "Orang tua dapat mendaftarkan putra-putri dari mana saja, mengecek status verifikasi berkas, hingga konfirmasi pembayaran tanpa antre.",
+          metric: "Digital & Transparan",
+        },
+        {
+          id: "feat-4",
+          icon: "sparkles",
+          title: "Tahfidz Al-Qur'an & Kemandirian Santri",
+          description:
+            "Program hafalan Al-Qur'an terukur dipadukan ekstrakurikuler bahasa Arab, khitobah, dan kewirausahaan santri.",
+          metric: "Generasi Mandiri",
+        },
+      ],
+      testimonials: [
+        {
+          id: "testi-1",
+          name: "KH. M. Ridwan & Nyai Hj. Aminah",
+          role: "Wali Santri Asrama Putra",
+          quote:
+            "Alhamdulillah, perkembangan akhlak dan kemampuan baca kitab putra kami meningkat pesat. Sistem PSB dan informasi portal digitalnya juga sangat memudahkan wali santri dari luar kota.",
+          rating: 5,
+        },
+        {
+          id: "testi-2",
+          name: "Ustadz Ahmad Syafi'i, S.Pd.I",
+          role: "Alumni & Pengajar Diniyah",
+          quote:
+            "Tradisi keilmuan salaf yang kuat berpadu dengan manajemen pondok yang tertib menjadikan pesantren ini tempat terbaik menuntut ilmu agama dan membentuk karakter.",
+          rating: 5,
+        },
+      ],
+      guaranteeText:
+        "Sekretariat PSB melayani konsultasi wali santri setiap hari melalui WhatsApp resmi & portal online 24 jam.",
+    };
+  }
 
   if (isTravelUmrohText(combined)) {
     return {

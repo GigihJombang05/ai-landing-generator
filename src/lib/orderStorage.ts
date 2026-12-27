@@ -423,20 +423,29 @@ export async function getBookedSlotsAsync(
   return Array.from(booked);
 }
 
-export async function lookupOrderByCode(
+export async function searchOrdersAsync(
   slug: string,
-  code: string
-): Promise<BusinessOrderRecord | null> {
-  const cleanCode = code.trim().toUpperCase();
-  if (!cleanCode) return null;
+  query: string
+): Promise<{ orders: BusinessOrderRecord[]; fromApi: boolean }> {
+  const cleanQuery = query.trim().toLowerCase();
+  if (!cleanQuery) return { orders: [], fromApi: false };
 
-  // Priority 1: Check central REST API orders
+  const matchesQuery = (ord: BusinessOrderRecord): boolean => {
+    return (
+      ord.bookingCode.toLowerCase().includes(cleanQuery) ||
+      ord.customerName.toLowerCase().includes(cleanQuery) ||
+      ord.customerPhone.toLowerCase().includes(cleanQuery) ||
+      (ord.itemName || "").toLowerCase().includes(cleanQuery)
+    );
+  };
+
+  // Priority 1: Check central REST API orders (GET /api/orders/:slug)
   const apiResult = await fetchOrdersFromRestApi(slug);
   if (apiResult.ok) {
-    const hit = apiResult.orders.find(
-      (ord) => ord.bookingCode.toUpperCase() === cleanCode
-    );
-    if (hit) return hit;
+    const apiHits = apiResult.orders.filter(matchesQuery);
+    if (apiHits.length > 0) {
+      return { orders: apiHits, fromApi: true };
+    }
   }
 
   // Priority 2: Direct Supabase fallback
@@ -446,11 +455,17 @@ export async function lookupOrderByCode(
         .from("business_orders")
         .select("*")
         .eq("site_slug", slug)
-        .eq("booking_code", cleanCode)
-        .maybeSingle();
+        .order("created_at", { ascending: false })
+        .limit(60);
 
-      if (!error && data) {
-        return normalizeRemoteOrder(data as BusinessOrderDbRow);
+      if (!error && Array.isArray(data)) {
+        const remote = (data as BusinessOrderDbRow[])
+          .map(normalizeRemoteOrder)
+          .filter((item): item is BusinessOrderRecord => item !== null)
+          .filter(matchesQuery);
+        if (remote.length > 0) {
+          return { orders: remote, fromApi: true };
+        }
       }
     } catch {
       // Fallback to local cache
@@ -458,10 +473,23 @@ export async function lookupOrderByCode(
   }
 
   // Priority 3: LocalStorage cache
-  const localOrders = getBusinessOrders(slug);
+  const localHits = getBusinessOrders(slug).filter(matchesQuery);
+  return { orders: localHits, fromApi: apiResult.ok };
+}
+
+export async function lookupOrderByCode(
+  slug: string,
+  code: string
+): Promise<BusinessOrderRecord | null> {
+  const cleanCode = code.trim().toUpperCase();
+  if (!cleanCode) return null;
+
+  const { orders } = await searchOrdersAsync(slug, cleanCode);
+  if (orders.length === 0) return null;
+
   return (
-    localOrders.find((ord) => ord.bookingCode.toUpperCase() === cleanCode) ??
-    null
+    orders.find((ord) => ord.bookingCode.toUpperCase() === cleanCode) ??
+    orders[0]
   );
 }
 

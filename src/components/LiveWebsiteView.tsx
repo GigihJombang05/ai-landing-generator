@@ -5,18 +5,24 @@ import {
   AlertCircle,
   ArrowRight,
   Award,
+  BookOpen,
   Calendar,
   Check,
   CheckCircle2,
   ChevronDown,
   Clock,
+  CreditCard,
+  Globe,
   Heart,
   HelpCircle,
+  LogIn,
+  Mail,
   MapPin,
   Menu,
   MessageCircle,
   Phone,
   Quote,
+  Search,
   Shield,
   Sparkles,
   Star,
@@ -25,14 +31,23 @@ import {
   Zap,
 } from "lucide-react";
 import { BusinessFlowModule } from "@/components/BusinessFlowModule";
+import {
+  PortalServicesHub,
+  type PortalModalKind,
+} from "@/components/PortalServicesHub";
 import { THEME_PALETTES } from "@/data/presets";
 import {
   buildDefaultFaqItems,
+  isPesantrenText,
   resolveBusinessFlow,
   resolveCtaHref,
 } from "@/lib/agentEngine";
 import { formatRupiah } from "@/lib/orderStorage";
-import type { FeatureIconKey, LandingPageData } from "@/types/generator";
+import type {
+  FeatureIconKey,
+  LandingPageData,
+  ThemePalette,
+} from "@/types/generator";
 
 interface LiveWebsiteViewProps {
   page: LandingPageData;
@@ -93,6 +108,18 @@ function getIndustryVisualProfile(
   processSubtitle: string;
 } {
   const lower = `${page.brandName} ${page.categoryLabel} ${page.tagline}`.toLowerCase();
+
+  if (isPesantrenText(lower)) {
+    return {
+      hoursLabel: "Sekretariat PSB • Setiap Hari 07:30 – 20:00 WIB",
+      locationLabel: "Kompleks Pondok Pesantren • Asrama Putra & Putri",
+      responseSla: "Portal PSB & Konfirmasi Wali Santri 24 Jam",
+      surfaceRadius: "rounded-2xl",
+      processTitle: `Alur Pendaftaran Santri Baru (PSB) ${page.brandName}`,
+      processSubtitle:
+        "Tahapan pendaftaran online yang tertib, transparan, dan mudah diikuti oleh calon santri maupun wali santri dari seluruh daerah.",
+    };
+  }
 
   if (
     flowType === "custom_order" ||
@@ -182,8 +209,35 @@ export function LiveWebsiteView({
   const [openHistorySignal, setOpenHistorySignal] = useState(0);
   const [openFaqId, setOpenFaqId] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [infoDropdownOpen, setInfoDropdownOpen] = useState(false);
+  const [activePortalModal, setActivePortalModal] =
+    useState<PortalModalKind>(null);
 
-  const palette = THEME_PALETTES[page.paletteId] ?? THEME_PALETTES.matcha;
+  const combinedBrandText = `${page.brandName} ${page.categoryLabel} ${page.tagline} ${page.seo.slug} ${page.hero.headline}`;
+  const isPesantren = isPesantrenText(combinedBrandText);
+
+  const basePalette = THEME_PALETTES[page.paletteId] ?? THEME_PALETTES.matcha;
+  const palette: ThemePalette = isPesantren
+    ? {
+        ...THEME_PALETTES.matcha,
+        primary: "#2F6B4F",
+        primaryHover: "#22523C",
+        secondary: "#1F563D",
+        accent: "#EAB308",
+        pageBg: "#F7FAF8",
+        surfaceBg: "#FFFFFF",
+        subtleBg: "#EDF5F0",
+        borderColor: "#D6E5DC",
+        headingText: "#122A1F",
+        bodyText: "#2C4539",
+        mutedText: "#556E62",
+        badgeBg: "#E3F1E8",
+        badgeText: "#1E523A",
+        onPrimaryText: "#FFFFFF",
+      }
+    : basePalette;
+
+  const goldOrAccent = isPesantren ? "#EAB308" : palette.accent;
   const isMobile = viewport === "mobile";
   const layoutStyle = page.layoutStyle ?? "standard";
   const isCompact = layoutStyle === "compact";
@@ -198,8 +252,9 @@ export function LiveWebsiteView({
   const isWhatsapp = ctaHref.startsWith("https://wa.me/");
 
   const businessFlow = resolveBusinessFlow(page);
-  const flowNavLabel =
-    businessFlow.businessFlowType === "booking_schedule"
+  const flowNavLabel = isPesantren
+    ? "PSB Online"
+    : businessFlow.businessFlowType === "booking_schedule"
       ? "Booking"
       : businessFlow.businessFlowType === "catalog_cart"
         ? "Menu & Pesan"
@@ -211,8 +266,9 @@ export function LiveWebsiteView({
               ? "Reservasi"
               : "Konsultasi";
 
-  const heroFlowCtaLabel =
-    businessFlow.businessFlowType === "booking_schedule"
+  const heroFlowCtaLabel = isPesantren
+    ? "Daftar Santri Baru (PSB)"
+    : businessFlow.businessFlowType === "booking_schedule"
       ? "Booking Jadwal Sekarang"
       : businessFlow.businessFlowType === "catalog_cart"
         ? "Mulai Pesan Sekarang"
@@ -224,8 +280,9 @@ export function LiveWebsiteView({
               ? "Buat Janji Sekarang"
               : "Ajukan Penawaran Proyek";
 
-  const adaptiveHeroStatus =
-    businessFlow.businessFlowType === "booking_schedule"
+  const adaptiveHeroStatus = isPesantren
+    ? "Assalamu'alaikum Warahmatullahi Wabarakatuh • Portal Resmi Pesantren"
+    : businessFlow.businessFlowType === "booking_schedule"
       ? "Buka Hari Ini • Booking Online Instan"
       : businessFlow.businessFlowType === "catalog_cart"
         ? "Tersedia Hari Ini • Pesan Cepat Online"
@@ -237,8 +294,9 @@ export function LiveWebsiteView({
               ? "Jadwal Terbuka • Reservasi Online"
               : page.hero.badge;
 
-  const showcaseSectionHeading =
-    businessFlow.businessFlowType === "booking_schedule"
+  const showcaseSectionHeading = isPesantren
+    ? "Program Pendidikan & Kuota PSB"
+    : businessFlow.businessFlowType === "booking_schedule"
       ? "Slot Jam Populer Hari Ini"
       : businessFlow.businessFlowType === "catalog_cart"
         ? "Menu & Layanan Best Seller"
@@ -249,6 +307,55 @@ export function LiveWebsiteView({
             : businessFlow.businessFlowType === "appointment"
               ? "Jadwal Treatment / Kunjungan Terdekat"
               : "Paket Layanan & Penawaran B2B";
+
+  const heroQuoteText = isPesantren
+    ? "“Al-Muhafazhatu 'alal Qadimish Shalih wal Akhdu bil Jadidil Ashlah — Menjaga tradisi keilmuan salaf yang baik serta mengambil inovasi modern yang lebih maslahat.”"
+    : `“${page.tagline || `${page.brandName} — Layanan terstruktur, transparan, dan siap melayani kebutuhan Anda secara real-time.`}”`;
+
+  const totalRemainingQuota = businessFlow.businessFlowItems.reduce(
+    (sum, item) => sum + (item.quotaRemaining ?? 0),
+    0
+  );
+
+  const floatingStats = isPesantren
+    ? [
+        {
+          value: page.hero.stats[0]?.value || "1.250+",
+          label: page.hero.stats[0]?.label || "Total Santri Aktif",
+        },
+        {
+          value: page.hero.stats[1]?.value || "2026/2027",
+          label: page.hero.stats[1]?.label || "Tahun Ajaran Baru",
+        },
+        {
+          value:
+            totalRemainingQuota > 0
+              ? `${totalRemainingQuota} Seat`
+              : "Terbuka",
+          label: "Kuota PSB Asrama",
+        },
+        {
+          value: "24/7 Online",
+          label: "Layanan Portal Digital",
+        },
+      ]
+    : [
+        ...page.hero.stats.slice(0, 3).map((s) => ({
+          value: s.value,
+          label: s.label,
+        })),
+        {
+          value:
+            businessFlow.businessFlowType === "package_registration" &&
+            totalRemainingQuota > 0
+              ? `${totalRemainingQuota} Seat`
+              : "Online 24/7",
+          label:
+            businessFlow.businessFlowType === "package_registration"
+              ? "Total Kuota Tersedia"
+              : "Layanan Digital Aktif",
+        },
+      ];
 
   const previewSlots = (
     businessFlow.availableSlots && businessFlow.availableSlots.length > 0
@@ -287,17 +394,25 @@ export function LiveWebsiteView({
     ? "rgba(148, 163, 184, 0.24)"
     : "rgba(148, 163, 184, 0.4)";
 
-  const brandGradient = `linear-gradient(135deg, ${palette.primary} 0%, ${palette.secondary} 100%)`;
-  const heroMeshBackground = palette.isDark
-    ? `radial-gradient(circle at 12% 18%, ${palette.primary}38 0%, transparent 44%), radial-gradient(circle at 86% 20%, ${palette.accent}2E 0%, transparent 42%), radial-gradient(circle at 54% 92%, ${palette.secondary}26 0%, transparent 46%), ${palette.heroGradient}`
-    : `radial-gradient(circle at 10% 15%, ${palette.primary}29 0%, transparent 42%), radial-gradient(circle at 88% 18%, ${palette.accent}2E 0%, transparent 42%), radial-gradient(circle at 52% 95%, ${palette.secondary}24 0%, transparent 46%), ${palette.heroGradient}`;
-  const gridOverlayBg = palette.isDark
-    ? "linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px)"
-    : "linear-gradient(to right, rgba(15,23,42,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(15,23,42,0.045) 1px, transparent 1px)";
+  const brandGradient = isPesantren
+    ? "linear-gradient(135deg, #2F6B4F 0%, #1F513A 100%)"
+    : `linear-gradient(135deg, ${palette.primary} 0%, ${palette.secondary} 100%)`;
+  const isEmeraldPortalHero = isPesantren;
+  const heroMeshBackground = isEmeraldPortalHero
+    ? "radial-gradient(circle at 86% 14%, rgba(234, 179, 8, 0.24) 0%, transparent 42%), radial-gradient(circle at 12% 88%, rgba(16, 185, 129, 0.2) 0%, transparent 46%), linear-gradient(135deg, #173D2B 0%, #2F6B4F 52%, #1B4934 100%)"
+    : palette.isDark
+      ? `radial-gradient(circle at 12% 18%, ${palette.primary}38 0%, transparent 44%), radial-gradient(circle at 86% 20%, ${palette.accent}2E 0%, transparent 42%), radial-gradient(circle at 54% 92%, ${palette.secondary}26 0%, transparent 46%), ${palette.heroGradient}`
+      : `radial-gradient(circle at 10% 15%, ${palette.primary}29 0%, transparent 42%), radial-gradient(circle at 88% 18%, ${palette.accent}2E 0%, transparent 42%), radial-gradient(circle at 52% 95%, ${palette.secondary}24 0%, transparent 46%), ${palette.heroGradient}`;
+  const gridOverlayBg =
+    isEmeraldPortalHero || palette.isDark
+      ? "linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px)"
+      : "linear-gradient(to right, rgba(15,23,42,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(15,23,42,0.045) 1px, transparent 1px)";
 
-  const closingCtaGradient = palette.isDark
-    ? `radial-gradient(circle at 85% 20%, ${palette.primary}40 0%, transparent 48%), linear-gradient(135deg, #172033 0%, #0B1120 60%, #261E10 100%)`
-    : `radial-gradient(circle at 88% 18%, ${palette.accent}42 0%, transparent 48%), linear-gradient(135deg, #0F172A 0%, ${palette.primaryHover} 56%, ${palette.primary} 100%)`;
+  const closingCtaGradient = isPesantren
+    ? "radial-gradient(circle at 88% 16%, rgba(234, 179, 8, 0.28) 0%, transparent 46%), linear-gradient(135deg, #153827 0%, #2F6B4F 58%, #1C4A35 100%)"
+    : palette.isDark
+      ? `radial-gradient(circle at 85% 20%, ${palette.primary}40 0%, transparent 48%), linear-gradient(135deg, #172033 0%, #0B1120 60%, #261E10 100%)`
+      : `radial-gradient(circle at 88% 18%, ${palette.accent}42 0%, transparent 48%), linear-gradient(135deg, #0F172A 0%, ${palette.primaryHover} 56%, ${palette.primary} 100%)`;
 
   const sectionSpacing = isMobile
     ? isCompact
@@ -439,6 +554,13 @@ export function LiveWebsiteView({
                 Beranda
               </a>
               <a
+                href="#layanan-utama"
+                className="rounded-full px-3 py-1.5 transition hover:opacity-75"
+                style={{ color: palette.bodyText }}
+              >
+                Layanan Utama
+              </a>
+              <a
                 href="#layanan"
                 className="rounded-full px-3.5 py-1.5 font-bold transition hover:opacity-80"
                 style={{
@@ -448,20 +570,91 @@ export function LiveWebsiteView({
               >
                 {flowNavLabel}
               </a>
-              <a
-                href="#cara-kerja"
-                className="rounded-full px-3 py-1.5 transition hover:opacity-75"
-                style={{ color: palette.bodyText }}
-              >
-                Cara Kerja
-              </a>
-              <a
-                href="#fitur"
-                className="rounded-full px-3 py-1.5 transition hover:opacity-75"
-                style={{ color: palette.bodyText }}
-              >
-                Keunggulan
-              </a>
+
+              {/* Interactive Portal Info Dropdown */}
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setInfoDropdownOpen((prev) => !prev)}
+                  className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 transition hover:opacity-75"
+                  style={{ color: palette.bodyText }}
+                >
+                  <span>Informasi</span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform ${
+                      infoDropdownOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+                {infoDropdownOpen && (
+                  <div
+                    className="absolute left-0 top-full z-40 mt-2 w-56 overflow-hidden rounded-2xl border p-1.5 shadow-xl"
+                    style={{
+                      backgroundColor: palette.surfaceBg,
+                      borderColor: palette.borderColor,
+                    }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setInfoDropdownOpen(false);
+                        setActivePortalModal("status");
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold transition hover:opacity-80"
+                      style={{ color: palette.headingText }}
+                    >
+                      <Search
+                        className="h-3.5 w-3.5"
+                        style={{ color: palette.primary }}
+                      />
+                      <span>Cek Data &amp; Status</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setInfoDropdownOpen(false);
+                        setActivePortalModal("payment");
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold transition hover:opacity-80"
+                      style={{ color: palette.headingText }}
+                    >
+                      <CreditCard
+                        className="h-3.5 w-3.5"
+                        style={{ color: palette.primary }}
+                      />
+                      <span>Pembayaran &amp; Bukti</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setInfoDropdownOpen(false);
+                        setActivePortalModal("schedule");
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold transition hover:opacity-80"
+                      style={{ color: palette.headingText }}
+                    >
+                      <BookOpen
+                        className="h-3.5 w-3.5"
+                        style={{ color: palette.primary }}
+                      />
+                      <span>Jadwal &amp; Brosur</span>
+                    </button>
+                    <a
+                      href="#fitur"
+                      onClick={() => setInfoDropdownOpen(false)}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold transition hover:opacity-80"
+                      style={{ color: palette.headingText }}
+                    >
+                      <Award
+                        className="h-3.5 w-3.5"
+                        style={{ color: palette.primary }}
+                      />
+                      <span>Keunggulan &amp; Profil</span>
+                    </a>
+                  </div>
+                )}
+              </div>
+
               <a
                 href="#testimoni"
                 className="rounded-full px-3 py-1.5 transition hover:opacity-75"
@@ -480,6 +673,25 @@ export function LiveWebsiteView({
           )}
 
           <div className="flex shrink-0 items-center gap-2">
+            {!isMobile && (
+              <button
+                type="button"
+                onClick={() => setActivePortalModal("portal_login")}
+                className="hidden items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-extrabold transition hover:-translate-y-0.5 sm:inline-flex"
+                style={{
+                  backgroundColor: palette.surfaceBg,
+                  borderColor: palette.borderColor,
+                  color: palette.headingText,
+                }}
+              >
+                <LogIn
+                  className="h-3.5 w-3.5"
+                  style={{ color: palette.primary }}
+                />
+                <span>{isPesantren ? "Masuk Portal" : "Login / Cek"}</span>
+              </button>
+            )}
+
             <a
               href={ctaHref}
               target="_blank"
@@ -530,8 +742,8 @@ export function LiveWebsiteView({
             <div className="grid grid-cols-2 gap-2 text-xs font-semibold">
               {[
                 { href: "#top", label: "Beranda" },
+                { href: "#layanan-utama", label: "Layanan Utama" },
                 { href: "#layanan", label: flowNavLabel },
-                { href: "#cara-kerja", label: "Cara Kerja" },
                 { href: "#fitur", label: "Keunggulan" },
                 { href: "#testimoni", label: "Testimoni" },
                 { href: "#kontak", label: "Kontak" },
@@ -551,28 +763,49 @@ export function LiveWebsiteView({
                 </a>
               ))}
             </div>
-            <button
-              type="button"
-              onClick={handleOpenHistoryFromNav}
-              className="mt-2.5 w-full rounded-xl px-3 py-2 text-center text-xs font-bold"
-              style={{
-                backgroundColor: palette.badgeBg,
-                color: palette.badgeText,
-              }}
-            >
-              Cek Pesanan Saya
-            </button>
+            <div className="mt-2.5 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setActivePortalModal("portal_login");
+                }}
+                className="rounded-xl px-3 py-2 text-center text-xs font-bold"
+                style={{
+                  backgroundColor: palette.primary,
+                  color: palette.onPrimaryText,
+                }}
+              >
+                Masuk Portal
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setActivePortalModal("status");
+                }}
+                className="rounded-xl px-3 py-2 text-center text-xs font-bold"
+                style={{
+                  backgroundColor: palette.badgeBg,
+                  color: palette.badgeText,
+                }}
+              >
+                Cek Status Data
+              </button>
+            </div>
           </nav>
         )}
       </header>
 
-      {/* Modern 2-Column Interactive Hero Section */}
+      {/* Modern 2-Column Executive / Institutional Hero Section */}
       <section
         id="top"
         className="relative overflow-hidden border-b transition-all duration-300"
         style={{
           background: heroMeshBackground,
-          borderColor: palette.borderColor,
+          borderColor: isEmeraldPortalHero
+            ? "rgba(234, 179, 8, 0.25)"
+            : palette.borderColor,
         }}
       >
         <div
@@ -586,21 +819,23 @@ export function LiveWebsiteView({
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-24 -top-24 h-[420px] w-[420px] rounded-full opacity-30 blur-3xl"
-          style={{ backgroundColor: palette.primary }}
+          style={{
+            backgroundColor: isEmeraldPortalHero ? "#EAB308" : palette.primary,
+          }}
         />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -bottom-28 -left-24 h-[360px] w-[360px] rounded-full opacity-25 blur-3xl"
-          style={{ backgroundColor: palette.accent }}
+          style={{ backgroundColor: goldOrAccent }}
         />
 
         <div
           className={`relative mx-auto ${
             isMobile
-              ? "max-w-full px-5 py-12"
+              ? "max-w-full px-5 pb-16 pt-12"
               : isCompact
-                ? "max-w-6xl px-6 py-16 md:py-20"
-                : "max-w-6xl px-6 py-20 md:py-28"
+                ? "max-w-6xl px-6 pb-24 pt-16 md:pb-28 md:pt-20"
+                : "max-w-6xl px-6 pb-28 pt-20 md:pb-32 md:pt-24"
           }`}
         >
           <div
@@ -608,60 +843,115 @@ export function LiveWebsiteView({
               isMobile ? "grid-cols-1" : "grid-cols-1 lg:grid-cols-12 lg:gap-12"
             }`}
           >
-            {/* Left Column: Category Badge + Headline + Subheadline + Dual CTA + 3 Trust Proof */}
+            {/* Left Column: Opening Greeting + Bold Headline with Gold/Contrast Accent + Quote + Dual CTA */}
             <div className={isMobile ? "" : "lg:col-span-7"}>
               <div
                 className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-bold shadow-sm backdrop-blur-md"
-                style={{
-                  backgroundColor: palette.badgeBg,
-                  color: palette.badgeText,
-                  borderColor: palette.borderColor,
-                }}
+                style={
+                  isEmeraldPortalHero
+                    ? {
+                        backgroundColor: "rgba(234, 179, 8, 0.16)",
+                        color: "#FEF08A",
+                        borderColor: "rgba(234, 179, 8, 0.42)",
+                      }
+                    : {
+                        backgroundColor: palette.badgeBg,
+                        color: palette.badgeText,
+                        borderColor: palette.borderColor,
+                      }
+                }
               >
                 <span
                   className="h-2 w-2 rounded-full"
-                  style={{ backgroundColor: palette.primary }}
+                  style={{
+                    backgroundColor: isEmeraldPortalHero
+                      ? "#EAB308"
+                      : palette.primary,
+                  }}
                 />
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>{adaptiveHeroStatus}</span>
               </div>
 
               <h1
-                className={`mt-6 font-extrabold tracking-tight leading-[1.08] ${
+                className={`mt-6 font-extrabold tracking-tight leading-[1.09] ${
                   isMobile
                     ? isBold
                       ? "text-4xl"
                       : "text-3xl"
                     : isBold
-                      ? "text-5xl md:text-6xl lg:text-[4rem]"
-                      : "text-4xl md:text-6xl"
+                      ? "text-5xl md:text-6xl lg:text-[3.85rem]"
+                      : "text-4xl md:text-5xl lg:text-[3.4rem]"
                 }`}
-                style={{ color: palette.headingText }}
+                style={{
+                  color: isEmeraldPortalHero ? "#FFFFFF" : palette.headingText,
+                }}
               >
                 {page.hero.headline}
               </h1>
+
+              <div
+                className="mt-4 h-1.5 w-20 rounded-full"
+                style={{
+                  background: isEmeraldPortalHero
+                    ? "linear-gradient(90deg, #EAB308, #FDE047)"
+                    : `linear-gradient(90deg, ${palette.primary}, ${goldOrAccent})`,
+                }}
+              />
 
               <p
                 className={`mt-5 max-w-2xl leading-relaxed ${
                   isMobile ? "text-sm" : "text-base md:text-lg"
                 }`}
-                style={{ color: palette.mutedText }}
+                style={{
+                  color: isEmeraldPortalHero
+                    ? "rgba(240, 253, 244, 0.88)"
+                    : palette.mutedText,
+                }}
               >
                 {page.hero.subheadline}
               </p>
 
-              {/* Dual Action Buttons: Smooth Scroll to Interactive Business Module + WhatsApp Consultation */}
+              {/* Brief Editorial Motto / Quote Strip */}
+              <div
+                className="mt-5 max-w-2xl rounded-2xl border-l-4 px-4 py-3 text-xs italic leading-relaxed backdrop-blur-sm sm:text-[13px]"
+                style={
+                  isEmeraldPortalHero
+                    ? {
+                        backgroundColor: "rgba(255, 255, 255, 0.08)",
+                        borderColor: "#EAB308",
+                        color: "#FEF9C3",
+                      }
+                    : {
+                        backgroundColor: palette.surfaceBg,
+                        borderColor: goldOrAccent,
+                        color: palette.bodyText,
+                      }
+                }
+              >
+                {heroQuoteText}
+              </div>
+
+              {/* Dual Primary CTA Buttons */}
               <div className="mt-8 flex flex-wrap items-center gap-3.5">
                 <a
                   href="#layanan"
                   className={`inline-flex items-center gap-2.5 rounded-full font-extrabold transition-all duration-300 hover:-translate-y-0.5 hover:scale-[1.02] hover:brightness-110 ${
                     isBold ? "px-8 py-4 text-base" : "px-7 py-4 text-sm"
                   }`}
-                  style={{
-                    background: brandGradient,
-                    color: palette.onPrimaryText,
-                    boxShadow: `0 16px 36px -10px ${palette.primary}85`,
-                  }}
+                  style={
+                    isEmeraldPortalHero
+                      ? {
+                          backgroundColor: "#EAB308",
+                          color: "#122A1F",
+                          boxShadow: "0 16px 36px -10px rgba(234, 179, 8, 0.55)",
+                        }
+                      : {
+                          background: brandGradient,
+                          color: palette.onPrimaryText,
+                          boxShadow: `0 16px 36px -10px ${palette.primary}85`,
+                        }
+                  }
                 >
                   <Calendar className="h-4 w-4" />
                   <span>{heroFlowCtaLabel}</span>
@@ -673,16 +963,28 @@ export function LiveWebsiteView({
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-full border px-6 py-4 text-sm font-bold backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
-                  style={{
-                    backgroundColor: glassCardBg,
-                    borderColor: palette.borderColor,
-                    color: palette.headingText,
-                  }}
+                  style={
+                    isEmeraldPortalHero
+                      ? {
+                          backgroundColor: "rgba(255, 255, 255, 0.12)",
+                          borderColor: "rgba(255, 255, 255, 0.35)",
+                          color: "#FFFFFF",
+                        }
+                      : {
+                          backgroundColor: glassCardBg,
+                          borderColor: palette.borderColor,
+                          color: palette.headingText,
+                        }
+                  }
                 >
                   {isWhatsapp && (
                     <MessageCircle
                       className="h-4 w-4"
-                      style={{ color: palette.primary }}
+                      style={{
+                        color: isEmeraldPortalHero
+                          ? "#FDE047"
+                          : palette.primary,
+                      }}
                     />
                   )}
                   <span>{ctaLabel}</span>
@@ -691,43 +993,61 @@ export function LiveWebsiteView({
 
               {/* 3 Social Proof / Trust Indicators */}
               <div
-                className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs font-semibold"
-                style={{ color: palette.mutedText }}
+                className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs font-semibold"
+                style={{
+                  color: isEmeraldPortalHero
+                    ? "rgba(236, 253, 245, 0.85)"
+                    : palette.mutedText,
+                }}
               >
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2
                     className="h-4 w-4"
-                    style={{ color: palette.primary }}
+                    style={{
+                      color: isEmeraldPortalHero ? "#EAB308" : palette.primary,
+                    }}
                   />
-                  Konfirmasi Real-Time &amp; Transparan
+                  {isPesantren
+                    ? "PSB Online & Kuota Asrama Real-Time"
+                    : "Konfirmasi Real-Time & Transparan"}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Shield
                     className="h-4 w-4"
-                    style={{ color: palette.primary }}
+                    style={{
+                      color: isEmeraldPortalHero ? "#EAB308" : palette.primary,
+                    }}
                   />
                   {page.toneLabel.split("&")[0].trim()}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
-                  Rating 4.9/5 Kepuasan Pelanggan
+                  {isPesantren
+                    ? "Dipercaya Ribuan Wali Santri & Alumni"
+                    : "Rating 4.9/5 Kepuasan Pelanggan"}
                 </span>
               </div>
             </div>
 
-            {/* Right Column: Interactive Glassmorphism Availability Showcase Card */}
+            {/* Right Column: Interactive Glassmorphism Portal Summary Card */}
             <div className={`relative ${isMobile ? "" : "lg:col-span-5"}`}>
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -inset-2 rounded-[32px] opacity-35 blur-2xl"
-                style={{ background: brandGradient }}
+                style={{
+                  background: isEmeraldPortalHero
+                    ? "linear-gradient(135deg, #EAB308, #10B981)"
+                    : brandGradient,
+                }}
               />
 
               <div
                 className="relative overflow-hidden rounded-3xl border p-6 shadow-2xl backdrop-blur-xl transition-all duration-300"
                 style={{
                   backgroundColor: glassCardBg,
-                  borderColor: palette.borderColor,
+                  borderColor: isEmeraldPortalHero
+                    ? "rgba(234, 179, 8, 0.35)"
+                    : palette.borderColor,
                 }}
               >
                 {/* Live Availability Header */}
@@ -741,12 +1061,24 @@ export function LiveWebsiteView({
                     }}
                   >
                     <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
-                    <span>Tersedia Hari Ini</span>
+                    <span>
+                      {isPesantren
+                        ? "Pendaftaran PSB Aktif"
+                        : "Tersedia Hari Ini"}
+                    </span>
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/15 px-2.5 py-1 text-[11px] font-extrabold text-amber-500">
-                    <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                    <span>4.9</span>
-                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setActivePortalModal("status")}
+                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-extrabold transition hover:opacity-80"
+                    style={{
+                      backgroundColor: `${goldOrAccent}22`,
+                      color: palette.headingText,
+                    }}
+                  >
+                    <Search className="h-3 w-3" />
+                    <span>Cek Status</span>
+                  </button>
                 </div>
 
                 {/* Featured Brand Spotlight Panel */}
@@ -763,8 +1095,15 @@ export function LiveWebsiteView({
                   />
                   <div className="relative flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <div className="text-[10px] font-extrabold uppercase tracking-widest opacity-85">
-                        Ringkasan Layanan Aktif
+                      <div
+                        className="text-[10px] font-extrabold uppercase tracking-widest"
+                        style={{
+                          color: isEmeraldPortalHero ? "#FEF08A" : undefined,
+                        }}
+                      >
+                        {isPesantren
+                          ? "Portal Pendaftaran & Program"
+                          : "Ringkasan Layanan Aktif"}
                       </div>
                       <div className="mt-1 truncate text-lg font-extrabold tracking-tight">
                         {businessFlow.businessFlowTitle}
@@ -785,33 +1124,6 @@ export function LiveWebsiteView({
                       <TrendingUp className="h-5 w-5" />
                     </span>
                   </div>
-                </div>
-
-                {/* 3-Column Bento Stats Strip */}
-                <div className="mt-4 grid grid-cols-3 gap-2.5">
-                  {page.hero.stats.slice(0, 3).map((stat, idx) => (
-                    <div
-                      key={`hero-stat-${idx}`}
-                      className="rounded-2xl border p-3 text-center transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
-                      style={{
-                        backgroundColor: palette.surfaceBg,
-                        borderColor: palette.borderColor,
-                      }}
-                    >
-                      <div
-                        className="text-base font-extrabold tracking-tight sm:text-lg"
-                        style={{ color: palette.primary }}
-                      >
-                        {stat.value}
-                      </div>
-                      <div
-                        className="mt-0.5 line-clamp-2 text-[10px] font-semibold leading-snug"
-                        style={{ color: palette.mutedText }}
-                      >
-                        {stat.label}
-                      </div>
-                    </div>
-                  ))}
                 </div>
 
                 {/* Adaptive Live Interactive Availability Preview */}
@@ -860,7 +1172,7 @@ export function LiveWebsiteView({
                       <a
                         key={`hero-item-${item.id}`}
                         href="#layanan"
-                        className="flex items-center justify-between gap-2 rounded-xl px-2 py-1 text-xs transition hover:opacity-80"
+                        className="flex items-center justify-between gap-2 rounded-xl px-2 py-1.5 text-xs transition hover:opacity-80"
                       >
                         <div className="flex min-w-0 items-center gap-2">
                           <CheckCircle2
@@ -890,34 +1202,82 @@ export function LiveWebsiteView({
                     ))}
                   </div>
                 </div>
+
+                {/* Quick Portal Shortcuts inside Card */}
+                <div className="mt-3.5 grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setActivePortalModal("payment")}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-[11px] font-bold transition hover:opacity-85"
+                    style={{
+                      backgroundColor: palette.surfaceBg,
+                      borderColor: palette.borderColor,
+                      color: palette.headingText,
+                    }}
+                  >
+                    <CreditCard
+                      className="h-3.5 w-3.5"
+                      style={{ color: palette.primary }}
+                    />
+                    <span>Unggah Bukti</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActivePortalModal("schedule")}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-[11px] font-bold transition hover:opacity-85"
+                    style={{
+                      backgroundColor: palette.surfaceBg,
+                      borderColor: palette.borderColor,
+                      color: palette.headingText,
+                    }}
+                  >
+                    <BookOpen
+                      className="h-3.5 w-3.5"
+                      style={{ color: palette.primary }}
+                    />
+                    <span>Brosur &amp; Jadwal</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Full-Width Editorial Trust & Metric Highlight Band */}
+      {/* Floating Stats Bar — Elevated Strip Bridging Hero & Layanan Utama */}
       <section
-        aria-label="Ringkasan performa layanan"
-        className="border-b"
-        style={{
-          backgroundColor: palette.surfaceBg,
-          borderColor: palette.borderColor,
-        }}
+        aria-label="Statistik utama"
+        className={`relative z-10 mx-auto max-w-6xl ${
+          isMobile ? "-mt-6 px-4" : "-mt-10 px-6"
+        }`}
       >
-        <div className="mx-auto max-w-6xl px-5 py-6 sm:px-6">
+        <div
+          className="overflow-hidden rounded-2xl border shadow-xl transition-all duration-300"
+          style={{
+            backgroundColor: palette.surfaceBg,
+            borderColor: isPesantren
+              ? "rgba(47, 107, 79, 0.22)"
+              : palette.borderColor,
+          }}
+        >
           <div
-            className={`grid gap-4 ${
+            className="h-1 w-full"
+            style={{
+              background: `linear-gradient(90deg, ${palette.primary} 0%, ${goldOrAccent} 50%, ${palette.primary} 100%)`,
+            }}
+          />
+          <div
+            className={`grid gap-4 p-5 sm:p-6 ${
               isMobile
                 ? "grid-cols-2"
                 : "grid-cols-2 md:grid-cols-4 md:divide-x"
             }`}
             style={{ borderColor: palette.borderColor }}
           >
-            {page.hero.stats.slice(0, 3).map((stat, idx) => (
+            {floatingStats.map((stat, idx) => (
               <div
-                key={`trust-band-${idx}`}
-                className="flex flex-col justify-center px-2 md:px-5"
+                key={`float-stat-${idx}`}
+                className="flex flex-col items-center justify-center px-2 text-center md:px-4"
               >
                 <div
                   className="text-xl font-extrabold tracking-tight sm:text-2xl"
@@ -926,31 +1286,27 @@ export function LiveWebsiteView({
                   {stat.value}
                 </div>
                 <div
-                  className="mt-0.5 text-xs font-medium"
+                  className="mt-1 text-[11px] font-semibold sm:text-xs"
                   style={{ color: palette.mutedText }}
                 >
                   {stat.label}
                 </div>
               </div>
             ))}
-            <div className="flex flex-col justify-center px-2 md:px-5">
-              <div
-                className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider"
-                style={{ color: palette.primary }}
-              >
-                <Clock className="h-3.5 w-3.5" />
-                <span>Operasional</span>
-              </div>
-              <div
-                className="mt-0.5 text-xs font-medium leading-snug"
-                style={{ color: palette.headingText }}
-              >
-                {industryProfile.hoursLabel}
-              </div>
-            </div>
           </div>
         </div>
       </section>
+
+      {/* Interactive Layanan Utama Cards & Live Portal Modals */}
+      <PortalServicesHub
+        page={page}
+        palette={palette}
+        accentColor={goldOrAccent}
+        isMobile={isMobile}
+        activeModal={activePortalModal}
+        onOpenModal={setActivePortalModal}
+        onCloseModal={() => setActivePortalModal(null)}
+      />
 
       {/* Main Production Business Flow Workspace (#layanan / #booking / #transaksi) */}
       <BusinessFlowModule
@@ -964,6 +1320,72 @@ export function LiveWebsiteView({
         }
         openHistorySignal={openHistorySignal}
       />
+
+      {/* Elegant Editorial Quote / Highlight Banner with Secondary CTA */}
+      <section
+        id="kutipan"
+        className="scroll-mt-24 px-5 py-12 md:px-6 md:py-16"
+        style={{ backgroundColor: palette.pageBg }}
+      >
+        <div className="mx-auto max-w-6xl">
+          <div
+            className="relative overflow-hidden rounded-3xl px-7 py-10 text-white shadow-xl sm:px-12 md:py-12"
+            style={{ background: closingCtaGradient }}
+          >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full opacity-25 blur-3xl"
+              style={{ backgroundColor: goldOrAccent }}
+            />
+            <div className="relative flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
+              <div className="max-w-3xl">
+                <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-[11px] font-bold text-amber-200">
+                  <Quote className="h-3.5 w-3.5" />
+                  <span>
+                    {isPesantren
+                      ? "Pesan & Komitmen Pendidikan"
+                      : `Komitmen ${page.brandName}`}
+                  </span>
+                </div>
+                <blockquote className="mt-4 text-lg font-extrabold leading-snug tracking-tight text-white sm:text-2xl">
+                  {heroQuoteText}
+                </blockquote>
+                <p className="mt-2.5 text-xs leading-relaxed text-white/80 sm:text-sm">
+                  {industryProfile.responseSla} • {industryProfile.hoursLabel}
+                </p>
+              </div>
+
+              <div className="flex shrink-0 flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setActivePortalModal("schedule")}
+                  className="inline-flex items-center gap-2 rounded-full px-5 py-3 text-xs font-extrabold shadow-lg transition hover:-translate-y-0.5"
+                  style={{
+                    backgroundColor: isPesantren ? "#EAB308" : "#FFFFFF",
+                    color: isPesantren ? "#122A1F" : palette.primary,
+                  }}
+                >
+                  <BookOpen className="h-4 w-4" />
+                  <span>
+                    {isPesantren
+                      ? "Brosur & Jadwal Santri"
+                      : "Lihat Brosur & Jadwal"}
+                  </span>
+                </button>
+                <a
+                  href={ctaHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-5 py-3 text-xs font-extrabold text-white backdrop-blur-sm transition hover:bg-white/20"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  <span>Tanya Admin WA</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Section Cara Kerja / Alur Layanan (#cara-kerja — Visual Numbered Timeline) */}
       <section
@@ -1771,19 +2193,43 @@ export function LiveWebsiteView({
               <p className="mt-4 text-xs leading-relaxed sm:text-sm">
                 {page.aboutDescription || page.hero.subheadline}
               </p>
-              <a
-                href={ctaHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-5 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-extrabold transition hover:brightness-110"
-                style={{
-                  backgroundColor: palette.primary,
-                  color: palette.onPrimaryText,
-                }}
-              >
-                <MessageCircle className="h-3.5 w-3.5" />
-                <span>{ctaLabel}</span>
-              </a>
+              <div className="mt-5 flex flex-wrap items-center gap-2">
+                <a
+                  href={ctaHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-extrabold transition hover:brightness-110"
+                  style={{
+                    backgroundColor: palette.primary,
+                    color: palette.onPrimaryText,
+                  }}
+                >
+                  <MessageCircle className="h-3.5 w-3.5" />
+                  <span>{ctaLabel}</span>
+                </a>
+                <a
+                  href="#top"
+                  aria-label="Portal Website"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border transition hover:opacity-80"
+                  style={{
+                    borderColor: palette.borderColor,
+                    color: palette.primary,
+                  }}
+                >
+                  <Globe className="h-3.5 w-3.5" />
+                </a>
+                <a
+                  href={`mailto:info@${(page.seo.slug || "portal").replace(/[^a-z0-9-]/gi, "")}.id`}
+                  aria-label="Email Resmi"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border transition hover:opacity-80"
+                  style={{
+                    borderColor: palette.borderColor,
+                    color: palette.primary,
+                  }}
+                >
+                  <Mail className="h-3.5 w-3.5" />
+                </a>
+              </div>
             </div>
 
             {/* Col 2: Navigasi Cepat */}
