@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 28 Desember 2026 pukul 03.23.04 |
+| **Terakhir Diperbarui** | 28 Desember 2026 pukul 03.23.39 |
 | **Brand / Produk Klien** | Pesantren Digital Al-Amin |
 | **Slug Proyek** | `pesantren-digital-al-amin` |
 | **Jenis Alur Bisnis** | Pendaftaran Paket & Kuota Seat (`package_registration`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 4 revisi |
+| **Total Revisi** | 5 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pesantren-digital-al-amin |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pesantren-digital-al-amin&mode=live |
 
@@ -53,7 +53,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (4)
+## 5. Riwayat Revisi Klien Terkini (5)
+
+### Revisi #5 — 03.23 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Implementasikan state-based view switcher pada aplikasi. Ketika tombol 'Layanan Utama' di navbar diklik, ubah state aplikasi untuk menyembunyikan beranda dan menampilkan komponen halaman layanan secara instan dengan transisi fade-in. Tetap pertahankan Navbar dan Footer agar tidak ikut ter-reload."
+- **Perubahan Diterapkan:**
+  - Menambahkan implementasi state-based view switcher untuk transisi halaman layanan utama secara instan dengan efek fade-in tanpa reload navbar dan footer.
 
 ### Revisi #4 — 03.23 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Ubah struktur navigasi navbar pada tombol 'Layanan Utama' agar melakukan routing halaman penuh ke '/layanan' daripada menggunakan anchor scroll (#layanan). Pastikan komponen Navbar dan Footer tetap konsisten di layout utama, dan buat halaman baru khusus konten layanan dengan transisi halaman yang mulus."
