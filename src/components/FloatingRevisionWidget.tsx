@@ -96,10 +96,10 @@ export function FloatingRevisionWidget({
       {isOpen && (
         <aside
           aria-label="Build Bot — AI Revisi"
-          className="mb-3 flex h-[min(calc(100dvh-9rem),560px)] max-h-[calc(100dvh-9rem)] w-[calc(100vw-2rem)] max-w-[400px] flex-col overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-950/95 text-slate-100 shadow-[0_20px_70px_rgba(0,0,0,0.65)] backdrop-blur-xl"
+          className="mb-3 flex h-[min(calc(100dvh-5.5rem),560px)] max-h-[calc(100dvh-5.5rem)] w-[calc(100vw-2rem)] max-w-[400px] flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0b1020]/95 text-slate-100 shadow-[0_20px_70px_rgba(0,0,0,0.65)] backdrop-blur-xl"
         >
           {/* Header with Coding, Testing, Security Role Badges — Symmetrical to AI Consultant Bot */}
-          <div className="shrink-0 border-b border-slate-800 bg-slate-900/95 px-4 py-3">
+          <div className="shrink-0 border-b border-white/10 bg-[#0e1528]/95 px-4 py-3">
             <div className="flex items-start justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2.5">
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 text-white shadow-sm">

@@ -276,8 +276,8 @@ export function ConsultantPanel({
     <div
       className={`flex flex-col overflow-hidden rounded-2xl border shadow-2xl ${
         isFloating
-          ? "h-[min(calc(100dvh-9rem),560px)] max-h-[calc(100dvh-9rem)] w-[calc(100vw-2rem)] max-w-[400px] border-slate-700/80 bg-slate-950/95 text-slate-100 shadow-[0_20px_70px_rgba(0,0,0,0.65)] backdrop-blur-xl"
-          : "h-[min(calc(100dvh-6.5rem),680px)] max-h-[calc(100dvh-6.5rem)] w-full max-w-2xl border-slate-200/85 bg-white text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
+          ? "h-[min(calc(100dvh-5.5rem),560px)] max-h-[calc(100dvh-5.5rem)] w-[calc(100vw-2rem)] max-w-[400px] border-white/10 bg-[#0b1020]/95 text-slate-100 shadow-[0_20px_70px_rgba(0,0,0,0.65)] backdrop-blur-xl"
+          : "h-[min(calc(100dvh-5.5rem),660px)] max-h-[calc(100dvh-5.5rem)] w-full max-w-2xl border-slate-200/85 bg-white text-slate-900 dark:border-white/10 dark:bg-[#0c1324] dark:text-slate-100"
       }`}
       onClick={(e) => e.stopPropagation()}
     >
@@ -285,8 +285,8 @@ export function ConsultantPanel({
       <div
         className={`shrink-0 border-b ${
           isFloating
-            ? "border-slate-800 bg-slate-900/95 px-4 py-3"
-            : "border-slate-200/80 bg-slate-50/80 px-5 py-3.5 dark:border-slate-800 dark:bg-slate-950/80"
+            ? "border-white/10 bg-[#0e1528]/95 px-4 py-3"
+            : "border-slate-200/80 bg-slate-50/80 px-5 py-3.5 dark:border-white/10 dark:bg-[#080d1a]/80"
         }`}
       >
         <div className="flex items-start justify-between gap-2.5">
@@ -604,8 +604,8 @@ export function ConsultantPanel({
       <div
         className={`shrink-0 border-t p-3 ${
           isFloating
-            ? "border-slate-800 bg-slate-950/95"
-            : "border-slate-200/80 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-950/80"
+            ? "border-white/10 bg-[#0b1020]/95"
+            : "border-slate-200/80 bg-slate-50/70 dark:border-white/10 dark:bg-[#080d1a]/80"
         }`}
       >
         <AIComposerBar

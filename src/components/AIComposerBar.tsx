@@ -300,10 +300,10 @@ export function AIComposerBar({
       {/* Unified Capsule Bar: [Upload (Consultant only)] -> [Mic] -> [Textarea] -> [Send] */}
       <form
         onSubmit={handleFormSubmit}
-        className={`flex items-end gap-1.5 rounded-2xl border p-2 shadow-xs transition-all duration-200 focus-within:border-cyan-500/70 focus-within:ring-4 focus-within:ring-cyan-500/10 ${
+        className={`flex items-end gap-2 rounded-2xl border p-2.5 shadow-sm transition-all duration-200 focus-within:border-cyan-400/60 focus-within:shadow-[0_0_24px_rgba(34,211,238,0.14)] focus-within:ring-2 focus-within:ring-cyan-400/15 ${
           isDarkSurface
-            ? "border-slate-700/85 bg-slate-900/95"
-            : "border-slate-200/90 bg-white dark:border-slate-700/80 dark:bg-slate-950/90"
+            ? "border-white/10 bg-[#0b1020]/95"
+            : "border-slate-200/90 bg-white dark:border-white/10 dark:bg-[#080d1a]/95"
         }`}
       >
         {/* 1. [Upload] — ONLY for AI Consultant Bot (allowUpload={true}) */}
@@ -381,10 +381,10 @@ export function AIComposerBar({
           }}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
-          className={`min-h-[38px] max-h-[120px] min-w-0 flex-1 resize-none bg-transparent px-1.5 py-2 text-xs leading-relaxed outline-none sm:text-[13px] ${
+          className={`min-h-[40px] max-h-[128px] min-w-0 flex-1 resize-none bg-transparent px-1.5 py-2 text-xs leading-relaxed outline-none sm:text-sm ${
             isDarkSurface
-              ? "text-white placeholder-slate-500"
-              : "text-slate-900 placeholder-slate-400 dark:text-white dark:placeholder-slate-500"
+              ? "text-white placeholder-slate-400"
+              : "text-slate-900 placeholder-slate-400 dark:text-white dark:placeholder-slate-400/80"
           }`}
         />
 
@@ -394,7 +394,7 @@ export function AIComposerBar({
           disabled={!canSend}
           aria-label="Kirim pesan"
           title="Kirim (Enter)"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-cyan-600 to-indigo-600 text-white shadow-sm transition-all duration-200 hover:from-cyan-500 hover:to-indigo-500 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 text-white shadow-sm shadow-cyan-500/20 transition-all duration-200 hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
         >
           {isProcessing ? (
             <Loader2 className="h-4 w-4 animate-spin" />

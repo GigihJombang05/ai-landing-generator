@@ -775,135 +775,166 @@ export default function HomePage() {
         onResetDraft={handleResetDraft}
       />
 
-      {/* Mobile View Switcher */}
-      <div className="sticky top-[61px] z-20 border-b border-slate-200/80 bg-white/85 px-4 py-2 backdrop-blur-md transition-colors duration-300 dark:border-slate-800/80 dark:bg-slate-950/85 lg:hidden">
-        <div className="mx-auto grid max-w-md grid-cols-2 gap-1.5 rounded-xl border border-slate-200/80 bg-slate-100/90 p-1 dark:border-slate-800 dark:bg-slate-900">
+      {/* Mobile View Switcher (< lg) */}
+      <div className="sticky top-16 z-20 border-b border-slate-200/75 bg-white/85 px-4 py-2 backdrop-blur-md transition-colors duration-300 dark:border-white/10 dark:bg-[#0b1020]/85 lg:hidden">
+        <div className="mx-auto grid max-w-md grid-cols-2 gap-1 rounded-xl border border-slate-200/80 bg-slate-100/90 p-1 dark:border-white/10 dark:bg-white/[0.04]">
           <button
             type="button"
             onClick={() => setMobileTab("portal")}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-all ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-all ${
               mobileTab === "portal"
-                ? "bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white"
-                : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+                ? "bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 text-white shadow-xs"
+                : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white"
             }`}
           >
-            <Layers className="h-3.5 w-3.5 text-cyan-600 dark:text-cyan-400" />
+            <Layers className="h-3.5 w-3.5" />
             <span>Prompt &amp; Brief</span>
           </button>
           <button
             type="button"
             onClick={() => setMobileTab("status")}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-all ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-all ${
               mobileTab === "status"
-                ? "bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white"
-                : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+                ? "bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 text-white shadow-xs"
+                : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white"
             }`}
           >
-            <Sparkles className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+            <Sparkles className="h-3.5 w-3.5" />
             <span>Preview &amp; Riwayat</span>
+            {activeSite && (
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+            )}
           </button>
         </div>
       </div>
 
-      {/* Clean, Airy SaaS Hero Header */}
-      <section className="relative border-b border-slate-200/70 dark:border-slate-800/70">
+      {/* Main Centered AI Website Studio (v0 / Lovable / Framer AI / Bolt aesthetic) */}
+      <main className="relative mx-auto w-full max-w-6xl flex-1 px-4 pb-20 pt-9 sm:px-6 sm:pt-14">
+        {/* Subtle Architectural Grid & Ambient Spotlight Backdrop */}
         <div
           aria-hidden="true"
-          className="bg-hero-grid pointer-events-none absolute inset-0"
+          className="bg-hero-grid pointer-events-none absolute inset-x-0 top-0 -z-10 h-[480px]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-0 h-48 w-[min(90vw,680px)] -translate-x-1/2 rounded-full bg-gradient-to-r from-cyan-500/12 via-indigo-500/12 to-cyan-500/10 blur-3xl"
+          className="pointer-events-none absolute left-1/2 top-4 -z-10 h-60 w-[min(92vw,760px)] -translate-x-1/2 rounded-full bg-gradient-to-r from-cyan-500/15 via-blue-500/15 to-indigo-500/15 blur-3xl"
         />
-        <div className="relative mx-auto max-w-[1380px] px-4 py-8 sm:px-6 lg:py-10">
-          <div className="max-w-4xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/25 bg-white/85 px-3 py-1 text-[11px] font-semibold text-slate-700 shadow-2xs backdrop-blur-sm dark:border-cyan-500/25 dark:bg-slate-900/85 dark:text-slate-200">
-              <span className="h-1.5 w-1.5 rounded-full bg-cyan-500" />
-              <span>AI Business Website Builder</span>
-            </div>
-            <h1 className="mt-3 max-w-3xl text-2xl font-extrabold leading-tight tracking-tight text-slate-900 dark:text-white sm:text-3xl lg:text-4xl">
-              Transformasi Kebutuhan Operasional Menjadi{" "}
-              <span className="bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent">
-                Platform Web Bisnis yang Efisien
-              </span>
-            </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-[15px]">
-              Lebih dari sekadar halaman profil. TerasTech membantu Anda
-              merancang alur katalog, reservasi jadwal, custom order, hingga
-              pengajuan proyek dalam satu sistem yang terstruktur dan mudah
-              dikelola.
-            </p>
+
+        {/* Hero Section — Centered Focal Point */}
+        <section className="mx-auto max-w-3xl text-center">
+          {/* 3 AI Agent Live Status Badge */}
+          <div className="mb-5 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-slate-200/85 bg-white/85 px-4 py-1.5 text-[11px] font-semibold text-slate-700 shadow-2xs backdrop-blur-md dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200">
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  agentLogs[0]?.status === "running"
+                    ? "animate-ping bg-cyan-400"
+                    : "bg-cyan-400"
+                }`}
+              />
+              <span>UI/UX Agent</span>
+            </span>
+            <span className="text-slate-300 dark:text-white/20">•</span>
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  agentLogs[1]?.status === "running"
+                    ? "animate-ping bg-blue-400"
+                    : "bg-blue-400"
+                }`}
+              />
+              <span>Frontend Agent</span>
+            </span>
+            <span className="text-slate-300 dark:text-white/20">•</span>
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  agentLogs[2]?.status === "running"
+                    ? "animate-ping bg-indigo-400"
+                    : "bg-indigo-400"
+                }`}
+              />
+              <span>Backend Agent</span>
+            </span>
           </div>
+
+          <h1 className="text-3xl font-extrabold leading-[1.15] tracking-tight text-slate-900 dark:text-white sm:text-5xl">
+            Bangun Website Bisnis Siap Pakai dalam Hitungan Detik bersama{" "}
+            <span className="bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 bg-clip-text text-transparent dark:from-cyan-400 dark:via-blue-400 dark:to-indigo-400">
+              AI Website Builder TerasTech
+            </span>
+          </h1>
+
+          <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-base">
+            Tuliskan atau ucapkan kebutuhan bisnis Anda. Tiga AI Agent kami
+            langsung merancang UI/UX, katalog &amp; booking interaktif, hingga
+            halaman preview yang siap revisi dan publish.
+          </p>
+        </section>
+
+        {/* Focal Point: Command Bar Prompt Studio + 2x2 Quick Business Flow Cards */}
+        <div
+          className={`mx-auto mt-8 max-w-4xl sm:mt-10 ${
+            mobileTab === "portal" ? "block" : "hidden lg:block"
+          }`}
+        >
+          <ClientChallengePortal
+            brief={brief}
+            selectedPresetId={selectedPresetId}
+            resetSignal={resetSignal}
+            generateCount={generateCount}
+            hasGeminiKey={hasGeminiKey}
+            isUnderstandingBrief={isUnderstandingBrief}
+            interactionMode={interactionMode}
+            chatMessages={chatMessages}
+            isGenerating={isGenerating}
+            isAiSpeaking={tts.isSpeaking}
+            isSpeechSynthesisSupported={tts.isSupported}
+            lastSpokenText={tts.lastSpokenText}
+            onChangeMode={setInteractionMode}
+            onSubmitAssistantMessage={handleSubmitAssistantMessage}
+            onStopAiSpeaking={tts.stop}
+            onChangeBrief={handleChangeBrief}
+            onSelectPreset={handleSelectPreset}
+            onGenerate={handleGenerate}
+          />
         </div>
-      </section>
 
-      {/* Main 2-Column Clean Workspace */}
-      <main className="mx-auto w-full max-w-[1380px] flex-1 px-4 py-7 sm:px-6 lg:py-9">
-        <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-12">
-          {/* Left Column: Client Challenge Portal (Mode Chat & Mode Voice 2 Arah) */}
-          <div
-            className={`lg:col-span-6 xl:col-span-5 ${
-              mobileTab === "portal" ? "block" : "hidden lg:block"
-            }`}
-          >
-            <ClientChallengePortal
-              brief={brief}
-              selectedPresetId={selectedPresetId}
-              resetSignal={resetSignal}
-              generateCount={generateCount}
-              hasGeminiKey={hasGeminiKey}
-              isUnderstandingBrief={isUnderstandingBrief}
-              interactionMode={interactionMode}
-              chatMessages={chatMessages}
-              isGenerating={isGenerating}
-              isAiSpeaking={tts.isSpeaking}
-              isSpeechSynthesisSupported={tts.isSupported}
-              lastSpokenText={tts.lastSpokenText}
-              onChangeMode={setInteractionMode}
-              onSubmitAssistantMessage={handleSubmitAssistantMessage}
-              onStopAiSpeaking={tts.stop}
-              onChangeBrief={handleChangeBrief}
-              onSelectPreset={handleSelectPreset}
-              onGenerate={handleGenerate}
-            />
-          </div>
+        {/* 3 AI Agent Collaboration Strip + Preview & Riwayat Workspace */}
+        <div
+          className={`mt-10 space-y-10 sm:mt-14 ${
+            mobileTab === "status" ? "block" : "hidden lg:block"
+          }`}
+        >
+          <AgentOrchestrationPanel
+            logs={agentLogs}
+            isGenerating={isGenerating}
+            pipelineError={pipelineError}
+            onRetry={handleGenerate}
+          />
 
-          {/* Right Column: 3 AI Agent Orchestration + Live Website Publication Status */}
-          <div
-            className={`space-y-6 lg:col-span-6 xl:col-span-7 ${
-              mobileTab === "status" ? "block" : "hidden lg:block"
-            }`}
-          >
-            <AgentOrchestrationPanel
-              logs={agentLogs}
-              isGenerating={isGenerating}
-              pipelineError={pipelineError}
-              onRetry={handleGenerate}
-            />
-
-            <GeneratedSiteCard
-              activeSite={activeSite}
-              savedSites={savedSites}
-              promptHistory={promptHistory}
-              historySource={historySource}
-              isGenerating={isGenerating}
-              onQuickGenerate={handleGenerate}
-              onOpenPublishModal={handleOpenPublishModal}
-              onSelectSavedSite={handleSelectSavedSite}
-              onDeleteSavedSite={handleDeleteSavedSite}
-            />
-          </div>
+          <GeneratedSiteCard
+            activeSite={activeSite}
+            savedSites={savedSites}
+            promptHistory={promptHistory}
+            historySource={historySource}
+            isGenerating={isGenerating}
+            onQuickGenerate={handleGenerate}
+            onOpenPublishModal={handleOpenPublishModal}
+            onSelectSavedSite={handleSelectSavedSite}
+            onDeleteSavedSite={handleDeleteSavedSite}
+          />
         </div>
       </main>
 
-      <footer className="border-t border-slate-200/80 bg-white/70 px-4 py-4 text-center text-xs text-slate-500 backdrop-blur-sm transition-colors duration-300 dark:border-slate-800/80 dark:bg-slate-950/70 dark:text-slate-400">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-center gap-x-2 gap-y-1">
+      <footer className="border-t border-slate-200/80 bg-white/70 px-4 py-5 text-center text-xs text-slate-500 backdrop-blur-md transition-colors duration-300 dark:border-white/10 dark:bg-[#0b1020]/75 dark:text-slate-400">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-2 gap-y-1">
           <span>
             &copy; 2026{" "}
             <strong className="font-bold text-slate-900 dark:text-white">
-              Teras<span className="text-cyan-600 dark:text-cyan-400">Tech</span>
+              Teras<span className="text-cyan-500 dark:text-cyan-400">Tech</span>
             </strong>{" "}
-            — AI Landing Page Generator
+            — AI Business Website Generator
           </span>
         </div>
       </footer>
