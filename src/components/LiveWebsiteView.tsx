@@ -212,9 +212,19 @@ export function LiveWebsiteView({
   const [infoDropdownOpen, setInfoDropdownOpen] = useState(false);
   const [activePortalModal, setActivePortalModal] =
     useState<PortalModalKind>(null);
+  const [caseStudyFilter, setCaseStudyFilter] = useState<string>("Semua");
 
+  const businessFlow = resolveBusinessFlow(page);
   const combinedBrandText = `${page.brandName} ${page.categoryLabel} ${page.tagline} ${page.seo.slug} ${page.hero.headline}`;
   const isPesantren = isPesantrenText(combinedBrandText);
+  const isCafeFnb =
+    !isPesantren &&
+    (businessFlow.businessFlowType === "catalog_cart" ||
+      /(kafe|cafe|kopi|coffee|matcha|resto|kuliner|bakery|roastery)/i.test(
+        combinedBrandText
+      ));
+  const isB2bAgency =
+    !isPesantren && businessFlow.businessFlowType === "lead_consultation";
 
   const basePalette = THEME_PALETTES[page.paletteId] ?? THEME_PALETTES.matcha;
   const palette: ThemePalette = isPesantren
@@ -235,9 +245,31 @@ export function LiveWebsiteView({
         badgeText: "#1E523A",
         onPrimaryText: "#FFFFFF",
       }
-    : basePalette;
+    : isCafeFnb && (page.paletteId === "matcha" || page.paletteId === "sunset")
+      ? {
+          ...basePalette,
+          primary: page.paletteId === "matcha" ? "#2F6B4F" : "#6F4E37",
+          primaryHover: page.paletteId === "matcha" ? "#24543E" : "#563B29",
+          secondary: "#6F4E37",
+          accent: "#C89B54",
+          pageBg: "#FAF6EE",
+          surfaceBg: "#FFFFFF",
+          subtleBg: "#F3ECE0",
+          borderColor: "#E4D7C3",
+          headingText: "#2C1D14",
+          bodyText: "#4A372B",
+          mutedText: "#735F52",
+          badgeBg: "#EFE5D5",
+          badgeText: "#4A2C2A",
+          onPrimaryText: "#FFFFFF",
+        }
+      : basePalette;
 
-  const goldOrAccent = isPesantren ? "#EAB308" : palette.accent;
+  const goldOrAccent = isPesantren
+    ? "#EAB308"
+    : isB2bAgency
+      ? "#06B6D4"
+      : palette.accent;
   const isMobile = viewport === "mobile";
   const layoutStyle = page.layoutStyle ?? "standard";
   const isCompact = layoutStyle === "compact";
@@ -251,7 +283,6 @@ export function LiveWebsiteView({
   const ctaHref = resolveCtaHref(page);
   const isWhatsapp = ctaHref.startsWith("https://wa.me/");
 
-  const businessFlow = resolveBusinessFlow(page);
   const flowNavLabel = isPesantren
     ? "PSB Online"
     : businessFlow.businessFlowType === "booking_schedule"
@@ -264,7 +295,48 @@ export function LiveWebsiteView({
             ? "Paket & Daftar"
             : businessFlow.businessFlowType === "appointment"
               ? "Reservasi"
-              : "Konsultasi";
+              : "Penawaran";
+
+  const navPrimaryActionLabel = isPesantren
+    ? "Daftar PSB"
+    : businessFlow.businessFlowType === "booking_schedule"
+      ? "Booking Jadwal"
+      : businessFlow.businessFlowType === "catalog_cart"
+        ? "Pesan Sekarang"
+        : businessFlow.businessFlowType === "custom_order"
+          ? "Hitung Estimasi"
+          : businessFlow.businessFlowType === "package_registration"
+            ? "Daftar Paket"
+            : businessFlow.businessFlowType === "appointment"
+              ? "Buat Janji"
+              : "Minta Penawaran";
+
+  const b2bCaseStudies = isB2bAgency
+    ? businessFlow.businessFlowItems.map((item, idx) => ({
+        id: `case-${item.id}`,
+        category: item.category,
+        title: `${item.name} — Implementasi ${page.brandName}`,
+        clientType:
+          idx === 0
+            ? "Perusahaan Skala Menengah & Enterprise"
+            : idx === 1
+              ? "Korporasi & Transformasi Operasional"
+              : "Tim Manajemen & Ekspansi Digital",
+        outcomeMetric:
+          page.features.items[idx]?.metric ||
+          page.hero.stats[idx]?.value ||
+          "ROI Terukur",
+        summary: item.description,
+        deliverables: item.durationOrQuota,
+      }))
+    : [];
+  const b2bCaseCategories = [
+    "Semua",
+    ...Array.from(new Set(b2bCaseStudies.map((c) => c.category))),
+  ];
+  const visibleCaseStudies = b2bCaseStudies.filter(
+    (c) => caseStudyFilter === "Semua" || c.category === caseStudyFilter
+  );
 
   const heroFlowCtaLabel = isPesantren
     ? "Daftar Santri Baru (PSB)"
@@ -396,23 +468,32 @@ export function LiveWebsiteView({
 
   const brandGradient = isPesantren
     ? "linear-gradient(135deg, #2F6B4F 0%, #1F513A 100%)"
-    : `linear-gradient(135deg, ${palette.primary} 0%, ${palette.secondary} 100%)`;
+    : isB2bAgency
+      ? "linear-gradient(135deg, #0F172A 0%, #0E7490 55%, #1D4ED8 100%)"
+      : `linear-gradient(135deg, ${palette.primary} 0%, ${palette.secondary} 100%)`;
   const isEmeraldPortalHero = isPesantren;
+  const isDarkExecutiveHero = isEmeraldPortalHero || isB2bAgency;
   const heroMeshBackground = isEmeraldPortalHero
     ? "radial-gradient(circle at 86% 14%, rgba(234, 179, 8, 0.24) 0%, transparent 42%), radial-gradient(circle at 12% 88%, rgba(16, 185, 129, 0.2) 0%, transparent 46%), linear-gradient(135deg, #173D2B 0%, #2F6B4F 52%, #1B4934 100%)"
-    : palette.isDark
-      ? `radial-gradient(circle at 12% 18%, ${palette.primary}38 0%, transparent 44%), radial-gradient(circle at 86% 20%, ${palette.accent}2E 0%, transparent 42%), radial-gradient(circle at 54% 92%, ${palette.secondary}26 0%, transparent 46%), ${palette.heroGradient}`
-      : `radial-gradient(circle at 10% 15%, ${palette.primary}29 0%, transparent 42%), radial-gradient(circle at 88% 18%, ${palette.accent}2E 0%, transparent 42%), radial-gradient(circle at 52% 95%, ${palette.secondary}24 0%, transparent 46%), ${palette.heroGradient}`;
+    : isB2bAgency
+      ? "radial-gradient(circle at 85% 15%, rgba(6, 182, 212, 0.28) 0%, transparent 44%), radial-gradient(circle at 15% 88%, rgba(79, 70, 229, 0.26) 0%, transparent 46%), linear-gradient(135deg, #070D1F 0%, #0B132B 52%, #111F3D 100%)"
+      : isCafeFnb
+        ? "radial-gradient(circle at 88% 18%, rgba(200, 155, 84, 0.22) 0%, transparent 44%), radial-gradient(circle at 12% 85%, rgba(47, 107, 79, 0.16) 0%, transparent 46%), linear-gradient(135deg, #FAF6EE 0%, #FFFFFF 55%, #F3E9D8 100%)"
+        : palette.isDark
+          ? `radial-gradient(circle at 12% 18%, ${palette.primary}38 0%, transparent 44%), radial-gradient(circle at 86% 20%, ${palette.accent}2E 0%, transparent 42%), radial-gradient(circle at 54% 92%, ${palette.secondary}26 0%, transparent 46%), ${palette.heroGradient}`
+          : `radial-gradient(circle at 10% 15%, ${palette.primary}29 0%, transparent 42%), radial-gradient(circle at 88% 18%, ${palette.accent}2E 0%, transparent 42%), radial-gradient(circle at 52% 95%, ${palette.secondary}24 0%, transparent 46%), ${palette.heroGradient}`;
   const gridOverlayBg =
-    isEmeraldPortalHero || palette.isDark
+    isDarkExecutiveHero || palette.isDark
       ? "linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px)"
       : "linear-gradient(to right, rgba(15,23,42,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(15,23,42,0.045) 1px, transparent 1px)";
 
   const closingCtaGradient = isPesantren
     ? "radial-gradient(circle at 88% 16%, rgba(234, 179, 8, 0.28) 0%, transparent 46%), linear-gradient(135deg, #153827 0%, #2F6B4F 58%, #1C4A35 100%)"
-    : palette.isDark
-      ? `radial-gradient(circle at 85% 20%, ${palette.primary}40 0%, transparent 48%), linear-gradient(135deg, #172033 0%, #0B1120 60%, #261E10 100%)`
-      : `radial-gradient(circle at 88% 18%, ${palette.accent}42 0%, transparent 48%), linear-gradient(135deg, #0F172A 0%, ${palette.primaryHover} 56%, ${palette.primary} 100%)`;
+    : isB2bAgency
+      ? "radial-gradient(circle at 86% 18%, rgba(6, 182, 212, 0.32) 0%, transparent 48%), linear-gradient(135deg, #070D1F 0%, #0E2346 56%, #0B132B 100%)"
+      : palette.isDark
+        ? `radial-gradient(circle at 85% 20%, ${palette.primary}40 0%, transparent 48%), linear-gradient(135deg, #172033 0%, #0B1120 60%, #261E10 100%)`
+        : `radial-gradient(circle at 88% 18%, ${palette.accent}42 0%, transparent 48%), linear-gradient(135deg, #0F172A 0%, ${palette.primaryHover} 56%, ${palette.primary} 100%)`;
 
   const sectionSpacing = isMobile
     ? isCompact
@@ -651,17 +732,34 @@ export function LiveWebsiteView({
                       />
                       <span>Keunggulan &amp; Profil</span>
                     </a>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setInfoDropdownOpen(false);
+                        setActivePortalModal("portal_login");
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold transition hover:opacity-80"
+                      style={{ color: palette.headingText }}
+                    >
+                      <LogIn
+                        className="h-3.5 w-3.5"
+                        style={{ color: palette.primary }}
+                      />
+                      <span>Masuk Portal</span>
+                    </button>
                   </div>
                 )}
               </div>
 
-              <a
-                href="#testimoni"
-                className="rounded-full px-3 py-1.5 transition hover:opacity-75"
-                style={{ color: palette.bodyText }}
-              >
-                Testimoni
-              </a>
+              {isB2bAgency && (
+                <a
+                  href="#studi-kasus"
+                  className="rounded-full px-3 py-1.5 transition hover:opacity-75"
+                  style={{ color: palette.bodyText }}
+                >
+                  Studi Kasus
+                </a>
+              )}
               <a
                 href="#kontak"
                 className="rounded-full px-3 py-1.5 transition hover:opacity-75"
@@ -673,38 +771,17 @@ export function LiveWebsiteView({
           )}
 
           <div className="flex shrink-0 items-center gap-2">
-            {!isMobile && (
-              <button
-                type="button"
-                onClick={() => setActivePortalModal("portal_login")}
-                className="hidden items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-extrabold transition hover:-translate-y-0.5 sm:inline-flex"
-                style={{
-                  backgroundColor: palette.surfaceBg,
-                  borderColor: palette.borderColor,
-                  color: palette.headingText,
-                }}
-              >
-                <LogIn
-                  className="h-3.5 w-3.5"
-                  style={{ color: palette.primary }}
-                />
-                <span>{isPesantren ? "Masuk Portal" : "Login / Cek"}</span>
-              </button>
-            )}
-
             <a
-              href={ctaHref}
-              target="_blank"
-              rel="noopener noreferrer"
+              href="#layanan"
               className="inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-xs font-extrabold transition-all duration-300 hover:-translate-y-0.5 hover:brightness-110"
               style={{
-                backgroundColor: palette.primary,
+                background: brandGradient,
                 color: palette.onPrimaryText,
                 boxShadow: `0 10px 26px -6px ${palette.primary}75`,
               }}
             >
-              {isWhatsapp && <MessageCircle className="h-3.5 w-3.5" />}
-              <span>{isMobile ? "Hubungi" : ctaLabel}</span>
+              <span>{isMobile ? navPrimaryActionLabel.split(" ")[0] : navPrimaryActionLabel}</span>
+              <ArrowRight className="h-3.5 w-3.5" />
             </a>
 
             <button
@@ -854,11 +931,17 @@ export function LiveWebsiteView({
                         color: "#FEF08A",
                         borderColor: "rgba(234, 179, 8, 0.42)",
                       }
-                    : {
-                        backgroundColor: palette.badgeBg,
-                        color: palette.badgeText,
-                        borderColor: palette.borderColor,
-                      }
+                    : isB2bAgency
+                      ? {
+                          backgroundColor: "rgba(6, 182, 212, 0.14)",
+                          color: "#67E8F9",
+                          borderColor: "rgba(6, 182, 212, 0.35)",
+                        }
+                      : {
+                          backgroundColor: palette.badgeBg,
+                          color: palette.badgeText,
+                          borderColor: palette.borderColor,
+                        }
                 }
               >
                 <span
@@ -866,7 +949,9 @@ export function LiveWebsiteView({
                   style={{
                     backgroundColor: isEmeraldPortalHero
                       ? "#EAB308"
-                      : palette.primary,
+                      : isB2bAgency
+                        ? "#22D3EE"
+                        : palette.primary,
                   }}
                 />
                 <Sparkles className="h-3.5 w-3.5" />
@@ -884,7 +969,7 @@ export function LiveWebsiteView({
                       : "text-4xl md:text-5xl lg:text-[3.4rem]"
                 }`}
                 style={{
-                  color: isEmeraldPortalHero ? "#FFFFFF" : palette.headingText,
+                  color: isDarkExecutiveHero ? "#FFFFFF" : palette.headingText,
                 }}
               >
                 {page.hero.headline}
@@ -895,7 +980,9 @@ export function LiveWebsiteView({
                 style={{
                   background: isEmeraldPortalHero
                     ? "linear-gradient(90deg, #EAB308, #FDE047)"
-                    : `linear-gradient(90deg, ${palette.primary}, ${goldOrAccent})`,
+                    : isB2bAgency
+                      ? "linear-gradient(90deg, #06B6D4, #6366F1)"
+                      : `linear-gradient(90deg, ${palette.primary}, ${goldOrAccent})`,
                 }}
               />
 
@@ -904,8 +991,8 @@ export function LiveWebsiteView({
                   isMobile ? "text-sm" : "text-base md:text-lg"
                 }`}
                 style={{
-                  color: isEmeraldPortalHero
-                    ? "rgba(240, 253, 244, 0.88)"
+                  color: isDarkExecutiveHero
+                    ? "rgba(226, 232, 240, 0.9)"
                     : palette.mutedText,
                 }}
               >
@@ -922,11 +1009,17 @@ export function LiveWebsiteView({
                         borderColor: "#EAB308",
                         color: "#FEF9C3",
                       }
-                    : {
-                        backgroundColor: palette.surfaceBg,
-                        borderColor: goldOrAccent,
-                        color: palette.bodyText,
-                      }
+                    : isB2bAgency
+                      ? {
+                          backgroundColor: "rgba(255, 255, 255, 0.06)",
+                          borderColor: "#22D3EE",
+                          color: "#CFFAFE",
+                        }
+                      : {
+                          backgroundColor: palette.surfaceBg,
+                          borderColor: goldOrAccent,
+                          color: palette.bodyText,
+                        }
                 }
               >
                 {heroQuoteText}
@@ -946,11 +1039,19 @@ export function LiveWebsiteView({
                           color: "#122A1F",
                           boxShadow: "0 16px 36px -10px rgba(234, 179, 8, 0.55)",
                         }
-                      : {
-                          background: brandGradient,
-                          color: palette.onPrimaryText,
-                          boxShadow: `0 16px 36px -10px ${palette.primary}85`,
-                        }
+                      : isB2bAgency
+                        ? {
+                            background:
+                              "linear-gradient(135deg, #06B6D4 0%, #3B82F6 100%)",
+                            color: "#FFFFFF",
+                            boxShadow:
+                              "0 16px 36px -10px rgba(6, 182, 212, 0.5)",
+                          }
+                        : {
+                            background: brandGradient,
+                            color: palette.onPrimaryText,
+                            boxShadow: `0 16px 36px -10px ${palette.primary}85`,
+                          }
                   }
                 >
                   <Calendar className="h-4 w-4" />
@@ -964,10 +1065,10 @@ export function LiveWebsiteView({
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-full border px-6 py-4 text-sm font-bold backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
                   style={
-                    isEmeraldPortalHero
+                    isDarkExecutiveHero
                       ? {
-                          backgroundColor: "rgba(255, 255, 255, 0.12)",
-                          borderColor: "rgba(255, 255, 255, 0.35)",
+                          backgroundColor: "rgba(255, 255, 255, 0.1)",
+                          borderColor: "rgba(255, 255, 255, 0.28)",
                           color: "#FFFFFF",
                         }
                       : {
@@ -983,7 +1084,9 @@ export function LiveWebsiteView({
                       style={{
                         color: isEmeraldPortalHero
                           ? "#FDE047"
-                          : palette.primary,
+                          : isB2bAgency
+                            ? "#67E8F9"
+                            : palette.primary,
                       }}
                     />
                   )}
@@ -995,8 +1098,8 @@ export function LiveWebsiteView({
               <div
                 className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs font-semibold"
                 style={{
-                  color: isEmeraldPortalHero
-                    ? "rgba(236, 253, 245, 0.85)"
+                  color: isDarkExecutiveHero
+                    ? "rgba(226, 232, 240, 0.85)"
                     : palette.mutedText,
                 }}
               >
@@ -1004,7 +1107,11 @@ export function LiveWebsiteView({
                   <CheckCircle2
                     className="h-4 w-4"
                     style={{
-                      color: isEmeraldPortalHero ? "#EAB308" : palette.primary,
+                      color: isEmeraldPortalHero
+                        ? "#EAB308"
+                        : isB2bAgency
+                          ? "#22D3EE"
+                          : palette.primary,
                     }}
                   />
                   {isPesantren
@@ -1015,7 +1122,11 @@ export function LiveWebsiteView({
                   <Shield
                     className="h-4 w-4"
                     style={{
-                      color: isEmeraldPortalHero ? "#EAB308" : palette.primary,
+                      color: isEmeraldPortalHero
+                        ? "#EAB308"
+                        : isB2bAgency
+                          ? "#22D3EE"
+                          : palette.primary,
                     }}
                   />
                   {page.toneLabel.split("&")[0].trim()}
@@ -1320,6 +1431,151 @@ export function LiveWebsiteView({
         }
         openHistorySignal={openHistorySignal}
       />
+
+      {/* B2B Portofolio & Studi Kasus Terstruktur dengan Filter Layanan (#studi-kasus) */}
+      {isB2bAgency && b2bCaseStudies.length > 0 && (
+        <section
+          id="studi-kasus"
+          className="scroll-mt-24 border-b"
+          style={{
+            backgroundColor: palette.surfaceBg,
+            borderColor: palette.borderColor,
+          }}
+        >
+          <div className={`mx-auto max-w-6xl ${sectionSpacing}`}>
+            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+              <div className="max-w-2xl">
+                <div
+                  className="text-xs font-extrabold uppercase tracking-widest"
+                  style={{ color: palette.primary }}
+                >
+                  Portofolio &amp; Studi Kasus Terukur
+                </div>
+                <h2
+                  className={`mt-2.5 font-extrabold leading-tight tracking-tight ${
+                    isMobile ? "text-2xl" : "text-3xl md:text-4xl"
+                  }`}
+                  style={{ color: palette.headingText }}
+                >
+                  Solusi &amp; Studi Kasus {page.brandName}
+                </h2>
+                <p
+                  className="mt-2.5 text-sm leading-relaxed md:text-base"
+                  style={{ color: palette.mutedText }}
+                >
+                  Filter layanan untuk meninjau cakupan pekerjaan, estimasi
+                  dampak bisnis, dan hasil implementasi kami.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {b2bCaseCategories.map((cat) => {
+                  const active = caseStudyFilter === cat;
+                  return (
+                    <button
+                      key={`cs-filter-${cat}`}
+                      type="button"
+                      onClick={() => setCaseStudyFilter(cat)}
+                      className="rounded-full border px-3.5 py-1.5 text-xs font-bold transition"
+                      style={{
+                        backgroundColor: active
+                          ? palette.primary
+                          : palette.pageBg,
+                        borderColor: active
+                          ? palette.primary
+                          : palette.borderColor,
+                        color: active
+                          ? palette.onPrimaryText
+                          : palette.bodyText,
+                      }}
+                    >
+                      {cat}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div
+              className={`mt-9 grid gap-5 ${
+                isMobile
+                  ? "grid-cols-1"
+                  : "grid-cols-1 md:grid-cols-3"
+              }`}
+            >
+              {visibleCaseStudies.map((cs) => (
+                <article
+                  key={cs.id}
+                  className="flex flex-col justify-between rounded-2xl border p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+                  style={{
+                    backgroundColor: palette.pageBg,
+                    borderColor: palette.borderColor,
+                  }}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className="rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider"
+                        style={{
+                          backgroundColor: palette.badgeBg,
+                          color: palette.badgeText,
+                        }}
+                      >
+                        {cs.category}
+                      </span>
+                      <span
+                        className="rounded-full px-2.5 py-0.5 text-[10px] font-extrabold"
+                        style={{
+                          backgroundColor: `${goldOrAccent}20`,
+                          color: palette.primary,
+                        }}
+                      >
+                        {cs.outcomeMetric}
+                      </span>
+                    </div>
+
+                    <h3
+                      className="mt-4 text-base font-extrabold leading-snug"
+                      style={{ color: palette.headingText }}
+                    >
+                      {cs.title}
+                    </h3>
+                    <div
+                      className="mt-1 text-[11px] font-semibold"
+                      style={{ color: palette.primary }}
+                    >
+                      {cs.clientType}
+                    </div>
+                    <p
+                      className="mt-2.5 text-xs leading-relaxed"
+                      style={{ color: palette.mutedText }}
+                    >
+                      {cs.summary}
+                    </p>
+                  </div>
+
+                  <div
+                    className="mt-5 flex items-center justify-between gap-2 border-t pt-4 text-[11px] font-bold"
+                    style={{ borderColor: palette.borderColor }}
+                  >
+                    <span style={{ color: palette.mutedText }}>
+                      {cs.deliverables}
+                    </span>
+                    <a
+                      href="#layanan"
+                      className="inline-flex items-center gap-1 hover:underline"
+                      style={{ color: palette.primary }}
+                    >
+                      <span>Minta Proposal</span>
+                      <ArrowRight className="h-3 w-3" />
+                    </a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Elegant Editorial Quote / Highlight Banner with Secondary CTA */}
       <section

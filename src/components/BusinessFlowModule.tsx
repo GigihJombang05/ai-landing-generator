@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Briefcase,
   Calendar,
@@ -9,6 +9,7 @@ import {
   Clock,
   Database,
   Layers,
+  Link2,
   MapPin,
   MessageCircle,
   Minus,
@@ -22,10 +23,12 @@ import {
   Store,
   Trash2,
   Truck,
+  Upload,
   Users,
 } from "lucide-react";
 import {
   DEFAULT_WHATSAPP_NUMBER,
+  isPesantrenText,
   normalizeWhatsappNumber,
   resolveBusinessFlow,
 } from "@/lib/agentEngine";
@@ -102,6 +105,12 @@ const B2B_TIMELINE_OPTIONS = [
   "1 Bulan",
   "2–3 Bulan",
   "Fleksibel",
+] as const;
+
+const B2B_MEETING_SLOTS = [
+  "09:00 • Discovery Call",
+  "13:00 • Presentasi Proposal",
+  "16:00 • Review Teknis",
 ] as const;
 
 function buildWhatsappOrderUrl(
@@ -181,11 +190,15 @@ export function BusinessFlowModule({
   const [customDeadline, setCustomDeadline] = useState<string>(() =>
     getTodayIsoDate()
   );
+  const [customDesignLink, setCustomDesignLink] = useState<string>("");
+  const [customDesignFileName, setCustomDesignFileName] = useState<string>("");
+  const customFileInputRef = useRef<HTMLInputElement | null>(null);
   const [companyName, setCompanyName] = useState<string>("");
   const [budgetRange, setBudgetRange] = useState<string>(B2B_BUDGET_OPTIONS[1]);
   const [projectTimeline, setProjectTimeline] = useState<string>(
     B2B_TIMELINE_OPTIONS[1]
   );
+  const [meetingSlot, setMeetingSlot] = useState<string>(B2B_MEETING_SLOTS[0]);
   const [customerName, setCustomerName] = useState<string>("");
   const [customerPhone, setCustomerPhone] = useState<string>("");
   const [notes, setNotes] = useState<string>("");
@@ -238,11 +251,28 @@ export function BusinessFlowModule({
     ? selectedCategory
     : "Semua";
 
+  const combinedBrandContext = `${page.brandName} ${page.categoryLabel} ${page.tagline} ${page.hero.headline}`.toLowerCase();
+  const isPesantrenSite = isPesantrenText(combinedBrandContext);
+  const isUmrohSite = /(umroh|umrah|haji|jamaah|makkah|madinah)/i.test(
+    combinedBrandContext
+  );
+  const participantRoleLabel = isPesantrenSite
+    ? "Jumlah Santri"
+    : isUmrohSite
+      ? "Jumlah Jamaah"
+      : "Jumlah Peserta";
+
   const visibleItems = useMemo(() => {
-    if (flow.businessFlowType !== "catalog_cart") {
+    if (
+      flow.businessFlowType !== "catalog_cart" &&
+      flow.businessFlowType !== "lead_consultation"
+    ) {
       return items;
     }
-    const query = catalogSearch.trim().toLowerCase();
+    const query =
+      flow.businessFlowType === "catalog_cart"
+        ? catalogSearch.trim().toLowerCase()
+        : "";
     return items.filter((item) => {
       const matchCat =
         activeCategory === "Semua" || item.category === activeCategory;
@@ -581,10 +611,10 @@ export function BusinessFlowModule({
       }
       const totalAmount = safeParticipantCount * selectedItem.price;
       const waMsg = [
-        `Halo Admin ${page.brandName}, saya mendaftar paket berikut:`,
+        `Halo Admin ${page.brandName}, saya mendaftar program/paket berikut:`,
         `• No. Registrasi: ${bookingCode}`,
-        `• Paket: ${selectedItem.name}`,
-        `• Jumlah Peserta/Jamaah: ${safeParticipantCount} orang`,
+        `• Program/Paket: ${selectedItem.name}`,
+        `• ${participantRoleLabel}: ${safeParticipantCount} orang`,
         `• Estimasi Total: ${formatRupiah(totalAmount)}`,
         `• Pendaftar: ${trimmedName} (${trimmedPhone})`,
         notes.trim() ? `• Catatan / Jadwal Pilihan: ${notes.trim()}` : "",
@@ -660,8 +690,12 @@ export function BusinessFlowModule({
 
     if (flow.businessFlowType === "custom_order") {
       if (!selectedItem) return;
+      const designRefParts = [
+        customDesignFileName ? `File Desain: ${customDesignFileName}` : "",
+        customDesignLink.trim() ? `Link Referensi: ${customDesignLink.trim()}` : "",
+      ].filter(Boolean);
       const specSummary = `Ukuran: ${selectedSizeObj.label} • Bahan: ${selectedMaterialObj.label} • Qty: ${safeCustomQty} • Deadline: ${customDeadline}${customDiscountPercent > 0 ? ` (Diskon Grosir ${customDiscountPercent}%)` : ""}`;
-      const combinedNotes = [specSummary, notes.trim()]
+      const combinedNotes = [specSummary, ...designRefParts, notes.trim()]
         .filter(Boolean)
         .join(" | ");
       const waMsg = [
@@ -675,6 +709,10 @@ export function BusinessFlowModule({
         `• Pengambilan: ${fulfillmentMode}`,
         customDiscountPercent > 0
           ? `• Diskon Grosir: ${customDiscountPercent}%`
+          : "",
+        customDesignFileName ? `• File Desain: ${customDesignFileName}` : "",
+        customDesignLink.trim()
+          ? `• Link Referensi Desain: ${customDesignLink.trim()}`
           : "",
         `• Estimasi Total: ${formatRupiah(customEstimatedTotal)}`,
         `• Pemesan: ${trimmedName} (${trimmedPhone})`,
@@ -709,6 +747,8 @@ export function BusinessFlowModule({
       };
 
       await persistOrder(newOrder);
+      setCustomDesignLink("");
+      setCustomDesignFileName("");
       setNotes("");
       return;
     }
@@ -719,6 +759,7 @@ export function BusinessFlowModule({
       companyName.trim() ? `Perusahaan: ${companyName.trim()}` : "",
       `Budget: ${budgetRange}`,
       `Timeline: ${projectTimeline}`,
+      `Meeting: ${meetingSlot}`,
     ]
       .filter(Boolean)
       .join(" • ");
@@ -726,12 +767,13 @@ export function BusinessFlowModule({
       .filter(Boolean)
       .join(" | ");
     const waMsg = [
-      `Halo Tim ${page.brandName}, saya ingin mengajukan penawaran proyek:`,
+      `Halo Tim ${page.brandName}, saya ingin mengajukan penawaran proyek & jadwal meeting:`,
       `• Kode Penawaran: ${bookingCode}`,
       `• Paket Layanan: ${selectedItem.name} (${formatRupiah(selectedItem.price)})`,
       companyName.trim() ? `• Perusahaan / Brand: ${companyName.trim()}` : "",
       `• Estimasi Budget: ${budgetRange}`,
       `• Target Timeline: ${projectTimeline}`,
+      `• Jadwal Meeting Pilihan: ${meetingSlot}`,
       `• Kontak: ${trimmedName} (${trimmedPhone})`,
       notes.trim() ? `• Ringkasan Kebutuhan: ${notes.trim()}` : "",
     ]
@@ -1440,7 +1482,7 @@ export function BusinessFlowModule({
                       type="text"
                       value={catalogSearch}
                       onChange={(e) => setCatalogSearch(e.target.value)}
-                      placeholder="Cari menu, produk, atau layanan cetak..."
+                      placeholder={`Cari menu atau produk di ${page.brandName}...`}
                       className="w-full rounded-xl border py-2.5 pl-10 pr-4 text-xs font-medium outline-none transition"
                       style={{
                         backgroundColor: palette.surfaceBg,
@@ -1480,6 +1522,37 @@ export function BusinessFlowModule({
                   )}
                 </div>
               )}
+
+              {/* Service Filter Pills for B2B Inquiry / Lead Consultation */}
+              {flow.businessFlowType === "lead_consultation" &&
+                categories.length > 2 && (
+                  <div className="mb-4 flex flex-wrap gap-2">
+                    {categories.map((cat) => {
+                      const active = activeCategory === cat;
+                      return (
+                        <button
+                          key={`b2b-cat-${cat}`}
+                          type="button"
+                          onClick={() => setSelectedCategory(cat)}
+                          className="rounded-full border px-3.5 py-1.5 text-xs font-bold transition"
+                          style={{
+                            backgroundColor: active
+                              ? palette.primary
+                              : palette.surfaceBg,
+                            borderColor: active
+                              ? palette.primary
+                              : palette.borderColor,
+                            color: active
+                              ? palette.onPrimaryText
+                              : palette.bodyText,
+                          }}
+                        >
+                          {cat}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
 
               <div
                 className={`grid gap-4 ${
@@ -2059,7 +2132,7 @@ export function BusinessFlowModule({
                             className="text-xs font-bold"
                             style={{ color: palette.headingText }}
                           >
-                            Jumlah Peserta / Jamaah
+                            {participantRoleLabel}
                           </div>
                           <div
                             className="text-[10px]"
@@ -2346,10 +2419,84 @@ export function BusinessFlowModule({
                         </div>
                       </div>
                     </div>
+
+                    {/* Upload / Link Referensi Desain */}
+                    <div
+                      className="space-y-2 rounded-2xl border p-3"
+                      style={{
+                        backgroundColor: palette.pageBg,
+                        borderColor: palette.borderColor,
+                      }}
+                    >
+                      <div
+                        className="flex items-center justify-between text-[11px] font-bold"
+                        style={{ color: palette.headingText }}
+                      >
+                        <span className="inline-flex items-center gap-1.5">
+                          <Link2
+                            className="h-3.5 w-3.5"
+                            style={{ color: palette.primary }}
+                          />
+                          <span>Referensi / File Desain (Opsional)</span>
+                        </span>
+                        <input
+                          ref={customFileInputRef}
+                          type="file"
+                          accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            e.target.value = "";
+                            if (f) setCustomDesignFileName(f.name);
+                          }}
+                          className="hidden"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => customFileInputRef.current?.click()}
+                          className="inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[10px] font-bold transition hover:opacity-80"
+                          style={{
+                            backgroundColor: palette.surfaceBg,
+                            borderColor: palette.borderColor,
+                            color: palette.primary,
+                          }}
+                        >
+                          <Upload className="h-3 w-3" />
+                          <span>
+                            {customDesignFileName ? "Ganti File" : "Unggah File"}
+                          </span>
+                        </button>
+                      </div>
+                      {customDesignFileName && (
+                        <div className="flex items-center justify-between rounded-lg bg-emerald-500/10 px-2.5 py-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                          <span className="truncate">
+                            ✓ {customDesignFileName}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setCustomDesignFileName("")}
+                            className="ml-2 text-rose-500 hover:underline"
+                          >
+                            Hapus
+                          </button>
+                        </div>
+                      )}
+                      <input
+                        type="url"
+                        value={customDesignLink}
+                        onChange={(e) => setCustomDesignLink(e.target.value)}
+                        placeholder="Atau tempel link Google Drive / Canva / Figma..."
+                        className="w-full rounded-xl border px-3 py-2 text-xs outline-none"
+                        style={{
+                          backgroundColor: palette.surfaceBg,
+                          borderColor: palette.borderColor,
+                          color: palette.headingText,
+                        }}
+                      />
+                    </div>
                   </div>
                 )}
 
-                {/* E. LEAD CONSULTATION / B2B: COMPANY, BUDGET & TIMELINE */}
+                {/* E. LEAD CONSULTATION / B2B: COMPANY, BUDGET, TIMELINE & MEETING SLOT */}
                 {flow.businessFlowType === "lead_consultation" && (
                   <div className="mt-4 space-y-3">
                     <div>
@@ -2443,6 +2590,46 @@ export function BusinessFlowModule({
                               }}
                             >
                               {opt}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div
+                        className="mb-1.5 flex items-center gap-1.5 text-xs font-bold"
+                        style={{ color: palette.headingText }}
+                      >
+                        <Clock
+                          className="h-3.5 w-3.5"
+                          style={{ color: palette.primary }}
+                        />
+                        <span>Jadwal Meeting / Discovery Call (via WA)</span>
+                      </div>
+                      <div className="grid grid-cols-1 gap-1.5">
+                        {B2B_MEETING_SLOTS.map((slot) => {
+                          const active = meetingSlot === slot;
+                          return (
+                            <button
+                              key={slot}
+                              type="button"
+                              onClick={() => setMeetingSlot(slot)}
+                              className="rounded-xl border px-3 py-2 text-left text-[11px] font-bold transition"
+                              style={{
+                                backgroundColor: active
+                                  ? palette.subtleBg
+                                  : palette.pageBg,
+                                borderColor: active
+                                  ? palette.primary
+                                  : palette.borderColor,
+                                color: active
+                                  ? palette.primary
+                                  : palette.mutedText,
+                              }}
+                            >
+                              {active ? "✓ " : ""}
+                              {slot}
                             </button>
                           );
                         })}

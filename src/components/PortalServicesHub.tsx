@@ -764,7 +764,7 @@ export function PortalServicesHub({
                   >
                     <span>
                       Masukkan kode registrasi (<strong>REG-...</strong> /{" "}
-                      <strong>BK-...</strong> / <strong>INV-...</strong>) atau{" "}
+                      <strong>BKG-...</strong> / <strong>INV-...</strong>) atau{" "}
                       <strong>nama lengkap</strong>.
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">

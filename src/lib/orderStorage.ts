@@ -522,7 +522,7 @@ export function generateOrderId(): string {
 export function generateBookingCode(flowType: BusinessFlowType): string {
   const year = new Date().getFullYear();
   const prefixMap: Record<BusinessFlowType, string> = {
-    booking_schedule: "BK",
+    booking_schedule: "BKG",
     catalog_cart: "INV",
     package_registration: "REG",
     appointment: "APT",
