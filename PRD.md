@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (Kopi Senja)
+# PRD.md — Spesifikasi Hasil Akhir Produk (PrintCepat)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,60 +8,60 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | Kopi Senja |
-| **Kategori Industri** | F&B / Kafe & Coffee Shop |
-| **Tagline** | Seduhan Terbaik untuk Hari yang Tenang |
-| **Slug URL** | `kopi-senja` |
+| **Nama Brand / Produk** | PrintCepat |
+| **Kategori Industri** | Percetakan & Kemasan Custom |
+| **Tagline** | Cetak Kemasan Custom Berkualitas, Transparan, dan Tanpa Tunggu Lama |
+| **Slug URL** | `printcepat` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 1 revisi |
-| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 03.39.09 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja&mode=live |
+| **Total Revisi Final** | 0 revisi |
+| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 03.52.35 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printcepat |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printcepat&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buatkan website kafe kopi dan matcha bernama Kopi Senja dengan katalog menu, keranjang belanja, dan checkout pesanan WhatsApp
-- **Masalah / Tantangan yang Diselesaikan:** Menjangkau pelanggan lokal lebih luas secara online, memudahkan pemesanan menu kafe tanpa harus antre, serta meningkatkan penjualan produk kopi dan matcha secara digital.
-- **Target Pasar Utama:** Ancaman gen Z, pekerja kantoran, mahasiswa, dan penikmat kafe yang menyukai tempat nongkrong estetik serta memesan makanan dan minuman secara praktis.
-- **Tujuan & Konversi Utama:** Katalog menu interaktif, fitur keranjang belanja, integrasi checkout pesanan langsung ke WhatsApp, dan informasi lokasi kafe.
+- **Prompt Acuan Klien:** Buatkan website percetakan dan desain kemasan custom bernama PrintCepat dengan form spesifikasi ukuran, bahan, jumlah, dan estimasi harga otomatis
+- **Masalah / Tantangan yang Diselesaikan:** Kesulitan pelanggan dalam mendapatkan estimasi harga cetak kemasan custom secara transparan dan cepat tanpa harus menunggu balasan admin manual.
+- **Target Pasar Utama:** Pelaku UMKM kuliner, brand owner produk fashion/skincare, dan pemilik bisnis ritel yang membutuhkan kemasan custom berkualitas.
+- **Tujuan & Konversi Utama:** Form kalkulator spesifikasi ukuran, pemilihan bahan, input jumlah pesanan, estimasi harga otomatis, dan tombol direct order WhatsApp.
 
 ---
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Hijau Matcha Organik (`matcha`) — Hangat, Natural & Artisanal
-  - Primary: `#2F6B4F` | Secondary: `#5B8E70` | Accent: `#C89B54`
-- **Gaya Tata Letak & Tone:** `standard` — Santai, estetik, ramah Gen Z, dan hangat
-- **Hero Badge:** Buka Hari Ini • Pesan Antre Tanpa Ribet
-- **Hero Headline:** Seduhan Terbaik untuk Hari yang Tenang di Kopi Senja
-- **Hero Subheadline:** Nikmati kopi pilihan dan matcha creamy favoritmu langsung dari genggaman. Pesan online, ambil di kafe atau nikmati di tempat tanpa antre panjang.
-- **Metrik Social Proof:** **15+** (Menu Kopi & Matcha) • **100%** (Biji Kopi Lokal Pilihan) • **4.9** (Rating Kepuasan Pelanggan)
-- **CTA WhatsApp Aktif:** `Pesan Menu via WhatsApp` → `https://wa.me/6282179783208?text=Halo%20Kak%2C%20saya%20mau%20pesan%20menu%20dari%20Kopi%20Senja%20nih.%20Bisa%20bantu%20proses%20pesanan%20saya%3F`
+- **Palet Warna:** Biru Ocean Modern (`ocean`) — Bersih, Profesional & Terpercaya
+  - Primary: `#0F62FE` | Secondary: `#0EA5E9` | Accent: `#14B8A6`
+- **Gaya Tata Letak & Tone:** `standard` — Profesional, modern, dan solutif
+- **Hero Badge:** Buka Setiap Hari • Kalkulator Harga Instan
+- **Hero Headline:** Cetak Kemasan Custom Berkualitas, Transparan, dan Tanpa Tunggu Lama
+- **Hero Subheadline:** Solusi percetakan kemasan custom andalan pelaku UMKM kuliner, fashion, dan skincare dengan estimasi harga real-time.
+- **Metrik Social Proof:** **10.000+** (UMKM Dilayani) • **24 Jam** (Proses Cepat & Tepat) • **100%** (Garansi Kualitas Cetak)
+- **CTA WhatsApp Aktif:** `Konsultasi & Order via WhatsApp` → `https://wa.me/6281234567890?text=Halo%20Admin%20PrintCepat%2C%20saya%20ingin%20memesan%20kemasan%20custom%20dengan%20spesifikasi%20dari%20kalkulator%20website.%20Mohon%20info%20lanjutannya.`
 
 ---
 
-## 4. Alur Bisnis Fungsional Produksi (`catalog_cart`)
+## 4. Alur Bisnis Fungsional Produksi (`custom_order`)
 
-- **Judul Modul:** Katalog Menu Kopi Senja
-- **Deskripsi Modul:** Pilih menu kesukaanmu, masukkan keranjang, dan kirim pesanan langsung via WhatsApp.
-- **Slot Jam Operasional:** `08:00 - 10:00 (Morning Chill)`, `13:00 - 16:00 (Afternoon Break)`, `18:00 - 22:00 (Night Vibe)`
+- **Judul Modul:** Kalkulator Estimasi Harga Kemasan Custom
+- **Deskripsi Modul:** Pilih jenis kemasan, tentukan spesifikasi dan jumlah pesanan, lalu dapatkan estimasi harga secara instan.
+- **Slot Jam Operasional:** `Senin - Jumat: 08:00 - 17:00`, `Sabtu: 08:00 - 15:00`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih kategori menu (Kopi, Matcha, Non-Kopi, atau Pastry)
-2. Klik tombol tambah ke keranjang pada menu pilihan
-3. Periksa daftar pesanan di keranjang belanja
-4. Klik checkout untuk mengirim pesanan otomatis ke WhatsApp kafe
+1. Pilih jenis kemasan custom yang Anda butuhkan
+2. Tentukan ukuran, jenis bahan, dan jumlah pesanan
+3. Lihat estimasi harga otomatis secara transparan
+4. Klik tombol order untuk langsung terhubung ke WhatsApp admin
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Kopi Susu Senja** | Kopi Signature | Rp 25.000 / cup | Ready Stock |
-| 2 | **Kyoto Matcha Latte** | Matcha Series | Rp 32.000 / cup | Ready Stock |
-| 3 | **Americano Aren** | Kopi Klasik | Rp 22.000 / cup | Ready Stock |
-| 4 | **Croissant Butter Classic** | Pastry & Snack | Rp 20.000 / pcs | Freshly Baked |
+| 1 | **Box Makanan / Food Pail** | Kemasan Kuliner | Rp 1.250 / pcs | Min. Order 500 pcs |
+| 2 | **Dus Skincare / Kosmetik Box** | Kemasan Kecantikan | Rp 2.100 / pcs | Min. Order 1.000 pcs |
+| 3 | **Paper Bag / Tas Kertas Produk** | Kemasan Retail | Rp 3.500 / pcs | Min. Order 300 pcs |
+| 4 | **Box Kue / Cake Box Custom** | Kemasan Bakery | Rp 4.200 / pcs | Min. Order 250 pcs |
 
 ---
 
@@ -70,24 +70,25 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 ### Section Aktif
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
-3. Modul Alur Bisnis Produksi (#layanan — catalog_cart)
-4. Tentang Kami / About (#about — Tentang Kopi Senja)
+3. Modul Alur Bisnis Produksi (#layanan — custom_order)
+4. Tentang Kami / About (#about — Tentang PrintCepat)
 5. Tantangan & Solusi (#tentang)
-6. Fitur Unggulan Bento Grid (#fitur — 3 kartu)
+6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
 7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
 8. Tanya Jawab / FAQ Accordion (#faq — 4 pertanyaan)
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Rasa Konsisten & Berkualitas** (100% Premium) — Menggunakan biji kopi pilihan nusantara dan bubuk matcha premium impor berkualitas tinggi.
-2. **Pesan Tanpa Antre** (Super Praktis) — Pilih menu lewat katalog digital kami dan checkout instan langsung terhubung ke WhatsApp barista.
-3. **Tempat Kerja & Nongkrong Nyaman** (Cozy & Estetik) — Dilengkapi Wi-Fi super cepat, stopkontak di setiap sudut, dan nuansa earthy yang menenangkan.
+1. **Kalkulator Harga Instan** (Real-time Update) — Hitung biaya cetak kemasan custom berdasarkan ukuran, jenis bahan, dan jumlah pesanan detik ini juga.
+2. **Bahan Berkualitas Tinggi** (Food-Grade & Premium) — Tersedia pilihan bahan Kraft, Ivory, Duplek, hingga laminasi doff/glossy yang aman dan mewah.
+3. **Pengerjaan Tepat Waktu** (Tepat Deadline) — Didukung mesin cetak modern berkecepatan tinggi untuk menjamin deadline pesanan Anda terpenuhi.
+4. **Minimum Order Fleksibel** (Ramah UMKM) — Mulai cetak kemasan custom dalam jumlah kecil untuk uji pasar hingga skala produksi massal.
 
 ---
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[03.39]** "rubah nomor whatsapp nya jadi nomor saya 082179783208, rubah semuanya yang bersangkutan dengan whatsapp" → Mengubah nomor WhatsApp tujuan menjadi 6282179783208 pada seluruh tombol dan integrasi pesan otomatis.
+- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
 
 ---
 
