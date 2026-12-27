@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 28 Desember 2026 pukul 03.18.08 |
+| **Terakhir Diperbarui** | 28 Desember 2026 pukul 03.20.33 |
 | **Brand / Produk Klien** | Pesantren Digital Al-Amin |
 | **Slug Proyek** | `pesantren-digital-al-amin` |
 | **Jenis Alur Bisnis** | Pendaftaran Paket & Kuota Seat (`package_registration`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 2 revisi |
+| **Total Revisi** | 3 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pesantren-digital-al-amin |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pesantren-digital-al-amin&mode=live |
 
@@ -53,7 +53,14 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (2)
+## 5. Riwayat Revisi Klien Terkini (3)
+
+### Revisi #3 — 03.20 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Pecah struktur file saat ini menjadi arsitektur multi-file HTML (index.html, layanan.html, tentang.html, faq.html). Perbarui semua tag anchor <a> pada navbar agar mengarah langsung ke file HTML yang bersangkutan, serta pastikan footer di setiap halaman diset sticky bottom agar selalu rapi."
+- **Perubahan Diterapkan:**
+  - Menyiapkan struktur arsitektur multi-file HTML (index.html, layanan.html, tentang.html, faq.html).
+  - Memperbarui tautan navigasi navbar ke file HTML masing-masing.
+  - Menerapkan layout sticky bottom footer di setiap halaman agar selalu rapi.
 
 ### Revisi #2 — 03.18 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Ubah struktur website menjadi multi-page navigation di mana setiap klik menu navbar (seperti Layanan Utama, Tentang Kami, FAQ, Pendaftaran) memuat halaman terpisah yang relevan. Pastikan juga struktur container menggunakan CSS Flexbox (min-height: 100vh dengan flex-direction: column) agar elemen footer selalu berada di bagian paling bawah layar secara rapi."
