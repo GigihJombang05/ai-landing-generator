@@ -120,6 +120,11 @@ export function LiveSiteExperience() {
   const [hasGeminiKey, setHasGeminiKey] = useState(false);
   const [isAiSettingsOpen, setIsAiSettingsOpen] = useState(false);
   const [isConsultantOpen, setIsConsultantOpen] = useState(false);
+  const [isRevisionWidgetOpen, setIsRevisionWidgetOpen] = useState(true);
+  const [revisionDraftInput, setRevisionDraftInput] = useState("");
+  const [revisionPrefillNotice, setRevisionPrefillNotice] = useState<
+    string | null
+  >(null);
   const [lastErrorNotice, setLastErrorNotice] = useState<string | null>(null);
   const [revisionAgents, setRevisionAgents] = useState<RevisionAgentStep[]>(
     () => createIdleRevisionAgents()
@@ -989,7 +994,17 @@ export function LiveSiteExperience() {
           onOpenAiSettings={() => setIsAiSettingsOpen(true)}
           onClose={() => setIsConsultantOpen(false)}
           onApplyRecommendation={(instruction) => {
-            void handleApplyRevision(instruction, "chip");
+            // JANGAN langsung mengeksekusi revisi — pre-fill ke kolom input AI Revisi di kanan
+            setRevisionDraftInput(instruction);
+            setRevisionPrefillNotice(
+              "Silakan cek atau edit instruksi di bawah, lalu tekan Kirim untuk menerapkan revisi."
+            );
+            setIsConsultantOpen(false);
+            setIsRevisionWidgetOpen(true);
+            showToast(
+              "Draf siap di panel AI Revisi",
+              "Cek atau edit instruksi di panel kanan sebelum menekan Kirim."
+            );
           }}
         />
 
@@ -1009,6 +1024,12 @@ export function LiveSiteExperience() {
 
       {/* Floating AI Revision Widget (Mode Chat + Mode Voice 2 Arah) */}
       <FloatingRevisionWidget
+        isOpen={isRevisionWidgetOpen}
+        onOpenChange={setIsRevisionWidgetOpen}
+        draftInstruction={revisionDraftInput}
+        onDraftInstructionChange={setRevisionDraftInput}
+        prefillNotice={revisionPrefillNotice}
+        onDismissPrefillNotice={() => setRevisionPrefillNotice(null)}
         interactionMode={interactionMode}
         revisions={siteRecord.revisions}
         promptHistory={promptHistory}

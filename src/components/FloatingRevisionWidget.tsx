@@ -31,6 +31,12 @@ export interface RevisionAgentStep {
 }
 
 interface FloatingRevisionWidgetProps {
+  isOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  draftInstruction?: string;
+  onDraftInstructionChange?: (next: string) => void;
+  prefillNotice?: string | null;
+  onDismissPrefillNotice?: () => void;
   interactionMode: InteractionMode;
   revisions: RevisionRecord[];
   promptHistory?: PromptHistoryRecord[];
@@ -65,6 +71,12 @@ const FLOATING_QUICK_CHIPS = [
 ];
 
 export function FloatingRevisionWidget({
+  isOpen: controlledIsOpen,
+  onOpenChange,
+  draftInstruction,
+  onDraftInstructionChange,
+  prefillNotice = null,
+  onDismissPrefillNotice,
   revisions,
   promptHistory = [],
   historySource = "cache",
@@ -80,8 +92,32 @@ export function FloatingRevisionWidget({
   onApplyRevision,
   onUndoRevision,
 }: FloatingRevisionWidgetProps) {
-  const [isOpen, setIsOpen] = useState(true);
+  const [internalIsOpen, setInternalIsOpen] = useState(true);
+  const [internalDraft, setInternalDraft] = useState("");
   const feedEndRef = useRef<HTMLDivElement | null>(null);
+
+  const isOpen =
+    typeof controlledIsOpen === "boolean" ? controlledIsOpen : internalIsOpen;
+  const setIsOpen = (next: boolean | ((prev: boolean) => boolean)) => {
+    const resolved = typeof next === "function" ? next(isOpen) : next;
+    if (onOpenChange) {
+      onOpenChange(resolved);
+    } else {
+      setInternalIsOpen(resolved);
+    }
+  };
+
+  const isDraftControlled =
+    typeof draftInstruction === "string" &&
+    typeof onDraftInstructionChange === "function";
+  const currentDraft = isDraftControlled ? draftInstruction : internalDraft;
+  const setCurrentDraft = (next: string) => {
+    if (isDraftControlled && onDraftInstructionChange) {
+      onDraftInstructionChange(next);
+    } else {
+      setInternalDraft(next);
+    }
+  };
 
   useEffect(() => {
     if (!isOpen) return;
@@ -414,12 +450,37 @@ export function FloatingRevisionWidget({
 
           {/* Bottom Capsule Composer: [Mic] -> [Textarea] -> [Send] (NO UPLOAD BUTTON: allowUpload={false}) */}
           <div className="shrink-0 border-t border-slate-800 bg-slate-950/95 p-3">
+            {prefillNotice && currentDraft.trim().length > 0 && (
+              <div className="mb-2 flex items-start justify-between gap-2 rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-2 text-[10px] leading-relaxed text-cyan-200">
+                <span>
+                  <strong className="font-bold text-cyan-300">
+                    Draf dari AI Consultant:
+                  </strong>{" "}
+                  {prefillNotice}
+                </span>
+                {onDismissPrefillNotice && (
+                  <button
+                    type="button"
+                    onClick={onDismissPrefillNotice}
+                    aria-label="Tutup info draf"
+                    className="shrink-0 text-slate-400 hover:text-white"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                )}
+              </div>
+            )}
+
             <AIComposerBar
               surface="dark"
               allowUpload={false}
+              value={currentDraft}
+              onValueChange={setCurrentDraft}
               placeholder="Ketik atau ucapkan instruksi revisi kode / tampilan..."
               isProcessing={isRevising}
               onSubmit={(text, source) => {
+                onDismissPrefillNotice?.();
+                setCurrentDraft("");
                 onApplyRevision(text, source === "voice" ? "voice" : "text");
               }}
             />
