@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (Kopi Senja)
+# PRD.md — Spesifikasi Hasil Akhir Produk (MitraSolusi)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,59 +8,59 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | Kopi Senja |
-| **Kategori Industri** | F&B / Coffee & Matcha Shop |
-| **Tagline** | Seduhan Terbaik untuk Hari yang Tenang |
-| **Slug URL** | `kopi-senja` |
+| **Nama Brand / Produk** | MitraSolusi |
+| **Kategori Industri** | Agensi Digital B2B & Konsultan Korporat |
+| **Tagline** | Mitra Strategis Transformasi Digital & Pertumbuhan Bisnis B2B Anda |
+| **Slug URL** | `mitrasolusi` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
 | **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 27 Desember 2026 pukul 23.17.29 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja&mode=live |
+| **Terakhir Disinkronkan** | 27 Desember 2026 pukul 23.19.06 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=mitrasolusi |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=mitrasolusi&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buatkan website kafe kopi dan matcha bernama Kopi Senja dengan katalog menu, keranjang belanja, dan checkout pesanan WhatsApp
-- **Masalah / Tantangan yang Diselesaikan:** Menjangkau pelanggan lokal lebih luas secara online serta memudahkan pemesanan menu kopi dan matcha tanpa antre panjang di kasir.
-- **Target Pasar Utama:** Anak muda, pekerja kantoran, dan mahasiswa penikmat kopi serta matcha yang aktif di media sosial dan menyukai kenyamanan pesan antar.
-- **Tujuan & Konversi Utama:** Katalog menu interaktif (kopi & matcha), keranjang belanja, dan tombol checkout pesanan langsung ke WhatsApp.
+- **Prompt Acuan Klien:** Buatkan website jasa konsultan digital dan agensi B2B bernama MitraSolusi dengan pilihan paket layanan, form kebutuhan proyek, dan pengajuan penawaran
+- **Masalah / Tantangan yang Diselesaikan:** Banyak perusahaan B2B kesulitan menemukan agensi digital terpercaya yang transparan mengenai ruang lingkup proyek, estimasi biaya, dan ROI yang terukur.
+- **Target Pasar Utama:** Direktur, Manajer Pemasaran, dan Pimpinan Perusahaan B2B yang ingin melakukan transformasi digital atau memperluas pangsa pasar online.
+- **Tujuan & Konversi Utama:** Pilihan paket layanan digital, form kebutuhan proyek interaktif, kalkulator estimasi budget, dan pengajuan penawaran instan.
 
 ---
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Hijau Matcha Organik (`matcha`) — Hangat, Natural & Artisanal
-  - Primary: `#2F6B4F` | Secondary: `#5B8E70` | Accent: `#C89B54`
-- **Gaya Tata Letak & Tone:** `standard` — Hangat, santai, estetis, dan kasual
-- **Hero Badge:** Freshly Crafted Every Day
-- **Hero Headline:** Nikmati Racikan Terbaik Kopi Senja Tanpa Antre Panjang
-- **Hero Subheadline:** Diracik khusus untuk Anak muda, pekerja kantoran, dan mahasiswa penikmat kopi serta matcha yang aktif di media sosial dan menyukai kenyamanan pesan antar. — pesan cepat lewat genggaman, ambil hangat atau santai di tempat favoritmu bersama Kopi Senja. Fokus solusi: Katalog menu interaktif (kopi & matcha), keranjang belanja, dan tombol checkout pesanan langsung ke WhatsApp.
-- **Metrik Social Proof:** **4.9/5** (Rating Pelanggan Lokal) • **< 5 Mnt** (Siap Ambil Pre-Order) • **100%** (Bahan Premium Pilihan)
-- **CTA WhatsApp Aktif:** `Minta Penawaran via WA` → `https://wa.me/6281234567890?text=Halo%20Kopi%20Senja%2C%20saya%20tertarik%20dengan%20katalog%20menu%20interaktif%20(kopi%20%26%20matcha)%2C%20keranjang%20belanja%2C%20dan%20tombol%20checkout%20pesanan%20langsung%20ke%20whatsapp.%20Boleh%20minta%20informasi%20lengkapnya%3F`
+- **Palet Warna:** Biru Ocean Modern (`ocean`) — Bersih, Profesional & Terpercaya
+  - Primary: `#0F62FE` | Secondary: `#0EA5E9` | Accent: `#14B8A6`
+- **Gaya Tata Letak & Tone:** `standard` — Profesional, otoritatif, transparan, dan berorientasi hasil
+- **Hero Badge:** Mitra Strategis Transformasi Digital B2B
+- **Hero Headline:** Akselerasi Pertumbuhan Bisnis Korporat dengan Solusi Digital Terukur & Transparan
+- **Hero Subheadline:** Wujudkan ekspansi pasar online B2B Anda bersama agensi digital terpercaya yang berfokus pada ROI nyata dan efisiensi biaya proyek.
+- **Metrik Social Proof:** **100+** (Proyek B2B Sukses) • **98%** (Klien Puas & Tepat Waktu) • **3.5x** (Rata-rata Peningkatan ROI)
+- **CTA WhatsApp Aktif:** `Konsultasi Proyek Gratis via WhatsApp` → `https://wa.me/6281234567890?text=Halo%20MitraSolusi%2C%20saya%20ingin%20berkonsultasi%20mengenai%20transformasi%20digital%20dan%20kebutuhan%20proyek%20B2B%20perusahaan%20kami.`
 
 ---
 
-## 4. Alur Bisnis Fungsional Produksi (`catalog_cart`)
+## 4. Alur Bisnis Fungsional Produksi (`lead_consultation`)
 
-- **Judul Modul:** Pilih Paket Sistem & Perangkat Kopi Senja
-- **Deskripsi Modul:** Susun paket aplikasi kasir, perangkat printer, dan pelatihan tim sesuai skala usaha Anda.
+- **Judul Modul:** Pilih Paket Layanan & Ajukan Kebutuhan Proyek
+- **Deskripsi Modul:** Pilih solusi digital yang sesuai dengan tahap pertumbuhan korporat Anda
+- **Slot Jam Operasional:** `09:00 - Sesi Discovery Pagi`, `13:00 - Sesi Konsultasi Siang`, `15:30 - Sesi Strategi Sore`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih Paket Aplikasi / Hardware
-2. Cek Estimasi Biaya di Keranjang
-3. Isi Nama Usaha & Jumlah Cabang
-4. Checkout & Jadwalkan Aktivasi via WA
+1. Pilih paket layanan digital atau konsultasi yang sesuai
+2. Tentukan estimasi budget dan skala kebutuhan proyek
+3. Kirimkan pengajuan penawaran instan melalui sistem atau WhatsApp
+4. Tim konsultan kami akan menghubungi Anda untuk sesi discovery call
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Paket Kasir UMKM (1 Cabang)** | Lisensi Software | Rp 199.000 / bulan | Unlimited Transaksi • Cloud Backup |
-| 2 | **Paket Pro + Kontrol Stok Gudang** | Multi-Kasir | Rp 349.000 / bulan | Hingga 5 Kasir • Stok Real-Time |
-| 3 | **Printer Struk Thermal Bluetooth 58mm** | Perangkat Kasir | Rp 385.000 / unit | Garansi 1 Tahun • Bonus 5 Roll Kertas |
-| 4 | **Setup Awal & Training Kasir** | Layanan Pendampingan | Rp 450.000 / sesi | Input Data Awal + Panduan Tim |
+| 1 | **B2B Lead Generation & Performance Marketing** | Digital Marketing | Rp 12.500.000 / bulan | Kontrak minimal 3 bulan |
+| 2 | **Enterprise B2B Website & Portal Development** | Web & System Development | Rp 35.000.000 / proyek | Estimasi 6-10 minggu |
+| 3 | **Digital Transformation Strategy & Audit** | Konsultasi & Strategi | Rp 7.500.000 / sesi | 1-2 minggu audit mendalam |
 
 ---
 
@@ -69,8 +69,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 ### Section Aktif
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
-3. Modul Alur Bisnis Produksi (#layanan — catalog_cart)
-4. Tentang Kami / About (#about — Tentang Kopi Senja)
+3. Modul Alur Bisnis Produksi (#layanan — lead_consultation)
+4. Tentang Kami / About (#about — Tentang MitraSolusi)
 5. Tantangan & Solusi (#tentang)
 6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
 7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
@@ -78,10 +78,10 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Katalog menu interaktif (kopi & matcha)** (Prioritas Utama) — Dirancang khusus di Kopi Senja untuk mendukung katalog menu interaktif (kopi & matcha) secara cepat, rapi, dan nyaman bagi anak muda.
-2. **Keranjang belanja** (Siap Pakai) — Dirancang khusus di Kopi Senja untuk mendukung keranjang belanja secara cepat, rapi, dan nyaman bagi anak muda.
-3. **Signature Artisanal Recipe** (Fresh Brewed) — Menggunakan bahan pilihan yang diseduh fresh per pesanan untuk menjaga aroma dan tekstur terbaik.
-4. **Express Pre-Order Tanpa Antre** (Hemat 15 Menit) — Pesan sebelum berangkat dan langsung ambil di kasir tanpa perlu menunggu lama di jam sibuk.
+1. **Transparansi Anggaran 100%** (Tanpa Biaya Hidden) — Estimasi biaya terperinci dengan rincian item jelas sebelum penandatanganan kontrak kerja.
+2. **Fokus ROI & Metrik Bisnis** (Hasil Terukur) — Setiap strategi dirancang untuk meningkatkan konversi lead B2B dan ekspansi pangsa pasar.
+3. **Tim Ahli Berpengalaman** (Senior Expert) — Didukung oleh konsultan senior, system architect, dan growth marketer berpengalaman korporat.
+4. **Garansi Ketepatan Waktu** (On-Time Delivery) — Komitmen timeline pengerjaan yang ketat dengan manajemen proyek agile dan terstruktur.
 
 ---
 
