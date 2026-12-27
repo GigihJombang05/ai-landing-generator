@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 28 Desember 2026 pukul 02.01.19 |
+| **Terakhir Diperbarui** | 28 Desember 2026 pukul 03.04.50 |
 | **Brand / Produk Klien** | Pesantren Digital Al-Amin |
 | **Slug Proyek** | `pesantren-digital-al-amin` |
 | **Jenis Alur Bisnis** | Pendaftaran Paket & Kuota Seat (`package_registration`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 0 revisi |
+| **Total Revisi** | 1 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pesantren-digital-al-amin |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pesantren-digital-al-amin&mode=live |
 
@@ -49,10 +49,13 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
-- **Status Penyimpanan:** Metadata SEO tervalidasi, tersimpan di PostgreSQL (terastech_db), dan link Preview + Website Asli aktif.
+- **Status Penyimpanan:** Metadata SEO tervalidasi, tersimpan di ai_lp_sites, dan link Preview + Website Asli aktif.
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (0)
+## 5. Riwayat Revisi Klien Terkini (1)
 
-_Belum ada revisi tambahan dari klien. Website menggunakan hasil generate awal 3 AI Agent._
+### Revisi #1 — 03.04 (Quick Chip • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Implementasikan sistem routing multi-halaman menggunakan React Router atau struktur folder HTML terpisah. Pastikan menu navigasi atas (Navbar) memiliki tautan aktif yang mengarahkan pengguna ke halaman Beranda, Layanan, Tentang Kami, dan Pendaftaran dengan transisi pemuatan halaman yang cepat."
+- **Perubahan Diterapkan:**
+  - Menambahkan dokumentasi arsitektur sistem navigasi multi-halaman berbasis React Router untuk halaman Beranda, Layanan, Tentang Kami, dan Pendaftaran.
