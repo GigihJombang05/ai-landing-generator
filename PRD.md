@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Seduhan Terbaik untuk Hari yang Tenang |
 | **Slug URL** | `kopi-senja` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 03.36.09 |
+| **Total Revisi Final** | 1 revisi |
+| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 03.39.09 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja&mode=live |
 
@@ -38,7 +38,7 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 - **Hero Headline:** Seduhan Terbaik untuk Hari yang Tenang di Kopi Senja
 - **Hero Subheadline:** Nikmati kopi pilihan dan matcha creamy favoritmu langsung dari genggaman. Pesan online, ambil di kafe atau nikmati di tempat tanpa antre panjang.
 - **Metrik Social Proof:** **15+** (Menu Kopi & Matcha) • **100%** (Biji Kopi Lokal Pilihan) • **4.9** (Rating Kepuasan Pelanggan)
-- **CTA WhatsApp Aktif:** `Pesan Menu via WhatsApp` → `https://wa.me/6281234567890?text=Halo%20Kak%2C%20saya%20mau%20pesan%20menu%20dari%20Kopi%20Senja%20nih.%20Bisa%20bantu%20proses%20pesanan%20saya%3F`
+- **CTA WhatsApp Aktif:** `Pesan Menu via WhatsApp` → `https://wa.me/6282179783208?text=Halo%20Kak%2C%20saya%20mau%20pesan%20menu%20dari%20Kopi%20Senja%20nih.%20Bisa%20bantu%20proses%20pesanan%20saya%3F`
 
 ---
 
@@ -87,7 +87,7 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
+1. **[03.39]** "rubah nomor whatsapp nya jadi nomor saya 082179783208, rubah semuanya yang bersangkutan dengan whatsapp" → Mengubah nomor WhatsApp tujuan menjadi 6282179783208 pada seluruh tombol dan integrasi pesan otomatis.
 
 ---
 
