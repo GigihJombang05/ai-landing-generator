@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (PrintCepat)
+# PRD.md — Spesifikasi Hasil Akhir Produk (LivingSpace Co-Living)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,60 +8,59 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | PrintCepat |
-| **Kategori Industri** | Percetakan & Kemasan Custom |
-| **Tagline** | Cetak Kemasan Custom Berkualitas, Transparan, dan Tanpa Tunggu Lama |
-| **Slug URL** | `printcepat` |
+| **Nama Brand / Produk** | LivingSpace Co-Living |
+| **Kategori Industri** | Co-Living & Hunian Eksklusif |
+| **Tagline** | Temukan Hunian Nyaman dan Komunitas Hangatmu di Sini |
+| **Slug URL** | `livingspace-co-living` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 1 revisi |
-| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 03.57.25 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printcepat |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printcepat&mode=live |
+| **Total Revisi Final** | 0 revisi |
+| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 03.58.59 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=livingspace-co-living |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=livingspace-co-living&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buatkan website percetakan dan desain kemasan custom bernama PrintCepat dengan form spesifikasi ukuran, bahan, jumlah, dan estimasi harga otomatis
-- **Masalah / Tantangan yang Diselesaikan:** Kesulitan pelanggan dalam mendapatkan estimasi harga cetak kemasan custom secara transparan dan cepat tanpa harus menunggu balasan admin manual.
-- **Target Pasar Utama:** Pelaku UMKM kuliner, brand owner produk fashion/skincare, dan pemilik bisnis ritel yang membutuhkan kemasan custom berkualitas.
-- **Tujuan & Konversi Utama:** Form kalkulator spesifikasi ukuran, pemilihan bahan, input jumlah pesanan, estimasi harga otomatis, dan tombol direct order WhatsApp.
+- **Prompt Acuan Klien:** Buat website kos dengan konsep hangat dan ramah komunitas menggunakan palet warna terracotta, krem, dan cokelat kayu. Desain beranda menonjolkan suasana kebersamaan dan fasilitas bersama, dilengkapi halaman galeri foto sudut-sudut kos, kalkulator estimasi biaya sewa, serta formulir pendaftaran penghuni baru berbasis langkah demi langkah (step-by-step wizard).
+- **Masalah / Tantangan yang Diselesaikan:** Calon penghuni kesulitan menemukan kos dengan suasana ramah komunitas yang transparan biaya sewa dan fasilitas bersamanya.
+- **Target Pasar Utama:** Mahasiswa dan pekerja muda urban yang mencari hunian nyaman, berfasilitas lengkap, dan menjunjung tinggi interaksi sosial.
+- **Tujuan & Konversi Utama:** Kalkulator estimasi biaya sewa, galeri foto sudut kos, dan formulir pendaftaran penghuni baru step-by-step wizard.
 
 ---
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Biru Ocean Modern (`ocean`) — Bersih, Profesional & Terpercaya
-  - Primary: `#0F62FE` | Secondary: `#0EA5E9` | Accent: `#14B8A6`
-- **Gaya Tata Letak & Tone:** `standard` — Profesional, modern, dan solutif
-- **Hero Badge:** Buka Setiap Hari • Kalkulator Harga Instan
-- **Hero Headline:** Cetak Kemasan Custom Berkualitas, Transparan, dan Tanpa Tunggu Lama
-- **Hero Subheadline:** Solusi percetakan kemasan custom andalan pelaku UMKM kuliner, fashion, dan skincare dengan estimasi harga real-time.
-- **Metrik Social Proof:** **10.000+** (UMKM Dilayani) • **24 Jam** (Proses Cepat & Tepat) • **100%** (Garansi Kualitas Cetak)
-- **CTA WhatsApp Aktif:** `Konsultasi & Order via WhatsApp` → `https://wa.me/6281234567890?text=Halo%20Admin%20PrintCepat%2C%20saya%20ingin%20memesan%20kemasan%20custom%20dengan%20spesifikasi%20dari%20kalkulator%20website.%20Mohon%20info%20lanjutannya.`
+- **Palet Warna:** Sunset Energetic (`sunset`) — Berani, Kreatif & Dinamis
+  - Primary: `#EA580C` | Secondary: `#F59E0B` | Accent: `#0F172A`
+- **Gaya Tata Letak & Tone:** `standard` — Hangat, ramah komunitas, transparan, dan modern urban
+- **Hero Badge:** Open House • Booking Kamar Online
+- **Hero Headline:** Temukan Hunian Nyaman dan Komunitas Hangatmu di Sini
+- **Hero Subheadline:** Kost eksklusif berfasilitas lengkap dengan suasana kekeluargaan untuk mahasiswa dan pekerja muda urban.
+- **Metrik Social Proof:** **98%** (Penghuni Merasa Nyaman) • **24/7** (Keamanan & CCTV) • **100+** (Komunitas Aktif)
+- **CTA WhatsApp Aktif:** `Chat WhatsApp Admin` → `https://wa.me/6281234567890?text=Halo%20Admin%20LivingSpace%20Co-Living%2C%20saya%20tertarik%20untuk%20survey%20dan%20mengetahui%20ketersediaan%20kamar.%20Mohon%20info%20lebih%20lanjut%20ya!`
 
 ---
 
-## 4. Alur Bisnis Fungsional Produksi (`custom_order`)
+## 4. Alur Bisnis Fungsional Produksi (`booking_schedule`)
 
-- **Judul Modul:** Kalkulator Estimasi Harga Kemasan Custom
-- **Deskripsi Modul:** Pilih jenis kemasan, tentukan spesifikasi dan jumlah pesanan, lalu dapatkan estimasi harga secara instan.
-- **Slot Jam Operasional:** `Senin - Jumat: 08:00 - 17:00`, `Sabtu: 08:00 - 15:00`
+- **Judul Modul:** Pilih Tipe Kamar & Jadwalkan Survey
+- **Deskripsi Modul:** Pilih hunian impianmu dan tentukan jadwal kunjungan atau langsung amankan kamar pilihanmu.
+- **Slot Jam Operasional:** `09:00 - 10:00 WIB`, `13:00 - 14:00 WIB`, `16:00 - 17:00 WIB`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih jenis kemasan custom yang Anda butuhkan
-2. Tentukan ukuran, jenis bahan, dan jumlah pesanan
-3. Lihat estimasi harga otomatis secara transparan
-4. Klik tombol order untuk langsung terhubung ke WhatsApp admin
+1. Pilih tipe kamar & fasilitas sesuai kebutuhan
+2. Tentukan tanggal mulai huni atau jadwal survey
+3. Isi data diri singkat pada formulir pendaftaran
+4. Konfirmasi booking langsung via WhatsApp admin
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Box Makanan / Food Pail** | Kemasan Kuliner | Rp 1.250 / pcs | Min. Order 500 pcs |
-| 2 | **Dus Skincare / Kosmetik Box** | Kemasan Kecantikan | Rp 2.100 / pcs | Min. Order 1.000 pcs |
-| 3 | **Paper Bag / Tas Kertas Produk** | Kemasan Retail | Rp 3.500 / pcs | Min. Order 300 pcs |
-| 4 | **Box Kue / Cake Box Custom** | Kemasan Bakery | Rp 4.200 / pcs | Min. Order 250 pcs |
+| 1 | **Kamar Standard Cozy (Single Bed)** | Private Room | Rp 2.200.000 / bulan | Sisa 2 Kamar |
+| 2 | **Kamar Deluxe Private (Ensuite Bathroom)** | Private Room | Rp 3.100.000 / bulan | Sisa 1 Kamar |
+| 3 | **Kamar Suite Mezzanine (High Ceiling)** | Premium Room | Rp 4.200.000 / bulan | Sisa 3 Kamar |
 
 ---
 
@@ -70,8 +69,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 ### Section Aktif
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
-3. Modul Alur Bisnis Produksi (#layanan — custom_order)
-4. Tentang Kami / About (#about — Tentang PrintCepat)
+3. Modul Alur Bisnis Produksi (#layanan — booking_schedule)
+4. Tentang Kami / About (#about — Tentang LivingSpace Co-Living)
 5. Tantangan & Solusi (#tentang)
 6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
 7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
@@ -79,16 +78,16 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Kalkulator Harga Instan** (Real-time Update) — Hitung biaya cetak kemasan custom berdasarkan ukuran, jenis bahan, dan jumlah pesanan detik ini juga.
-2. **Bahan Berkualitas Tinggi** (Food-Grade & Premium) — Tersedia pilihan bahan Kraft, Ivory, Duplek, hingga laminasi doff/glossy yang aman dan mewah.
-3. **Pengerjaan Tepat Waktu** (Tepat Deadline) — Didukung mesin cetak modern berkecepatan tinggi untuk menjamin deadline pesanan Anda terpenuhi.
-4. **Minimum Order Fleksibel** (Ramah UMKM) — Mulai cetak kemasan custom dalam jumlah kecil untuk uji pasar hingga skala produksi massal.
+1. **Co-Working & Lounge Nyaman** (High-Speed Wi-Fi) — Ruang komunal luas dengan koneksi internet super cepat untuk WFH dan diskusi santai.
+2. **Keamanan 24 Jam & Kartu Akses** (Akses 24/7) — Sistem keamanan ketat menggunakan smart lock dan pengawasan CCTV di seluruh area publik.
+3. **Dapur & Ruang Makan Bersama** (Fully Equipped) — Dapur bersih fully-equipped yang siap digunakan untuk memasak dan bersosialisasi bersama penghuni lain.
+4. **Layanan Cleaning & Laundry** (Reguler Cleaning) — Kamar dibersihkan secara berkala oleh staf profesional untuk menjaga kenyamanan Anda.
 
 ---
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[03.57]** "Tambahkan halaman Tentang Kami (About) serta tombol nya di bagian atas (navbar)" → Menampilkan section Tentang Kami (About) dan menambahkan tombol navigasi di bagian atas halaman.
+- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
 
 ---
 
