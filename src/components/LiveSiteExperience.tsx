@@ -120,7 +120,7 @@ export function LiveSiteExperience() {
   const [hasGeminiKey, setHasGeminiKey] = useState(false);
   const [isAiSettingsOpen, setIsAiSettingsOpen] = useState(false);
   const [isConsultantOpen, setIsConsultantOpen] = useState(false);
-  const [isRevisionWidgetOpen, setIsRevisionWidgetOpen] = useState(true);
+  const [isRevisionWidgetOpen, setIsRevisionWidgetOpen] = useState(false);
   const [revisionDraftInput, setRevisionDraftInput] = useState("");
   const [revisionPrefillNotice, setRevisionPrefillNotice] = useState<
     string | null

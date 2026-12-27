@@ -92,7 +92,7 @@ export function FloatingRevisionWidget({
   onApplyRevision,
   onUndoRevision,
 }: FloatingRevisionWidgetProps) {
-  const [internalIsOpen, setInternalIsOpen] = useState(true);
+  const [internalIsOpen, setInternalIsOpen] = useState(false);
   const [internalDraft, setInternalDraft] = useState("");
   const feedEndRef = useRef<HTMLDivElement | null>(null);
 
