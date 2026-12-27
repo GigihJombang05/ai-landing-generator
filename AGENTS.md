@@ -8,54 +8,51 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 28 Desember 2026 pukul 03.57.24 |
-| **Brand / Produk Klien** | PrintCepat |
-| **Slug Proyek** | `printcepat` |
-| **Jenis Alur Bisnis** | Spesifikasi Custom Order & Estimasi Harga (`custom_order`) |
+| **Terakhir Diperbarui** | 28 Desember 2026 pukul 03.58.57 |
+| **Brand / Produk Klien** | LivingSpace Co-Living |
+| **Slug Proyek** | `livingspace-co-living` |
+| **Jenis Alur Bisnis** | Booking Jadwal & Slot Jam (`booking_schedule`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 1 revisi |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printcepat |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printcepat&mode=live |
+| **Total Revisi** | 0 revisi |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=livingspace-co-living |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=livingspace-co-living&mode=live |
 
 ---
 
 ## 2. Prompt Asli Klien
 
-> Buatkan website percetakan dan desain kemasan custom bernama PrintCepat dengan form spesifikasi ukuran, bahan, jumlah, dan estimasi harga otomatis
+> Buat website kos dengan konsep hangat dan ramah komunitas menggunakan palet warna terracotta, krem, dan cokelat kayu. Desain beranda menonjolkan suasana kebersamaan dan fasilitas bersama, dilengkapi halaman galeri foto sudut-sudut kos, kalkulator estimasi biaya sewa, serta formulir pendaftaran penghuni baru berbasis langkah demi langkah (step-by-step wizard).
 
 ---
 
 ## 3. Konteks & Brief Bisnis Terstruktur
 
-- **Nama Brand / Produk:** PrintCepat
-- **Tantangan Bisnis:** Kesulitan pelanggan dalam mendapatkan estimasi harga cetak kemasan custom secara transparan dan cepat tanpa harus menunggu balasan admin manual.
-- **Target Pasar:** Pelaku UMKM kuliner, brand owner produk fashion/skincare, dan pemilik bisnis ritel yang membutuhkan kemasan custom berkualitas.
-- **Kebutuhan / Alur Utama:** Form kalkulator spesifikasi ukuran, pemilihan bahan, input jumlah pesanan, estimasi harga otomatis, dan tombol direct order WhatsApp.
-- **Nuansa & Warna:** Profesional, modern, dan kreatif dengan dominasi warna biru elektrik dan aksen oranye terang.
+- **Nama Brand / Produk:** LivingSpace Co-Living
+- **Tantangan Bisnis:** Calon penghuni kesulitan menemukan kos dengan suasana ramah komunitas yang transparan biaya sewa dan fasilitas bersamanya.
+- **Target Pasar:** Mahasiswa dan pekerja muda urban yang mencari hunian nyaman, berfasilitas lengkap, dan menjunjung tinggi interaksi sosial.
+- **Kebutuhan / Alur Utama:** Kalkulator estimasi biaya sewa, galeri foto sudut kos, dan formulir pendaftaran penghuni baru step-by-step wizard.
+- **Nuansa & Warna:** Hangat dan ramah komunitas dengan palet warna terracotta, krem, dan cokelat kayu.
 
 ---
 
 ## 4. Alur Kerja & Instruksi Teknis 3 AI Agent
 
 ### 1. UI/UX Agent (Arsitek Visual & Copywriting)
-- **Fokus:** Menjaga keselarasan visual brand **PrintCepat** dengan palet **Biru Ocean Modern** (`ocean` — Primary `#0F62FE`, Secondary `#0EA5E9`) dan nuansa *Profesional, modern, dan kreatif dengan dominasi warna biru elektrik dan aksen oranye terang.*.
-- **Target Audiens:** Pelaku UMKM kuliner, brand owner produk fashion/skincare, dan pemilik bisnis ritel yang membutuhkan kemasan custom berkualitas..
-- **Keputusan Terakhir:** Palet "Biru Ocean Modern" & arsitektur 8 section dirancang khusus untuk PrintCepat.
+- **Fokus:** Menjaga keselarasan visual brand **LivingSpace Co-Living** dengan palet **Sunset Energetic** (`sunset` — Primary `#EA580C`, Secondary `#F59E0B`) dan nuansa *Hangat dan ramah komunitas dengan palet warna terracotta, krem, dan cokelat kayu.*.
+- **Target Audiens:** Mahasiswa dan pekerja muda urban yang mencari hunian nyaman, berfasilitas lengkap, dan menjunjung tinggi interaksi sosial..
+- **Keputusan Terakhir:** Palet "Sunset Energetic" & arsitektur 9 section dirancang khusus untuk LivingSpace Co-Living.
 
 ### 2. Frontend Agent (Komponen Interaktif & Business Flow)
-- **Modul Fungsional Wajib:** Spesifikasi Custom Order & Estimasi Harga (`custom_order`)
-- **Instruksi Teknis:** Render form spesifikasi produksi (Ukuran, Bahan/Finishing, Jumlah/Qty + diskon grosir otomatis, Target Selesai), kalkulator estimasi harga real-time, dan konfirmasi order (`ORD-...`) ke `/api/orders`.
-- **Status Implementasi:** Seluruh komponen responsif & copywriting spesifik berhasil dirakit untuk PrintCepat.
+- **Modul Fungsional Wajib:** Booking Jadwal & Slot Jam (`booking_schedule`)
+- **Instruksi Teknis:** Render grid ketersediaan slot jam live (`Tersedia`/`Terbooked`), pilihan tanggal, kalkulasi total per jam, kunci slot ke PostgreSQL `/api/orders`, dan E-Tiket Booking (`BK-...`).
+- **Status Implementasi:** Seluruh komponen responsif & copywriting spesifik berhasil dirakit untuk LivingSpace Co-Living.
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
-- **Status Penyimpanan:** Metadata SEO tervalidasi, tersimpan di ai_lp_sites, dan link Preview + Website Asli aktif.
+- **Status Penyimpanan:** Metadata SEO tervalidasi, tersimpan di PostgreSQL (terastech_db), dan link Preview + Website Asli aktif.
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (1)
+## 5. Riwayat Revisi Klien Terkini (0)
 
-### Revisi #1 — 03.57 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
-- **Instruksi Klien:** "Tambahkan halaman Tentang Kami (About) serta tombol nya di bagian atas (navbar)"
-- **Perubahan Diterapkan:**
-  - Menampilkan section Tentang Kami (About) dan menambahkan tombol navigasi di bagian atas halaman.
+_Belum ada revisi tambahan dari klien. Website menggunakan hasil generate awal 3 AI Agent._
