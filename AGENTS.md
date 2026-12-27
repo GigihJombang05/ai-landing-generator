@@ -8,44 +8,44 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 27 Desember 2026 pukul 23.17.26 |
-| **Brand / Produk Klien** | Kopi Senja |
-| **Slug Proyek** | `kopi-senja` |
-| **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
+| **Terakhir Diperbarui** | 27 Desember 2026 pukul 23.19.05 |
+| **Brand / Produk Klien** | MitraSolusi |
+| **Slug Proyek** | `mitrasolusi` |
+| **Jenis Alur Bisnis** | Konsultasi & Penawaran B2B (`lead_consultation`) |
 | **Status Publikasi** | Draft / Preview |
 | **Total Revisi** | 0 revisi |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja&mode=live |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=mitrasolusi |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=mitrasolusi&mode=live |
 
 ---
 
 ## 2. Prompt Asli Klien
 
-> Buatkan website kafe kopi dan matcha bernama Kopi Senja dengan katalog menu, keranjang belanja, dan checkout pesanan WhatsApp
+> Buatkan website jasa konsultan digital dan agensi B2B bernama MitraSolusi dengan pilihan paket layanan, form kebutuhan proyek, dan pengajuan penawaran
 
 ---
 
 ## 3. Konteks & Brief Bisnis Terstruktur
 
-- **Nama Brand / Produk:** Kopi Senja
-- **Tantangan Bisnis:** Menjangkau pelanggan lokal lebih luas secara online serta memudahkan pemesanan menu kopi dan matcha tanpa antre panjang di kasir.
-- **Target Pasar:** Anak muda, pekerja kantoran, dan mahasiswa penikmat kopi serta matcha yang aktif di media sosial dan menyukai kenyamanan pesan antar.
-- **Kebutuhan / Alur Utama:** Katalog menu interaktif (kopi & matcha), keranjang belanja, dan tombol checkout pesanan langsung ke WhatsApp.
-- **Nuansa & Warna:** Nuansa hangat, cozy, dan estetis dengan perpaduan warna hijau matcha, cokelat biji kopi, dan krem lembut.
+- **Nama Brand / Produk:** MitraSolusi
+- **Tantangan Bisnis:** Banyak perusahaan B2B kesulitan menemukan agensi digital terpercaya yang transparan mengenai ruang lingkup proyek, estimasi biaya, dan ROI yang terukur.
+- **Target Pasar:** Direktur, Manajer Pemasaran, dan Pimpinan Perusahaan B2B yang ingin melakukan transformasi digital atau memperluas pangsa pasar online.
+- **Kebutuhan / Alur Utama:** Pilihan paket layanan digital, form kebutuhan proyek interaktif, kalkulator estimasi budget, dan pengajuan penawaran instan.
+- **Nuansa & Warna:** Profesional, modern, dan terpercaya dengan kombinasi warna biru tua, abu-abu korporat, dan aksen hijau toska.
 
 ---
 
 ## 4. Alur Kerja & Instruksi Teknis 3 AI Agent
 
 ### 1. UI/UX Agent (Arsitek Visual & Copywriting)
-- **Fokus:** Menjaga keselarasan visual brand **Kopi Senja** dengan palet **Hijau Matcha Organik** (`matcha` — Primary `#2F6B4F`, Secondary `#5B8E70`) dan nuansa *Nuansa hangat, cozy, dan estetis dengan perpaduan warna hijau matcha, cokelat biji kopi, dan krem lembut.*.
-- **Target Audiens:** Anak muda, pekerja kantoran, dan mahasiswa penikmat kopi serta matcha yang aktif di media sosial dan menyukai kenyamanan pesan antar..
-- **Keputusan Terakhir:** Palet "Hijau Matcha Organik" & arsitektur 8 section dirancang khusus untuk Kopi Senja.
+- **Fokus:** Menjaga keselarasan visual brand **MitraSolusi** dengan palet **Biru Ocean Modern** (`ocean` — Primary `#0F62FE`, Secondary `#0EA5E9`) dan nuansa *Profesional, modern, dan terpercaya dengan kombinasi warna biru tua, abu-abu korporat, dan aksen hijau toska.*.
+- **Target Audiens:** Direktur, Manajer Pemasaran, dan Pimpinan Perusahaan B2B yang ingin melakukan transformasi digital atau memperluas pangsa pasar online..
+- **Keputusan Terakhir:** Palet "Biru Ocean Modern" & arsitektur 8 section dirancang khusus untuk MitraSolusi.
 
 ### 2. Frontend Agent (Komponen Interaktif & Business Flow)
-- **Modul Fungsional Wajib:** Katalog Produk & Keranjang Belanja (`catalog_cart`)
-- **Instruksi Teknis:** Render katalog produk/menu dengan filter kategori & pencarian, keranjang belanja real-time (`+/-`), subtotal otomatis, opsi Ambil/Delivery, dan Invoice (`INV-...`) ke `/api/orders`.
-- **Status Implementasi:** 5 blok komponen responsif (Desktop & Mobile) berhasil dirakit spesifik untuk Kopi Senja.
+- **Modul Fungsional Wajib:** Konsultasi & Penawaran B2B (`lead_consultation`)
+- **Instruksi Teknis:** Render pilihan paket layanan B2B/agensi, form perusahaan, estimasi budget, target timeline, kebutuhan proyek, dan pengajuan penawaran (`KNS-...`) ke `/api/orders`.
+- **Status Implementasi:** Seluruh komponen responsif & copywriting spesifik berhasil dirakit untuk MitraSolusi.
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
