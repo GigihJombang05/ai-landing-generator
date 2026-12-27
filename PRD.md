@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Membentuk Generasi Unggul Berkarakter Qur'ani |
 | **Slug URL** | `pesantren-digital-al-amin` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 3 revisi |
-| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 03.20.35 |
+| **Total Revisi Final** | 4 revisi |
+| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 03.23.05 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pesantren-digital-al-amin |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pesantren-digital-al-amin&mode=live |
 
@@ -87,9 +87,10 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[03.20]** "Pecah struktur file saat ini menjadi arsitektur multi-file HTML (index.html, layanan.html, tentang.html, faq.html). Perbarui semua tag anchor <a> pada navbar agar mengarah langsung ke file HTML yang bersangkutan, serta pastikan footer di setiap halaman diset sticky bottom agar selalu rapi." → Menyiapkan struktur arsitektur multi-file HTML (index.html, layanan.html, tentang.html, faq.html).; Memperbarui tautan navigasi navbar ke file HTML masing-masing.; Menerapkan layout sticky bottom footer di setiap halaman agar selalu rapi.
-2. **[03.18]** "Ubah struktur website menjadi multi-page navigation di mana setiap klik menu navbar (seperti Layanan Utama, Tentang Kami, FAQ, Pendaftaran) memuat halaman terpisah yang relevan. Pastikan juga struktur container menggunakan CSS Flexbox (min-height: 100vh dengan flex-direction: column) agar elemen footer selalu berada di bagian paling bawah layar secara rapi." → Menyesuaikan struktur tata letak dengan navigasi multi-halaman pada menu navbar.; Mengatur struktur kontainer menggunakan CSS Flexbox (min-height: 100vh dan flex-direction: column) agar posisi footer selalu rapi di bagian bawah layar.
-3. **[03.04]** "Implementasikan sistem routing multi-halaman menggunakan React Router atau struktur folder HTML terpisah. Pastikan menu navigasi atas (Navbar) memiliki tautan aktif yang mengarahkan pengguna ke halaman Beranda, Layanan, Tentang Kami, dan Pendaftaran dengan transisi pemuatan halaman yang cepat." → Menambahkan dokumentasi arsitektur sistem navigasi multi-halaman berbasis React Router untuk halaman Beranda, Layanan, Tentang Kami, dan Pendaftaran.
+1. **[03.23]** "Ubah struktur navigasi navbar pada tombol 'Layanan Utama' agar melakukan routing halaman penuh ke '/layanan' daripada menggunakan anchor scroll (#layanan). Pastikan komponen Navbar dan Footer tetap konsisten di layout utama, dan buat halaman baru khusus konten layanan dengan transisi halaman yang mulus." → Memperbarui navigasi navbar tombol 'Layanan Utama' menjadi routing halaman penuh ke `/layanan`; Menambahkan konfigurasi halaman khusus layanan dengan transisi mulus dan struktur layout utama yang konsisten
+2. **[03.20]** "Pecah struktur file saat ini menjadi arsitektur multi-file HTML (index.html, layanan.html, tentang.html, faq.html). Perbarui semua tag anchor <a> pada navbar agar mengarah langsung ke file HTML yang bersangkutan, serta pastikan footer di setiap halaman diset sticky bottom agar selalu rapi." → Menyiapkan struktur arsitektur multi-file HTML (index.html, layanan.html, tentang.html, faq.html).; Memperbarui tautan navigasi navbar ke file HTML masing-masing.; Menerapkan layout sticky bottom footer di setiap halaman agar selalu rapi.
+3. **[03.18]** "Ubah struktur website menjadi multi-page navigation di mana setiap klik menu navbar (seperti Layanan Utama, Tentang Kami, FAQ, Pendaftaran) memuat halaman terpisah yang relevan. Pastikan juga struktur container menggunakan CSS Flexbox (min-height: 100vh dengan flex-direction: column) agar elemen footer selalu berada di bagian paling bawah layar secara rapi." → Menyesuaikan struktur tata letak dengan navigasi multi-halaman pada menu navbar.; Mengatur struktur kontainer menggunakan CSS Flexbox (min-height: 100vh dan flex-direction: column) agar posisi footer selalu rapi di bagian bawah layar.
+4. **[03.04]** "Implementasikan sistem routing multi-halaman menggunakan React Router atau struktur folder HTML terpisah. Pastikan menu navigasi atas (Navbar) memiliki tautan aktif yang mengarahkan pengguna ke halaman Beranda, Layanan, Tentang Kami, dan Pendaftaran dengan transisi pemuatan halaman yang cepat." → Menambahkan dokumentasi arsitektur sistem navigasi multi-halaman berbasis React Router untuk halaman Beranda, Layanan, Tentang Kami, dan Pendaftaran.
 
 ---
 
