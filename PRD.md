@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Membentuk Generasi Unggul Berkarakter Qur'ani |
 | **Slug URL** | `pesantren-digital-al-amin` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 7 revisi |
-| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 03.25.27 |
+| **Total Revisi Final** | 8 revisi |
+| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 03.31.56 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pesantren-digital-al-amin |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pesantren-digital-al-amin&mode=live |
 
@@ -38,21 +38,21 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 - **Hero Headline:** Membentuk Generasi Unggul Berkarakter Qur'ani dan Kompeten Digital
 - **Hero Subheadline:** Pesantren Digital Al-Amin memadukan kurikulum salafiyah klasik dengan teknologi modern untuk masa depan buah hati Anda.
 - **Metrik Social Proof:** **1.250+** (Santri Aktif) • **98%** (Kelulusan PTN & Al-Azhar) • **24/7** (Akses Pantau Wali Santri)
-- **CTA WhatsApp Aktif:** `Daftar & Konsultasi via WhatsApp` → `https://wa.me/6281234567890?text=Halo%20Admin%20Pesantren%20Digital%20Al-Amin%2C%20saya%20ingin%20mendapatkan%20informasi%20lengkap%20mengenai%20pendaftaran%20santri%20baru%20dan%20layanan%20digital%20pesantren.`
+- **CTA WhatsApp Aktif:** `Daftar Sekarang` → `https:///layanan.html`
 
 ---
 
 ## 4. Alur Bisnis Fungsional Produksi (`package_registration`)
 
 - **Judul Modul:** Pilih Jenjang Pendidikan & Program Unggulan
-- **Deskripsi Modul:** Pilih program pendidikan terbaik untuk buah hati Anda dan daftarkan secara online.
+- **Deskripsi Modul:** Pilih program pendidikan terbaik untuk buah hati Anda dan drafarkan secara online melalui halaman layanan khusus.
 - **Slot Jam Operasional:** `Gelombang 1: 01 Oktober - 31 Desember`, `Gelombang 2: 01 Januari - 31 Maret`, `Gelombang 3: 01 April - 30 Juni`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih jenjang pendidikan dan program santri
-2. Isi formulir data diri calon santri secara lengkap
-3. Lakukan pembayaran biaya pendaftaran via transfer/VA
-4. Konfirmasi pendaftaran dan jadwal seleksi via WhatsApp
+1. Akses halaman /layanan.html dengan navigasi breadcrumb
+2. Pilih jenjang pendidikan dan program santri
+3. Isi formulir data diri calon santri secara lengkap
+4. Klik tombol 'Daftar Sekarang' di akhir halaman untuk konfirmasi
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
@@ -87,12 +87,12 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[03.25]** "Ubah seluruh sistem navigasi dari anchor scroll (#layanan) menjadi multi-page routing sesungguhnya. Buat file halaman terpisah untuk layanan utama. Pastikan klik navbar 'Layanan' merender halaman baru secara penuh tanpa efek scroll, dengan tetap mempertahankan komponen navbar dan footer yang sama di setiap halaman." → Menyesuaikan arsitektur navigasi dari single-page anchor scroll menjadi multi-page routing dengan halaman layanan terpisah tanpa mengubah layout navbar dan footer.
-2. **[03.24]** "Implementasikan perpindahan halaman murni (bukan scroll) saat menu navbar diklik. Buat halaman layanan sebagai view/halaman terpisah yang independen. Tambahkan animasi transisi fade-in berdurasi 300ms saat halaman baru dimuat untuk meningkatkan kenyamanan visual, sambil tetap mempertahankan navbar dan footer agar tetap persisten di semua halaman." → Menambahkan konfigurasi navigasi berbasis perpindahan halaman independen (view switching) untuk menu navbar; Menerapkan animasi transisi fade-in 300ms saat perpindahan halaman dengan mempertahankan persistensi navbar dan footer
-3. **[03.23]** "Implementasikan state-based view switcher pada aplikasi. Ketika tombol 'Layanan Utama' di navbar diklik, ubah state aplikasi untuk menyembunyikan beranda dan menampilkan komponen halaman layanan secara instan dengan transisi fade-in. Tetap pertahankan Navbar dan Footer agar tidak ikut ter-reload." → Menambahkan implementasi state-based view switcher untuk transisi halaman layanan utama secara instan dengan efek fade-in tanpa reload navbar dan footer.
-4. **[03.23]** "Ubah struktur navigasi navbar pada tombol 'Layanan Utama' agar melakukan routing halaman penuh ke '/layanan' daripada menggunakan anchor scroll (#layanan). Pastikan komponen Navbar dan Footer tetap konsisten di layout utama, dan buat halaman baru khusus konten layanan dengan transisi halaman yang mulus." → Memperbarui navigasi navbar tombol 'Layanan Utama' menjadi routing halaman penuh ke `/layanan`; Menambahkan konfigurasi halaman khusus layanan dengan transisi mulus dan struktur layout utama yang konsisten
-5. **[03.20]** "Pecah struktur file saat ini menjadi arsitektur multi-file HTML (index.html, layanan.html, tentang.html, faq.html). Perbarui semua tag anchor <a> pada navbar agar mengarah langsung ke file HTML yang bersangkutan, serta pastikan footer di setiap halaman diset sticky bottom agar selalu rapi." → Menyiapkan struktur arsitektur multi-file HTML (index.html, layanan.html, tentang.html, faq.html).; Memperbarui tautan navigasi navbar ke file HTML masing-masing.; Menerapkan layout sticky bottom footer di setiap halaman agar selalu rapi.
-6. **[03.18]** "Ubah struktur website menjadi multi-page navigation di mana setiap klik menu navbar (seperti Layanan Utama, Tentang Kami, FAQ, Pendaftaran) memuat halaman terpisah yang relevan. Pastikan juga struktur container menggunakan CSS Flexbox (min-height: 100vh dengan flex-direction: column) agar elemen footer selalu berada di bagian paling bawah layar secara rapi." → Menyesuaikan struktur tata letak dengan navigasi multi-halaman pada menu navbar.; Mengatur struktur kontainer menggunakan CSS Flexbox (min-height: 100vh dan flex-direction: column) agar posisi footer selalu rapi di bagian bawah layar.
+1. **[03.31]** "Buat file halaman baru untuk layanan utama (misal: layanan.html atau /layanan). Ubah tautan pada tombol layanan utama di landing page agar mengarah ke halaman baru tersebut. Tambahkan komponen navigasi breadcrumb di bagian atas halaman baru, pertahankan section visual yang sama persis seperti di landing page, dan tambahkan tombol CTA (Call to Action) 'Daftar Sekarang' di akhir halaman untuk mendorong konversi paket pendaftaran." → Membuat file halaman baru /layanan.html untuk layanan utama dengan navigasi breadcrumb; Menautkan tombol layanan utama ke halaman baru (/layanan.html); Menambahkan tombol CTA 'Daftar Sekarang' di akhir halaman baru untuk konversi pendaftaran; Memperbarui teks tombol CTA utama menjadi 'Daftar Sekarang'
+2. **[03.25]** "Ubah seluruh sistem navigasi dari anchor scroll (#layanan) menjadi multi-page routing sesungguhnya. Buat file halaman terpisah untuk layanan utama. Pastikan klik navbar 'Layanan' merender halaman baru secara penuh tanpa efek scroll, dengan tetap mempertahankan komponen navbar dan footer yang sama di setiap halaman." → Menyesuaikan arsitektur navigasi dari single-page anchor scroll menjadi multi-page routing dengan halaman layanan terpisah tanpa mengubah layout navbar dan footer.
+3. **[03.24]** "Implementasikan perpindahan halaman murni (bukan scroll) saat menu navbar diklik. Buat halaman layanan sebagai view/halaman terpisah yang independen. Tambahkan animasi transisi fade-in berdurasi 300ms saat halaman baru dimuat untuk meningkatkan kenyamanan visual, sambil tetap mempertahankan navbar dan footer agar tetap persisten di semua halaman." → Menambahkan konfigurasi navigasi berbasis perpindahan halaman independen (view switching) untuk menu navbar; Menerapkan animasi transisi fade-in 300ms saat perpindahan halaman dengan mempertahankan persistensi navbar dan footer
+4. **[03.23]** "Implementasikan state-based view switcher pada aplikasi. Ketika tombol 'Layanan Utama' di navbar diklik, ubah state aplikasi untuk menyembunyikan beranda dan menampilkan komponen halaman layanan secara instan dengan transisi fade-in. Tetap pertahankan Navbar dan Footer agar tidak ikut ter-reload." → Menambahkan implementasi state-based view switcher untuk transisi halaman layanan utama secara instan dengan efek fade-in tanpa reload navbar dan footer.
+5. **[03.23]** "Ubah struktur navigasi navbar pada tombol 'Layanan Utama' agar melakukan routing halaman penuh ke '/layanan' daripada menggunakan anchor scroll (#layanan). Pastikan komponen Navbar dan Footer tetap konsisten di layout utama, dan buat halaman baru khusus konten layanan dengan transisi halaman yang mulus." → Memperbarui navigasi navbar tombol 'Layanan Utama' menjadi routing halaman penuh ke `/layanan`; Menambahkan konfigurasi halaman khusus layanan dengan transisi mulus dan struktur layout utama yang konsisten
+6. **[03.20]** "Pecah struktur file saat ini menjadi arsitektur multi-file HTML (index.html, layanan.html, tentang.html, faq.html). Perbarui semua tag anchor <a> pada navbar agar mengarah langsung ke file HTML yang bersangkutan, serta pastikan footer di setiap halaman diset sticky bottom agar selalu rapi." → Menyiapkan struktur arsitektur multi-file HTML (index.html, layanan.html, tentang.html, faq.html).; Memperbarui tautan navigasi navbar ke file HTML masing-masing.; Menerapkan layout sticky bottom footer di setiap halaman agar selalu rapi.
 
 ---
 
