@@ -8,44 +8,44 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 28 Desember 2026 pukul 01.42.41 |
-| **Brand / Produk Klien** | Pondok Pesantren As Salafiyyah Asy Syafiiyyah |
-| **Slug Proyek** | `pondok-pesantren-as-salafiyyah-asy-syafiiyyah` |
+| **Terakhir Diperbarui** | 28 Desember 2026 pukul 02.01.19 |
+| **Brand / Produk Klien** | Pesantren Digital Al-Amin |
+| **Slug Proyek** | `pesantren-digital-al-amin` |
 | **Jenis Alur Bisnis** | Pendaftaran Paket & Kuota Seat (`package_registration`) |
 | **Status Publikasi** | Draft / Preview |
 | **Total Revisi** | 0 revisi |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah&mode=live |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pesantren-digital-al-amin |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pesantren-digital-al-amin&mode=live |
 
 ---
 
 ## 2. Prompt Asli Klien
 
-> buatkan saya website portal salaf pondok pesantren as salafiyyah asy syafiiyyah
+> Create a modern Islamic boarding school portal landing page inspired by the attached image, featuring a deep navy blue and gold color scheme, professional typography, header navigation with Beranda, Tentang, Layanan, Informasi, Kontak, and Login button. Include a hero section with a welcome greeting, high-impact photography of the pesantren building, quick statistic cards (Total Santri, Tahun Ajaran, Pelayanan Digital), and a core services grid section (Data Santri, Pembayaran Santri, Dokumen Santri, Tentang Pesantren) with clear CTA buttons. Ensure fully responsive layout, clean CSS, and modern interactive hover states.
 
 ---
 
 ## 3. Konteks & Brief Bisnis Terstruktur
 
-- **Nama Brand / Produk:** Pondok Pesantren As Salafiyyah Asy Syafiiyyah
-- **Tantangan Bisnis:** Belum adanya platform digital terpusat untuk menyampaikan informasi pendaftaran santri baru (PSB), kurikulum berbasis kitāb kuning, serta transparansi kegiatan pesantren bagi wali santri dan masyarakat.
-- **Target Pasar:** Orang tua/wali murid calon santri baru, para alumni, serta masyarakat luas yang ingin mendalami pendidikan Islam berbasis salaf.
-- **Kebutuhan / Alur Utama:** Informasi profil pesantren, pendaftaran santri baru (PSB) online, jadwal kegiatan harian santri, galeri fasilitas, dan tombol konsultasi via WhatsApp.
-- **Nuansa & Warna:** Nuansa religius, tenang, dan berwibawa dengan kombinasi hijau zamrud khas pesantren, putih bersih, dan aksen emas.
+- **Nama Brand / Produk:** Pesantren Digital Al-Amin
+- **Tantangan Bisnis:** Menyajikan portal informasi modern dan transparan bagi wali santri sekaligus mendigitalisasi layanan administrasi serta akademik pesantren.
+- **Target Pasar:** Orang tua calon santri, wali santri aktif, serta masyarakat luas yang membutuhkan informasi pendaftaran dan layanan pesantren.
+- **Kebutuhan / Alur Utama:** Header navigasi lengkap, hero section interaktif dengan statistik santri, grid layanan digital terpadu (data, pembayaran, dokumen), serta tombol login dan kontak WhatsApp.
+- **Nuansa & Warna:** Deep navy blue dan aksen gold yang elegan, profesional, serta mencerminkan nuansa Islami yang modern
 
 ---
 
 ## 4. Alur Kerja & Instruksi Teknis 3 AI Agent
 
 ### 1. UI/UX Agent (Arsitek Visual & Copywriting)
-- **Fokus:** Menjaga keselarasan visual brand **Pondok Pesantren As Salafiyyah Asy Syafiiyyah** dengan palet **Hijau Matcha Organik** (`matcha` — Primary `#2F6B4F`, Secondary `#5B8E70`) dan nuansa *Nuansa religius, tenang, dan berwibawa dengan kombinasi hijau zamrud khas pesantren, putih bersih, dan aksen emas.*.
-- **Target Audiens:** Orang tua/wali murid calon santri baru, para alumni, serta masyarakat luas yang ingin mendalami pendidikan Islam berbasis salaf..
-- **Keputusan Terakhir:** Palet "Hijau Matcha Organik" & arsitektur 8 section dirancang khusus untuk Pondok Pesantren As Salafiyyah Asy Syafiiyyah.
+- **Fokus:** Menjaga keselarasan visual brand **Pesantren Digital Al-Amin** dengan palet **Obsidian Gold Luxury** (`obsidian` — Primary `#D9A441`, Secondary `#F5D07E`) dan nuansa *Deep navy blue dan aksen gold yang elegan, profesional, serta mencerminkan nuansa Islami yang modern*.
+- **Target Audiens:** Orang tua calon santri, wali santri aktif, serta masyarakat luas yang membutuhkan informasi pendaftaran dan layanan pesantren..
+- **Keputusan Terakhir:** Palet "Obsidian Gold Luxury" & arsitektur 8 section dirancang khusus untuk Pesantren Digital Al-Amin.
 
 ### 2. Frontend Agent (Komponen Interaktif & Business Flow)
 - **Modul Fungsional Wajib:** Pendaftaran Paket & Kuota Seat (`package_registration`)
 - **Instruksi Teknis:** Render katalog paket lengkap dengan kuota seat tersisa (berkurang otomatis saat pendaftar baru masuk), kalkulator jumlah peserta, dan nomor registrasi (`REG-...`) ke `/api/orders`.
-- **Status Implementasi:** Seluruh komponen responsif & copywriting spesifik berhasil dirakit untuk Pondok Pesantren As Salafiyyah Asy Syafiiyyah.
+- **Status Implementasi:** Seluruh komponen responsif & copywriting spesifik berhasil dirakit untuk Pesantren Digital Al-Amin.
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
