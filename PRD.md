@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (MitraSolusi)
+# PRD.md — Spesifikasi Hasil Akhir Produk (Pondok Pesantren As Salafiyyah Asy Syafiiyyah)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,59 +8,59 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | MitraSolusi |
-| **Kategori Industri** | Agensi Digital B2B & Konsultan Korporat |
-| **Tagline** | Mitra Strategis Transformasi Digital & Pertumbuhan Bisnis B2B Anda |
-| **Slug URL** | `mitrasolusi` |
+| **Nama Brand / Produk** | Pondok Pesantren As Salafiyyah Asy Syafiiyyah |
+| **Kategori Industri** | Pendidikan Islam & Pesantren |
+| **Tagline** | Mencetak Generasi Unggul Berlandaskan Ilmu Salaf dan Akhlakul Karimah |
+| **Slug URL** | `pondok-pesantren-as-salafiyyah-asy-syafiiyyah` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 1 revisi |
-| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 00.24.30 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=mitrasolusi |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=mitrasolusi&mode=live |
+| **Total Revisi Final** | 0 revisi |
+| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 01.42.43 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buatkan website jasa konsultan digital dan agensi B2B bernama MitraSolusi dengan pilihan paket layanan, form kebutuhan proyek, dan pengajuan penawaran
-- **Masalah / Tantangan yang Diselesaikan:** Banyak perusahaan B2B kesulitan menemukan agensi digital terpercaya yang transparan mengenai ruang lingkup proyek, estimasi biaya, dan ROI yang terukur.
-- **Target Pasar Utama:** Direktur, Manajer Pemasaran, dan Pimpinan Perusahaan B2B yang ingin melakukan transformasi digital atau memperluas pangsa pasar online.
-- **Tujuan & Konversi Utama:** Pilihan paket layanan digital, form kebutuhan proyek interaktif, kalkulator estimasi budget, dan pengajuan penawaran instan.
+- **Prompt Acuan Klien:** buatkan saya website portal salaf pondok pesantren as salafiyyah asy syafiiyyah
+- **Masalah / Tantangan yang Diselesaikan:** Belum adanya platform digital terpusat untuk menyampaikan informasi pendaftaran santri baru (PSB), kurikulum berbasis kitāb kuning, serta transparansi kegiatan pesantren bagi wali santri dan masyarakat.
+- **Target Pasar Utama:** Orang tua/wali murid calon santri baru, para alumni, serta masyarakat luas yang ingin mendalami pendidikan Islam berbasis salaf.
+- **Tujuan & Konversi Utama:** Informasi profil pesantren, pendaftaran santri baru (PSB) online, jadwal kegiatan harian santri, galeri fasilitas, dan tombol konsultasi via WhatsApp.
 
 ---
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Biru Ocean Modern (`ocean`) — Bersih, Profesional & Terpercaya
-  - Primary: `#0F62FE` | Secondary: `#0EA5E9` | Accent: `#14B8A6`
-- **Gaya Tata Letak & Tone:** `standard` — Profesional, otoritatif, transparan, dan berorientasi hasil
-- **Hero Badge:** Mitra Strategis Transformasi Digital B2B
-- **Hero Headline:** Akselerasi Pertumbuhan Bisnis Korporat dengan Solusi Digital Terukur & Transparan
-- **Hero Subheadline:** Wujudkan ekspansi pasar online B2B Anda bersama agensi digital terpercaya yang berfokus pada ROI nyata dan efisiensi biaya proyek.
-- **Metrik Social Proof:** **100+** (Proyek B2B Sukses) • **98%** (Klien Puas & Tepat Waktu) • **3.5x** (Rata-rata Peningkatan ROI)
-- **CTA WhatsApp Aktif:** `Konsultasi Proyek Gratis via WhatsApp` → `https://wa.me/6282179783208?text=Halo%20MitraSolusi%2C%20saya%20ingin%20berkonsultasi%20mengenai%20transformasi%20digital%20dan%20kebutuhan%20proyek%20B2B%20perusahaan%20kami%20melalui%20nomor%20WhatsApp%20Anda.`
+- **Palet Warna:** Hijau Matcha Organik (`matcha`) — Hangat, Natural & Artisanal
+  - Primary: `#2F6B4F` | Secondary: `#5B8E70` | Accent: `#C89B54`
+- **Gaya Tata Letak & Tone:** `standard` — Religius, tenang, berwibawa, dan informatif
+- **Hero Badge:** Penerimaan Santri Baru • Tahun Ajaran 2024/2025
+- **Hero Headline:** Mencetak Generasi Unggul Berlandaskan Ilmu Salaf dan Akhlakul Karimah
+- **Hero Subheadline:** Pondok Pesantren As Salafiyyah Asy Syafiiyyah memadukan kajian Kitab Kuning klasik dengan pembinaan karakter Islam yang kokoh untuk masa depan buah hati Anda.
+- **Metrik Social Proof:** **35+** (Tahun Mengabdi Umat) • **1.200+** (Santri Aktif Mukim) • **100%** (Sanad Keilmuan Teruji)
+- **CTA WhatsApp Aktif:** `Konsultasi Pendaftaran via WhatsApp` → `https://wa.me/6281234567890?text=Assalamu'alaikum%2C%20saya%20ingin%20mendapatkan%20informasi%20lengkap%20mengenai%20pendaftaran%20santri%20baru%20di%20Pondok%20Pesantren%20As%20Salafiyyah%20Asy%20Syafiiyyah.`
 
 ---
 
-## 4. Alur Bisnis Fungsional Produksi (`lead_consultation`)
+## 4. Alur Bisnis Fungsional Produksi (`package_registration`)
 
-- **Judul Modul:** Pilih Paket Layanan & Ajukan Kebutuhan Proyek
-- **Deskripsi Modul:** Pilih solusi digital yang sesuai dengan tahap pertumbuhan korporat Anda
-- **Slot Jam Operasional:** `09:00 - Sesi Discovery Pagi`, `13:00 - Sesi Konsultasi Siang`, `15:30 - Sesi Strategi Sore`
+- **Judul Modul:** Pilihan Jenjang Pendidikan & Pendaftaran Santri Baru
+- **Deskripsi Modul:** Pilih program pendidikan unggulan sesuai jenjang usia putra-putri Anda dan daftarkan segera.
+- **Slot Jam Operasional:** `Gelombang 1: 01 Oktober - 31 Desember`, `Gelombang 2: 01 Januari - 30 April`, `Gelombang 3: 01 Mei - 15 Juli`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih paket layanan digital atau konsultasi yang sesuai
-2. Tentukan estimasi budget dan skala kebutuhan proyek
-3. Kirimkan pengajuan penawaran instan melalui sistem atau WhatsApp
-4. Tim konsultan kami akan menghubungi Anda untuk sesi discovery call
+1. Pilih jenjang pendidikan (Tsanawiyah / Aliyah / Tahfidz)
+2. Klik daftar dan konsultasi via WhatsApp dengan panitia PSB
+3. Lengkapi berkas administrasi dan ikuti tes penempatan
+4. Santri resmi diterima dan siap masuk asrama pesantren
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **B2B Lead Generation & Performance Marketing** | Digital Marketing | Rp 12.500.000 / bulan | Kontrak minimal 3 bulan |
-| 2 | **Enterprise B2B Website & Portal Development** | Web & System Development | Rp 35.000.000 / proyek | Estimasi 6-10 minggu |
-| 3 | **Digital Transformation Strategy & Audit** | Konsultasi & Strategi | Rp 7.500.000 / sesi | 1-2 minggu audit mendalam |
+| 1 | **Madrasah Tsanawiyah (MTs) Salafiyah** | Jenjang SLTP (Setingkat SMP) | Rp 1.750.000 / pendaftaran | Sisa Kuota: 35 Santri |
+| 2 | **Madrasah Aliyah (MA) Salafiyah** | Jenjang SLTA (Setingkat SMA) | Rp 2.000.000 / pendaftaran | Sisa Kuota: 25 Santri |
+| 3 | **Program khusus Tahfidz & Kitab** | Takhassus 1 Tahun | Rp 1.500.000 / pendaftaran | Sisa Kuota: 15 Santri |
 
 ---
 
@@ -69,8 +69,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 ### Section Aktif
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
-3. Modul Alur Bisnis Produksi (#layanan — lead_consultation)
-4. Tentang Kami / About (#about — Tentang MitraSolusi)
+3. Modul Alur Bisnis Produksi (#layanan — package_registration)
+4. Tentang Kami / About (#about — Tentang Pondok Pesantren As Salafiyyah Asy Syafiiyyah)
 5. Tantangan & Solusi (#tentang)
 6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
 7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
@@ -78,16 +78,16 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Transparansi Anggaran 100%** (Tanpa Biaya Hidden) — Estimasi biaya terperinci dengan rincian item jelas sebelum penandatanganan kontrak kerja.
-2. **Fokus ROI & Metrik Bisnis** (Hasil Terukur) — Setiap strategi dirancang untuk meningkatkan konversi lead B2B dan ekspansi pangsa pasar.
-3. **Tim Ahli Berpengalaman** (Senior Expert) — Didukung oleh konsultan senior, system architect, dan growth marketer berpengalaman korporat.
-4. **Garansi Ketepatan Waktu** (On-Time Delivery) — Komitmen timeline pengerjaan yang ketat dengan manajemen proyek agile dan terstruktur.
+1. **Kajian Kitab Kuning Klasik** (Kurikulum Salaf) — Mengkaji kitab-kitab para ulama mu'tabarah (Fathul Qarib, Alfiyah Ibnu Malik, Riyadhus Shalihin) secara mendalam.
+2. **Pengasuhan 24 Jam** (Amanah & Disiplin) — Santri dibimbing langsung oleh pengasuh dan dewan guru yang tinggal di dalam komplek pesantren.
+3. **Tahfidzul Quran & Bahasa** (Kecakapan Ganda) — Program pendukung hafalan Al-Quran juz 30 dan pembiasaan percakapan bahasa Arab serta Inggris harian.
+4. **Fasilitas Asrama & Masjid** (Nyaman & Bersih) — Kamar santri bersih, aula pertemuan, koperasi santri, dan masjid representatif untuk pusat ibadah dan taklim.
 
 ---
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[00.24]** "buatkan nomor whatsapp nya ganti nomor saya yaitu 082179783208, buatkan semuanya yang bersangkutan dengan whatsapp" → Mengubah nomor WhatsApp menjadi 6282179783208; Menyesuaikan pesan otomatis WhatsApp sesuai permintaan baru
+- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
 
 ---
 
