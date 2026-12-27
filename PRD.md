@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (Pondok Pesantren As Salafiyyah Asy Syafiiyyah)
+# PRD.md — Spesifikasi Hasil Akhir Produk (Pesantren Digital Al-Amin)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,59 +8,59 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | Pondok Pesantren As Salafiyyah Asy Syafiiyyah |
-| **Kategori Industri** | Pendidikan Islam & Pesantren |
-| **Tagline** | Mencetak Generasi Unggul Berlandaskan Ilmu Salaf dan Akhlakul Karimah |
-| **Slug URL** | `pondok-pesantren-as-salafiyyah-asy-syafiiyyah` |
+| **Nama Brand / Produk** | Pesantren Digital Al-Amin |
+| **Kategori Industri** | Pendidikan Islam & Pesantren Modern |
+| **Tagline** | Membentuk Generasi Unggul Berkarakter Qur'ani |
+| **Slug URL** | `pesantren-digital-al-amin` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
 | **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 01.42.43 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah&mode=live |
+| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 02.01.20 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pesantren-digital-al-amin |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pesantren-digital-al-amin&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** buatkan saya website portal salaf pondok pesantren as salafiyyah asy syafiiyyah
-- **Masalah / Tantangan yang Diselesaikan:** Belum adanya platform digital terpusat untuk menyampaikan informasi pendaftaran santri baru (PSB), kurikulum berbasis kitāb kuning, serta transparansi kegiatan pesantren bagi wali santri dan masyarakat.
-- **Target Pasar Utama:** Orang tua/wali murid calon santri baru, para alumni, serta masyarakat luas yang ingin mendalami pendidikan Islam berbasis salaf.
-- **Tujuan & Konversi Utama:** Informasi profil pesantren, pendaftaran santri baru (PSB) online, jadwal kegiatan harian santri, galeri fasilitas, dan tombol konsultasi via WhatsApp.
+- **Prompt Acuan Klien:** Create a modern Islamic boarding school portal landing page inspired by the attached image, featuring a deep navy blue and gold color scheme, professional typography, header navigation with Beranda, Tentang, Layanan, Informasi, Kontak, and Login button. Include a hero section with a welcome greeting, high-impact photography of the pesantren building, quick statistic cards (Total Santri, Tahun Ajaran, Pelayanan Digital), and a core services grid section (Data Santri, Pembayaran Santri, Dokumen Santri, Tentang Pesantren) with clear CTA buttons. Ensure fully responsive layout, clean CSS, and modern interactive hover states.
+- **Masalah / Tantangan yang Diselesaikan:** Menyajikan portal informasi modern dan transparan bagi wali santri sekaligus mendigitalisasi layanan administrasi serta akademik pesantren.
+- **Target Pasar Utama:** Orang tua calon santri, wali santri aktif, serta masyarakat luas yang membutuhkan informasi pendaftaran dan layanan pesantren.
+- **Tujuan & Konversi Utama:** Header navigasi lengkap, hero section interaktif dengan statistik santri, grid layanan digital terpadu (data, pembayaran, dokumen), serta tombol login dan kontak WhatsApp.
 
 ---
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Hijau Matcha Organik (`matcha`) — Hangat, Natural & Artisanal
-  - Primary: `#2F6B4F` | Secondary: `#5B8E70` | Accent: `#C89B54`
-- **Gaya Tata Letak & Tone:** `standard` — Religius, tenang, berwibawa, dan informatif
+- **Palet Warna:** Obsidian Gold Luxury (`obsidian`) — Mewah, Gelap & Eksekutif
+  - Primary: `#D9A441` | Secondary: `#F5D07E` | Accent: `#38BDF8`
+- **Gaya Tata Letak & Tone:** `standard` — Profesional, Islami, modern, dan tepercaya
 - **Hero Badge:** Penerimaan Santri Baru • Tahun Ajaran 2024/2025
-- **Hero Headline:** Mencetak Generasi Unggul Berlandaskan Ilmu Salaf dan Akhlakul Karimah
-- **Hero Subheadline:** Pondok Pesantren As Salafiyyah Asy Syafiiyyah memadukan kajian Kitab Kuning klasik dengan pembinaan karakter Islam yang kokoh untuk masa depan buah hati Anda.
-- **Metrik Social Proof:** **35+** (Tahun Mengabdi Umat) • **1.200+** (Santri Aktif Mukim) • **100%** (Sanad Keilmuan Teruji)
-- **CTA WhatsApp Aktif:** `Konsultasi Pendaftaran via WhatsApp` → `https://wa.me/6281234567890?text=Assalamu'alaikum%2C%20saya%20ingin%20mendapatkan%20informasi%20lengkap%20mengenai%20pendaftaran%20santri%20baru%20di%20Pondok%20Pesantren%20As%20Salafiyyah%20Asy%20Syafiiyyah.`
+- **Hero Headline:** Membentuk Generasi Unggul Berkarakter Qur'ani dan Kompeten Digital
+- **Hero Subheadline:** Pesantren Digital Al-Amin memadukan kurikulum salafiyah klasik dengan teknologi modern untuk masa depan buah hati Anda.
+- **Metrik Social Proof:** **1.250+** (Santri Aktif) • **98%** (Kelulusan PTN & Al-Azhar) • **24/7** (Akses Pantau Wali Santri)
+- **CTA WhatsApp Aktif:** `Daftar & Konsultasi via WhatsApp` → `https://wa.me/6281234567890?text=Halo%20Admin%20Pesantren%20Digital%20Al-Amin%2C%20saya%20ingin%20mendapatkan%20informasi%20lengkap%20mengenai%20pendaftaran%20santri%20baru%20dan%20layanan%20digital%20pesantren.`
 
 ---
 
 ## 4. Alur Bisnis Fungsional Produksi (`package_registration`)
 
-- **Judul Modul:** Pilihan Jenjang Pendidikan & Pendaftaran Santri Baru
-- **Deskripsi Modul:** Pilih program pendidikan unggulan sesuai jenjang usia putra-putri Anda dan daftarkan segera.
-- **Slot Jam Operasional:** `Gelombang 1: 01 Oktober - 31 Desember`, `Gelombang 2: 01 Januari - 30 April`, `Gelombang 3: 01 Mei - 15 Juli`
+- **Judul Modul:** Pilih Jenjang Pendidikan & Program Unggulan
+- **Deskripsi Modul:** Pilih program pendidikan terbaik untuk buah hati Anda dan daftarkan secara online.
+- **Slot Jam Operasional:** `Gelombang 1: 01 Oktober - 31 Desember`, `Gelombang 2: 01 Januari - 31 Maret`, `Gelombang 3: 01 April - 30 Juni`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih jenjang pendidikan (Tsanawiyah / Aliyah / Tahfidz)
-2. Klik daftar dan konsultasi via WhatsApp dengan panitia PSB
-3. Lengkapi berkas administrasi dan ikuti tes penempatan
-4. Santri resmi diterima dan siap masuk asrama pesantren
+1. Pilih jenjang pendidikan dan program santri
+2. Isi formulir data diri calon santri secara lengkap
+3. Lakukan pembayaran biaya pendaftaran via transfer/VA
+4. Konfirmasi pendaftaran dan jadwal seleksi via WhatsApp
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Madrasah Tsanawiyah (MTs) Salafiyah** | Jenjang SLTP (Setingkat SMP) | Rp 1.750.000 / pendaftaran | Sisa Kuota: 35 Santri |
-| 2 | **Madrasah Aliyah (MA) Salafiyah** | Jenjang SLTA (Setingkat SMA) | Rp 2.000.000 / pendaftaran | Sisa Kuota: 25 Santri |
-| 3 | **Program khusus Tahfidz & Kitab** | Takhassus 1 Tahun | Rp 1.500.000 / pendaftaran | Sisa Kuota: 15 Santri |
+| 1 | **SMP Pesantren Unggulan (Boarding School)** | Tingkat Menengah Pertama | Rp 750.000 / pendaftaran | Sisa Kuota: 25 Kursi |
+| 2 | **SMA Pesantren Teknologi & Sains** | Tingkat Menengah Atas | Rp 850.000 / pendaftaran | Sisa Kuota: 18 Kursi |
+| 3 | **Madrasah Diniyah Takmiliyah (Program Khusus Kitab)** | Kajian Kitab Salaf | Rp 500.000 / pendaftaran | Sisa Kuota: 30 Kursi |
 
 ---
 
@@ -70,18 +70,18 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
 3. Modul Alur Bisnis Produksi (#layanan — package_registration)
-4. Tentang Kami / About (#about — Tentang Pondok Pesantren As Salafiyyah Asy Syafiiyyah)
+4. Tentang Kami / About (#about — Tentang Pesantren Digital Al-Amin)
 5. Tantangan & Solusi (#tentang)
 6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
-7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
+7. Testimoni Editorial 5-Bintang (#testimoni — 3 ulasan)
 8. Tanya Jawab / FAQ Accordion (#faq — 4 pertanyaan)
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Kajian Kitab Kuning Klasik** (Kurikulum Salaf) — Mengkaji kitab-kitab para ulama mu'tabarah (Fathul Qarib, Alfiyah Ibnu Malik, Riyadhus Shalihin) secara mendalam.
-2. **Pengasuhan 24 Jam** (Amanah & Disiplin) — Santri dibimbing langsung oleh pengasuh dan dewan guru yang tinggal di dalam komplek pesantren.
-3. **Tahfidzul Quran & Bahasa** (Kecakapan Ganda) — Program pendukung hafalan Al-Quran juz 30 dan pembiasaan percakapan bahasa Arab serta Inggris harian.
-4. **Fasilitas Asrama & Masjid** (Nyaman & Bersih) — Kamar santri bersih, aula pertemuan, koperasi santri, dan masjid representatif untuk pusat ibadah dan taklim.
+1. **Portal Akademik & Tahfidz** (Real-time Update) — Pantau grafik kenaikan nilai rapor dan target hafalan Juz Al-Qur'an anak setiap pekan.
+2. **E-Payment Pesantren** (100% Transparan) — Bayar SPP, laundry, dan uang saku santri dengan aman tanpa perlu kirim uang tunai.
+3. **Perizinan & Absensi Online** (Proses Cepat) — Ajukan izin pulang atau kunjungan wali santri secara digital dengan verifikasi cepat.
+4. **Asrama Modern & Nyaman** (Kenyamanan Tinggi) — Kamar santri ber-AC dengan pengawasan keamanan CCTV 24 jam dan pembina asrama dedikatif.
 
 ---
 
