@@ -1,6 +1,7 @@
 import { THEME_PALETTES } from "@/data/presets";
 import {
   applyRevisionInstruction,
+  computeRealSiteDiff,
   DEFAULT_WHATSAPP_NUMBER,
   detectPaletteFromText,
   normalizeWhatsappNumber,
@@ -17,13 +18,17 @@ import type {
   BusinessFlowItem,
   BusinessFlowType,
   ClientBrief,
+  CustomThemeOverride,
+  EnabledSectionKey,
   FeatureIconKey,
   LandingFaqItem,
   LandingFeature,
   LandingPageData,
   LandingTestimonial,
+  LayoutArchetype,
   LayoutStyle,
   PaletteId,
+  ThemeVariant,
 } from "@/types/generator";
 
 export const GEMINI_API_KEY_STORAGE = "ai_lp_gemini_key";
@@ -584,6 +589,14 @@ interface GeminiRevisionSiteInput {
   categoryLabel?: string;
   paletteId?: string;
   layoutStyle?: string;
+  layoutArchetype?: string;
+  themeVariant?: string;
+  enabledSections?: string[];
+  customTheme?: CustomThemeOverride | null;
+  customQuote?: string | null;
+  customHours?: string | null;
+  customAddress?: string | null;
+  showPortalLogin?: boolean;
   toneLabel?: string;
   promoBanner?: {
     enabled?: boolean;
@@ -680,6 +693,7 @@ interface GeminiRevisionJson {
 export interface ApplyRevisionWithAIResult {
   updatedSite: LandingPageData;
   changes: string[];
+  didChange: boolean;
   reply: string;
   scrollTargetId?: string;
   usedGemini: boolean;
@@ -965,6 +979,89 @@ function mergeSafeLandingPage(
         ]
       : nextFaqItems;
 
+  const validArchetypes: LayoutArchetype[] = [
+    "institution_portal",
+    "storefront_fnb",
+    "booking_studio",
+    "custom_workspace",
+    "b2b_editorial",
+  ];
+  const nextLayoutArchetype =
+    incoming.layoutArchetype &&
+    validArchetypes.includes(incoming.layoutArchetype as LayoutArchetype)
+      ? (incoming.layoutArchetype as LayoutArchetype)
+      : currentSite.layoutArchetype;
+
+  const validThemeVariants: ThemeVariant[] = [
+    "emerald_heritage",
+    "warm_artisan",
+    "calm_clinical",
+    "industrial_craft",
+    "dark_tech_editorial",
+    "brand_adaptive",
+  ];
+  const nextThemeVariant =
+    incoming.themeVariant &&
+    validThemeVariants.includes(incoming.themeVariant as ThemeVariant)
+      ? (incoming.themeVariant as ThemeVariant)
+      : currentSite.themeVariant;
+
+  const validSectionKeys = new Set<EnabledSectionKey>([
+    "floating_stats",
+    "portal_services",
+    "business_flow",
+    "curriculum_schedule",
+    "storefront_menu_drawer",
+    "location_hours",
+    "team_practitioners",
+    "production_gallery",
+    "case_studies",
+    "process_timeline",
+    "quote_banner",
+    "about",
+    "challenge_solution",
+    "features",
+    "testimonials",
+    "faq",
+    "closing_cta",
+  ]);
+  const nextEnabledSections =
+    Array.isArray(incoming.enabledSections) && incoming.enabledSections.length > 0
+      ? incoming.enabledSections.filter((s): s is EnabledSectionKey =>
+          validSectionKeys.has(s as EnabledSectionKey)
+        )
+      : currentSite.enabledSections;
+
+  const nextCustomTheme: CustomThemeOverride | undefined =
+    incoming.customTheme === null
+      ? undefined
+      : incoming.customTheme && typeof incoming.customTheme === "object"
+        ? {
+            ...(currentSite.customTheme ?? {}),
+            ...(asNonEmptyString(incoming.customTheme.primary)
+              ? { primary: incoming.customTheme.primary?.trim() }
+              : {}),
+            ...(asNonEmptyString(incoming.customTheme.secondary)
+              ? { secondary: incoming.customTheme.secondary?.trim() }
+              : {}),
+            ...(asNonEmptyString(incoming.customTheme.accent)
+              ? { accent: incoming.customTheme.accent?.trim() }
+              : {}),
+            ...(asNonEmptyString(incoming.customTheme.pageBg)
+              ? { pageBg: incoming.customTheme.pageBg?.trim() }
+              : {}),
+            ...(asNonEmptyString(incoming.customTheme.surfaceBg)
+              ? { surfaceBg: incoming.customTheme.surfaceBg?.trim() }
+              : {}),
+            ...(asNonEmptyString(incoming.customTheme.headingText)
+              ? { headingText: incoming.customTheme.headingText?.trim() }
+              : {}),
+            ...(typeof incoming.customTheme.isDark === "boolean"
+              ? { isDark: incoming.customTheme.isDark }
+              : {}),
+          }
+        : currentSite.customTheme;
+
   return {
     ...currentSite,
     brandName: asNonEmptyString(incoming.brandName) || currentSite.brandName,
@@ -973,6 +1070,26 @@ function mergeSafeLandingPage(
       asNonEmptyString(incoming.categoryLabel) || currentSite.categoryLabel,
     paletteId: nextPaletteId,
     layoutStyle: nextLayoutStyle,
+    layoutArchetype: nextLayoutArchetype,
+    themeVariant: nextThemeVariant,
+    enabledSections: nextEnabledSections,
+    customTheme: nextCustomTheme,
+    customQuote:
+      incoming.customQuote === null
+        ? undefined
+        : asNonEmptyString(incoming.customQuote) || currentSite.customQuote,
+    customHours:
+      incoming.customHours === null
+        ? undefined
+        : asNonEmptyString(incoming.customHours) || currentSite.customHours,
+    customAddress:
+      incoming.customAddress === null
+        ? undefined
+        : asNonEmptyString(incoming.customAddress) || currentSite.customAddress,
+    showPortalLogin:
+      typeof incoming.showPortalLogin === "boolean"
+        ? incoming.showPortalLogin
+        : currentSite.showPortalLogin,
     toneLabel: asNonEmptyString(incoming.toneLabel) || currentSite.toneLabel,
     promoBanner: {
       enabled:
@@ -1117,11 +1234,12 @@ export async function applyRevisionWithAI(
     return {
       updatedSite: local.updated,
       changes: local.changes,
+      didChange: local.didChange,
       reply:
         local.reply ||
-        (local.changes.length > 1
-          ? `Siap! ${local.changes.length} perubahan telah diterapkan: ${local.changes.slice(0, 3).join(", ")}.`
-          : `Siap! ${local.changes[0] || local.summary}.`),
+        (local.didChange
+          ? `Siap! ${local.changes.length} perubahan nyata telah diterapkan: ${local.changes.slice(0, 3).join("; ")}.`
+          : local.summary),
       scrollTargetId: local.scrollTargetId,
       usedGemini: false,
       engineUsed: "local",
@@ -1131,7 +1249,7 @@ export async function applyRevisionWithAI(
   const systemPrompt = `Kamu adalah Senior AI Web Editor & UI/UX Engineer dari software house TerasTech yang sedang melakukan revisi LIVE pada website klien (baik lewat Mode Chat maupun Mode Voice).
 
 TUGAS WAJIB:
-Analisis instruksi klien secara menyeluruh — dukung multi-perintah dalam satu kalimat, pertanyaan (misal "mana halaman About-nya?"), perubahan warna/tema/layout, penulisan ulang copywriting Hero/Tantangan & Solusi/CTA, tambah/edit/hapus section (About / Tentang Kami, Promo Banner, Fitur, Testimoni, FAQ / Tanya Jawab), serta perubahan teks tombol, nomor HP/WA (otomatis normalisasi ke format 62...), dan pesan otomatis WhatsApp.
+Analisis instruksi klien secara menyeluruh — dukung multi-perintah dalam satu kalimat, perubahan warna/tema (termasuk customTheme hex #... / mode gelap / terang), perubahan layoutArchetype & urutan enabledSections, penulisan ulang copywriting (brandName, tagline, customQuote, customHours, customAddress, Hero, CTA), tambah/edit/hapus item/paket/harga/kuota seat pada businessFlow, tombol showPortalLogin, section About/FAQ/Testimoni/Galeri/Jadwal, serta teks tombol, nomor HP/WA (format 62...), dan pesan otomatis WhatsApp.
 
 ATURAN OUTPUT JSON KETAT:
 Keluarkan HANYA 1 objek JSON valid dengan struktur EKSAK berikut:
@@ -1142,6 +1260,14 @@ Keluarkan HANYA 1 objek JSON valid dengan struktur EKSAK berikut:
     "categoryLabel": "string",
     "paletteId": "matcha | ocean | royal | sunset | rose | crimson | obsidian | monochrome",
     "layoutStyle": "standard | compact | bold",
+    "layoutArchetype": "institution_portal | storefront_fnb | booking_studio | custom_workspace | b2b_editorial",
+    "themeVariant": "emerald_heritage | warm_artisan | calm_clinical | industrial_craft | dark_tech_editorial | brand_adaptive",
+    "enabledSections": ["floating_stats", "portal_services", "business_flow", "curriculum_schedule", "storefront_menu_drawer", "location_hours", "team_practitioners", "production_gallery", "case_studies", "process_timeline", "quote_banner", "about", "challenge_solution", "features", "testimonials", "faq", "closing_cta"],
+    "customTheme": { "primary": "#2F6B4F", "secondary": "#1F563D", "accent": "#EAB308", "isDark": false } | null,
+    "customQuote": "string | null",
+    "customHours": "string | null",
+    "customAddress": "string | null",
+    "showPortalLogin": boolean,
     "toneLabel": "string",
     "promoBanner": { "enabled": boolean, "badge": "string", "text": "string" },
     "hero": {
@@ -1203,19 +1329,27 @@ Keluarkan HANYA 1 objek JSON valid dengan struktur EKSAK berikut:
 
 ATURAN PENTING:
 1. Pertahankan SEMUA field existing pada "updatedSite" yang TIDAK diminta diubah oleh user — jangan mengosongkan array/string yang sudah ada.
-2. Sinkronkan "ctaText", "hero.primaryCta", dan "cta.buttonText" jika user mengubah tombol CTA.
-3. Jika user menyebut nomor HP (misal 0812...), ubah ke format "62812..." pada "ctaWhatsappNumber".
-4. Jika user meminta/menanyakan section About/Tentang Kami, set "showAbout": true, isi konten relevan brand, dan set "scrollTargetId": "about". Jika meminta hapus About, set "showAbout": false.
-5. Jika user meminta/menanyakan section FAQ/Tanya Jawab, set "showFaq": true, isi 3-5 pasang question & answer relevan dengan bisnis brand, dan set "scrollTargetId": "faq". Jika meminta hapus FAQ, set "showFaq": false.
-6. Jika user mengubah harga, menambah/menghapus paket, menu, lapangan, layanan, atau slot jam pada modul transaksi (misal "ubah harga lapangan 1 jadi 60 ribu", "tambah paket umroh Ramadhan 35 juta", "tambah menu es kopi matcha 22 ribu"), perbarui "businessFlow.businessFlowItems" (dengan angka Rupiah integer realistis, misal 60000 / 35000000 / 22000) dan set "scrollTargetId": "transaksi".
-7. JANGAN menyentuh teks/badge garansi KECUALI user secara eksplisit menyebut garansi/jaminan/uang kembali.`;
+2. Jika user meminta warna spesifik (misal hijau zamrud & emas, mode gelap, minimalis terang, kode hex), WAJIB perbarui "paletteId" DAN "customTheme" agar perubahan warna langsung terlihat nyata!
+3. Jika user meminta tambah/hapus/ubah urutan section, WAJIB perbarui array "enabledSections".
+4. Jika user mengubah harga, kuota seat, menambah atau menghapus paket/menu/layanan, WAJIB mutasi "businessFlow.businessFlowItems".
+5. Jika instruksi user ambigu atau hanya pertanyaan tanpa perintah ubah, JANGAN mengarang perubahan — kembalikan "updatedSite" sama persis dan jelaskan secara jujur pada "reply".
+6. JANGAN menyentuh teks/badge garansi KECUALI user secara eksplisit menyebut garansi/jaminan/uang kembali.`;
 
+  const currentArchetype = resolveSiteArchetypeProfile(currentSite);
   const currentSiteSnapshot: GeminiRevisionSiteInput = {
     brandName: currentSite.brandName,
     tagline: currentSite.tagline,
     categoryLabel: currentSite.categoryLabel,
     paletteId: currentSite.paletteId,
     layoutStyle: currentSite.layoutStyle ?? "standard",
+    layoutArchetype: currentArchetype.layoutArchetype,
+    themeVariant: currentArchetype.themeVariant,
+    enabledSections: currentArchetype.enabledSections,
+    customTheme: currentSite.customTheme ?? null,
+    customQuote: currentSite.customQuote ?? null,
+    customHours: currentSite.customHours ?? null,
+    customAddress: currentSite.customAddress ?? null,
+    showPortalLogin: Boolean(currentSite.showPortalLogin),
     toneLabel: currentSite.toneLabel,
     promoBanner: currentSite.promoBanner,
     hero: currentSite.hero,
@@ -1257,19 +1391,24 @@ Instruksi revisi klien:
       );
     }
 
-    const updatedSite = mergeSafeLandingPage(currentSite, incomingSite);
+    let updatedSite = mergeSafeLandingPage(currentSite, incomingSite);
+    let realDiff = computeRealSiteDiff(currentSite, updatedSite);
 
-    const changes =
-      Array.isArray(aiRes.changes) && aiRes.changes.length > 0
-        ? aiRes.changes.filter(
-            (item): item is string =>
-              typeof item === "string" && item.trim().length > 0
-          )
-        : [`Menerapkan revisi "${cleaned}" dengan Gemini AI`];
+    // If Gemini returned an unchanged snapshot for an actionable instruction, try deterministic patcher
+    if (realDiff.length === 0) {
+      const deterministic = applyRevisionInstruction(currentSite, cleaned);
+      if (deterministic.didChange) {
+        updatedSite = deterministic.updated;
+        realDiff = deterministic.changes;
+      }
+    }
 
-    const reply =
-      asNonEmptyString(aiRes.reply) ||
-      `Siap! ${changes.slice(0, 2).join(", ")}. Perubahan sudah diterapkan dan tersimpan otomatis.`;
+    const didChange = realDiff.length > 0;
+    const reply = didChange
+      ? asNonEmptyString(aiRes.reply) ||
+        `Siap! ${realDiff.slice(0, 3).join("; ")}. Perubahan sudah diterapkan dan tersimpan.`
+      : asNonEmptyString(aiRes.reply) ||
+        `Belum ada bagian website yang berubah dari instruksi "${cleaned}". Mohon sebutkan target spesifik yang ingin diubah (mis. warna, judul hero, harga/kuota paket, atau section tertentu).`;
 
     const validScrollTargets = new Set([
       "top",
@@ -1293,10 +1432,11 @@ Instruksi revisi klien:
     }
 
     return {
-      updatedSite,
-      changes,
+      updatedSite: didChange ? updatedSite : currentSite,
+      changes: realDiff,
+      didChange,
       reply,
-      scrollTargetId,
+      scrollTargetId: didChange ? scrollTargetId : undefined,
       usedGemini: true,
       engineUsed: "gemini",
     };
@@ -1306,9 +1446,12 @@ Instruksi revisi klien:
     return {
       updatedSite: local.updated,
       changes: local.changes,
+      didChange: local.didChange,
       reply: local.reply
         ? `Gemini AI mengalami kendala (${errorMessage}). ${local.reply}`
-        : `Gemini AI mengalami kendala (${errorMessage}), sehingga revisi tetap diterapkan lewat Mode Lokal: ${local.changes[0] || local.summary}.`,
+        : local.didChange
+          ? `Gemini AI mengalami kendala (${errorMessage}), sehingga revisi tetap diterapkan lewat Mode Lokal: ${local.changes.slice(0, 2).join("; ")}.`
+          : `Gemini AI mengalami kendala (${errorMessage}) dan belum ada perubahan spesifik yang terdeteksi.`,
       scrollTargetId: local.scrollTargetId,
       usedGemini: false,
       engineUsed: "local_fallback",
@@ -1849,18 +1992,18 @@ function buildLocalConsultantFallback(
       title: "Fokus Konversi, Promo & Trust Pelanggan",
       styleBadge: "Data Analis • Konversi",
       summary:
-        "Menambahkan banner promo terbatas, melengkapi FAQ & Tentang Kami sebelum transaksi, serta mempertegas CTA WhatsApp.",
-      prompt: `Tambahkan banner promo Diskon 20% khusus minggu ini, tampilkan section FAQ & Tentang Kami yang kredibel, dan ubah tombol WA jadi Pesan & Konsultasi Cepat via WA`,
+        "Menambahkan banner promo terbatas, menampilkan section FAQ & Tentang Kami, serta mempertegas CTA WhatsApp.",
+      prompt: `Tambahkan promo diskon 20%, tampilkan section FAQ, tampilkan section Tentang Kami, dan ganti tombol WA jadi Pesan & Konsultasi via WA`,
     };
 
     const opt2: ConsultantDesignOption = {
       id: "rev-opt-2",
       label: "Opsi 2",
-      title: "Upgrade Visual Dark Luxury & Layout Ringkas",
+      title: "Upgrade Visual Dark Mode & Gaya Editorial Bento",
       styleBadge: "UI/UX • Premium",
       summary:
-        "Mengubah nuansa visual ke tema gelap elegan (Obsidian Gold), merapikan tata letak agar makin nyaman di HP, dan menonjolkan tombol aksi utama.",
-      prompt: `Ubah tema warna website menjadi gelap elegan (Obsidian Gold), buat tata letak lebih simpel & ringkas di layar mobile, dan pertajam kontras tombol CTA utama`,
+        "Mengubah nuansa visual ke mode gelap elegan (#D9A441), menerapkan layout editorial modern, dan menonjolkan tombol CTA utama.",
+      prompt: `Ubah tema jadi mode gelap (dark mode), ubah tampilan lebih modern editorial bento, dan buat CTA lebih menonjol`,
     };
 
     if (/(harga|paket|menu|produk|slot|jadwal|order|booking|alur)/i.test(lower)) {
@@ -2152,7 +2295,7 @@ Keluarkan HANYA 1 objek JSON valid:
       : `Kamu adalah AI Consultant Bot dari TerasTech (peran: CS, Data Analis, dan UI/UX) yang membantu klien menyempurnakan website hasil generate sebelum dieksekusi oleh Build Bot (Coding, Testing, Security).
 ATURAN WAJIB:
 - Selalu berikan MINIMAL 2 OPSI REVISI / PENINGKATAN yang berbeda (Opsi 1 & Opsi 2) pada array "options" yang relevan dengan website aktif.
-- Setiap opsi WAJIB memiliki "prompt" berupa instruksi revisi konkret yang siap langsung dieksekusi Build Bot.
+- Setiap opsi WAJIB memiliki "prompt" berupa **perintah revisi terstruktur yang sangat spesifik & langsung bisa dieksekusi** (pisahkan tiap perintah dengan koma/titik koma, cantumkan target & nilai nyata — contoh: "Ganti warna jadi hijau zamrud & emas, ubah judul hero jadi '...', tambahkan paket ... harga 150 ribu, tampilkan section FAQ, dan ganti tombol WA jadi '...'"). JANGAN menulis kalimat obrolan kabur di field "prompt".
 
 Keluarkan HANYA 1 objek JSON valid:
 {

@@ -296,49 +296,112 @@ export function LiveWebsiteView({
               ];
 
   const basePalette = THEME_PALETTES[page.paletteId] ?? THEME_PALETTES.matcha;
-  const palette: ThemePalette = isPesantren
-    ? {
-        ...THEME_PALETTES.matcha,
-        primary: "#2F6B4F",
-        primaryHover: "#22523C",
-        secondary: "#1F563D",
-        accent: "#EAB308",
-        pageBg: "#F7FAF8",
-        surfaceBg: "#FFFFFF",
-        subtleBg: "#EDF5F0",
-        borderColor: "#D6E5DC",
-        headingText: "#122A1F",
-        bodyText: "#2C4539",
-        mutedText: "#556E62",
-        badgeBg: "#E3F1E8",
-        badgeText: "#1E523A",
-        onPrimaryText: "#FFFFFF",
-      }
-    : isCafeFnb && (page.paletteId === "matcha" || page.paletteId === "sunset")
+  const archetypeBasePalette: ThemePalette =
+    isPesantren && page.paletteId === "matcha" && !page.customTheme?.isDark
       ? {
-          ...basePalette,
-          primary: page.paletteId === "matcha" ? "#2F6B4F" : "#6F4E37",
-          primaryHover: page.paletteId === "matcha" ? "#24543E" : "#563B29",
-          secondary: "#6F4E37",
-          accent: "#C89B54",
-          pageBg: "#FAF6EE",
+          ...THEME_PALETTES.matcha,
+          primary: "#2F6B4F",
+          primaryHover: "#22523C",
+          secondary: "#1F563D",
+          accent: "#EAB308",
+          pageBg: "#F7FAF8",
           surfaceBg: "#FFFFFF",
-          subtleBg: "#F3ECE0",
-          borderColor: "#E4D7C3",
-          headingText: "#2C1D14",
-          bodyText: "#4A372B",
-          mutedText: "#735F52",
-          badgeBg: "#EFE5D5",
-          badgeText: "#4A2C2A",
+          subtleBg: "#EDF5F0",
+          borderColor: "#D6E5DC",
+          headingText: "#122A1F",
+          bodyText: "#2C4539",
+          mutedText: "#556E62",
+          badgeBg: "#E3F1E8",
+          badgeText: "#1E523A",
           onPrimaryText: "#FFFFFF",
         }
-      : basePalette;
+      : isCafeFnb &&
+          (page.paletteId === "matcha" || page.paletteId === "sunset") &&
+          !page.customTheme?.isDark
+        ? {
+            ...basePalette,
+            primary: page.paletteId === "matcha" ? "#2F6B4F" : "#6F4E37",
+            primaryHover: page.paletteId === "matcha" ? "#24543E" : "#563B29",
+            secondary: "#6F4E37",
+            accent: "#C89B54",
+            pageBg: "#FAF6EE",
+            surfaceBg: "#FFFFFF",
+            subtleBg: "#F3ECE0",
+            borderColor: "#E4D7C3",
+            headingText: "#2C1D14",
+            bodyText: "#4A372B",
+            mutedText: "#735F52",
+            badgeBg: "#EFE5D5",
+            badgeText: "#4A2C2A",
+            onPrimaryText: "#FFFFFF",
+          }
+        : basePalette;
 
-  const goldOrAccent = isPesantren
-    ? "#EAB308"
-    : isB2bAgency
-      ? "#06B6D4"
-      : palette.accent;
+  // Respect explicit AI Revision customTheme overrides (primary, secondary, accent, dark/light surfaces)
+  const ct = page.customTheme;
+  const palette: ThemePalette = ct
+    ? {
+        ...archetypeBasePalette,
+        isDark: typeof ct.isDark === "boolean" ? ct.isDark : archetypeBasePalette.isDark,
+        primary: ct.primary || archetypeBasePalette.primary,
+        primaryHover: ct.primary || archetypeBasePalette.primaryHover,
+        secondary: ct.secondary || archetypeBasePalette.secondary,
+        accent: ct.accent || archetypeBasePalette.accent,
+        pageBg:
+          ct.pageBg ||
+          (ct.isDark === true
+            ? "#0B0F19"
+            : ct.isDark === false
+              ? "#F8FAFC"
+              : archetypeBasePalette.pageBg),
+        surfaceBg:
+          ct.surfaceBg ||
+          (ct.isDark === true
+            ? "#131A2A"
+            : ct.isDark === false
+              ? "#FFFFFF"
+              : archetypeBasePalette.surfaceBg),
+        subtleBg:
+          ct.isDark === true
+            ? "#1A2337"
+            : ct.isDark === false
+              ? "#F1F5F9"
+              : archetypeBasePalette.subtleBg,
+        borderColor:
+          ct.isDark === true
+            ? "#26324B"
+            : ct.isDark === false
+              ? "#E2E8F0"
+              : archetypeBasePalette.borderColor,
+        headingText:
+          ct.headingText ||
+          (ct.isDark === true
+            ? "#F8FAFC"
+            : ct.isDark === false
+              ? "#0F172A"
+              : archetypeBasePalette.headingText),
+        bodyText:
+          ct.isDark === true
+            ? "#CBD5E1"
+            : ct.isDark === false
+              ? "#334155"
+              : archetypeBasePalette.bodyText,
+        mutedText:
+          ct.isDark === true
+            ? "#94A3B8"
+            : ct.isDark === false
+              ? "#64748B"
+              : archetypeBasePalette.mutedText,
+      }
+    : archetypeBasePalette;
+
+  const goldOrAccent =
+    ct?.accent ||
+    (isPesantren && page.paletteId === "matcha"
+      ? "#EAB308"
+      : isB2bAgency
+        ? "#06B6D4"
+        : palette.accent);
   const isMobile = viewport === "mobile";
   const layoutStyle = page.layoutStyle ?? "standard";
   const isCompact = layoutStyle === "compact";
@@ -449,9 +512,11 @@ export function LiveWebsiteView({
               ? "Jadwal Treatment / Kunjungan Terdekat"
               : "Paket Layanan & Penawaran B2B";
 
-  const heroQuoteText = isPesantren
-    ? "“Al-Muhafazhatu 'alal Qadimish Shalih wal Akhdu bil Jadidil Ashlah — Menjaga tradisi keilmuan salaf yang baik serta mengambil inovasi modern yang lebih maslahat.”"
-    : `“${page.tagline || `${page.brandName} — Layanan terstruktur, transparan, dan siap melayani kebutuhan Anda secara real-time.`}”`;
+  const heroQuoteText = page.customQuote?.trim()
+    ? `“${page.customQuote.trim()}”`
+    : isPesantren
+      ? "“Al-Muhafazhatu 'alal Qadimish Shalih wal Akhdu bil Jadidil Ashlah — Menjaga tradisi keilmuan salaf yang baik serta mengambil inovasi modern yang lebih maslahat.”"
+      : `“${page.tagline || `${page.brandName} — Layanan terstruktur, transparan, dan siap melayani kebutuhan Anda secara real-time.`}”`;
 
   const totalRemainingQuota = businessFlow.businessFlowItems.reduce(
     (sum, item) => sum + (item.quotaRemaining ?? 0),
@@ -535,13 +600,16 @@ export function LiveWebsiteView({
     ? "rgba(148, 163, 184, 0.24)"
     : "rgba(148, 163, 184, 0.4)";
 
-  const brandGradient = isPesantren
-    ? "linear-gradient(135deg, #2F6B4F 0%, #1F513A 100%)"
-    : isB2bAgency
-      ? "linear-gradient(135deg, #0F172A 0%, #0E7490 55%, #1D4ED8 100%)"
-      : `linear-gradient(135deg, ${palette.primary} 0%, ${palette.secondary} 100%)`;
-  const isEmeraldPortalHero = isPesantren;
-  const isDarkExecutiveHero = isEmeraldPortalHero || isB2bAgency;
+  const brandGradient =
+    isPesantren && page.paletteId === "matcha" && !ct?.primary
+      ? "linear-gradient(135deg, #2F6B4F 0%, #1F513A 100%)"
+      : isB2bAgency && page.paletteId === "ocean" && !ct?.primary
+        ? "linear-gradient(135deg, #0F172A 0%, #0E7490 55%, #1D4ED8 100%)"
+        : `linear-gradient(135deg, ${palette.primary} 0%, ${palette.secondary} 100%)`;
+  const isEmeraldPortalHero =
+    isPesantren && page.paletteId === "matcha" && !palette.isDark && !ct?.primary;
+  const isDarkExecutiveHero =
+    isEmeraldPortalHero || (isB2bAgency && !ct?.isDark && page.paletteId === "ocean") || palette.isDark;
   const heroMeshBackground = isEmeraldPortalHero
     ? "radial-gradient(circle at 86% 14%, rgba(234, 179, 8, 0.24) 0%, transparent 42%), radial-gradient(circle at 12% 88%, rgba(16, 185, 129, 0.2) 0%, transparent 46%), linear-gradient(135deg, #173D2B 0%, #2F6B4F 52%, #1B4934 100%)"
     : isB2bAgency
@@ -573,10 +641,15 @@ export function LiveWebsiteView({
       : "py-20 md:py-28 px-6";
 
   const showcaseItems = businessFlow.businessFlowItems.slice(0, 3);
-  const industryProfile = getIndustryVisualProfile(
+  const baseIndustryProfile = getIndustryVisualProfile(
     page,
     businessFlow.businessFlowType
   );
+  const industryProfile = {
+    ...baseIndustryProfile,
+    hoursLabel: page.customHours?.trim() || baseIndustryProfile.hoursLabel,
+    locationLabel: page.customAddress?.trim() || baseIndustryProfile.locationLabel,
+  };
   const formattedWa = formatDisplayWhatsapp(page.ctaWhatsappNumber);
 
   const handleOpenHistoryFromNav = () => {
@@ -847,6 +920,24 @@ export function LiveWebsiteView({
           )}
 
           <div className="flex shrink-0 items-center gap-2">
+            {!isMobile && page.showPortalLogin && (
+              <button
+                type="button"
+                onClick={() => setActivePortalModal("portal_login")}
+                className={`hidden items-center gap-1.5 border px-3.5 py-2 text-xs font-extrabold transition hover:-translate-y-0.5 sm:inline-flex ${archetypeButtonShape}`}
+                style={{
+                  backgroundColor: palette.surfaceBg,
+                  borderColor: palette.borderColor,
+                  color: palette.headingText,
+                }}
+              >
+                <LogIn
+                  className="h-3.5 w-3.5"
+                  style={{ color: palette.primary }}
+                />
+                <span>Masuk Portal</span>
+              </button>
+            )}
             {isStorefront ? (
               <button
                 type="button"

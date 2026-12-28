@@ -287,13 +287,15 @@ export function LiveSiteExperience() {
         const {
           updatedSite,
           changes,
+          didChange,
           reply,
           scrollTargetId,
           usedGemini,
           engineUsed,
           errorMessage,
         } = aiResult;
-        const summary = changes.join(" • ");
+        const summary =
+          changes.length > 0 ? changes.join(" • ") : reply;
 
         if (errorMessage) {
           setLastErrorNotice(errorMessage);
@@ -306,6 +308,59 @@ export function LiveSiteExperience() {
               ? "Fallback Lokal"
               : "Mode Lokal";
 
+        // STRICT TRANSPARENCY: Never fake "Revisi berhasil" or overwrite DB when zero fields changed
+        if (!didChange || changes.length === 0) {
+          const nowLabel = formatShortTime(new Date());
+          const clarifyRevision: RevisionRecord = {
+            id: `rev-clarify-${Date.now()}`,
+            instruction: cleaned,
+            source,
+            appliedSummary: reply,
+            reply,
+            changes: [],
+            didChange: false,
+            engineUsed,
+            errorNotice: errorMessage,
+            timestamp: nowLabel,
+          };
+          const unchangedRecord: StoredSiteRecord = {
+            ...latestRecord,
+            revisions: [clarifyRevision, ...latestRecord.revisions],
+          };
+          siteRecordRef.current = unchangedRecord;
+          setSiteRecord(() => ({ ...unchangedRecord }));
+          isRevisingRef.current = false;
+          setIsRevising(false);
+          setRevisionAgents([
+            {
+              id: "uiux",
+              name: "UI/UX Agent",
+              status: "error",
+              message: "Instruksi masih ambigu — perlu detail target perubahan",
+            },
+            {
+              id: "frontend",
+              name: "Frontend Agent",
+              status: "idle",
+              message: "Tidak ada komponen yang diubah",
+            },
+            {
+              id: "backend",
+              name: "Backend Agent",
+              status: "idle",
+              message: "Data PostgreSQL tetap aman (tidak ditimpa)",
+            },
+          ]);
+          showToast(
+            "Perlu klarifikasi — belum ada perubahan",
+            reply
+          );
+          if (interactionModeRef.current === "voice" || source === "voice") {
+            tts.speak(reply);
+          }
+          return;
+        }
+
         setRevisionAgents([
           {
             id: "uiux",
@@ -313,8 +368,8 @@ export function LiveSiteExperience() {
             status: engineUsed === "local_fallback" ? "error" : "completed",
             message:
               engineUsed === "local_fallback"
-                ? `Gemini gagal → fallback lokal (${changes.length} perubahan)`
-                : `${changes.length} perubahan teridentifikasi (${engineBadgeLabel})`,
+                ? `Gemini gagal → fallback lokal (${changes.length} perubahan nyata)`
+                : `${changes.length} perubahan nyata terverifikasi (${engineBadgeLabel})`,
           },
           {
             id: "frontend",
@@ -345,6 +400,13 @@ export function LiveSiteExperience() {
               : latestRecord.landingPage.enabledSections
                 ? [...latestRecord.landingPage.enabledSections]
                 : undefined,
+            customTheme: updatedSite.customTheme
+              ? { ...updatedSite.customTheme }
+              : undefined,
+            customQuote: updatedSite.customQuote,
+            customHours: updatedSite.customHours,
+            customAddress: updatedSite.customAddress,
+            showPortalLogin: updatedSite.showPortalLogin,
             promoBanner: { ...updatedSite.promoBanner },
             hero: {
               ...updatedSite.hero,
@@ -402,6 +464,7 @@ export function LiveSiteExperience() {
             appliedSummary: summary,
             reply,
             changes,
+            didChange: true,
             engineUsed,
             errorNotice: errorMessage,
             timestamp: nowLabel,

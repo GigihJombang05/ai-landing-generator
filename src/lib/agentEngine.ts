@@ -4,6 +4,7 @@ import type {
   BusinessFlowConfig,
   BusinessFlowItem,
   ClientBrief,
+  CustomThemeOverride,
   EnabledSectionKey,
   LandingFaqItem,
   LandingFeature,
@@ -2912,8 +2913,269 @@ export interface RevisionEngineResult {
   updated: LandingPageData;
   summary: string;
   changes: string[];
+  didChange: boolean;
   reply?: string;
   scrollTargetId?: string;
+}
+
+const SECTION_LABELS_ID: Record<EnabledSectionKey, string> = {
+  floating_stats: "Statistik Mengambang",
+  portal_services: "Layanan Utama",
+  business_flow: "Modul Transaksi / Pendaftaran",
+  curriculum_schedule: "Jadwal & Kurikulum",
+  storefront_menu_drawer: "Katalog & Keranjang",
+  location_hours: "Lokasi & Jam Buka",
+  team_practitioners: "Tim & Praktisi",
+  production_gallery: "Galeri Produksi",
+  case_studies: "Studi Kasus & Portofolio",
+  process_timeline: "Alur / Cara Kerja",
+  quote_banner: "Banner Kutipan",
+  about: "Tentang Kami (About)",
+  challenge_solution: "Tantangan & Solusi",
+  features: "Keunggulan & Fitur",
+  testimonials: "Testimoni",
+  faq: "FAQ (Tanya Jawab)",
+  closing_cta: "Closing CTA",
+};
+
+function resolveEffectivePrimaryColor(page: LandingPageData): string {
+  if (page.customTheme?.primary) return page.customTheme.primary;
+  if (
+    isPesantrenText(
+      `${page.brandName} ${page.categoryLabel} ${page.tagline} ${page.hero.headline}`
+    ) &&
+    page.paletteId === "matcha" &&
+    !page.customTheme?.isDark
+  ) {
+    return "#2F6B4F";
+  }
+  return (THEME_PALETTES[page.paletteId] ?? THEME_PALETTES.matcha).primary;
+}
+
+export function computeRealSiteDiff(
+  before: LandingPageData,
+  after: LandingPageData
+): string[] {
+  const diffs: string[] = [];
+
+  if (before.brandName !== after.brandName) {
+    diffs.push(`Nama Brand: "${before.brandName}" → "${after.brandName}"`);
+  }
+
+  const prevPrimary = resolveEffectivePrimaryColor(before);
+  const nextPrimary = resolveEffectivePrimaryColor(after);
+  if (prevPrimary.toLowerCase() !== nextPrimary.toLowerCase()) {
+    diffs.push(`Primary Color: ${prevPrimary} → ${nextPrimary}`);
+  } else if (before.paletteId !== after.paletteId) {
+    const prevName = THEME_PALETTES[before.paletteId]?.name ?? before.paletteId;
+    const nextName = THEME_PALETTES[after.paletteId]?.name ?? after.paletteId;
+    diffs.push(`Palet Warna: ${prevName} → ${nextName}`);
+  }
+
+  if (
+    before.customTheme?.accent?.toLowerCase() !==
+      after.customTheme?.accent?.toLowerCase() &&
+    after.customTheme?.accent
+  ) {
+    diffs.push(`Accent Color: → ${after.customTheme.accent}`);
+  }
+
+  const prevDark =
+    typeof before.customTheme?.isDark === "boolean"
+      ? before.customTheme.isDark
+      : Boolean(THEME_PALETTES[before.paletteId]?.isDark);
+  const nextDark =
+    typeof after.customTheme?.isDark === "boolean"
+      ? after.customTheme.isDark
+      : Boolean(THEME_PALETTES[after.paletteId]?.isDark);
+  if (prevDark !== nextDark) {
+    diffs.push(`Mode Tema: ${prevDark ? "Gelap" : "Terang"} → ${nextDark ? "Gelap" : "Terang"}`);
+  }
+
+  const prevArch = resolveSiteArchetypeProfile(before).layoutArchetype;
+  const nextArch = resolveSiteArchetypeProfile(after).layoutArchetype;
+  if (prevArch !== nextArch) {
+    diffs.push(`Layout Archetype: ${prevArch} → ${nextArch}`);
+  }
+
+  if ((before.layoutStyle ?? "standard") !== (after.layoutStyle ?? "standard")) {
+    diffs.push(
+      `Gaya Tata Letak: ${before.layoutStyle ?? "standard"} → ${after.layoutStyle ?? "standard"}`
+    );
+  }
+
+  if (before.hero.headline !== after.hero.headline) {
+    diffs.push(`Headline Hero diperbarui: "${after.hero.headline}"`);
+  }
+  if (before.hero.subheadline !== after.hero.subheadline) {
+    diffs.push("Subheadline Hero diperbarui");
+  }
+  if (before.hero.badge !== after.hero.badge) {
+    diffs.push(`Badge Hero: "${before.hero.badge}" → "${after.hero.badge}"`);
+  }
+  if (before.tagline !== after.tagline) {
+    diffs.push(`Slogan / Tagline: "${after.tagline}"`);
+  }
+  if ((before.customQuote || "") !== (after.customQuote || "") && after.customQuote) {
+    diffs.push(`Kutipan Hero diperbarui: "${after.customQuote}"`);
+  }
+  if ((before.customHours || "") !== (after.customHours || "") && after.customHours) {
+    diffs.push(`Jam Operasional: "${after.customHours}"`);
+  }
+  if ((before.customAddress || "") !== (after.customAddress || "") && after.customAddress) {
+    diffs.push(`Alamat / Lokasi: "${after.customAddress}"`);
+  }
+  if (Boolean(before.showPortalLogin) !== Boolean(after.showPortalLogin)) {
+    diffs.push(
+      after.showPortalLogin
+        ? "Tombol Masuk Portal ditambahkan ke Navbar"
+        : "Tombol Masuk Portal disembunyikan dari Navbar"
+    );
+  }
+
+  if (
+    before.promoBanner.enabled !== after.promoBanner.enabled ||
+    before.promoBanner.text !== after.promoBanner.text ||
+    before.promoBanner.badge !== after.promoBanner.badge
+  ) {
+    diffs.push(
+      after.promoBanner.enabled
+        ? `Banner Promo aktif: "${after.promoBanner.badge} — ${after.promoBanner.text}"`
+        : "Banner Promo dinonaktifkan"
+    );
+  }
+
+  if (before.ctaText !== after.ctaText) {
+    diffs.push(`Tombol CTA: "${before.ctaText}" → "${after.ctaText}"`);
+  }
+  if (before.ctaWhatsappNumber !== after.ctaWhatsappNumber) {
+    diffs.push(
+      `Nomor WhatsApp: ${before.ctaWhatsappNumber} → ${after.ctaWhatsappNumber}`
+    );
+  }
+  if (before.ctaWhatsappMessage !== after.ctaWhatsappMessage) {
+    diffs.push("Pesan otomatis WhatsApp diperbarui");
+  }
+
+  // Business flow items diff (added, removed, price changed, quota changed)
+  const beforeItems = resolveBusinessFlow(before).businessFlowItems;
+  const afterItems = resolveBusinessFlow(after).businessFlowItems;
+  const beforeById = new Map(beforeItems.map((it) => [it.id, it]));
+  const afterById = new Map(afterItems.map((it) => [it.id, it]));
+
+  const addedItems = afterItems.filter((it) => !beforeById.has(it.id));
+  const removedItems = beforeItems.filter((it) => !afterById.has(it.id));
+
+  if (addedItems.length > 0) {
+    diffs.push(
+      `${addedItems.length} item/paket baru ditambahkan (${addedItems.map((i) => i.name).join(", ")})`
+    );
+  }
+  if (removedItems.length > 0) {
+    diffs.push(
+      `${removedItems.length} item/paket dihapus (${removedItems.map((i) => i.name).join(", ")})`
+    );
+  }
+  for (const nextIt of afterItems) {
+    const prevIt = beforeById.get(nextIt.id);
+    if (!prevIt) continue;
+    if (prevIt.price !== nextIt.price) {
+      diffs.push(
+        `Harga "${nextIt.name}": ${formatPriceShortIdr(prevIt.price)} → ${formatPriceShortIdr(nextIt.price)}`
+      );
+    }
+    if ((prevIt.quotaRemaining ?? null) !== (nextIt.quotaRemaining ?? null)) {
+      diffs.push(
+        `Kuota "${nextIt.name}": ${prevIt.quotaRemaining ?? "-"} → ${nextIt.quotaRemaining ?? "-"} seat`
+      );
+    }
+  }
+
+  // Enabled Sections & Order diff
+  const prevSections = resolveSiteArchetypeProfile(before).enabledSections;
+  const nextSections = resolveSiteArchetypeProfile(after).enabledSections;
+  const addedSecs = nextSections.filter((s) => !prevSections.includes(s));
+  const removedSecs = prevSections.filter((s) => !nextSections.includes(s));
+
+  if (addedSecs.length > 0) {
+    diffs.push(
+      `Section ditambahkan: ${addedSecs.map((s) => SECTION_LABELS_ID[s] || s).join(", ")}`
+    );
+  }
+  if (removedSecs.length > 0) {
+    diffs.push(
+      `Section disembunyikan: ${removedSecs.map((s) => SECTION_LABELS_ID[s] || s).join(", ")}`
+    );
+  }
+  if (
+    addedSecs.length === 0 &&
+    removedSecs.length === 0 &&
+    prevSections.join(",") !== nextSections.join(",")
+  ) {
+    diffs.push(
+      `Urutan section diperbarui (${nextSections
+        .slice(0, 4)
+        .map((s) => SECTION_LABELS_ID[s] || s)
+        .join(" → ")})`
+    );
+  }
+
+  if (Boolean(before.showAbout) !== Boolean(after.showAbout)) {
+    diffs.push(
+      after.showAbout
+        ? "Section Tentang Kami (About) ditampilkan"
+        : "Section Tentang Kami (About) disembunyikan"
+    );
+  } else if (
+    before.aboutTitle !== after.aboutTitle ||
+    before.aboutDescription !== after.aboutDescription
+  ) {
+    diffs.push("Konten Tentang Kami (About) diperbarui");
+  }
+
+  if (Boolean(before.showFaq) !== Boolean(after.showFaq)) {
+    diffs.push(
+      after.showFaq
+        ? "Section FAQ (Tanya Jawab) ditampilkan"
+        : "Section FAQ (Tanya Jawab) disembunyikan"
+    );
+  } else if (
+    JSON.stringify(before.faqItems ?? []) !==
+    JSON.stringify(after.faqItems ?? [])
+  ) {
+    diffs.push("Daftar pertanyaan FAQ diperbarui");
+  }
+
+  if (
+    JSON.stringify(before.features.items) !==
+    JSON.stringify(after.features.items)
+  ) {
+    diffs.push(
+      `Daftar Keunggulan / Fitur diperbarui (${after.features.items.length} item)`
+    );
+  }
+
+  if (
+    JSON.stringify(before.testimonials.items) !==
+    JSON.stringify(after.testimonials.items)
+  ) {
+    diffs.push(
+      `Testimoni pelanggan diperbarui (${after.testimonials.items.length} ulasan)`
+    );
+  }
+
+  if (
+    before.cta.headline !== after.cta.headline ||
+    before.cta.guaranteeText !== after.cta.guaranteeText
+  ) {
+    diffs.push("Teks ajakan CTA penutup diperbarui");
+  }
+
+  if (before.toneLabel !== after.toneLabel && diffs.length === 0) {
+    diffs.push(`Gaya Bahasa: "${after.toneLabel}"`);
+  }
+
+  return Array.from(new Set(diffs));
 }
 
 function parseIndonesianPrice(text: string): number | null {
@@ -3035,7 +3297,8 @@ export function applyRevisionInstruction(
     return {
       updated: untouchedCopy,
       summary: guidance,
-      changes: ["Menampilkan panduan cara revisi (konten halaman tetap aman)"],
+      changes: [],
+      didChange: false,
       reply: guidance,
     };
   }
@@ -3045,8 +3308,23 @@ export function applyRevisionInstruction(
   let scrollTargetId: string | undefined;
 
   // Always construct a brand-new immutable object tree so React re-renders immediately
+  const initialArchetype = resolveSiteArchetypeProfile(current);
+  let nextBrandName = current.brandName;
+  let nextTagline = current.tagline;
   let nextPaletteId: PaletteId = current.paletteId;
   let nextLayoutStyle = current.layoutStyle ?? "standard";
+  let nextLayoutArchetype: LayoutArchetype = initialArchetype.layoutArchetype;
+  let nextThemeVariant: ThemeVariant = initialArchetype.themeVariant;
+  let nextEnabledSections: EnabledSectionKey[] = [
+    ...initialArchetype.enabledSections,
+  ];
+  let nextCustomTheme: CustomThemeOverride | undefined = current.customTheme
+    ? { ...current.customTheme }
+    : undefined;
+  let nextCustomQuote: string | undefined = current.customQuote;
+  let nextCustomHours: string | undefined = current.customHours;
+  let nextCustomAddress: string | undefined = current.customAddress;
+  let nextShowPortalLogin: boolean | undefined = current.showPortalLogin;
   let nextToneLabel = current.toneLabel;
   let nextPromoBanner = { ...current.promoBanner };
   let nextHero = {
@@ -3364,34 +3642,339 @@ export function applyRevisionInstruction(
       }
     }
 
-    // 2. Color / theme detection (supports dark, light, matcha, ocean, crimson/maroon, gold/mewah, royal, sunset/hangat, monochrome/minimalis, rose)
+    // 1c. Seat / Quota Mutation ("ganti kuota seat menjadi 50", "ubah kuota paket 2 jadi 30")
+    if (/\b(kuota|seat|kursi|slot\s+tersisa)\b/i.test(lower)) {
+      const quotaMatch = clause.match(
+        /(?:jadi|menjadi|ke|=|:)\s*(\d{1,4})\b/i
+      );
+      if (quotaMatch) {
+        const nextQuota = Math.max(0, Math.min(9999, Number(quotaMatch[1])));
+        const idxMatch = clause.match(
+          /(?:paket|program|kelas|item)\s*(?:ke-?|nomor\s*)?(\d)\b/i
+        );
+        const targetIdx = idxMatch
+          ? Math.max(
+              0,
+              Math.min(
+                nextBusinessFlow.businessFlowItems.length - 1,
+                Number(idxMatch[1]) - 1
+              )
+            )
+          : -1;
+        nextBusinessFlow = {
+          ...nextBusinessFlow,
+          businessFlowItems: nextBusinessFlow.businessFlowItems.map(
+            (item, idx) => {
+              if (targetIdx >= 0 && idx !== targetIdx) return item;
+              return {
+                ...item,
+                quotaRemaining: nextQuota,
+                durationOrQuota: item.durationOrQuota.replace(
+                  /Sisa\s+\d+\s+(?:Seat|Kursi)/i,
+                  `Sisa ${nextQuota} Seat`
+                ),
+              };
+            }
+          ),
+        };
+        scrollTargetId = "layanan";
+        changes.push(
+          targetIdx >= 0
+            ? `Mengubah kuota paket #${targetIdx + 1} menjadi ${nextQuota} seat`
+            : `Mengubah kuota seat menjadi ${nextQuota} seat`
+        );
+      }
+    }
+
+    // 1d. Brand Name, Slogan/Tagline, Quote, Operating Hours & Address Mutations
+    if (/(?:ganti|ubah|rubah)\s+(?:nama\s+)?brand\b/i.test(lower)) {
+      const m = clause.match(
+        /(?:brand(?:\s+nya)?|nama\s+usaha|nama\s+website)\s*(?:jadi|menjadi|ke|:)\s*["“]?([^"”\n]+)["”]?$/i
+      );
+      if (m?.[1]?.trim()) {
+        const formattedBrand = formatBrandName(m[1].trim());
+        nextBrandName = formattedBrand;
+        changes.push(`Mengubah nama brand menjadi "${formattedBrand}"`);
+      }
+    }
+    if (/(?:ganti|ubah|rubah)\s+(?:slogan|tagline)\b/i.test(lower)) {
+      const m = clause.match(
+        /(?:slogan|tagline)\s*(?:jadi|menjadi|ke|:)\s*["“]?([^"”\n]+)["”]?$/i
+      );
+      if (m?.[1]?.trim()) {
+        nextTagline = capitalizeFirst(m[1].trim());
+        changes.push(`Memperbarui slogan menjadi "${nextTagline}"`);
+      }
+    }
+    if (/(?:ganti|ubah|rubah|tambah(?:kan)?)\s+(?:kutipan|motto|quote)\b/i.test(lower)) {
+      const m = clause.match(
+        /(?:kutipan|motto|quote)\s*(?:jadi|menjadi|ke|:)\s*["“]?([^"”\n]+)["”]?$/i
+      );
+      if (m?.[1]?.trim()) {
+        nextCustomQuote = capitalizeFirst(m[1].trim());
+        changes.push(`Memperbarui kutipan menjadi "${nextCustomQuote}"`);
+      }
+    }
+    if (/(?:ganti|ubah|rubah|atur)\s+(?:jam\s+(?:buka|operasional|layanan))\b/i.test(lower)) {
+      const m = clause.match(
+        /(?:jam\s+(?:buka|operasional|layanan))\s*(?:jadi|menjadi|ke|:)\s*["“]?([^"”\n]+)["”]?$/i
+      );
+      if (m?.[1]?.trim()) {
+        nextCustomHours = m[1].trim();
+        changes.push(`Memperbarui jam operasional menjadi "${nextCustomHours}"`);
+      }
+    }
+    if (/(?:ganti|ubah|rubah|atur)\s+(?:alamat|lokasi)\b/i.test(lower)) {
+      const m = clause.match(
+        /(?:alamat|lokasi)\s*(?:jadi|menjadi|ke|:)\s*["“]?([^"”\n]+)["”]?$/i
+      );
+      if (m?.[1]?.trim()) {
+        nextCustomAddress = m[1].trim();
+        changes.push(`Memperbarui alamat/lokasi menjadi "${nextCustomAddress}"`);
+      }
+    }
+
+    // 1e. Portal Login Button Toggle
+    if (/(?:tombol\s+)?(?:login|masuk)\s+portal/i.test(lower)) {
+      const wantsHide = /(?:hapus|hilangkan|sembunyikan|matikan)/i.test(lower);
+      nextShowPortalLogin = !wantsHide;
+      changes.push(
+        wantsHide
+          ? "Menyembunyikan tombol Masuk Portal dari navbar"
+          : "Menambahkan tombol Masuk Portal di navbar"
+      );
+    }
+
+    // 1f. Layout Archetype Mutation ("ubah tampilannya lebih modern/editorial/bento", "jadi storefront", dll.)
+    if (
+      /(?:ubah|ganti|buat|jadikan)\s+(?:tampilan|layout|gaya\s+layout|archetype|struktur)/i.test(
+        lower
+      )
+    ) {
+      if (/(editorial|bento|agensi|b2b|tech)/i.test(lower)) {
+        nextLayoutArchetype = "b2b_editorial";
+        nextThemeVariant = "dark_tech_editorial";
+        if (!nextEnabledSections.includes("case_studies")) {
+          nextEnabledSections = [
+            "floating_stats",
+            "features",
+            "case_studies",
+            "process_timeline",
+            "business_flow",
+            "testimonials",
+            "closing_cta",
+          ];
+        }
+        changes.push("Mengubah layout archetype menjadi B2B Editorial / Bento Grid");
+      } else if (/(storefront|kafe|e-?commerce|keranjang|toko)/i.test(lower)) {
+        nextLayoutArchetype = "storefront_fnb";
+        nextThemeVariant = "warm_artisan";
+        nextEnabledSections = [
+          "storefront_menu_drawer",
+          "location_hours",
+          "about",
+          "testimonials",
+          "closing_cta",
+        ];
+        changes.push("Mengubah layout archetype menjadi Storefront & Keranjang");
+      } else if (/(portal|institusi|pesantren|psb|sekolah)/i.test(lower)) {
+        nextLayoutArchetype = "institution_portal";
+        nextShowPortalLogin = true;
+        nextEnabledSections = [
+          "floating_stats",
+          "portal_services",
+          "business_flow",
+          "curriculum_schedule",
+          "quote_banner",
+          "about",
+          "testimonials",
+          "faq",
+          "closing_cta",
+        ];
+        changes.push("Mengubah layout archetype menjadi Portal Institusi");
+      } else if (/(booking|klinik|studio|janji\s+temu)/i.test(lower)) {
+        nextLayoutArchetype = "booking_studio";
+        nextThemeVariant = "calm_clinical";
+        nextEnabledSections = [
+          "floating_stats",
+          "business_flow",
+          "team_practitioners",
+          "features",
+          "testimonials",
+          "faq",
+          "closing_cta",
+        ];
+        changes.push("Mengubah layout archetype menjadi Booking Studio");
+      } else if (/(kalkulator|custom\s+order|percetakan|workspace)/i.test(lower)) {
+        nextLayoutArchetype = "custom_workspace";
+        nextThemeVariant = "industrial_craft";
+        nextEnabledSections = [
+          "business_flow",
+          "production_gallery",
+          "process_timeline",
+          "testimonials",
+          "faq",
+          "closing_cta",
+        ];
+        changes.push("Mengubah layout archetype menjadi Custom Order Workspace");
+      }
+    }
+
+    // 1g. Dynamic Section Add / Remove / Reorder (`enabledSections`)
+    const sectionAliases: Array<{ pattern: RegExp; key: EnabledSectionKey; anchor: string }> = [
+      { pattern: /\b(testimoni|ulasan)\b/i, key: "testimonials", anchor: "testimoni" },
+      { pattern: /\b(galeri|produksi|portofolio\s+produksi)\b/i, key: "production_gallery", anchor: "galeri-produksi" },
+      { pattern: /\b(faq|tanya\s*jawab)\b/i, key: "faq", anchor: "faq" },
+      { pattern: /\b(jadwal\s+harian|kurikulum|kitab)\b/i, key: "curriculum_schedule", anchor: "kurikulum-jadwal" },
+      { pattern: /\b(lokasi|jam\s+buka|outlet)\b/i, key: "location_hours", anchor: "lokasi" },
+      { pattern: /\b(tim|praktisi|dokter|barber)\b/i, key: "team_practitioners", anchor: "tim-praktisi" },
+      { pattern: /\b(studi\s+kasus|portofolio)\b/i, key: "case_studies", anchor: "studi-kasus" },
+      { pattern: /\b(cara\s+kerja|alur\s+kerja|proses)\b/i, key: "process_timeline", anchor: "cara-kerja" },
+      { pattern: /\b(statistik|metrik)\b/i, key: "floating_stats", anchor: "top" },
+      { pattern: /\b(layanan\s+utama)\b/i, key: "portal_services", anchor: "layanan-utama" },
+      { pattern: /\b(banner\s+kutipan|kutipan)\b/i, key: "quote_banner", anchor: "kutipan" },
+      { pattern: /\b(about|tentang\s+kami)\b/i, key: "about", anchor: "about" },
+      { pattern: /\b(fitur|keunggulan)\b/i, key: "features", anchor: "fitur" },
+    ];
+
+    const isSectionStructCmd =
+      /\b(section|bagian|blok|urutan)\b/i.test(lower) ||
+      /(?:sembunyikan|hapus|hilangkan|tampilkan|tambah(?:kan)?|pindah(?:kan)?|naikkan|turunkan)\s+(?:section\s+|bagian\s+)?(?:testimoni|galeri|faq|jadwal\s+harian|kurikulum|lokasi|tim|praktisi|studi\s+kasus|cara\s+kerja|statistik|layanan\s+utama|kutipan)/i.test(
+        lower
+      );
+
+    if (isSectionStructCmd) {
+      for (const mapping of sectionAliases) {
+        if (!mapping.pattern.test(lower)) continue;
+        if (/(?:hapus|hilangkan|sembunyikan|matikan)/i.test(lower)) {
+          nextEnabledSections = nextEnabledSections.filter(
+            (k) => k !== mapping.key
+          );
+          if (mapping.key === "about") nextShowAbout = false;
+          if (mapping.key === "faq") nextShowFaq = false;
+          changes.push(`Menyembunyikan section ${SECTION_LABELS_ID[mapping.key]}`);
+        } else if (
+          /(?:pindah(?:kan)?|ubah\s+urutan|naikkan|geser|taruh).*(?:atas|awal|pertama)/i.test(
+            lower
+          )
+        ) {
+          nextEnabledSections = [
+            mapping.key,
+            ...nextEnabledSections.filter((k) => k !== mapping.key),
+          ];
+          scrollTargetId = mapping.anchor;
+          changes.push(
+            `Memindahkan section ${SECTION_LABELS_ID[mapping.key]} ke urutan paling atas`
+          );
+        } else if (
+          /(?:pindah(?:kan)?|ubah\s+urutan|turunkan|geser|taruh).*(?:bawah|akhir|terakhir)/i.test(
+            lower
+          )
+        ) {
+          nextEnabledSections = [
+            ...nextEnabledSections.filter((k) => k !== mapping.key),
+            mapping.key,
+          ];
+          scrollTargetId = mapping.anchor;
+          changes.push(
+            `Memindahkan section ${SECTION_LABELS_ID[mapping.key]} ke urutan bawah`
+          );
+        } else if (/(?:tambah(?:kan)?|tampilkan|munculkan|aktifkan)/i.test(lower)) {
+          if (!nextEnabledSections.includes(mapping.key)) {
+            const ctaPos = nextEnabledSections.indexOf("closing_cta");
+            if (ctaPos >= 0) {
+              nextEnabledSections.splice(ctaPos, 0, mapping.key);
+            } else {
+              nextEnabledSections.push(mapping.key);
+            }
+          }
+          if (mapping.key === "about") nextShowAbout = true;
+          if (mapping.key === "faq") nextShowFaq = true;
+          scrollTargetId = mapping.anchor;
+          changes.push(`Menampilkan section ${SECTION_LABELS_ID[mapping.key]}`);
+        }
+      }
+    }
+
+    // 2. Color / theme detection (supports HEX codes, emerald+gold, dark mode, light/minimalist, and all named palettes)
+    const hexCodes = clause.match(/#[0-9a-fA-F]{6}\b/g);
     const wantsColorChange =
-      /(warna|tema|nuansa|palet|hijau|matcha|biru|ocean|merah|red|crimson|maroon|pink|rose|oranye|orange|sunset|hangat|ungu|purple|violet|royal|gelap|dark|hitam|mewah|emas|gold|obsidian|terang|light|cerah|putih|minimalis|monokrom|monochrome)/i.test(
+      Boolean(hexCodes && hexCodes.length > 0) ||
+      /(warna|tema|nuansa|palet|hijau|zamrud|emerald|matcha|biru|ocean|merah|red|crimson|maroon|pink|rose|oranye|orange|sunset|hangat|ungu|purple|violet|royal|gelap|dark|hitam|mewah|emas|gold|obsidian|terang|light|cerah|putih|minimalis|monokrom|monochrome)/i.test(
         lower
       );
 
     if (wantsColorChange) {
-      const isLightRequest = /(terang|light|cerah|putih)/i.test(lower);
-      let targetPalette = detectPaletteFromText(lower, nextPaletteId);
+      const isDarkRequest = /\b(gelap|dark|hitam|obsidian|night)\b/i.test(lower);
+      const isLightRequest = /\b(terang|light|cerah|putih)\b/i.test(lower);
+      const isMinimalRequest = /\b(minimalis|monokrom|monochrome|clean)\b/i.test(lower);
+      const isEmeraldGold =
+        /(hijau|zamrud|emerald)/i.test(lower) && /(emas|gold)/i.test(lower);
 
-      if (
-        isLightRequest &&
-        !/(hijau|matcha|merah|crimson|maroon|pink|rose|oranye|sunset|hangat|ungu|royal|biru|ocean|minimalis|monokrom)/i.test(
-          lower
-        )
-      ) {
-        targetPalette = "ocean";
-      }
-
-      const prevPalette = nextPaletteId;
-      nextPaletteId = targetPalette;
-      const paletteObj = THEME_PALETTES[targetPalette];
-      if (targetPalette !== prevPalette) {
-        changes.push(
-          `Mengubah tema & palet warna menjadi "${paletteObj.name}"`
-        );
+      if (hexCodes && hexCodes.length > 0) {
+        nextCustomTheme = {
+          ...(nextCustomTheme ?? {}),
+          primary: hexCodes[0].toUpperCase(),
+          accent: hexCodes[1]?.toUpperCase() || nextCustomTheme?.accent,
+          isDark: isDarkRequest ? true : isLightRequest ? false : nextCustomTheme?.isDark,
+        };
+        changes.push(`Mengubah warna utama menjadi ${hexCodes[0].toUpperCase()}`);
+      } else if (isEmeraldGold) {
+        nextPaletteId = "matcha";
+        nextCustomTheme = {
+          primary: "#2F6B4F",
+          secondary: "#1F563D",
+          accent: "#EAB308",
+          isDark: isDarkRequest ? true : false,
+        };
+        changes.push("Mengubah palet menjadi Hijau Zamrud (#2F6B4F) & Emas (#EAB308)");
+      } else if (isDarkRequest) {
+        nextPaletteId = "obsidian";
+        nextCustomTheme = {
+          primary: /(biru|cyan)/i.test(lower)
+            ? "#06B6D4"
+            : /(hijau|emerald|zamrud)/i.test(lower)
+              ? "#10B981"
+              : "#D9A441",
+          accent: /(emas|gold)/i.test(lower) ? "#EAB308" : "#38BDF8",
+          pageBg: "#0B0F19",
+          surfaceBg: "#131A2A",
+          headingText: "#F8FAFC",
+          isDark: true,
+        };
+        changes.push("Mengubah tampilan website ke Mode Gelap (Dark Mode)");
+      } else if (isMinimalRequest && isLightRequest) {
+        nextPaletteId = "monochrome";
+        nextCustomTheme = {
+          primary: "#111827",
+          accent: "#4B5563",
+          pageBg: "#FAFAFA",
+          surfaceBg: "#FFFFFF",
+          headingText: "#09090B",
+          isDark: false,
+        };
+        changes.push("Mengubah tema menjadi Minimalis & Terang");
       } else {
-        changes.push(`Memastikan tema warna "${paletteObj.name}" aktif`);
+        let targetPalette = detectPaletteFromText(lower, nextPaletteId);
+        if (
+          isLightRequest &&
+          !/(hijau|zamrud|emerald|matcha|merah|crimson|maroon|pink|rose|oranye|sunset|hangat|ungu|royal|biru|ocean|minimalis|monokrom)/i.test(
+            lower
+          )
+        ) {
+          targetPalette = "ocean";
+        }
+        nextPaletteId = targetPalette;
+        const paletteObj = THEME_PALETTES[targetPalette];
+        nextCustomTheme = {
+          primary: paletteObj.primary,
+          secondary: paletteObj.secondary,
+          accent: /(emas|gold)/i.test(lower) ? "#EAB308" : paletteObj.accent,
+          isDark: paletteObj.isDark,
+        };
+        changes.push(
+          `Mengubah tema & palet warna menjadi "${paletteObj.name}" (${paletteObj.primary})`
+        );
       }
     }
 
@@ -3832,41 +4415,21 @@ export function applyRevisionInstruction(
     }
   }
 
-  // 11. Smart Fallback — ensure every free-form instruction produces a clear, meaningful update
-  if (changes.length === 0) {
-    const formattedNote = capitalizeFirst(instruction);
-    const baseSubheadline = current.hero.subheadline.replace(
-      /\s*•\s*Highlight:.*$/,
-      ""
-    );
-    nextHero = {
-      ...nextHero,
-      subheadline: `${baseSubheadline} • Highlight: ${formattedNote}`,
-    };
-    nextFeatures = {
-      ...nextFeatures,
-      items: [
-        {
-          id: `feat-note-${Date.now()}`,
-          icon: "sparkles",
-          title: formattedNote.slice(0, 52),
-          description: `Penyesuaian khusus sesuai permintaan klien untuk menonjolkan keunggulan ${current.brandName}.`,
-          metric: "Highlight Klien",
-        },
-        ...nextFeatures.items.slice(0, 3),
-      ],
-    };
-    changes.push(
-      `Menambahkan sorotan khusus "${formattedNote}" pada deskripsi Hero & daftar keunggulan`
-    );
-  }
-
-  const uniqueChanges = Array.from(new Set(changes));
-
+  // Build candidate immutable state and compute VERIFIED before -> after diff
   const updated: LandingPageData = {
     ...current,
+    brandName: nextBrandName,
+    tagline: nextTagline,
     paletteId: nextPaletteId,
     layoutStyle: nextLayoutStyle,
+    layoutArchetype: nextLayoutArchetype,
+    themeVariant: nextThemeVariant,
+    enabledSections: nextEnabledSections,
+    customTheme: nextCustomTheme,
+    customQuote: nextCustomQuote,
+    customHours: nextCustomHours,
+    customAddress: nextCustomAddress,
+    showPortalLogin: nextShowPortalLogin,
     toneLabel: nextToneLabel,
     promoBanner: nextPromoBanner,
     hero: nextHero,
@@ -3888,14 +4451,32 @@ export function applyRevisionInstruction(
     businessFlow: nextBusinessFlow,
     seo: {
       ...current.seo,
+      title:
+        nextBrandName !== current.brandName
+          ? `${nextBrandName} — ${current.categoryLabel}`
+          : current.seo.title,
       generatedAt: new Date().toISOString(),
     },
   };
 
+  // STRICT ANTI-FAKE VERIFICATION: Never claim success if zero fields actually changed
+  const realDiff = computeRealSiteDiff(current, updated);
+  if (realDiff.length === 0) {
+    const clarification = `Belum ada bagian website yang berubah dari instruksi "${instruction}". Mohon sebutkan target dan perubahannya secara spesifik, misalnya: "Ganti warna jadi hijau zamrud & emas", "Ubah judul hero jadi ...", "Ubah kuota seat menjadi 50", atau "Sembunyikan section testimoni".`;
+    return {
+      updated: current,
+      summary: clarification,
+      changes: [],
+      didChange: false,
+      reply: clarification,
+    };
+  }
+
   return {
     updated,
-    summary: uniqueChanges.join(" • "),
-    changes: uniqueChanges,
+    summary: realDiff.join(" • "),
+    changes: realDiff,
+    didChange: true,
     scrollTargetId,
   };
 }

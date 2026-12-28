@@ -196,6 +196,16 @@ export interface BusinessOrderRecord {
   syncedToDb?: boolean;
 }
 
+export interface CustomThemeOverride {
+  primary?: string;
+  secondary?: string;
+  accent?: string;
+  pageBg?: string;
+  surfaceBg?: string;
+  headingText?: string;
+  isDark?: boolean;
+}
+
 export interface LandingPageData {
   brandName: string;
   tagline: string;
@@ -205,6 +215,11 @@ export interface LandingPageData {
   layoutArchetype?: LayoutArchetype;
   themeVariant?: ThemeVariant;
   enabledSections?: EnabledSectionKey[];
+  customTheme?: CustomThemeOverride;
+  customQuote?: string;
+  customHours?: string;
+  customAddress?: string;
+  showPortalLogin?: boolean;
   toneLabel: string;
   promoBanner: {
     enabled: boolean;
@@ -271,6 +286,7 @@ export interface RevisionRecord {
   appliedSummary: string;
   reply?: string;
   changes?: string[];
+  didChange?: boolean;
   engineUsed?: "gemini" | "local" | "local_fallback";
   errorNotice?: string;
   timestamp: string;

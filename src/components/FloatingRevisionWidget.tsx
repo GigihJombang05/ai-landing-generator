@@ -275,22 +275,32 @@ export function FloatingRevisionWidget({
                   </div>
                   <div
                     className={`max-w-[88%] space-y-1.5 rounded-2xl border px-3.5 py-2.5 text-xs leading-relaxed ${
-                      rev.engineUsed === "local_fallback"
-                        ? "border-amber-500/35 bg-amber-500/10 text-amber-100"
-                        : "border-emerald-500/30 bg-slate-900/90 text-slate-200"
+                      rev.didChange === false
+                        ? "border-amber-500/45 bg-amber-500/10 text-amber-100"
+                        : rev.engineUsed === "local_fallback"
+                          ? "border-amber-500/35 bg-amber-500/10 text-amber-100"
+                          : "border-emerald-500/30 bg-slate-900/90 text-slate-200"
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
                       <div className="flex flex-wrap gap-1">
-                        <span className="rounded-md bg-indigo-500/15 px-1.5 py-0.5 text-[9px] font-bold text-indigo-300">
-                          Coding
-                        </span>
-                        <span className="rounded-md bg-emerald-500/15 px-1.5 py-0.5 text-[9px] font-bold text-emerald-300">
-                          Testing
-                        </span>
-                        <span className="rounded-md bg-cyan-500/15 px-1.5 py-0.5 text-[9px] font-bold text-cyan-300">
-                          Security
-                        </span>
+                        {rev.didChange === false ? (
+                          <span className="rounded-md bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-bold text-amber-300">
+                            Perlu Klarifikasi • 0 Perubahan
+                          </span>
+                        ) : (
+                          <>
+                            <span className="rounded-md bg-indigo-500/15 px-1.5 py-0.5 text-[9px] font-bold text-indigo-300">
+                              Coding
+                            </span>
+                            <span className="rounded-md bg-emerald-500/15 px-1.5 py-0.5 text-[9px] font-bold text-emerald-300">
+                              Testing
+                            </span>
+                            <span className="rounded-md bg-cyan-500/15 px-1.5 py-0.5 text-[9px] font-bold text-cyan-300">
+                              Security
+                            </span>
+                          </>
+                        )}
                       </div>
                       <span className="text-[9px] text-slate-400">
                         {rev.engineUsed === "gemini"
@@ -303,7 +313,8 @@ export function FloatingRevisionWidget({
 
                     {rev.reply && <p>{rev.reply}</p>}
 
-                    {rev.changes && rev.changes.length > 0 ? (
+                    {rev.didChange === false ? null : rev.changes &&
+                      rev.changes.length > 0 ? (
                       <ul className="space-y-0.5 text-[11px] text-emerald-300">
                         {rev.changes.map((item, idx) => (
                           <li key={`${rev.id}-chg-${idx}`} className="flex gap-1.5">
