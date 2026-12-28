@@ -1,10 +1,12 @@
 import { THEME_PALETTES } from "@/data/presets";
 import type {
   AgentLogEntry,
+  AppArchetype,
   BusinessFlowConfig,
   BusinessFlowItem,
   ClientBrief,
   CustomThemeOverride,
+  EnabledFeaturesRegistry,
   EnabledSectionKey,
   LandingFaqItem,
   LandingFeature,
@@ -1239,24 +1241,186 @@ export function detectPaletteFromText(
 }
 
 export interface ResolvedSiteArchetypeProfile {
+  appArchetype: AppArchetype;
+  layoutVariant: string;
   layoutArchetype: LayoutArchetype;
   themeVariant: ThemeVariant;
   enabledSections: EnabledSectionKey[];
+  enabledFeatures: EnabledFeaturesRegistry;
+}
+
+export function layoutToAppArchetype(layout: LayoutArchetype): AppArchetype {
+  switch (layout) {
+    case "institution_portal":
+      return "portal";
+    case "storefront_fnb":
+      return "storefront";
+    case "booking_studio":
+      return "booking";
+    case "custom_workspace":
+      return "estimator";
+    default:
+      return "agency";
+  }
+}
+
+export function appToLayoutArchetype(app: AppArchetype): LayoutArchetype {
+  switch (app) {
+    case "portal":
+      return "institution_portal";
+    case "storefront":
+      return "storefront_fnb";
+    case "booking":
+      return "booking_studio";
+    case "estimator":
+      return "custom_workspace";
+    default:
+      return "b2b_editorial";
+  }
+}
+
+export function detectEnabledFeaturesFromPrompt(
+  promptText: string,
+  archetype: AppArchetype,
+  existing?: Partial<EnabledFeaturesRegistry>
+): EnabledFeaturesRegistry {
+  const lower = (promptText || "").toLowerCase();
+
+  const defaultsByArchetype: Record<AppArchetype, EnabledFeaturesRegistry> = {
+    portal: {
+      gallery: false,
+      dailySchedule: true,
+      faq: true,
+      testimonials: true,
+      statusLookup: true,
+      paymentUpload: true,
+      portalLogin: true,
+      about: true,
+      caseStudies: false,
+      processTimeline: false,
+      teamProfiles: false,
+      locationHours: false,
+    },
+    storefront: {
+      gallery: false,
+      dailySchedule: false,
+      faq: false,
+      testimonials: true,
+      statusLookup: true,
+      paymentUpload: false,
+      portalLogin: false,
+      about: true,
+      caseStudies: false,
+      processTimeline: false,
+      teamProfiles: false,
+      locationHours: true,
+    },
+    booking: {
+      gallery: false,
+      dailySchedule: false,
+      faq: true,
+      testimonials: true,
+      statusLookup: true,
+      paymentUpload: false,
+      portalLogin: false,
+      about: false,
+      caseStudies: false,
+      processTimeline: false,
+      teamProfiles: true,
+      locationHours: false,
+    },
+    estimator: {
+      gallery: true,
+      dailySchedule: false,
+      faq: true,
+      testimonials: true,
+      statusLookup: true,
+      paymentUpload: false,
+      portalLogin: false,
+      about: false,
+      caseStudies: false,
+      processTimeline: true,
+      teamProfiles: false,
+      locationHours: false,
+    },
+    agency: {
+      gallery: false,
+      dailySchedule: false,
+      faq: false,
+      testimonials: true,
+      statusLookup: false,
+      paymentUpload: false,
+      portalLogin: false,
+      about: false,
+      caseStudies: true,
+      processTimeline: true,
+      teamProfiles: false,
+      locationHours: false,
+    },
+  };
+
+  const base: EnabledFeaturesRegistry = {
+    ...defaultsByArchetype[archetype],
+    ...(existing ?? {}),
+  };
+
+  if (/\b(galeri|gallery|hasil\s+produksi|foto\s+karya)\b/i.test(lower)) {
+    base.gallery = true;
+  }
+  if (/\b(jadwal\s+harian|kurikulum|kitab\s+kuning|kegiatan\s+santri)\b/i.test(lower)) {
+    base.dailySchedule = true;
+  }
+  if (/\b(faq|tanya\s*jawab|pertanyaan\s+umum)\b/i.test(lower)) {
+    base.faq = true;
+  }
+  if (/\b(testimoni|ulasan|review\s+pelanggan)\b/i.test(lower)) {
+    base.testimonials = true;
+  }
+  if (/\b(cek\s+status|lacak|status\s+pendaftaran|status\s+pesanan)\b/i.test(lower)) {
+    base.statusLookup = true;
+  }
+  if (/\b(bukti\s+(?:transfer|bayar)|pembayaran|rekening|qris)\b/i.test(lower)) {
+    base.paymentUpload = true;
+  }
+  if (/\b(login\s+portal|masuk\s+portal|akun\s+santri)\b/i.test(lower)) {
+    base.portalLogin = true;
+  }
+  if (/\b(tentang\s+kami|profil\s+(?:kami|perusahaan|pondok)|about)\b/i.test(lower)) {
+    base.about = true;
+  }
+  if (/\b(studi\s+kasus|portofolio|portfolio|case\s+study)\b/i.test(lower)) {
+    base.caseStudies = true;
+  }
+  if (/\b(tim|praktisi|dokter|barber|pengajar|asatidz)\b/i.test(lower)) {
+    base.teamProfiles = true;
+  }
+  if (/\b(lokasi|alamat|jam\s+buka|outlet|cabang)\b/i.test(lower)) {
+    base.locationHours = true;
+  }
+
+  return base;
 }
 
 export function resolveSiteArchetypeProfile(
   page: Pick<
     LandingPageData,
-    | "brandName"
-    | "categoryLabel"
-    | "tagline"
-    | "paletteId"
-    | "businessFlow"
-    | "layoutArchetype"
-    | "themeVariant"
-    | "enabledSections"
-    | "hero"
-  >
+    "brandName" | "categoryLabel" | "tagline" | "paletteId" | "hero"
+  > &
+    Partial<
+      Pick<
+        LandingPageData,
+        | "businessFlow"
+        | "appArchetype"
+        | "layoutVariant"
+        | "layoutArchetype"
+        | "themeVariant"
+        | "enabledSections"
+        | "enabledFeatures"
+        | "showAbout"
+        | "showFaq"
+        | "showPortalLogin"
+      >
+    >
 ): ResolvedSiteArchetypeProfile {
   const flow = resolveBusinessFlow(page as LandingPageData);
   const combined =
@@ -1279,7 +1443,18 @@ export function resolveSiteArchetypeProfile(
     derivedArchetype = "b2b_editorial";
   }
 
-  const layoutArchetype = page.layoutArchetype ?? derivedArchetype;
+  const layoutArchetype = page.appArchetype
+    ? appToLayoutArchetype(page.appArchetype)
+    : (page.layoutArchetype ?? derivedArchetype);
+  const appArchetype = page.appArchetype ?? layoutToAppArchetype(layoutArchetype);
+
+  const layoutVariantMap: Record<AppArchetype, string> = {
+    portal: isPesantren ? "pesantren-heritage-portal" : "institution-portal-v1",
+    storefront: "artisan-storefront-drawer",
+    booking: "appointment-first-studio",
+    estimator: "industrial-calculator-workspace",
+    agency: "b2b-dark-bento-editorial",
+  };
 
   let derivedTheme: ThemeVariant;
   switch (layoutArchetype) {
@@ -1349,13 +1524,41 @@ export function resolveSiteArchetypeProfile(
     ],
   };
 
+  const baseFeatures = detectEnabledFeaturesFromPrompt(
+    combined,
+    appArchetype,
+    page.enabledFeatures
+  );
+  const resolvedFeatures: EnabledFeaturesRegistry = {
+    ...baseFeatures,
+    about:
+      typeof page.enabledFeatures?.about === "boolean"
+        ? page.enabledFeatures.about
+        : typeof page.showAbout === "boolean"
+          ? page.showAbout
+          : baseFeatures.about,
+    faq:
+      typeof page.enabledFeatures?.faq === "boolean"
+        ? page.enabledFeatures.faq
+        : typeof page.showFaq === "boolean"
+          ? page.showFaq
+          : baseFeatures.faq,
+    portalLogin:
+      typeof page.showPortalLogin === "boolean"
+        ? page.showPortalLogin
+        : baseFeatures.portalLogin,
+  };
+
   return {
+    appArchetype,
+    layoutVariant: page.layoutVariant ?? layoutVariantMap[appArchetype],
     layoutArchetype,
     themeVariant: page.themeVariant ?? derivedTheme,
     enabledSections:
       Array.isArray(page.enabledSections) && page.enabledSections.length > 0
         ? page.enabledSections
         : defaultSectionsMap[layoutArchetype],
+    enabledFeatures: resolvedFeatures,
   };
 }
 
@@ -2554,15 +2757,24 @@ export function runFrontendAgent(
     },
   });
 
+  const promptDrivenFeatures = detectEnabledFeaturesFromPrompt(
+    `${brief.brandName} ${brief.businessChallenge} ${brief.targetAudience} ${brief.primaryGoal}`,
+    archetypeProfile.appArchetype
+  );
+
   const pageData: LandingPageData = {
     brandName: brand,
     tagline: blueprint.tagline,
     categoryLabel: blueprint.categoryLabel,
     paletteId: blueprint.paletteId,
     layoutStyle: "standard",
+    appArchetype: archetypeProfile.appArchetype,
+    layoutVariant: archetypeProfile.layoutVariant,
     layoutArchetype: archetypeProfile.layoutArchetype,
     themeVariant: archetypeProfile.themeVariant,
     enabledSections: archetypeProfile.enabledSections,
+    enabledFeatures: promptDrivenFeatures,
+    showPortalLogin: promptDrivenFeatures.portalLogin,
     toneLabel: blueprint.toneLabel,
     promoBanner: {
       enabled: false,
@@ -4422,9 +4634,35 @@ export function applyRevisionInstruction(
     tagline: nextTagline,
     paletteId: nextPaletteId,
     layoutStyle: nextLayoutStyle,
+    appArchetype: layoutToAppArchetype(nextLayoutArchetype),
+    layoutVariant:
+      nextLayoutArchetype !== initialArchetype.layoutArchetype
+        ? resolveSiteArchetypeProfile({
+            ...current,
+            appArchetype: layoutToAppArchetype(nextLayoutArchetype),
+            layoutArchetype: nextLayoutArchetype,
+            layoutVariant: undefined,
+          }).layoutVariant
+        : initialArchetype.layoutVariant,
     layoutArchetype: nextLayoutArchetype,
     themeVariant: nextThemeVariant,
     enabledSections: nextEnabledSections,
+    enabledFeatures: {
+      ...initialArchetype.enabledFeatures,
+      gallery: nextEnabledSections.includes("production_gallery"),
+      dailySchedule: nextEnabledSections.includes("curriculum_schedule"),
+      faq: nextShowFaq && nextEnabledSections.includes("faq"),
+      testimonials: nextEnabledSections.includes("testimonials"),
+      about: nextShowAbout && nextEnabledSections.includes("about"),
+      caseStudies: nextEnabledSections.includes("case_studies"),
+      processTimeline: nextEnabledSections.includes("process_timeline"),
+      teamProfiles: nextEnabledSections.includes("team_practitioners"),
+      locationHours: nextEnabledSections.includes("location_hours"),
+      portalLogin:
+        typeof nextShowPortalLogin === "boolean"
+          ? nextShowPortalLogin
+          : initialArchetype.enabledFeatures.portalLogin,
+    },
     customTheme: nextCustomTheme,
     customQuote: nextCustomQuote,
     customHours: nextCustomHours,

@@ -63,6 +63,8 @@ interface StorefrontCatalogSectionProps {
   palette: ThemePalette;
   isMobile: boolean;
   openCartSignal?: number;
+  externalSearchQuery?: string;
+  onSearchQueryChange?: (next: string) => void;
   onCartCountChange?: (count: number) => void;
 }
 
@@ -71,6 +73,8 @@ export function StorefrontCatalogSection({
   palette,
   isMobile,
   openCartSignal = 0,
+  externalSearchQuery,
+  onSearchQueryChange,
   onCartCountChange,
 }: StorefrontCatalogSectionProps) {
   const flow = useMemo(() => resolveBusinessFlow(page), [page]);
@@ -85,7 +89,18 @@ export function StorefrontCatalogSection({
   }, [items]);
 
   const [selectedCategory, setSelectedCategory] = useState("Semua");
-  const [searchQuery, setSearchQuery] = useState("");
+  const [internalSearchQuery, setInternalSearchQuery] = useState("");
+  const searchQuery =
+    typeof externalSearchQuery === "string"
+      ? externalSearchQuery
+      : internalSearchQuery;
+  const setSearchQuery = (next: string) => {
+    if (onSearchQueryChange) {
+      onSearchQueryChange(next);
+    } else {
+      setInternalSearchQuery(next);
+    }
+  };
   const [cartQuantities, setCartQuantities] = useState<Record<string, number>>(
     {}
   );

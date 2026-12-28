@@ -17,6 +17,28 @@ export type LayoutArchetype =
   | "custom_workspace"
   | "b2b_editorial";
 
+export type AppArchetype =
+  | "portal"
+  | "storefront"
+  | "booking"
+  | "estimator"
+  | "agency";
+
+export interface EnabledFeaturesRegistry {
+  gallery: boolean;
+  dailySchedule: boolean;
+  faq: boolean;
+  testimonials: boolean;
+  statusLookup: boolean;
+  paymentUpload: boolean;
+  portalLogin: boolean;
+  about: boolean;
+  caseStudies: boolean;
+  processTimeline: boolean;
+  teamProfiles: boolean;
+  locationHours: boolean;
+}
+
 export type ThemeVariant =
   | "emerald_heritage"
   | "warm_artisan"
@@ -212,9 +234,12 @@ export interface LandingPageData {
   categoryLabel: string;
   paletteId: PaletteId;
   layoutStyle?: LayoutStyle;
+  appArchetype?: AppArchetype;
+  layoutVariant?: string;
   layoutArchetype?: LayoutArchetype;
   themeVariant?: ThemeVariant;
   enabledSections?: EnabledSectionKey[];
+  enabledFeatures?: EnabledFeaturesRegistry;
   customTheme?: CustomThemeOverride;
   customQuote?: string;
   customHours?: string;

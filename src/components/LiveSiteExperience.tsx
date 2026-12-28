@@ -391,6 +391,10 @@ export function LiveSiteExperience() {
           const nextPage: LandingPageData = {
             ...updatedSite,
             layoutStyle: updatedSite.layoutStyle ?? "standard",
+            appArchetype:
+              updatedSite.appArchetype ?? latestRecord.landingPage.appArchetype,
+            layoutVariant:
+              updatedSite.layoutVariant ?? latestRecord.landingPage.layoutVariant,
             layoutArchetype:
               updatedSite.layoutArchetype ?? latestRecord.landingPage.layoutArchetype,
             themeVariant:
@@ -399,6 +403,11 @@ export function LiveSiteExperience() {
               ? [...updatedSite.enabledSections]
               : latestRecord.landingPage.enabledSections
                 ? [...latestRecord.landingPage.enabledSections]
+                : undefined,
+            enabledFeatures: updatedSite.enabledFeatures
+              ? { ...updatedSite.enabledFeatures }
+              : latestRecord.landingPage.enabledFeatures
+                ? { ...latestRecord.landingPage.enabledFeatures }
                 : undefined,
             customTheme: updatedSite.customTheme
               ? { ...updatedSite.customTheme }

@@ -4,6 +4,7 @@ import {
   computeRealSiteDiff,
   DEFAULT_WHATSAPP_NUMBER,
   detectPaletteFromText,
+  layoutToAppArchetype,
   normalizeWhatsappNumber,
   processAssistantBriefMessage,
   resolveBusinessFlow,
@@ -1062,6 +1063,39 @@ function mergeSafeLandingPage(
           }
         : currentSite.customTheme;
 
+  const nextAppArchetype = nextLayoutArchetype
+    ? layoutToAppArchetype(nextLayoutArchetype)
+    : currentSite.appArchetype;
+
+  const nextShowPortalLogin =
+    typeof incoming.showPortalLogin === "boolean"
+      ? incoming.showPortalLogin
+      : currentSite.showPortalLogin;
+
+  const baseFeatures =
+    currentSite.enabledFeatures ??
+    resolveSiteArchetypeProfile(currentSite).enabledFeatures;
+  const sectionSet = new Set(nextEnabledSections ?? []);
+  const nextEnabledFeatures = {
+    ...baseFeatures,
+    about: nextShowAbout,
+    faq: nextShowFaq,
+    ...(typeof nextShowPortalLogin === "boolean"
+      ? { portalLogin: nextShowPortalLogin }
+      : {}),
+    ...(nextEnabledSections
+      ? {
+          gallery: sectionSet.has("production_gallery"),
+          dailySchedule: sectionSet.has("curriculum_schedule"),
+          testimonials: sectionSet.has("testimonials"),
+          caseStudies: sectionSet.has("case_studies"),
+          processTimeline: sectionSet.has("process_timeline"),
+          teamProfiles: sectionSet.has("team_practitioners"),
+          locationHours: sectionSet.has("location_hours"),
+        }
+      : {}),
+  };
+
   return {
     ...currentSite,
     brandName: asNonEmptyString(incoming.brandName) || currentSite.brandName,
@@ -1070,9 +1104,12 @@ function mergeSafeLandingPage(
       asNonEmptyString(incoming.categoryLabel) || currentSite.categoryLabel,
     paletteId: nextPaletteId,
     layoutStyle: nextLayoutStyle,
+    appArchetype: nextAppArchetype,
+    layoutVariant: currentSite.layoutVariant ?? nextLayoutArchetype,
     layoutArchetype: nextLayoutArchetype,
     themeVariant: nextThemeVariant,
     enabledSections: nextEnabledSections,
+    enabledFeatures: nextEnabledFeatures,
     customTheme: nextCustomTheme,
     customQuote:
       incoming.customQuote === null
@@ -1086,10 +1123,7 @@ function mergeSafeLandingPage(
       incoming.customAddress === null
         ? undefined
         : asNonEmptyString(incoming.customAddress) || currentSite.customAddress,
-    showPortalLogin:
-      typeof incoming.showPortalLogin === "boolean"
-        ? incoming.showPortalLogin
-        : currentSite.showPortalLogin,
+    showPortalLogin: nextShowPortalLogin,
     toneLabel: asNonEmptyString(incoming.toneLabel) || currentSite.toneLabel,
     promoBanner: {
       enabled:
@@ -1818,9 +1852,12 @@ ${JSON.stringify({
 
     const nextPage: LandingPageData = {
       ...base,
+      appArchetype: resolvedArchetype.appArchetype,
+      layoutVariant: resolvedArchetype.layoutVariant,
       layoutArchetype: resolvedArchetype.layoutArchetype,
       themeVariant: resolvedArchetype.themeVariant,
       enabledSections: resolvedArchetype.enabledSections,
+      enabledFeatures: resolvedArchetype.enabledFeatures,
       showAbout: Boolean(blueprint.showAbout || base.showAbout),
       hero: {
         badge: asNonEmptyString(aiData.hero?.badge) || base.hero.badge,
