@@ -43,6 +43,7 @@ interface ClientChallengePortalProps {
   isAiSpeaking: boolean;
   isSpeechSynthesisSupported: boolean;
   lastSpokenText: string;
+  hideQuickTemplates?: boolean;
   onChangeMode: (mode: InteractionMode) => void;
   onSubmitAssistantMessage: (message: string, mode: InteractionMode) => void;
   onStopAiSpeaking: () => void;
@@ -108,9 +109,11 @@ export function ClientChallengePortal({
   generateCount,
   hasGeminiKey,
   isUnderstandingBrief,
+  interactionMode,
   chatMessages,
   isGenerating,
   isAiSpeaking,
+  hideQuickTemplates = false,
   onChangeMode,
   onSubmitAssistantMessage,
   onStopAiSpeaking,
@@ -237,9 +240,30 @@ export function ClientChallengePortal({
                   <span>Stop Suara</span>
                 </button>
               )}
-              <span className="hidden text-[11px] font-medium text-slate-400 dark:text-slate-500 sm:inline">
-                Teks &amp; Suara (id-ID)
-              </span>
+              <div className="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 p-0.5 text-[11px] font-bold dark:border-white/10 dark:bg-white/[0.05]">
+                <button
+                  type="button"
+                  onClick={() => onChangeMode("chat")}
+                  className={`rounded-full px-3 py-1 transition ${
+                    interactionMode === "chat"
+                      ? "bg-[#1d4ed8] text-white shadow-xs"
+                      : "text-slate-600 hover:text-slate-900 dark:text-slate-300"
+                  }`}
+                >
+                  Teks
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onChangeMode("voice")}
+                  className={`rounded-full px-3 py-1 transition ${
+                    interactionMode === "voice"
+                      ? "bg-[#1d4ed8] text-white shadow-xs"
+                      : "text-slate-600 hover:text-slate-900 dark:text-slate-300"
+                  }`}
+                >
+                  Suara
+                </button>
+              </div>
             </div>
           </div>
 
@@ -579,7 +603,7 @@ export function ClientChallengePortal({
                   ) : (
                     <>
                       <Sparkles className="h-4 w-4 transition-transform duration-200 group-hover:rotate-12" />
-                      <span>Generate Website</span>
+                      <span>Generate Sekarang →</span>
                     </>
                   )}
                 </button>
@@ -597,6 +621,7 @@ export function ClientChallengePortal({
       </section>
 
       {/* 2x2 Quick Business Flow Template Cards */}
+      {!hideQuickTemplates && (
       <div className="space-y-3">
         <div className="flex items-center justify-between px-1">
           <span className="text-xs font-semibold tracking-wide text-slate-600 dark:text-slate-300">
@@ -645,6 +670,7 @@ export function ClientChallengePortal({
           })}
         </div>
       </div>
+      )}
 
       <ConsultantPanel
         isOpen={isConsultantOpen}
