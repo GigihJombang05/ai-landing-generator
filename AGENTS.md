@@ -8,51 +8,62 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 28 Desember 2026 pukul 14.32.24 |
-| **Brand / Produk Klien** | Sewa Lonthe Pro |
-| **Slug Proyek** | `sewa-lonthe-pro` |
-| **Jenis Alur Bisnis** | Booking Jadwal & Slot Jam (`booking_schedule`) |
+| **Terakhir Diperbarui** | 28 Desember 2026 pukul 14.44.45 |
+| **Brand / Produk Klien** | NexaForge Studio |
+| **Slug Proyek** | `nexaforge-studio` |
+| **Jenis Alur Bisnis** | Reservasi & Janji Temu (`appointment`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 0 revisi |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=sewa-lonthe-pro |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=sewa-lonthe-pro&mode=live |
+| **Total Revisi** | 1 revisi |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=nexaforge-studio |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=nexaforge-studio&mode=live |
 
 ---
 
 ## 2. Prompt Asli Klien
 
-> Buatkan saya website penyewaan lonthe profesional
+> Buat website agency jasa pembuatan web profesional dengan tema Dark Mode modern (Background abu-abu gelap, aksen Cyan dan Neon Hijau). Fitur utama: Hero section dengan animasi 3D, kalkulator estimasi biaya pembuatan web/app interaktif secara real-time, portofolio grid interaktif dengan filter kategori, serta tombol Call-to-Action 'Jadwalkan Konsultasi Gratis' yang terintegrasi dengan form pemesanan multi-langkah.
 
 ---
 
 ## 3. Konteks & Brief Bisnis Terstruktur
 
-- **Nama Brand / Produk:** Sewa Lonthe Pro
-- **Tantangan Bisnis:** Kesulitan dalam mengelola jadwal penyewaan dan verifikasi privasi pelanggan secara aman dan profesional.
-- **Target Pasar:** Pria dewasa mandiri dan kalangan profesional yang mencari layanan hiburan privat berkualitas.
-- **Kebutuhan / Alur Utama:** Katalog profil terverifikasi, sistem booking jadwal privat, dan tombol konsultasi langsung via WhatsApp.
-- **Nuansa & Warna:** Nuansa malam yang eksklusif, elegan, dan misterius menggunakan kombinasi warna gelap dan aksen emas.
+- **Nama Brand / Produk:** NexaForge Studio
+- **Tantangan Bisnis:** Banyak agensi digital gagal menampilkan kredibilitas visual yang kuat dan transparansi harga, membuat calon klien ragu untuk memulai konsultasi.
+- **Target Pasar:** Startup founder, pemilik UMKM berkembang, dan enterprise yang membutuhkan solusi web/app kustom berstandar tinggi.
+- **Kebutuhan / Alur Utama:** Kalkulator estimasi biaya real-time, portofolio interaktif dengan filter kategori, hero section futuristik, dan form pemesanan multi-langkah.
+- **Nuansa & Warna:** Dark Mode modern dengan background abu-abu gelap, dikombinasikan dengan aksen Cyan terang dan Neon Hijau yang futuristik.
 
 ---
 
 ## 4. Alur Kerja & Instruksi Teknis 3 AI Agent
 
 ### 1. UI/UX Agent (Arsitek Visual & Copywriting)
-- **Fokus:** Menjaga keselarasan visual brand **Sewa Lonthe Pro** dengan palet **Obsidian Gold Luxury** (`obsidian` — Primary `#D9A441`, Secondary `#F5D07E`) dan nuansa *Nuansa malam yang eksklusif, elegan, dan misterius menggunakan kombinasi warna gelap dan aksen emas.*.
-- **Target Audiens:** Pria dewasa mandiri dan kalangan profesional yang mencari layanan hiburan privat berkualitas..
-- **Keputusan Terakhir:** Palet "Obsidian Gold Luxury" & arsitektur 8 section dirancang khusus untuk Sewa Lonthe Pro.
+- **Fokus:** Menjaga keselarasan visual brand **NexaForge Studio** dengan palet **Obsidian Gold Luxury** (`obsidian` — Primary `#D9A441`, Secondary `#F5D07E`) dan nuansa *Dark Mode modern dengan background abu-abu gelap, dikombinasikan dengan aksen Cyan terang dan Neon Hijau yang futuristik.*.
+- **Target Audiens:** Startup founder, pemilik UMKM berkembang, dan enterprise yang membutuhkan solusi web/app kustom berstandar tinggi..
+- **Keputusan Terakhir:** Palet "Obsidian Gold Luxury" & arsitektur 10 section dirancang khusus untuk NexaForge Studio.
 
 ### 2. Frontend Agent (Komponen Interaktif & Business Flow)
-- **Modul Fungsional Wajib:** Booking Jadwal & Slot Jam (`booking_schedule`)
-- **Instruksi Teknis:** Render grid ketersediaan slot jam live (`Tersedia`/`Terbooked`), pilihan tanggal, kalkulasi total per jam, kunci slot ke PostgreSQL `/api/orders`, dan E-Tiket Booking (`BK-...`).
-- **Status Implementasi:** Seluruh komponen responsif & copywriting spesifik berhasil dirakit untuk Sewa Lonthe Pro.
+- **Modul Fungsional Wajib:** Reservasi & Janji Temu (`appointment`)
+- **Instruksi Teknis:** Render pemilihan layanan/treatment, kalender tanggal & slot jam kedatangan, form keluhan/catatan, dan kartu reservasi (`APT-...`) ke `/api/orders`.
+- **Status Implementasi:** 5 blok komponen responsif (Desktop & Mobile) berhasil dirakit spesifik untuk NexaForge Studio.
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
-- **Status Penyimpanan:** Metadata SEO tervalidasi, tersimpan di PostgreSQL (terastech_db), dan link Preview + Website Asli aktif.
+- **Status Penyimpanan:** Metadata SEO tervalidasi, tersimpan di ai_lp_sites, dan link Preview + Website Asli aktif.
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (0)
+## 5. Riwayat Revisi Klien Terkini (1)
 
-_Belum ada revisi tambahan dari klien. Website menggunakan hasil generate awal 3 AI Agent._
+### Revisi #1 — 14.44 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Ubah semua formulir appointment dan konsultasi menjadi modal pop-up yang muncul saat tombol diklik; ganti seluruh nomor WhatsApp pada tombol, tautan, dan floating widget menjadi 082179783208; sesuaikan teks pesan otomatis WhatsApp menjadi 'Halo NexaForge Studio, saya ingin menjadwalkan konsultasi proyek digital'; pastikan tombol modal responsif di perangkat mobile."
+- **Perubahan Diterapkan:**
+  - Tombol Masuk Portal ditambahkan ke Navbar
+  - Nomor WhatsApp: 6281234567890 → 6282179783208
+  - Pesan otomatis WhatsApp diperbarui
+  - Kuota "Konsultasi Dokter & Skin Mapping": - → 12 seat
+  - Kuota "Hydro Glow Facial Treatment": - → 12 seat
+  - Kuota "Acne Calm Laser & Medical Peel": - → 12 seat
+  - Kuota "Glass Skin DNA Salmon Booster": - → 12 seat
+  - Daftar pertanyaan FAQ diperbarui
+  - Daftar Keunggulan / Fitur diperbarui (4 item)
