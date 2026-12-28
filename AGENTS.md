@@ -8,44 +8,44 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 28 Desember 2026 pukul 13.17.45 |
-| **Brand / Produk Klien** | EduSmart Academy |
-| **Slug Proyek** | `edusmart-academy` |
-| **Jenis Alur Bisnis** | Pendaftaran Paket & Kuota Seat (`package_registration`) |
+| **Terakhir Diperbarui** | 28 Desember 2026 pukul 14.00.48 |
+| **Brand / Produk Klien** | Aksara Digital Corpora |
+| **Slug Proyek** | `aksara-digital-corpora` |
+| **Jenis Alur Bisnis** | Konsultasi & Penawaran B2B (`lead_consultation`) |
 | **Status Publikasi** | Draft / Preview |
 | **Total Revisi** | 0 revisi |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=edusmart-academy |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=edusmart-academy&mode=live |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=aksara-digital-corpora |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=aksara-digital-corpora&mode=live |
 
 ---
 
 ## 2. Prompt Asli Klien
 
-> Buatkan portal resmi institusi pendidikan bernama EduSmart Academy dengan layanan pendaftaran online PSB kode REG dan kuota seat otomatis, cek status pendaftar, unggah bukti pembayaran, serta jadwal harian & brosur.
+> Buat landing page jasa pembuatan website korporat dengan gaya Clean Professional berpalet warna Navy Blue dan Gold. Menampilkan section testimoni klien ternama, badge garansi keamanan, tombol booking konsultasi gratis berkalender, serta alur pemesanan custom order bertahap (multi-step form).
 
 ---
 
 ## 3. Konteks & Brief Bisnis Terstruktur
 
-- **Nama Brand / Produk:** EduSmart Academy
-- **Tantangan Bisnis:** Orang tua calon siswa sering mengalami kesulitan dalam memantau sisa kuota kursi secara real-time, memverifikasi status kelulusan seleksi, dan mengunggah dokumen pendaftaran secara terpusat tanpa harus bolak-balik datang ke sekolah.
-- **Target Pasar:** Orang tua murid milenial dan calon siswa baru dari tingkat SD, SMP, hingga SMA/K yang mencari institusi pendidikan unggulan dengan sistem administrasi yang transparan, modern, dan serba digital.
-- **Kebutuhan / Alur Utama:** Formulir pendaftaran online PSB dengan kode unik REG dan kuota seat otomatis, sistem cek status pendaftar, fitur unggah bukti pembayaran, jadwal kegiatan harian, serta unduh brosur informasi sekolah.
-- **Nuansa & Warna:** Nuansa institusi pendidikan yang profesional, terpercaya, dan modern dengan kombinasi warna biru navy, putih bersih, dan aksen emas elegan.
+- **Nama Brand / Produk:** Aksara Digital Corpora
+- **Tantangan Bisnis:** Banyak perusahaan besar kesulitan menemukan partner pengembang web yang mampu menghadirkan standar keamanan enterprise, performa tinggi, dan estetika profesional yang selaras dengan citra brand mereka.
+- **Target Pasar:** Direktur IT, VP Marketing, dan pemilik perusahaan menengah hingga korporasi besar yang membutuhkan transformasi digital dan pembuatan website profesional.
+- **Kebutuhan / Alur Utama:** Section testimoni klien ternama, badge garansi keamanan, tombol booking konsultasi gratis berkalender, serta alur pemesanan custom order bertahap (multi-step form).
+- **Nuansa & Warna:** Navy Blue dan Gold untuk kesan korporat yang mewah, tepercaya, dan profesional.
 
 ---
 
 ## 4. Alur Kerja & Instruksi Teknis 3 AI Agent
 
 ### 1. UI/UX Agent (Arsitek Visual & Copywriting)
-- **Fokus:** Menjaga keselarasan visual brand **EduSmart Academy** dengan palet **Ungu Royal Tech** (`royal` — Primary `#6D28D9`, Secondary `#8B5CF6`) dan nuansa *Nuansa institusi pendidikan yang profesional, terpercaya, dan modern dengan kombinasi warna biru navy, putih bersih, dan aksen emas elegan.*.
-- **Target Audiens:** Orang tua murid milenial dan calon siswa baru dari tingkat SD, SMP, hingga SMA/K yang mencari institusi pendidikan unggulan dengan sistem administrasi yang transparan, modern, dan serba digital..
-- **Keputusan Terakhir:** Palet "Ungu Royal Tech" & arsitektur 8 section dirancang khusus untuk EduSmart Academy.
+- **Fokus:** Menjaga keselarasan visual brand **Aksara Digital Corpora** dengan palet **Ungu Royal Tech** (`royal` — Primary `#6D28D9`, Secondary `#8B5CF6`) dan nuansa *Navy Blue dan Gold untuk kesan korporat yang mewah, tepercaya, dan profesional.*.
+- **Target Audiens:** Direktur IT, VP Marketing, dan pemilik perusahaan menengah hingga korporasi besar yang membutuhkan transformasi digital dan pembuatan website profesional..
+- **Keputusan Terakhir:** Palet "Ungu Royal Tech" & arsitektur 8 section dirancang khusus untuk Aksara Digital Corpora.
 
 ### 2. Frontend Agent (Komponen Interaktif & Business Flow)
-- **Modul Fungsional Wajib:** Pendaftaran Paket & Kuota Seat (`package_registration`)
-- **Instruksi Teknis:** Render katalog paket lengkap dengan kuota seat tersisa (berkurang otomatis saat pendaftar baru masuk), kalkulator jumlah peserta, dan nomor registrasi (`REG-...`) ke `/api/orders`.
-- **Status Implementasi:** Seluruh komponen responsif & copywriting spesifik berhasil dirakit untuk EduSmart Academy.
+- **Modul Fungsional Wajib:** Konsultasi & Penawaran B2B (`lead_consultation`)
+- **Instruksi Teknis:** Render pilihan paket layanan B2B/agensi, form perusahaan, estimasi budget, target timeline, kebutuhan proyek, dan pengajuan penawaran (`KNS-...`) ke `/api/orders`.
+- **Status Implementasi:** Seluruh komponen responsif & copywriting spesifik berhasil dirakit untuk Aksara Digital Corpora.
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
