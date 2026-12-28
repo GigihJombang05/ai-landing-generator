@@ -47,6 +47,7 @@ import type {
   BusinessOrderRecord,
   PaymentProofRecord,
 } from "@/types/generator";
+import { SmartImage } from "@/components/site-templates/SmartImage";
 import {
   buildWhatsappMessageUrl,
   formatWaDisplay,
@@ -54,6 +55,7 @@ import {
   resolveTemplateColors,
   type SiteTemplateProps,
 } from "@/components/site-templates/templateHelpers";
+import { resolveSiteVisuals } from "@/lib/siteImages";
 
 type ActivePortalModal =
   | null
@@ -86,6 +88,7 @@ export function PortalInstitusiTemplate({
     "portal"
   );
   const flow = useMemo(() => resolveBusinessFlow(page), [page]);
+  const visuals = useMemo(() => resolveSiteVisuals(page, "portal"), [page]);
   const ctaHref = resolveCtaHref(page);
   const slug = page.seo.slug || "portal-site";
 
@@ -579,24 +582,30 @@ export function PortalInstitusiTemplate({
         )}
       </header>
 
-      {/* 3. Full-Bleed Architectural Overlay Hero: Left Salam/Moto + Right Kutipan Card */}
+      {/* 3. Full-Bleed Architectural Overlay Hero: Photo Background + Dark Scrim + Left Salam/Moto + Right Kutipan Card */}
       <section
         id="top"
-        className="site-heritage-lattice relative overflow-hidden text-white"
-        style={{ background: heroOverlayBg }}
+        className="relative overflow-hidden text-white"
+        style={{ backgroundColor: "#09261A" }}
       >
-        {/* Architectural Silhouette Background SVG */}
-        <svg
+        <SmartImage
+          src={visuals.heroImage}
+          backupSrc={visuals.backupHeroImage}
+          alt={`Foto ${page.brandName}`}
+          fallbackLabel={page.brandName}
+          primaryColor={primary}
+          secondaryColor="#09261A"
+          loading="eager"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <div
           aria-hidden="true"
-          viewBox="0 0 1200 400"
-          preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-56 w-full opacity-10"
-        >
-          <path
-            d="M0 400 L0 260 Q150 180 300 260 Q450 140 600 260 Q750 140 900 260 Q1050 180 1200 260 L1200 400 Z"
-            fill="#FFFFFF"
-          />
-        </svg>
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(125deg, rgba(7,26,18,0.92) 0%, rgba(12,52,35,0.78) 52%, rgba(7,22,16,0.88) 100%)",
+          }}
+        />
 
         <div
           className={`relative mx-auto grid max-w-6xl items-center gap-10 px-5 pb-20 pt-14 sm:px-6 ${
@@ -805,26 +814,45 @@ export function PortalInstitusiTemplate({
               key={card.id}
               type="button"
               onClick={() => setActiveModal(card.id)}
-              className="group flex flex-col items-center rounded-2xl border p-6 text-center shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+              className="group flex flex-col overflow-hidden rounded-2xl border text-center shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
               style={{ backgroundColor: bgSoft, borderColor: borderCol }}
             >
-              <span
-                className="flex h-16 w-16 items-center justify-center rounded-full shadow-md transition group-hover:scale-105"
-                style={{ backgroundColor: primary, color: "#FFFFFF" }}
-              >
-                <card.icon className="h-7 w-7" />
-              </span>
-              <h3 className="mt-5 font-serif text-lg font-bold">{card.title}</h3>
-              <p className="mt-2 text-xs leading-relaxed" style={{ color: textMuted }}>
-                {card.desc}
-              </p>
-              <span
-                className="mt-5 inline-flex items-center gap-1 text-xs font-extrabold"
-                style={{ color: primary }}
-              >
-                <span>{card.cta}</span>
-                <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
-              </span>
+              <div className="relative aspect-[16/10] w-full overflow-hidden">
+                <SmartImage
+                  src={visuals.getPortalServiceImage(card.id)}
+                  backupSrc={visuals.heroImage}
+                  alt={card.title}
+                  fallbackLabel={card.title}
+                  primaryColor={primary}
+                  secondaryColor={secondary}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
+              </div>
+              <div className="relative -mt-7 flex flex-1 flex-col items-center px-5 pb-6">
+                <span
+                  className="flex h-14 w-14 items-center justify-center rounded-full border-4 shadow-md transition group-hover:scale-105"
+                  style={{
+                    backgroundColor: primary,
+                    borderColor: bgSoft,
+                    color: "#FFFFFF",
+                  }}
+                >
+                  <card.icon className="h-6 w-6" />
+                </span>
+                <h3 className="mt-3 font-serif text-lg font-bold">{card.title}</h3>
+                <p className="mt-2 text-xs leading-relaxed" style={{ color: textMuted }}>
+                  {card.desc}
+                </p>
+                <span
+                  className="mt-auto inline-flex items-center gap-1 pt-4 text-xs font-extrabold"
+                  style={{ color: primary }}
+                >
+                  <span>{card.cta}</span>
+                  <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+                </span>
+              </div>
             </button>
           ))}
         </div>
@@ -861,42 +889,54 @@ export function PortalInstitusiTemplate({
           </div>
 
           <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-            {flow.businessFlowItems.map((item) => {
+            {flow.businessFlowItems.map((item, idx) => {
               const seats = programSeatsLeft[item.id] ?? 20;
               return (
                 <div
                   key={item.id}
-                  className="flex flex-col justify-between rounded-2xl border p-6 shadow-sm"
+                  className="group flex flex-col justify-between overflow-hidden rounded-2xl border shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
                   style={{ backgroundColor: bgMain, borderColor: borderCol }}
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="relative aspect-[16/10] w-full overflow-hidden">
+                      <SmartImage
+                        src={visuals.getItemImage(item, idx)}
+                        backupSrc={visuals.heroImage}
+                        alt={item.name}
+                        fallbackLabel={item.name}
+                        primaryColor={primary}
+                        secondaryColor={secondary}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                      <div className="absolute left-3 top-3 flex items-center gap-2">
+                        <span className="rounded-full bg-black/55 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
+                          {item.category}
+                        </span>
+                      </div>
                       <span
-                        className="rounded-full px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider"
-                        style={{ backgroundColor: `${primary}18`, color: primary }}
-                      >
-                        {item.category}
-                      </span>
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
+                        className={`absolute right-3 top-3 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold backdrop-blur-sm ${
                           seats > 5
-                            ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                            : "bg-amber-500/20 text-amber-800 dark:text-amber-300"
+                            ? "bg-emerald-500/90 text-white"
+                            : "bg-amber-400 text-amber-950"
                         }`}
                       >
                         Sisa {seats} Seat
                       </span>
                     </div>
-                    <h3 className="mt-4 font-serif text-xl font-bold">
-                      {item.name}
-                    </h3>
-                    <p className="mt-2 text-xs leading-relaxed" style={{ color: textMuted }}>
-                      {item.description}
-                    </p>
+                    <div className="p-6 pb-0">
+                      <h3 className="font-serif text-xl font-bold">
+                        {item.name}
+                      </h3>
+                      <p className="mt-2 text-xs leading-relaxed" style={{ color: textMuted }}>
+                        {item.description}
+                      </p>
+                    </div>
                   </div>
 
                   <div
-                    className="mt-6 border-t pt-4"
+                    className="mx-6 mb-6 mt-5 border-t pt-4"
                     style={{ borderColor: borderCol }}
                   >
                     <div className="flex items-baseline justify-between">
@@ -975,13 +1015,31 @@ export function PortalInstitusiTemplate({
 
           <div className="lg:col-span-5">
             <div
-              className="flex h-full flex-col justify-between rounded-2xl border p-7 text-white shadow-xl"
+              className="relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border p-7 text-white shadow-xl"
               style={{
                 background: heroOverlayBg,
                 borderColor: accent,
               }}
             >
-              <div>
+              <SmartImage
+                src={visuals.bannerImage}
+                backupSrc={visuals.heroImage}
+                alt={`Suasana belajar ${page.brandName}`}
+                fallbackLabel={page.brandName}
+                primaryColor={primary}
+                secondaryColor="#09261A"
+                loading="lazy"
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(160deg, rgba(8,30,20,0.88) 0%, rgba(15,65,42,0.84) 100%)",
+                }}
+              />
+              <div className="relative">
                 <Quote className="h-8 w-8 opacity-80" style={{ color: accent }} />
                 <p className="mt-4 font-serif text-xl font-bold leading-snug">
                   {quoteText}
@@ -990,7 +1048,7 @@ export function PortalInstitusiTemplate({
                   {page.cta.guaranteeText}
                 </p>
               </div>
-              <div className="mt-6 flex flex-col gap-2.5">
+              <div className="relative mt-6 flex flex-col gap-2.5">
                 <button
                   type="button"
                   onClick={() => setActiveModal("schedule")}

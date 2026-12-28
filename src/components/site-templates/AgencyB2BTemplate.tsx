@@ -23,6 +23,7 @@ import {
   syncBusinessOrders,
 } from "@/lib/orderStorage";
 import type { BusinessOrderRecord } from "@/types/generator";
+import { SmartImage } from "@/components/site-templates/SmartImage";
 import {
   buildWhatsappMessageUrl,
   formatWaDisplay,
@@ -30,6 +31,7 @@ import {
   resolveTemplateColors,
   type SiteTemplateProps,
 } from "@/components/site-templates/templateHelpers";
+import { resolveSiteVisuals } from "@/lib/siteImages";
 
 const BUDGET_RANGES = [
   "< Rp 10 Juta",
@@ -55,6 +57,7 @@ export function AgencyB2BTemplate({
     "agency"
   );
   const flow = useMemo(() => resolveBusinessFlow(page), [page]);
+  const visuals = useMemo(() => resolveSiteVisuals(page, "agency"), [page]);
   const ctaHref = resolveCtaHref(page);
   const slug = page.seo.slug || "agency-site";
 
@@ -357,9 +360,35 @@ export function AgencyB2BTemplate({
             </div>
           </div>
 
-          {/* Right: Bento Grid Mini Project Preview */}
+          {/* Right: Bento Grid Visual Workspace & Mini Project Preview */}
           <div className={isMobile ? "" : "lg:col-span-5"}>
             <div className="grid grid-cols-2 gap-3">
+              {/* Sleek Dark Workspace / Tech Hero Visual Card */}
+              <div
+                className="relative col-span-2 aspect-[16/9] overflow-hidden rounded-2xl border"
+                style={{ borderColor: borderHairline }}
+              >
+                <SmartImage
+                  src={visuals.heroImage}
+                  backupSrc={visuals.backupHeroImage}
+                  alt={`Workspace ${page.brandName}`}
+                  fallbackLabel={page.brandName}
+                  primaryColor={primary}
+                  secondaryColor="#060913"
+                  loading="eager"
+                  className="h-full w-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#060913]/90 via-[#060913]/30 to-transparent" />
+                <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-white/90">
+                    {page.brandName.toUpperCase()} // STUDIO
+                  </span>
+                  <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-300 backdrop-blur-sm">
+                    LIVE DELIVERY
+                  </span>
+                </div>
+              </div>
+
               {page.hero.stats.slice(0, 2).map((st, idx) => (
                 <div
                   key={`b-st-${idx}`}
@@ -471,38 +500,58 @@ export function AgencyB2BTemplate({
           {filteredCases.map((cs, idx) => {
             const colSpan =
               idx % 3 === 0 ? "md:col-span-7" : "md:col-span-5";
+            const matchedItem = flow.businessFlowItems.find(
+              (it) => `case-${it.id}` === cs.id
+            );
             return (
               <div
                 key={cs.id}
-                className={`flex flex-col justify-between rounded-3xl border p-6 transition hover:-translate-y-1 ${colSpan}`}
+                className={`group flex flex-col justify-between overflow-hidden rounded-3xl border transition hover:-translate-y-1 ${colSpan}`}
                 style={{ backgroundColor: bgCard, borderColor: borderHairline }}
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className="rounded-md border px-2.5 py-1 font-mono text-[10px] font-bold uppercase"
-                      style={{ borderColor: borderHairline, color: accent }}
-                    >
-                      {cs.category}
-                    </span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[11px] font-bold text-emerald-400">
+                  <div className="relative aspect-[16/9] w-full overflow-hidden">
+                    <SmartImage
+                      src={
+                        matchedItem
+                          ? visuals.getItemImage(matchedItem, idx)
+                          : visuals.bannerImage
+                      }
+                      backupSrc={visuals.heroImage}
+                      alt={cs.title}
+                      fallbackLabel={cs.title}
+                      primaryColor={primary}
+                      secondaryColor="#060913"
+                      loading="lazy"
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0D1324] via-[#0D1324]/30 to-transparent" />
+                    <div className="absolute left-4 top-4 flex items-center gap-2">
+                      <span className="rounded-md bg-black/60 px-2.5 py-1 font-mono text-[10px] font-bold uppercase text-white backdrop-blur-sm">
+                        {cs.category}
+                      </span>
+                    </div>
+                    <span className="absolute right-4 top-4 inline-flex items-center gap-1 rounded-full bg-emerald-500/90 px-2.5 py-0.5 font-mono text-[11px] font-bold text-slate-950 shadow">
                       <TrendingUp className="h-3 w-3" />
                       {cs.metric}
                     </span>
                   </div>
-                  <h3 className="mt-5 text-xl font-bold tracking-tight">
-                    {cs.title}
-                  </h3>
-                  <p
-                    className="mt-2 text-xs leading-relaxed sm:text-sm"
-                    style={{ color: textMuted }}
-                  >
-                    {cs.summary}
-                  </p>
+
+                  <div className="p-6 pb-0">
+                    <h3 className="text-xl font-bold tracking-tight">
+                      {cs.title}
+                    </h3>
+                    <p
+                      className="mt-2 text-xs leading-relaxed sm:text-sm"
+                      style={{ color: textMuted }}
+                    >
+                      {cs.summary}
+                    </p>
+                  </div>
                 </div>
 
                 <div
-                  className="mt-6 flex items-center justify-between border-t pt-4 font-mono text-xs"
+                  className="mx-6 mb-6 mt-5 flex items-center justify-between border-t pt-4 font-mono text-xs"
                   style={{ borderColor: borderHairline }}
                 >
                   <span style={{ color: textMuted }}>

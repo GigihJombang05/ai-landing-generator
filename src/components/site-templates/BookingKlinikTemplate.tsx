@@ -27,6 +27,7 @@ import {
   syncBusinessOrders,
 } from "@/lib/orderStorage";
 import type { BusinessOrderRecord } from "@/types/generator";
+import { SmartImage } from "@/components/site-templates/SmartImage";
 import {
   buildWhatsappMessageUrl,
   formatWaDisplay,
@@ -34,6 +35,7 @@ import {
   resolveTemplateColors,
   type SiteTemplateProps,
 } from "@/components/site-templates/templateHelpers";
+import { resolveSiteVisuals } from "@/lib/siteImages";
 
 const DEFAULT_SLOTS = [
   "09:00",
@@ -53,6 +55,7 @@ export function BookingKlinikTemplate({
 }: SiteTemplateProps) {
   const { primary, isDark } = resolveTemplateColors(page, "booking");
   const flow = useMemo(() => resolveBusinessFlow(page), [page]);
+  const visuals = useMemo(() => resolveSiteVisuals(page, "booking"), [page]);
   const ctaHref = resolveCtaHref(page);
   const slug = page.seo.slug || "booking-site";
 
@@ -347,6 +350,28 @@ export function BookingKlinikTemplate({
               E-Ticket Kode BKG-...
             </span>
           </div>
+
+          {/* Clean Hygienic Interior Showcase Banner */}
+          <div
+            className="relative mx-auto mt-10 aspect-[21/9] max-w-4xl overflow-hidden rounded-2xl border shadow-md"
+            style={{ borderColor: borderCol }}
+          >
+            <SmartImage
+              src={visuals.heroImage}
+              backupSrc={visuals.backupHeroImage}
+              alt={`Interior ${page.brandName}`}
+              fallbackLabel={page.brandName}
+              primaryColor={primary}
+              secondaryColor="#0F172A"
+              loading="eager"
+              className="h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
+            <div className="absolute bottom-3 left-4 flex items-center gap-2 rounded-lg bg-black/55 px-3 py-1.5 text-[11px] font-semibold text-white backdrop-blur-sm">
+              <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+              <span>Ruangan &amp; Fasilitas Higienis • {page.brandName}</span>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -466,53 +491,68 @@ export function BookingKlinikTemplate({
                         {flow.businessFlowItems.length} layanan tersedia
                       </span>
                     </div>
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      {flow.businessFlowItems.map((item) => {
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      {flow.businessFlowItems.map((item, idx) => {
                         const picked = selectedService?.id === item.id;
                         return (
                           <button
                             key={item.id}
                             type="button"
                             onClick={() => setSelectedServiceId(item.id)}
-                            className="flex flex-col justify-between rounded-xl border p-4 text-left transition"
+                            className="group flex flex-col justify-between overflow-hidden rounded-xl border text-left transition hover:shadow-md"
                             style={{
                               backgroundColor: picked ? `${primary}0D` : bgCanvas,
                               borderColor: picked ? primary : borderCol,
                             }}
                           >
-                            <div className="flex items-start justify-between gap-2">
+                            <div className="relative aspect-[16/9] w-full overflow-hidden">
+                              <SmartImage
+                                src={visuals.getItemImage(item, idx)}
+                                backupSrc={visuals.heroImage}
+                                alt={item.name}
+                                fallbackLabel={item.name}
+                                primaryColor={primary}
+                                secondaryColor="#1E293B"
+                                loading="lazy"
+                                className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                              />
+                              {picked && (
+                                <span
+                                  className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-extrabold text-white shadow"
+                                  style={{ backgroundColor: primary }}
+                                >
+                                  <Check className="h-3 w-3" />
+                                  Dipilih
+                                </span>
+                              )}
+                            </div>
+                            <div className="flex flex-1 flex-col justify-between p-4">
                               <div>
                                 <div className="text-sm font-bold">
                                   {item.name}
                                 </div>
                                 <div
-                                  className="mt-1 text-xs"
+                                  className="mt-1 line-clamp-2 text-xs"
                                   style={{ color: textMuted }}
                                 >
                                   {item.description}
                                 </div>
                               </div>
-                              {picked && (
-                                <CheckCircle2
-                                  className="h-5 w-5 shrink-0"
+                              <div className="mt-4 flex items-center justify-between border-t pt-3 text-xs" style={{ borderColor: borderCol }}>
+                                <span
+                                  className="inline-flex items-center gap-1"
+                                  style={{ color: textMuted }}
+                                >
+                                  <Clock className="h-3.5 w-3.5" />
+                                  {item.durationOrQuota}
+                                </span>
+                                <span
+                                  className="font-mono font-extrabold"
                                   style={{ color: primary }}
-                                />
-                              )}
-                            </div>
-                            <div className="mt-4 flex items-center justify-between border-t pt-3 text-xs" style={{ borderColor: borderCol }}>
-                              <span
-                                className="inline-flex items-center gap-1"
-                                style={{ color: textMuted }}
-                              >
-                                <Clock className="h-3.5 w-3.5" />
-                                {item.durationOrQuota}
-                              </span>
-                              <span
-                                className="font-mono font-extrabold"
-                                style={{ color: primary }}
-                              >
-                                {formatRupiah(item.price)}
-                              </span>
+                                >
+                                  {formatRupiah(item.price)}
+                                </span>
+                              </div>
                             </div>
                           </button>
                         );
@@ -774,16 +814,22 @@ export function BookingKlinikTemplate({
               {practitioners.map((p, idx) => (
                 <div
                   key={`pr-${idx}`}
-                  className="rounded-xl border p-5"
+                  className="overflow-hidden rounded-xl border p-5"
                   style={{ backgroundColor: bgCanvas, borderColor: borderCol }}
                 >
-                  <div className="flex items-center gap-3">
-                    <span
-                      className="flex h-11 w-11 items-center justify-center rounded-lg text-white"
-                      style={{ backgroundColor: primary }}
-                    >
-                      <UserCheck className="h-5 w-5" />
-                    </span>
+                  <div className="flex items-center gap-3.5">
+                    <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border" style={{ borderColor: borderCol }}>
+                      <SmartImage
+                        src={visuals.getTeamPortrait(idx, isClinic)}
+                        backupSrc={visuals.heroImage}
+                        alt={p.name}
+                        fallbackLabel={p.name}
+                        primaryColor={primary}
+                        secondaryColor="#0F172A"
+                        loading="lazy"
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
                     <div>
                       <div className="text-sm font-bold">{p.name}</div>
                       <div className="text-xs" style={{ color: textMuted }}>
@@ -792,10 +838,11 @@ export function BookingKlinikTemplate({
                     </div>
                   </div>
                   <div
-                    className="mt-4 inline-flex rounded-md border px-2.5 py-1 text-[11px] font-semibold"
+                    className="mt-4 inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-semibold"
                     style={{ backgroundColor: bgCard, borderColor: borderCol }}
                   >
-                    Pengalaman: {p.exp}
+                    <UserCheck className="h-3.5 w-3.5" style={{ color: primary }} />
+                    <span>Pengalaman: {p.exp}</span>
                   </div>
                 </div>
               ))}

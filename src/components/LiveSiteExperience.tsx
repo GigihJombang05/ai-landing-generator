@@ -433,6 +433,10 @@ export function LiveSiteExperience() {
             customHours: updatedSite.customHours,
             customAddress: updatedSite.customAddress,
             showPortalLogin: updatedSite.showPortalLogin,
+            heroImage:
+              updatedSite.heroImage ?? latestRecord.landingPage.heroImage,
+            bannerImage:
+              updatedSite.bannerImage ?? latestRecord.landingPage.bannerImage,
             promoBanner: { ...updatedSite.promoBanner },
             hero: {
               ...updatedSite.hero,

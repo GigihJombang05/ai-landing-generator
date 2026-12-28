@@ -1,5 +1,9 @@
 import { THEME_PALETTES } from "@/data/presets";
 import {
+  enrichItemsWithImages,
+  resolveHeroAndBannerImages,
+} from "@/lib/siteImages";
+import {
   applyRevisionInstruction,
   computeRealSiteDiff,
   DEFAULT_WHATSAPP_NUMBER,
@@ -598,6 +602,8 @@ interface GeminiRevisionSiteInput {
   customHours?: string | null;
   customAddress?: string | null;
   showPortalLogin?: boolean;
+  heroImage?: string | null;
+  bannerImage?: string | null;
   toneLabel?: string;
   promoBanner?: {
     enabled?: boolean;
@@ -679,6 +685,7 @@ interface GeminiRevisionSiteInput {
       quotaRemaining?: number;
       description?: string;
       badge?: string;
+      image?: string;
     }>;
   };
 }
@@ -865,6 +872,7 @@ function sanitizeBusinessFlow(
               asNonEmptyString(item.description) ||
               "Layanan berkualitas dengan rincian harga transparan.",
             badge: asNonEmptyString(item.badge) || undefined,
+            image: asNonEmptyString(item.image) || undefined,
           };
         })
     : [];
@@ -1139,6 +1147,14 @@ function mergeSafeLandingPage(
         ? undefined
         : asNonEmptyString(incoming.customAddress) || currentSite.customAddress,
     showPortalLogin: nextShowPortalLogin,
+    heroImage:
+      incoming.heroImage === null
+        ? undefined
+        : asNonEmptyString(incoming.heroImage) || currentSite.heroImage,
+    bannerImage:
+      incoming.bannerImage === null
+        ? undefined
+        : asNonEmptyString(incoming.bannerImage) || currentSite.bannerImage,
     toneLabel: asNonEmptyString(incoming.toneLabel) || currentSite.toneLabel,
     promoBanner: {
       enabled:
@@ -1865,6 +1881,20 @@ ${JSON.stringify({
       },
     });
 
+    const aiVisualCtx = `${base.brandName} ${base.categoryLabel} ${base.tagline} ${asNonEmptyString(aiData.hero?.headline) || base.hero.headline}`;
+    const aiDefaultImgs = resolveHeroAndBannerImages(
+      aiVisualCtx,
+      resolvedArchetype.appArchetype
+    );
+    const enrichedAiFlow: BusinessFlowConfig = {
+      ...resolvedFlow,
+      businessFlowItems: enrichItemsWithImages(
+        resolvedFlow.businessFlowItems,
+        resolvedArchetype.appArchetype,
+        aiVisualCtx
+      ),
+    };
+
     const nextPage: LandingPageData = {
       ...base,
       appArchetype: resolvedArchetype.appArchetype,
@@ -1874,6 +1904,8 @@ ${JSON.stringify({
       enabledSections: resolvedArchetype.enabledSections,
       enabledFeatures: resolvedArchetype.enabledFeatures,
       blueprint: resolvedArchetype.blueprint,
+      heroImage: base.heroImage || aiDefaultImgs.heroImage,
+      bannerImage: base.bannerImage || aiDefaultImgs.bannerImage,
       showAbout: Boolean(blueprint.showAbout || base.showAbout),
       hero: {
         badge: asNonEmptyString(aiData.hero?.badge) || base.hero.badge,
@@ -1927,10 +1959,7 @@ ${JSON.stringify({
       showFaq: true,
       faqTitle: asNonEmptyString(aiData.faqTitle) || base.faqTitle,
       faqItems: sanitizeFaqItems(aiData.faqItems, base.faqItems ?? []),
-      businessFlow: sanitizeBusinessFlow(
-        aiData.businessFlow,
-        resolveBusinessFlow(base)
-      ),
+      businessFlow: enrichedAiFlow,
       seo: {
         ...base.seo,
         description: (

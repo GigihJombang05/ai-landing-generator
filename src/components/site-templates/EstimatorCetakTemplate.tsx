@@ -26,6 +26,7 @@ import {
   syncBusinessOrders,
 } from "@/lib/orderStorage";
 import type { BusinessOrderRecord } from "@/types/generator";
+import { SmartImage } from "@/components/site-templates/SmartImage";
 import {
   buildWhatsappMessageUrl,
   formatWaDisplay,
@@ -33,6 +34,7 @@ import {
   resolveTemplateColors,
   type SiteTemplateProps,
 } from "@/components/site-templates/templateHelpers";
+import { resolveSiteVisuals } from "@/lib/siteImages";
 
 const SIZE_SPECS = [
   { id: "std", label: "Standar / A4", mult: 1.0 },
@@ -73,13 +75,6 @@ const FINISHING_SPECS = [
   { id: "uv", label: "Glossy + Spot UV / Emboss", addPerUnit: 3500 },
 ] as const;
 
-const GALLERY_BACKDROPS = [
-  "linear-gradient(135deg, #0F172A 0%, #334155 100%)",
-  "linear-gradient(135deg, #431407 0%, #C2410C 100%)",
-  "linear-gradient(135deg, #1E1B4B 0%, #4338CA 100%)",
-  "linear-gradient(135deg, #18181B 0%, #52525B 100%)",
-];
-
 export function EstimatorCetakTemplate({
   page,
   isMobile,
@@ -87,6 +82,7 @@ export function EstimatorCetakTemplate({
 }: SiteTemplateProps) {
   const { primary, accent, isDark } = resolveTemplateColors(page, "estimator");
   const flow = useMemo(() => resolveBusinessFlow(page), [page]);
+  const visuals = useMemo(() => resolveSiteVisuals(page, "estimator"), [page]);
   const ctaHref = resolveCtaHref(page);
   const slug = page.seo.slug || "estimator-site";
 
@@ -402,6 +398,27 @@ export function EstimatorCetakTemplate({
                 <span>Konsultasi Teknis</span>
               </a>
             </div>
+
+            {/* Studio Production Visual Preview */}
+            <div
+              className="relative mt-6 aspect-[16/9] overflow-hidden rounded-sm border"
+              style={{ borderColor: borderCol }}
+            >
+              <SmartImage
+                src={visuals.heroImage}
+                backupSrc={visuals.backupHeroImage}
+                alt={`Studio produksi ${page.brandName}`}
+                fallbackLabel={page.brandName}
+                primaryColor={primary}
+                secondaryColor="#0F172A"
+                loading="eager"
+                className="h-full w-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
+              <div className="absolute bottom-3 left-3 font-mono text-[10px] font-bold uppercase tracking-widest text-white">
+                STUDIO PRODUKSI // QC HIGH PRECISION
+              </div>
+            </div>
           </div>
 
           {/* Right 7 cols: LIVE INTERACTIVE PRICE CALCULATOR PANEL RIGHT IN HERO */}
@@ -693,21 +710,29 @@ export function EstimatorCetakTemplate({
           {flow.businessFlowItems.slice(0, 4).map((item, idx) => (
             <div
               key={`gal-${item.id}`}
-              className="flex flex-col justify-between overflow-hidden rounded-sm border"
+              className="group flex flex-col justify-between overflow-hidden rounded-sm border"
               style={{ backgroundColor: bgSurface, borderColor: borderCol }}
             >
-              <div
-                className="flex h-36 flex-col justify-between p-4 text-white"
-                style={{
-                  background: GALLERY_BACKDROPS[idx % GALLERY_BACKDROPS.length],
-                }}
-              >
-                <span className="w-fit rounded-sm bg-black/40 px-2 py-0.5 font-mono text-[10px] font-bold uppercase">
-                  BATCH #0{idx + 1} • {item.category}
-                </span>
-                <span className="font-mono text-xs font-extrabold text-amber-300">
-                  {formatRupiah(item.price)} {item.unitLabel}
-                </span>
+              <div className="relative aspect-[4/3] w-full overflow-hidden text-white">
+                <SmartImage
+                  src={visuals.getItemImage(item, idx)}
+                  backupSrc={visuals.heroImage}
+                  alt={item.name}
+                  fallbackLabel={item.name}
+                  primaryColor={primary}
+                  secondaryColor="#0F172A"
+                  loading="lazy"
+                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/25" />
+                <div className="relative flex h-full flex-col justify-between p-4">
+                  <span className="w-fit rounded-sm bg-black/60 px-2 py-0.5 font-mono text-[10px] font-bold uppercase backdrop-blur-sm">
+                    BATCH #0{idx + 1} • {item.category}
+                  </span>
+                  <span className="font-mono text-xs font-extrabold text-amber-300 drop-shadow">
+                    {formatRupiah(item.price)} {item.unitLabel}
+                  </span>
+                </div>
               </div>
               <div className="p-4">
                 <div className="text-sm font-bold">{item.name}</div>

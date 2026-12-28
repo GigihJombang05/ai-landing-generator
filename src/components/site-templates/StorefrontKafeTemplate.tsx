@@ -31,6 +31,7 @@ import {
   syncBusinessOrders,
 } from "@/lib/orderStorage";
 import type { BusinessOrderRecord } from "@/types/generator";
+import { SmartImage } from "@/components/site-templates/SmartImage";
 import {
   buildWhatsappMessageUrl,
   formatWaDisplay,
@@ -38,6 +39,7 @@ import {
   resolveTemplateColors,
   type SiteTemplateProps,
 } from "@/components/site-templates/templateHelpers";
+import { resolveSiteVisuals } from "@/lib/siteImages";
 
 const CARD_VISUAL_THEMES = [
   {
@@ -66,6 +68,7 @@ export function StorefrontKafeTemplate({
 }: SiteTemplateProps) {
   const { primary, accent, isDark } = resolveTemplateColors(page, "storefront");
   const flow = useMemo(() => resolveBusinessFlow(page), [page]);
+  const visuals = useMemo(() => resolveSiteVisuals(page, "storefront"), [page]);
   const ctaHref = resolveCtaHref(page);
   const slug = page.seo.slug || "storefront-site";
 
@@ -418,33 +421,43 @@ export function StorefrontKafeTemplate({
                 className="overflow-hidden rounded-[32px] border shadow-2xl"
                 style={{ backgroundColor: bgCard, borderColor: borderCol }}
               >
-                <div
-                  className="relative flex aspect-[4/3] flex-col justify-between p-6 text-white sm:p-8"
-                  style={{ background: CARD_VISUAL_THEMES[0].bg }}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-full bg-white/20 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider backdrop-blur-md">
-                      {featuredProduct.category}
-                    </span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-3 py-1 text-xs font-extrabold text-amber-950 shadow">
-                      <Star className="h-3.5 w-3.5 fill-amber-950" />
-                      4.9 Best Seller
-                    </span>
-                  </div>
+                <div className="relative aspect-[4/3] w-full overflow-hidden text-white">
+                  <SmartImage
+                    src={visuals.heroImage}
+                    backupSrc={visuals.getItemImage(featuredProduct, 0)}
+                    alt={featuredProduct.name}
+                    fallbackLabel={featuredProduct.name}
+                    primaryColor={primary}
+                    secondaryColor="#3B2314"
+                    loading="eager"
+                    className="h-full w-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/20" />
+                  <div className="relative flex h-full flex-col justify-between p-6 sm:p-8">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="rounded-full bg-black/45 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider backdrop-blur-md">
+                        {featuredProduct.category}
+                      </span>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-3 py-1 text-xs font-extrabold text-amber-950 shadow">
+                        <Star className="h-3.5 w-3.5 fill-amber-950" />
+                        4.9 Best Seller
+                      </span>
+                    </div>
 
-                  <div>
-                    <div className="text-[11px] font-bold uppercase tracking-widest text-amber-200/90">
-                      PRODUK UNGGULAN HARI INI
+                    <div>
+                      <div className="text-[11px] font-bold uppercase tracking-widest text-amber-200">
+                        PRODUK UNGGULAN HARI INI
+                      </div>
+                      <div
+                        className="mt-1 text-2xl font-bold drop-shadow sm:text-3xl"
+                        style={{ fontFamily: headingFont }}
+                      >
+                        {featuredProduct.name}
+                      </div>
+                      <p className="mt-1.5 max-w-md text-xs text-white/90">
+                        {featuredProduct.description}
+                      </p>
                     </div>
-                    <div
-                      className="mt-1 text-2xl font-bold sm:text-3xl"
-                      style={{ fontFamily: headingFont }}
-                    >
-                      {featuredProduct.name}
-                    </div>
-                    <p className="mt-1.5 max-w-md text-xs text-white/85">
-                      {featuredProduct.description}
-                    </p>
                   </div>
                 </div>
 
@@ -558,27 +571,37 @@ export function StorefrontKafeTemplate({
                 className="group flex flex-col overflow-hidden rounded-3xl border shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
                 style={{ backgroundColor: bgCard, borderColor: borderCol }}
               >
-                {/* 4:5 Visual Product Media Frame */}
-                <div
-                  className="relative flex aspect-[4/3] flex-col justify-between p-4 text-white"
-                  style={{ background: visual.bg }}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-full bg-black/30 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider backdrop-blur-sm">
-                      {item.category}
-                    </span>
-                    <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-bold backdrop-blur-sm">
-                      {item.badge || visual.tag}
-                    </span>
-                  </div>
-                  <div className="flex items-end justify-between">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-black/30 px-2.5 py-1 text-[10px] font-bold text-amber-300 backdrop-blur-sm">
-                      <Star className="h-3 w-3 fill-amber-300" />
-                      4.9
-                    </span>
-                    <span className="rounded-full bg-white px-3 py-1 font-mono text-xs font-extrabold text-stone-900 shadow">
-                      {formatRupiah(item.price)}
-                    </span>
+                {/* 4:3 High-Resolution Product Photo Frame */}
+                <div className="relative aspect-[4/3] w-full overflow-hidden text-white">
+                  <SmartImage
+                    src={visuals.getItemImage(item, idx)}
+                    backupSrc={visuals.heroImage}
+                    alt={item.name}
+                    fallbackLabel={item.name}
+                    primaryColor={primary}
+                    secondaryColor="#3B2314"
+                    loading="lazy"
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-black/25" />
+                  <div className="relative flex h-full flex-col justify-between p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="rounded-full bg-black/50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider backdrop-blur-sm">
+                        {item.category}
+                      </span>
+                      <span className="rounded-full bg-black/45 px-2.5 py-0.5 text-[10px] font-bold backdrop-blur-sm">
+                        {item.badge || visual.tag}
+                      </span>
+                    </div>
+                    <div className="flex items-end justify-between">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-bold text-amber-300 backdrop-blur-sm">
+                        <Star className="h-3 w-3 fill-amber-300" />
+                        4.9
+                      </span>
+                      <span className="rounded-full bg-white px-3 py-1 font-mono text-xs font-extrabold text-stone-900 shadow">
+                        {formatRupiah(item.price)}
+                      </span>
+                    </div>
                   </div>
                 </div>
 

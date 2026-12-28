@@ -170,6 +170,7 @@ export interface BusinessFlowItem {
   quotaRemaining?: number;
   description: string;
   badge?: string;
+  image?: string;
 }
 
 export interface BusinessFlowConfig {
@@ -282,6 +283,8 @@ export interface LandingPageData {
   enabledSections?: EnabledSectionKey[];
   enabledFeatures?: EnabledFeaturesRegistry;
   blueprint?: SiteBlueprint;
+  heroImage?: string;
+  bannerImage?: string;
   customTheme?: CustomThemeOverride;
   customQuote?: string;
   customHours?: string;

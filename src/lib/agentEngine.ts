@@ -1,4 +1,8 @@
 import { THEME_PALETTES } from "@/data/presets";
+import {
+  enrichItemsWithImages,
+  resolveHeroAndBannerImages,
+} from "@/lib/siteImages";
 import type {
   AgentLogEntry,
   AppArchetype,
@@ -2878,6 +2882,20 @@ export function runFrontendAgent(
     archetypeProfile.appArchetype
   );
 
+  const visualContext = `${brand} ${blueprint.categoryLabel} ${brief.businessChallenge} ${brief.primaryGoal}`;
+  const defaultImages = resolveHeroAndBannerImages(
+    visualContext,
+    archetypeProfile.appArchetype
+  );
+  const enrichedBusinessFlow: BusinessFlowConfig = {
+    ...businessFlow,
+    businessFlowItems: enrichItemsWithImages(
+      businessFlow.businessFlowItems,
+      archetypeProfile.appArchetype,
+      visualContext
+    ),
+  };
+
   const pageData: LandingPageData = {
     brandName: brand,
     tagline: blueprint.tagline,
@@ -2890,6 +2908,8 @@ export function runFrontendAgent(
     themeVariant: archetypeProfile.themeVariant,
     enabledSections: archetypeProfile.enabledSections,
     enabledFeatures: promptDrivenFeatures,
+    heroImage: defaultImages.heroImage,
+    bannerImage: defaultImages.bannerImage,
     blueprint: buildSiteBlueprint(
       archetypeProfile.appArchetype,
       archetypeProfile.enabledSections,
@@ -2977,7 +2997,7 @@ export function runFrontendAgent(
     showFaq: true,
     faqTitle: `Pertanyaan yang Sering Diajukan tentang ${brand}`,
     faqItems: defaultFaqs,
-    businessFlow,
+    businessFlow: enrichedBusinessFlow,
     seo: {
       title: `${brand} — ${industry.categoryLabel}`,
       description: enrichedSubheadline.slice(0, 155),
@@ -3358,6 +3378,12 @@ export function computeRealSiteDiff(
   if ((before.customQuote || "") !== (after.customQuote || "") && after.customQuote) {
     diffs.push(`Kutipan Hero diperbarui: "${after.customQuote}"`);
   }
+  if ((before.heroImage || "") !== (after.heroImage || "") && after.heroImage) {
+    diffs.push("Gambar visual Hero diperbarui");
+  }
+  if ((before.bannerImage || "") !== (after.bannerImage || "") && after.bannerImage) {
+    diffs.push("Gambar visual Banner diperbarui");
+  }
   if ((before.customHours || "") !== (after.customHours || "") && after.customHours) {
     diffs.push(`Jam Operasional: "${after.customHours}"`);
   }
@@ -3664,6 +3690,8 @@ export function applyRevisionInstruction(
   let nextCustomHours: string | undefined = current.customHours;
   let nextCustomAddress: string | undefined = current.customAddress;
   let nextShowPortalLogin: boolean | undefined = current.showPortalLogin;
+  let nextHeroImage: string | undefined = current.heroImage;
+  let nextBannerImage: string | undefined = current.bannerImage;
   let nextToneLabel = current.toneLabel;
   let nextPromoBanner = { ...current.promoBanner };
   let nextHero = {
@@ -4752,6 +4780,33 @@ export function applyRevisionInstruction(
         "Membuat tampilan Hero & CTA tampil lebih besar dan menonjol"
       );
     }
+
+    // Visual Image Revision (URL langsung atau kata kunci foto/gambar)
+    if (/(gambar|foto|banner|background|latar|visual|image)/i.test(lower)) {
+      const urlMatch = clause.match(/https?:\/\/[^\s"'<>]+/i);
+      if (urlMatch) {
+        const imageUrl = urlMatch[0].replace(/[.,;)]+$/, "");
+        if (/(banner|kutipan)/i.test(lower)) {
+          nextBannerImage = imageUrl;
+          changes.push("Mengganti gambar banner dengan URL foto baru");
+        } else {
+          nextHeroImage = imageUrl;
+          changes.push("Mengganti gambar utama Hero dengan URL foto baru");
+        }
+      } else {
+        const refreshed = resolveHeroAndBannerImages(
+          clause,
+          layoutToAppArchetype(nextLayoutArchetype)
+        );
+        if (/(banner|kutipan)/i.test(lower)) {
+          nextBannerImage = refreshed.bannerImage;
+          changes.push("Menyesuaikan foto banner sesuai nuansa permintaan");
+        } else if (/(ganti|ubah|rubah|sesuaikan|pakai|pasang)/i.test(lower)) {
+          nextHeroImage = refreshed.heroImage;
+          changes.push("Menyesuaikan foto visual Hero sesuai konteks permintaan");
+        }
+      }
+    }
   }
 
   // Build candidate immutable state and compute VERIFIED before -> after diff
@@ -4795,6 +4850,8 @@ export function applyRevisionInstruction(
     customHours: nextCustomHours,
     customAddress: nextCustomAddress,
     showPortalLogin: nextShowPortalLogin,
+    heroImage: nextHeroImage,
+    bannerImage: nextBannerImage,
     toneLabel: nextToneLabel,
     promoBanner: nextPromoBanner,
     hero: nextHero,
