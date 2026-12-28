@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Seduhan Kopi & Matcha Terbaik Tanpa Perlu Antre |
 | **Slug URL** | `kopi-senja` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 14.46.50 |
+| **Total Revisi Final** | 1 revisi |
+| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 14.48.16 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja&mode=live |
 
@@ -38,7 +38,7 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 - **Hero Headline:** Nikmati Kopi dan Matcha Favoritmu Tanpa Ribet Mengantre di Kasir
 - **Hero Subheadline:** Pesan menu Kopi Senja secara online langsung lewat WhatsApp, siap ambil atau nikmati di tempat dengan suasana kafe yang estetik.
 - **Metrik Social Proof:** **15+** (Varian Menu Kopi & Matcha) • **100%** (Biji Kopi Pilihan Lokal) • **10 mnt** (Estimasi Siap Saji)
-- **CTA WhatsApp Aktif:** `Pesan Menu via WhatsApp` → `https://wa.me/6281234567890?text=Halo%20Kak%2C%20saya%20mau%20pesan%20menu%20Kopi%20Senja%20berikut%3A%0A%0A%5BSebutkan%20Nama%20Menu%20%26%20Jumlah%5D%0A%0AMetode%3A%20%5BAmbil%20di%20Tempat%20%2F%20Dine-in%5D%0ACatatan%3A%20...`
+- **CTA WhatsApp Aktif:** `Hubungi via WhatsApp` → `https://wa.me/6282179783208?text=Halo%20Kak%2C%20saya%20mau%20pesan%20menu%20Kopi%20Senja%20berikut%3A%0A%0A%5BSebutkan%20Nama%20Menu%20%26%20Jumlah%5D%0A%0AMetode%3A%20%5BAmbil%20di%20Tempat%20%2F%20Dine-in%5D%0ACatatan%3A%20...`
 
 ---
 
@@ -88,7 +88,7 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
+1. **[14.48]** "buatkan untuk halaman keranjang berbentuk modal pop up yang muncul di tengah, dan ubah nomor whatsaap jadi 082179783208, rubah semuanya yanga bersangkutan dengan whatsapp" → Tombol CTA: "Pesan Menu via WhatsApp" → "Hubungi via WhatsApp"; Nomor WhatsApp: 6281234567890 → 6282179783208
 
 ---
 
