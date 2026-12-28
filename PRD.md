@@ -10,11 +10,11 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | :--- | :--- |
 | **Nama Brand / Produk** | Pondok Pesantren As Salafiyyah As Syafiiyyah |
 | **Kategori Industri** | Pendidikan Islam & Pesantren Modern |
-| **Tagline** | Membangun Generasi Unggul Berkarakter Salaf, Berwawasan Kontemporer |
+| **Tagline** | Membangun Generasi Unggul Berkarakter Salaf Berwawasan Global |
 | **Slug URL** | `pondok-pesantren-as-salafiyyah-as-syafiiyyah` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
 | **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 09.45.44 |
+| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 09.46.27 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-as-syafiiyyah |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-as-syafiiyyah&mode=live |
 
@@ -22,10 +22,10 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buat website responsif untuk Pondok Pesantren As Salafiyyah As Syafiiyyah dengan palet warna hijau emerald dan emas. Halaman utama memiliki menu: 1. Pendaftaran Santri Baru (formulir multi-step lengkap dengan upload berkas), 2. Portal Pembayaran Syahriah & Daftar Ulang (integrasi pilihan transfer bank & konfirmasi otomatis), 3. Rak Kitab & Buku Santri Digital (menampilkan daftar buku panduan, yasin & tahlil, diba', manaqib dengan fitur baca preview atau unduh PDF). Desain harus ramah seluler (mobile-first), tipografi elegan dengan nuansa pondok pesantren modern.
-- **Masalah / Tantangan yang Diselesaikan:** Menyediakan portal digital terpadu untuk pendaftaran santri baru, transparansi pembayaran syahriah, dan akses literatur kitab secara digital yang ramah seluler bagi wali santri.
-- **Target Pasar Utama:** Orang tua/wali santri baru, calon santri, serta masyarakat umum yang membutuhkan akses informasi dan literatur keagamaan secara cepat dan transparan.
-- **Tujuan & Konversi Utama:** Formulir pendaftaran santri baru multi-step dengan upload berkas, portal pembayaran syahriah & daftar ulang dengan pilihan transfer bank, serta e-library kitab dan buku santri digital yang mendukung fitur baca preview dan unduh PDF.
+- **Prompt Acuan Klien:** Buat website portal resmi Pondok Pesantren As Salafiyyah As Syafiiyyah bergaya minimalis modern dengan warna toska segar dan putih bersih. Struktur halaman terbagi menjadi: 1. Pendaftaran Online Cepat (alur pendaftaran singkat dengan validasi NIK), 2. Dashboard Pembayaran (fitur riwayat pembayaran SPP/infaq via transfer bank dan VA), 3. E-Library Buku Santri (katalog interaktif buku panduan ibadah, yasin, tahlil, maulid diba', dan manaqib yang dilengkapi mode baca malam dan pencarian cepat). Pastikan UX sangat intuitif dan tombol CTA menonjol.
+- **Masalah / Tantangan yang Diselesaikan:** Menyediakan portal digital terpadu dengan navigasi minimalis modern untuk pendaftaran santri cepat, transparansi pembayaran SPP/VA, dan akses e-library kitab digital yang ramah pengguna.
+- **Target Pasar Utama:** Orang tua/wali santri baru, calon santri, serta masyarakat luas yang membutuhkan informasi serta literatur keagamaan secara praktis dan cepat.
+- **Tujuan & Konversi Utama:** Formulir pendaftaran online cepat dengan validasi NIK, dashboard pembayaran riwayat SPP & infaq via transfer/VA, serta katalog e-library interaktif dengan mode baca malam dan pencarian cepat.
 
 ---
 
@@ -33,34 +33,34 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 - **Palet Warna:** Hijau Matcha Organik (`matcha`) — Hangat, Natural & Artisanal
   - Primary: `#2F6B4F` | Secondary: `#5B8E70` | Accent: `#C89B54`
-- **Gaya Tata Letak & Tone:** `standard` — Religius, Berwibawa, Transparan, dan Modern
-- **Hero Badge:** Penerimaan Santri Baru Tahun Ajaran 2024/2025
-- **Hero Headline:** Membangun Generasi Unggul Berkarakter Salaf, Berwawasan Kontemporer
-- **Hero Subheadline:** Portal digital terpadu untuk pendaftaran santri baru, transparansi keuangan syahriah, serta akses e-library kitab kuning yang ramah bagi wali santri.
-- **Metrik Social Proof:** **1.200+** (Santri Aktif Mukim) • **100%** (Transparansi Syahriah) • **450+** (Koleksi Kitab Digital)
-- **CTA WhatsApp Aktif:** `Daftar Santri Baru Sekarang` → `https://wa.me/6281234567890?text=Halo%20Admin%20Pondok%20Pesantren%20As%20Salafiyyah%20As%20Syafiiyyah%2C%20saya%20ingin%20mendapatkan%20informasi%20lebih%20lanjut%20mengenai%20pendaftaran%20santri%20baru%20dan%20sistem%20pembayaran%20syahriah.`
+- **Gaya Tata Letak & Tone:** `standard` — Religius, ramah, modern, dan menenangkan
+- **Hero Badge:** Pendaftaran Santri Baru • Tahun Ajaran 2025/2026
+- **Hero Headline:** Membangun Generasi Unggul Berkarakter Salaf Berwawasan Global
+- **Hero Subheadline:** Portal digital terpadu Pondok Pesantren As Salafiyyah As Syafiiyyah untuk pendaftaran mudah, transparansi pembayaran, dan akses kitab digital.
+- **Metrik Social Proof:** **1.500+** (Santri Aktif) • **100%** (Kurikulum Salaf & Modern) • **24/7** (Akses E-Library Kitab)
+- **CTA WhatsApp Aktif:** `Daftar Santri Sekarang` → `https://wa.me/6281234567890?text=Halo%20Admin%20Pondok%20Pesantren%20As%20Salafiyyah%20As%20Syafiiyyah%2C%20saya%20ingin%20mendapatkan%20informasi%20lebih%20lanjut%20mengenai%20pendaftaran%20santri%20baru%20dan%20fasilitas%20pesantren.`
 
 ---
 
 ## 4. Alur Bisnis Fungsional Produksi (`package_registration`)
 
-- **Judul Modul:** Pilih Program & Layanan Pesantren
-- **Deskripsi Modul:** Pilih jalur pendaftaran santri baru atau akses literatur kitab digital sesuai kebutuhan Anda.
-- **Slot Jam Operasional:** `Gelombang 1: Januari - Maret`, `Gelombang 2: April - Juni`, `Jalur Prestasi: Sepanjang Tahun`, `Akses E-Library: 24/7 Online`
+- **Judul Modul:** Pendaftaran & Layanan Digital Pesantren
+- **Deskripsi Modul:** Pilih program pendidikan atau akses layanan digital pondok pesantren dengan mudah
+- **Slot Jam Operasional:** `08:00 - 12:00 WIB (Jam Layanan Pendaftaran)`, `13:00 - 16:00 WIB (Konsultasi Wali Santri)`, `24 Jam (Akses E-Library Kitab Digital)`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih program pendidikan atau layanan e-library yang diinginkan
-2. Isi data diri calon santri atau formulir registrasi singkat
-3. Lakukan konfirmasi pembayaran atau verifikasi berkas online
-4. Dapatkan akses akun portal santri atau unduh kitab digital
+1. Pilih program atau layanan digital yang diinginkan
+2. Isi data diri atau formulir dengan validasi NIK
+3. Lakukan pembayaran atau konfirmasi pendaftaran
+4. Dapatkan akses akun santri atau e-library secara instan
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Pendaftaran Santri Baru (PSB) Reguler** | Pendidikan Mukim | Rp 350.000 / pendaftaran | Sisa kuota: 45 kursi |
-| 2 | **Syahriah Bulanan & Administrasi Asrama** | Keuangan Pesantren | Rp 650.000 / bulan | Pembayaran rutin |
-| 3 | **E-Library Kitab Kuning & Buku Salaf** | Perpustakaan Digital | Gratis / akses gratis | Akses 24 Jam |
+| 1 | **Pendaftaran Santri Baru (PSB) Reguler** | Pendidikan | Rp 350.000 / pendaftaran | Tahun Ajaran 2025/2026 |
+| 2 | **Pembayaran SPP Bulanan & Infaq** | Keuangan | Rp 500.000 / bulan | Virtual Account Bank |
+| 3 | **Akses Premium E-Library Kitab Kuning** | Literasi | Rp 50.000 / bulan | Akses 24/7 |
 
 ---
 
@@ -78,10 +78,10 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Pendaftaran Online Praktis** (Multi-Step Form) — Formulir pendaftaran santri baru multi-step yang mudah diakses dari smartphone oleh wali santri.
-2. **Portal Syahriah Transparan** (Real-time Update) — Pantau status pembayaran bulanan dan daftar ulang dengan riwayat transaksi yang akurat dan aman.
-3. **E-Library Kitab Digital** (450+ Koleksi) — Akses ratusan literatur kitab salaf dan buku keagamaan dengan fitur baca preview serta unduh PDF.
-4. **Layanan 24/7 Wali Santri** (Respon Cepat) — Hubungi panitia penerimaan santri baru dan administrasi pesantren dengan cepat via WhatsApp resmi.
+1. **Validasi Pendaftaran Kilat** (Proses Cepat) — Sistem pendaftaran santri baru yang cepat, transparan, dan terverifikasi langsung oleh panitia.
+2. **Pembayaran SPP & VA** (Transparan) — Kemudahan pembayaran iuran bulanan dan infaq melalui Virtual Account bank terpercaya.
+3. **E-Library Kitab Digital** (24/7 Akses) — Akses ribuan kitab kuning dan literatur Islam digital dengan fitur mode baca malam yang nyaman.
+4. **Pengasuhan & Tahfidz** (Berkarakter) — Program pembinaan akhlak karimah dan hafalan Al-Qur'an bersanad di bawah bimbingan kiai.
 
 ---
 
