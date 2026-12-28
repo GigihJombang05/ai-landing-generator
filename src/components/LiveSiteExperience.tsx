@@ -409,6 +409,23 @@ export function LiveSiteExperience() {
               : latestRecord.landingPage.enabledFeatures
                 ? { ...latestRecord.landingPage.enabledFeatures }
                 : undefined,
+            blueprint: updatedSite.blueprint
+              ? {
+                  ...updatedSite.blueprint,
+                  sectionOrder: [...updatedSite.blueprint.sectionOrder],
+                  navLabels: [...updatedSite.blueprint.navLabels],
+                }
+              : latestRecord.landingPage.blueprint
+                ? {
+                    ...latestRecord.landingPage.blueprint,
+                    sectionOrder: [
+                      ...latestRecord.landingPage.blueprint.sectionOrder,
+                    ],
+                    navLabels: [
+                      ...latestRecord.landingPage.blueprint.navLabels,
+                    ],
+                  }
+                : undefined,
             customTheme: updatedSite.customTheme
               ? { ...updatedSite.customTheme }
               : undefined,

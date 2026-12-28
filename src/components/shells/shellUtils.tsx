@@ -29,6 +29,7 @@ import type {
   AppArchetype,
   EnabledFeaturesRegistry,
   LandingPageData,
+  SiteBlueprint,
   ThemePalette,
 } from "@/types/generator";
 
@@ -40,6 +41,7 @@ export interface CommonShellProps {
   stickyTopOffsetClass: string;
   highlightedSection?: string | null;
   features: EnabledFeaturesRegistry;
+  blueprint: SiteBlueprint;
 }
 
 export function getBrandInitials(name: string): string {
@@ -71,65 +73,109 @@ export function resolveShellPalette(
 
   let tailored: ThemePalette = base;
 
-  if (archetype === "portal" && isPesantren && page.paletteId === "matcha") {
+  if (archetype === "portal" && isPesantren && !base.isDark && !page.customTheme) {
     tailored = {
       ...THEME_PALETTES.matcha,
-      primary: "#2F6B4F",
-      primaryHover: "#22523C",
-      secondary: "#1F563D",
-      accent: "#EAB308",
+      primary: "#0F5132",
+      primaryHover: "#0B3D26",
+      secondary: "#196743",
+      accent: "#D4AF37",
       pageBg: "#F7FAF8",
       surfaceBg: "#FFFFFF",
-      subtleBg: "#EDF5F0",
-      borderColor: "#D6E5DC",
-      headingText: "#122A1F",
-      bodyText: "#2C4539",
-      mutedText: "#556E62",
-      badgeBg: "#E3F1E8",
-      badgeText: "#1E523A",
+      subtleBg: "#EBF3EE",
+      borderColor: "#D3E2D8",
+      headingText: "#0B291C",
+      bodyText: "#274437",
+      mutedText: "#516E60",
+      badgeBg: "#E0F0E6",
+      badgeText: "#0F5132",
       onPrimaryText: "#FFFFFF",
     };
-  } else if (
-    archetype === "storefront" &&
-    (page.paletteId === "matcha" || page.paletteId === "sunset")
-  ) {
+  } else if (archetype === "storefront" && !base.isDark && !page.customTheme) {
+    const isCoffee = /(kopi|coffee|cafe|kafe|espresso|roast|bakery|roti)/i.test(
+      combined
+    );
     tailored = {
       ...base,
-      primary: page.paletteId === "matcha" ? "#2F6B4F" : "#6F4E37",
-      primaryHover: page.paletteId === "matcha" ? "#24543E" : "#563B29",
-      secondary: "#6F4E37",
+      primary: isCoffee ? "#5C3A21" : page.paletteId === "matcha" ? "#2E6147" : base.primary,
+      primaryHover: isCoffee ? "#462B18" : page.paletteId === "matcha" ? "#224B36" : base.primaryHover,
+      secondary: isCoffee ? "#2E6147" : "#6F4E37",
       accent: "#C89B54",
       pageBg: "#FAF6EE",
       surfaceBg: "#FFFFFF",
-      subtleBg: "#F3ECE0",
-      borderColor: "#E4D7C3",
-      headingText: "#2C1D14",
-      bodyText: "#4A372B",
-      mutedText: "#735F52",
-      badgeBg: "#EFE5D5",
-      badgeText: "#4A2C2A",
+      subtleBg: "#F3EBDC",
+      borderColor: "#E5D8C3",
+      headingText: "#26180F",
+      bodyText: "#4A3628",
+      mutedText: "#776152",
+      badgeBg: "#EFE4D2",
+      badgeText: "#4B2E1E",
       onPrimaryText: "#FFFFFF",
     };
-  } else if (archetype === "agency" && page.paletteId === "ocean" && !page.customTheme) {
+  } else if (archetype === "booking" && !base.isDark && !page.customTheme) {
+    const isClinic = /(klinik|kecantikan|skincare|salon|spa|dental|gigi|dokter)/i.test(
+      combined
+    );
+    tailored = {
+      ...base,
+      primary: isClinic ? "#0F766E" : base.primary,
+      primaryHover: isClinic ? "#115E59" : base.primaryHover,
+      secondary: isClinic ? "#BE185D" : base.secondary,
+      accent: isClinic ? "#14B8A6" : base.accent,
+      pageBg: isClinic ? "#F7FBFA" : "#F8FAFC",
+      surfaceBg: "#FFFFFF",
+      subtleBg: isClinic ? "#ECF7F5" : "#F1F5F9",
+      borderColor: isClinic ? "#D4EAE6" : "#E2E8F0",
+      headingText: "#0F172A",
+      bodyText: "#334155",
+      mutedText: "#64748B",
+      badgeBg: isClinic ? "#CCFBF1" : base.badgeBg,
+      badgeText: isClinic ? "#0F766E" : base.badgeText,
+      onPrimaryText: "#FFFFFF",
+      heroGradient: isClinic
+        ? "linear-gradient(180deg, #F0FDFA 0%, #FFFFFF 100%)"
+        : "linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 100%)",
+    };
+  } else if (archetype === "estimator" && !base.isDark && !page.customTheme) {
+    tailored = {
+      ...base,
+      primary: page.paletteId === "ocean" ? "#1D4ED8" : "#EA580C",
+      primaryHover: page.paletteId === "ocean" ? "#1E40AF" : "#C2410C",
+      secondary: "#0F172A",
+      accent: "#F59E0B",
+      pageBg: "#F4F5F7",
+      surfaceBg: "#FFFFFF",
+      subtleBg: "#E9ECF0",
+      borderColor: "#CBD5E1",
+      headingText: "#0B1120",
+      bodyText: "#1E293B",
+      mutedText: "#475569",
+      badgeBg: "#FEF3C7",
+      badgeText: "#92400E",
+      onPrimaryText: "#FFFFFF",
+      heroGradient:
+        "linear-gradient(180deg, #ECEFF3 0%, #F8FAFC 100%)",
+    };
+  } else if (archetype === "agency" && !page.customTheme && page.paletteId !== "monochrome") {
     tailored = {
       ...THEME_PALETTES.ocean,
       isDark: true,
       primary: "#06B6D4",
       primaryHover: "#0891B2",
-      secondary: "#4F46E5",
+      secondary: "#6366F1",
       accent: "#22D3EE",
-      pageBg: "#070D1F",
-      surfaceBg: "#0E172E",
-      subtleBg: "#13203D",
-      borderColor: "#1E2F54",
+      pageBg: "#050816",
+      surfaceBg: "#0B1124",
+      subtleBg: "#111A36",
+      borderColor: "#1E2A4A",
       headingText: "#F8FAFC",
       bodyText: "#CBD5E1",
       mutedText: "#94A3B8",
-      badgeBg: "#102844",
+      badgeBg: "#0E223D",
       badgeText: "#67E8F9",
       onPrimaryText: "#04121F",
       heroGradient:
-        "linear-gradient(135deg, #070D1F 0%, #0B132B 55%, #111F3D 100%)",
+        "linear-gradient(135deg, #050816 0%, #0A1026 55%, #111C3B 100%)",
     };
   }
 

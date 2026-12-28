@@ -4,18 +4,21 @@ import {
   ArrowRight,
   Calculator,
   CheckCircle2,
+  Clock,
   Layers,
+  MapPin,
   MessageCircle,
+  Phone,
   Ruler,
-  Sparkles,
+  ShieldCheck,
 } from "lucide-react";
 import { ProductionGallerySection } from "@/components/ArchetypeSections";
 import { BusinessFlowModule } from "@/components/BusinessFlowModule";
 import {
+  formatWhatsappDisplay,
   getBrandInitials,
   ShellAboutSection,
   ShellFaqSection,
-  ShellFooter,
   ShellPromoBanner,
   ShellTestimonialsSection,
   type CommonShellProps,
@@ -34,55 +37,61 @@ export function EstimatorShell({
   const ctaHref = resolveCtaHref(page);
 
   const navLinks = [
-    { href: "#layanan", label: "Kalkulator Harga" },
+    { href: "#layanan", label: "KALKULATOR" },
     ...(features.gallery
-      ? [{ href: "#galeri-produksi", label: "Galeri Produksi" }]
+      ? [{ href: "#galeri-produksi", label: "GALERI PRODUKSI" }]
       : []),
     ...(features.processTimeline
-      ? [{ href: "#cara-kerja", label: "Alur Cetak" }]
+      ? [{ href: "#cara-kerja", label: "STANDAR QC" }]
       : []),
-    { href: "#kontak", label: "Kontak" },
+    { href: "#kontak", label: "WORKSHOP" },
   ];
 
   return (
-    <div style={{ backgroundColor: palette.pageBg, color: palette.bodyText }}>
+    <div
+      style={{
+        backgroundColor: palette.pageBg,
+        color: palette.bodyText,
+        fontFamily: "var(--font-display), var(--font-sans)",
+      }}
+    >
       <ShellPromoBanner page={page} palette={palette} />
 
-      {/* Sharp Industrial Workspace Navbar */}
+      {/* Sharp Architectural / Industrial Technical Navbar */}
       <header
-        className={`sticky z-20 border-b backdrop-blur-md ${
+        className={`sticky z-20 border-b-2 backdrop-blur-md ${
           isMobile ? "top-0" : stickyTopOffsetClass
         }`}
         style={{
           backgroundColor: palette.isDark
-            ? "rgba(11, 15, 25, 0.92)"
-            : "rgba(255, 255, 255, 0.94)",
-          borderColor: palette.borderColor,
+            ? "rgba(11, 15, 25, 0.94)"
+            : "rgba(255, 255, 255, 0.96)",
+          borderColor: palette.headingText,
         }}
       >
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3 sm:px-6">
-          <a href="#top" className="flex min-w-0 items-center gap-2.5">
+          <a href="#top" className="flex min-w-0 items-center gap-3">
             <span
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-extrabold"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm font-mono text-xs font-extrabold"
               style={{
-                backgroundColor: palette.primary,
-                color: palette.onPrimaryText,
+                backgroundColor: palette.headingText,
+                color: palette.isDark ? "#0B1120" : "#FFFFFF",
               }}
             >
               {getBrandInitials(page.brandName)}
             </span>
             <div className="min-w-0">
               <div
-                className="truncate text-sm font-extrabold sm:text-base"
+                className="truncate text-sm font-bold uppercase tracking-tight sm:text-base"
                 style={{ color: palette.headingText }}
               >
                 {page.brandName}
               </div>
               <div
-                className="truncate font-mono text-[10px] font-semibold uppercase"
-                style={{ color: palette.mutedText }}
+                className="truncate font-mono text-[10px] font-bold uppercase tracking-widest"
+                style={{ color: palette.primary }}
               >
-                Custom Production Studio
+                SPEC // CUSTOM PRODUCTION ENGINE
               </div>
             </div>
           </a>
@@ -93,7 +102,7 @@ export function EstimatorShell({
                 <a
                   key={`est-n-${l.href}`}
                   href={l.href}
-                  className="rounded-lg px-3 py-1.5 text-xs font-bold hover:opacity-75"
+                  className="rounded-sm px-3 py-1.5 font-mono text-[11px] font-bold tracking-wider transition hover:opacity-75"
                   style={{ color: palette.bodyText }}
                 >
                   {l.label}
@@ -104,34 +113,32 @@ export function EstimatorShell({
 
           <a
             href="#layanan"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-extrabold shadow-sm transition hover:brightness-110"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-sm px-4 py-2 font-mono text-xs font-extrabold uppercase tracking-wider shadow-sm transition hover:brightness-110"
             style={{
               backgroundColor: palette.primary,
               color: palette.onPrimaryText,
             }}
           >
             <Calculator className="h-3.5 w-3.5" />
-            <span>Hitung Estimasi</span>
+            <span>Hitung Harga</span>
           </a>
         </div>
       </header>
 
-      {/* Compact Calculator-First Industrial Banner */}
+      {/* Compact Industrial Blueprint Header (Calculator-First Above The Fold!) */}
       <section
         id="top"
-        className="border-b"
+        className="site-blueprint-grid border-b"
         style={{
-          background: palette.isDark
-            ? palette.heroGradient
-            : `linear-gradient(135deg, ${palette.subtleBg} 0%, ${palette.surfaceBg} 65%, ${palette.pageBg} 100%)`,
+          backgroundColor: palette.subtleBg,
           borderColor: palette.borderColor,
         }}
       >
-        <div className="mx-auto max-w-6xl px-5 py-10 sm:px-6 md:py-14">
+        <div className="mx-auto max-w-6xl px-5 py-10 sm:px-6 md:py-12">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-3xl">
               <div
-                className="inline-flex items-center gap-2 rounded-lg border px-3 py-1 font-mono text-[11px] font-extrabold uppercase tracking-wider"
+                className="inline-flex items-center gap-2 rounded-sm border px-3 py-1 font-mono text-[10px] font-extrabold uppercase tracking-widest"
                 style={{
                   backgroundColor: palette.surfaceBg,
                   borderColor: palette.primary,
@@ -139,10 +146,10 @@ export function EstimatorShell({
                 }}
               >
                 <Ruler className="h-3.5 w-3.5" />
-                <span>Kalkulator Spesifikasi &amp; Harga Real-Time</span>
+                <span>INSTANT COST ESTIMATOR • KODE ORDER ORD-...</span>
               </div>
               <h1
-                className={`mt-4 font-extrabold leading-[1.1] tracking-tight ${
+                className={`mt-4 font-bold leading-[1.06] tracking-tight ${
                   isMobile ? "text-2xl" : "text-3xl md:text-5xl"
                 }`}
                 style={{ color: palette.headingText }}
@@ -160,65 +167,71 @@ export function EstimatorShell({
             <div className="flex shrink-0 flex-wrap gap-2.5">
               <a
                 href="#layanan"
-                className="inline-flex items-center gap-2 rounded-xl px-5 py-3 text-xs font-extrabold shadow-md"
+                className="inline-flex items-center gap-2 rounded-sm px-5 py-3 font-mono text-xs font-extrabold uppercase tracking-wider shadow-md"
                 style={{
                   backgroundColor: palette.primary,
                   color: palette.onPrimaryText,
                 }}
               >
                 <Layers className="h-4 w-4" />
-                <span>Mulai Hitung Order</span>
+                <span>Buka Kalkulator</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </a>
               <a
                 href={ctaHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl border px-5 py-3 text-xs font-bold"
+                className="inline-flex items-center gap-1.5 rounded-sm border px-5 py-3 font-mono text-xs font-bold uppercase tracking-wider"
                 style={{
                   backgroundColor: palette.surfaceBg,
-                  borderColor: palette.borderColor,
+                  borderColor: palette.headingText,
                   color: palette.headingText,
                 }}
               >
-                <MessageCircle
-                  className="h-4 w-4"
-                  style={{ color: palette.primary }}
-                />
-                <span>{page.ctaText || "Konsultasi Cetak"}</span>
+                <MessageCircle className="h-4 w-4" />
+                <span>Kirim File Desain</span>
               </a>
             </div>
           </div>
 
-          {/* Industrial Spec Capability Strip */}
-          <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          {/* Sharp Monospace Wholesale Discount & Spec Strip */}
+          <div
+            className="mt-7 grid grid-cols-2 divide-x border sm:grid-cols-4"
+            style={{
+              backgroundColor: palette.surfaceBg,
+              borderColor: palette.borderColor,
+            }}
+          >
             {[
-              "Ukuran & Dimensi Custom",
-              "Pilihan Bahan & Finishing",
-              "Diskon Grosir Otomatis (-15%)",
-              "Upload / Link File Desain",
+              { code: "QTY >= 50", label: "Diskon Grosir -5%" },
+              { code: "QTY >= 100", label: "Diskon Grosir -10%" },
+              { code: "QTY >= 500", label: "Diskon Grosir -15%" },
+              { code: "FILE SPEC", label: "PDF / AI / CDR / PNG" },
             ].map((spec) => (
               <div
-                key={spec}
-                className="flex items-center gap-2 rounded-xl border px-3 py-2 text-[11px] font-bold"
-                style={{
-                  backgroundColor: palette.surfaceBg,
-                  borderColor: palette.borderColor,
-                  color: palette.headingText,
-                }}
+                key={spec.code}
+                className="px-4 py-3"
+                style={{ borderColor: palette.borderColor }}
               >
-                <CheckCircle2
-                  className="h-3.5 w-3.5 shrink-0"
+                <div
+                  className="font-mono text-[11px] font-extrabold"
                   style={{ color: palette.primary }}
-                />
-                <span className="truncate">{spec}</span>
+                >
+                  {spec.code}
+                </div>
+                <div
+                  className="mt-0.5 text-xs font-semibold"
+                  style={{ color: palette.headingText }}
+                >
+                  {spec.label}
+                </div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Estimator-First Interactive Spec & Real-Time Price Calculator (ORD-... -> POST /api/orders) */}
+      {/* Main Real-Time Custom Order Price Calculator & Order Submission (ORD-... -> POST /api/orders) */}
       <BusinessFlowModule
         page={page}
         palette={palette}
@@ -229,7 +242,7 @@ export function EstimatorShell({
         }
       />
 
-      {/* Production Gallery & Material Specs */}
+      {/* Production Gallery Showcase */}
       {features.gallery && (
         <ProductionGallerySection
           page={page}
@@ -238,13 +251,13 @@ export function EstimatorShell({
         />
       )}
 
-      {/* 4-Step Production Process Timeline */}
+      {/* Technical 4-Step QC & Production Pipeline (Sharp Architectural Grid) */}
       {features.processTimeline && (
         <section
           id="cara-kerja"
           className="scroll-mt-24 border-b"
           style={{
-            backgroundColor: palette.subtleBg,
+            backgroundColor: palette.surfaceBg,
             borderColor: palette.borderColor,
           }}
         >
@@ -253,34 +266,54 @@ export function EstimatorShell({
               isMobile ? "px-5 py-12" : "px-6 py-16"
             }`}
           >
-            <div className="mb-8 flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest">
-              <Sparkles className="h-4 w-4" style={{ color: palette.primary }} />
-              <span style={{ color: palette.primary }}>
-                Alur Produksi &amp; Kontrol Kualitas {page.brandName}
+            <div className="mb-8 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+              <div>
+                <div
+                  className="font-mono text-[11px] font-extrabold uppercase tracking-widest"
+                  style={{ color: palette.primary }}
+                >
+                  SOP // WORKFLOW PRODUKSI &amp; QC
+                </div>
+                <h2
+                  className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl"
+                  style={{ color: palette.headingText }}
+                >
+                  Standar Pengerjaan {page.brandName}
+                </h2>
+              </div>
+              <span
+                className="inline-flex items-center gap-1.5 font-mono text-xs font-bold"
+                style={{ color: palette.mutedText }}
+              >
+                <CheckCircle2
+                  className="h-4 w-4"
+                  style={{ color: palette.primary }}
+                />
+                <span>Garansi QC Sebelum Pengiriman</span>
               </span>
             </div>
+
             <div
-              className={`grid gap-4 ${
-                isMobile ? "grid-cols-1" : "grid-cols-2 lg:grid-cols-4"
-              }`}
+              className="grid grid-cols-1 divide-y border sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4"
+              style={{ borderColor: palette.borderColor }}
             >
-              {flow.businessFlowSteps.slice(0, 4).map((step, i) => (
+              {flow.businessFlowSteps.slice(0, 4).map((step, idx) => (
                 <div
-                  key={`est-st-${i}`}
-                  className="rounded-xl border p-5"
+                  key={`est-st-${idx}`}
+                  className="p-6"
                   style={{
-                    backgroundColor: palette.surfaceBg,
+                    backgroundColor: palette.pageBg,
                     borderColor: palette.borderColor,
                   }}
                 >
                   <div
-                    className="font-mono text-xs font-extrabold"
+                    className="font-mono text-2xl font-extrabold"
                     style={{ color: palette.primary }}
                   >
-                    STEP 0{i + 1}
+                    0{idx + 1}
                   </div>
                   <div
-                    className="mt-2 text-sm font-extrabold"
+                    className="mt-3 text-sm font-bold leading-snug"
                     style={{ color: palette.headingText }}
                   >
                     {step}
@@ -297,7 +330,6 @@ export function EstimatorShell({
           page={page}
           palette={palette}
           isMobile={isMobile}
-          cardRadius="rounded-xl"
           highlighted={highlightedSection === "about"}
         />
       )}
@@ -307,7 +339,6 @@ export function EstimatorShell({
           page={page}
           palette={palette}
           isMobile={isMobile}
-          cardRadius="rounded-xl"
         />
       )}
 
@@ -316,19 +347,68 @@ export function EstimatorShell({
           page={page}
           palette={palette}
           isMobile={isMobile}
-          cardRadius="rounded-xl"
           highlighted={highlightedSection === "faq"}
         />
       )}
 
-      <ShellFooter
-        page={page}
-        palette={palette}
-        isMobile={isMobile}
-        navLinks={navLinks}
-        hoursLabel="Senin – Sabtu • 08:00 – 21:00 WIB"
-        locationLabel="Workshop Produksi & Pengiriman Seluruh Indonesia"
-      />
+      {/* Sharp Dark-Slate Industrial Workshop Footer */}
+      <footer
+        id="kontak"
+        className="border-t-2 bg-slate-950 text-slate-300"
+        style={{ borderColor: palette.primary }}
+      >
+        <div className="mx-auto max-w-6xl px-5 py-12 sm:px-6">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+            <div>
+              <div className="font-mono text-xs font-bold uppercase tracking-widest text-amber-400">
+                PRODUCTION WORKSHOP
+              </div>
+              <div className="mt-2 text-lg font-bold text-white">
+                {page.brandName}
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-slate-400">
+                {page.tagline}
+              </p>
+            </div>
+            <div className="space-y-2 font-mono text-xs">
+              <div className="font-bold uppercase tracking-wider text-white">
+                OPERASIONAL WORKSHOP
+              </div>
+              <div className="flex items-center gap-2">
+                <Clock className="h-3.5 w-3.5 text-amber-400" />
+                <span>
+                  {page.customHours || "Senin – Sabtu • 08:00 – 19:00 WIB"}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <MapPin className="h-3.5 w-3.5 text-amber-400" />
+                <span>
+                  {page.customAddress ||
+                    "Workshop Produksi • Pengiriman Seluruh Indonesia"}
+                </span>
+              </div>
+            </div>
+            <div className="flex flex-col items-start justify-between gap-3 md:items-end">
+              <a
+                href={ctaHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-sm px-4 py-2.5 font-mono text-xs font-extrabold uppercase tracking-wider text-white"
+                style={{ backgroundColor: palette.primary }}
+              >
+                <Phone className="h-3.5 w-3.5" />
+                <span>{formatWhatsappDisplay(page.ctaWhatsappNumber)}</span>
+              </a>
+              <div className="inline-flex items-center gap-1.5 font-mono text-[11px] text-slate-500">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                <span>
+                  &copy; {new Date().getFullYear()} {page.brandName}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

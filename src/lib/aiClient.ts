@@ -1110,6 +1110,21 @@ function mergeSafeLandingPage(
     themeVariant: nextThemeVariant,
     enabledSections: nextEnabledSections,
     enabledFeatures: nextEnabledFeatures,
+    blueprint:
+      currentSite.blueprint &&
+      currentSite.blueprint.archetype === (nextAppArchetype ?? currentSite.blueprint.archetype)
+        ? {
+            ...currentSite.blueprint,
+            ...(nextEnabledSections ? { sectionOrder: nextEnabledSections } : {}),
+          }
+        : resolveSiteArchetypeProfile({
+            ...currentSite,
+            paletteId: nextPaletteId,
+            appArchetype: nextAppArchetype,
+            layoutArchetype: nextLayoutArchetype,
+            enabledSections: nextEnabledSections,
+            enabledFeatures: nextEnabledFeatures,
+          }).blueprint,
     customTheme: nextCustomTheme,
     customQuote:
       incoming.customQuote === null
@@ -1858,6 +1873,7 @@ ${JSON.stringify({
       themeVariant: resolvedArchetype.themeVariant,
       enabledSections: resolvedArchetype.enabledSections,
       enabledFeatures: resolvedArchetype.enabledFeatures,
+      blueprint: resolvedArchetype.blueprint,
       showAbout: Boolean(blueprint.showAbout || base.showAbout),
       hero: {
         badge: asNonEmptyString(aiData.hero?.badge) || base.hero.badge,

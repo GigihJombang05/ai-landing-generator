@@ -206,6 +206,10 @@ export function StorefrontCatalogSection({
       setFormError("Mohon lengkapi nama dan nomor WhatsApp Anda.");
       return;
     }
+    if (customerPhone.replace(/\D/g, "").length < 9) {
+      setFormError("Nomor WhatsApp tidak valid (minimal 9 digit angka).");
+      return;
+    }
 
     setFormError(null);
     setIsSubmitting(true);

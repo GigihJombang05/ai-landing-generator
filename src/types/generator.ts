@@ -228,6 +228,47 @@ export interface CustomThemeOverride {
   isDark?: boolean;
 }
 
+export type BlueprintNavbarStyle =
+  | "formal_institution"
+  | "commerce_search_cart"
+  | "minimal_booking"
+  | "industrial_spec"
+  | "floating_agency";
+
+export type BlueprintHeroStyle =
+  | "full_bleed_overlay"
+  | "editorial_split_showcase"
+  | "centered_appointment"
+  | "compact_calculator"
+  | "asymmetric_dark_bento";
+
+export type BlueprintCornerStyle = "sharp" | "rounded" | "pill" | "editorial";
+
+export type BlueprintFontPair =
+  | "heritage_serif"
+  | "artisan_editorial"
+  | "calm_clinical"
+  | "industrial_tech"
+  | "bold_agency";
+
+export interface SiteBlueprint {
+  archetype: AppArchetype;
+  navbarStyle: BlueprintNavbarStyle;
+  heroStyle: BlueprintHeroStyle;
+  cornerStyle: BlueprintCornerStyle;
+  fontPair: BlueprintFontPair;
+  colorMode: "light" | "dark" | "warm" | "heritage";
+  visualMotif:
+    | "arch_ornament"
+    | "botanical_menu"
+    | "serene_waves"
+    | "blueprint_grid"
+    | "cyber_mesh";
+  sectionOrder: EnabledSectionKey[];
+  navLabels: string[];
+  generatedAt?: string;
+}
+
 export interface LandingPageData {
   brandName: string;
   tagline: string;
@@ -240,6 +281,7 @@ export interface LandingPageData {
   themeVariant?: ThemeVariant;
   enabledSections?: EnabledSectionKey[];
   enabledFeatures?: EnabledFeaturesRegistry;
+  blueprint?: SiteBlueprint;
   customTheme?: CustomThemeOverride;
   customQuote?: string;
   customHours?: string;

@@ -14,6 +14,7 @@ import type {
   LandingTestimonial,
   LayoutArchetype,
   PaletteId,
+  SiteBlueprint,
   ThemeVariant,
 } from "@/types/generator";
 
@@ -1247,6 +1248,99 @@ export interface ResolvedSiteArchetypeProfile {
   themeVariant: ThemeVariant;
   enabledSections: EnabledSectionKey[];
   enabledFeatures: EnabledFeaturesRegistry;
+  blueprint: SiteBlueprint;
+}
+
+export function buildSiteBlueprint(
+  archetype: AppArchetype,
+  enabledSections: EnabledSectionKey[],
+  features: EnabledFeaturesRegistry,
+  isPesantren: boolean,
+  isDarkPalette: boolean
+): SiteBlueprint {
+  const presets: Record<
+    AppArchetype,
+    Omit<SiteBlueprint, "archetype" | "sectionOrder" | "generatedAt">
+  > = {
+    portal: {
+      navbarStyle: "formal_institution",
+      heroStyle: "full_bleed_overlay",
+      cornerStyle: "editorial",
+      fontPair: "heritage_serif",
+      colorMode: isDarkPalette ? "dark" : isPesantren ? "heritage" : "light",
+      visualMotif: "arch_ornament",
+      navLabels: [
+        "Beranda",
+        "Layanan Utama",
+        isPesantren ? "PSB Online" : "Pendaftaran",
+        ...(features.dailySchedule ? ["Kurikulum & Jadwal"] : []),
+        "Kontak",
+      ],
+    },
+    storefront: {
+      navbarStyle: "commerce_search_cart",
+      heroStyle: "editorial_split_showcase",
+      cornerStyle: "pill",
+      fontPair: "artisan_editorial",
+      colorMode: isDarkPalette ? "dark" : "warm",
+      visualMotif: "botanical_menu",
+      navLabels: [
+        "Katalog Menu",
+        ...(features.locationHours ? ["Lokasi & Jam Buka"] : []),
+        ...(features.about ? ["Cerita Kami"] : []),
+        "Ulasan",
+      ],
+    },
+    booking: {
+      navbarStyle: "minimal_booking",
+      heroStyle: "centered_appointment",
+      cornerStyle: "rounded",
+      fontPair: "calm_clinical",
+      colorMode: isDarkPalette ? "dark" : "light",
+      visualMotif: "serene_waves",
+      navLabels: [
+        "Layanan & Tarif",
+        "Booking Jadwal",
+        ...(features.teamProfiles ? ["Tim & Fasilitas"] : []),
+        "Kontak",
+      ],
+    },
+    estimator: {
+      navbarStyle: "industrial_spec",
+      heroStyle: "compact_calculator",
+      cornerStyle: "sharp",
+      fontPair: "industrial_tech",
+      colorMode: isDarkPalette ? "dark" : "light",
+      visualMotif: "blueprint_grid",
+      navLabels: [
+        "Kalkulator Harga",
+        ...(features.gallery ? ["Galeri Produksi"] : []),
+        "Alur Produksi",
+        "Kontak",
+      ],
+    },
+    agency: {
+      navbarStyle: "floating_agency",
+      heroStyle: "asymmetric_dark_bento",
+      cornerStyle: "rounded",
+      fontPair: "bold_agency",
+      colorMode: "dark",
+      visualMotif: "cyber_mesh",
+      navLabels: [
+        "Kapabilitas",
+        ...(features.caseStudies ? ["Studi Kasus"] : []),
+        ...(features.processTimeline ? ["Proses Kerja"] : []),
+        "Proposal",
+      ],
+    },
+  };
+
+  return {
+    archetype,
+    ...presets[archetype],
+    sectionOrder: [...enabledSections],
+    generatedAt: new Date().toISOString(),
+  };
 }
 
 export function layoutToAppArchetype(layout: LayoutArchetype): AppArchetype {
@@ -1416,6 +1510,7 @@ export function resolveSiteArchetypeProfile(
         | "themeVariant"
         | "enabledSections"
         | "enabledFeatures"
+        | "blueprint"
         | "showAbout"
         | "showFaq"
         | "showPortalLogin"
@@ -1549,16 +1644,37 @@ export function resolveSiteArchetypeProfile(
         : baseFeatures.portalLogin,
   };
 
+  const resolvedSections =
+    Array.isArray(page.enabledSections) && page.enabledSections.length > 0
+      ? page.enabledSections
+      : defaultSectionsMap[layoutArchetype];
+
+  const isDarkPalette =
+    THEME_PALETTES[page.paletteId]?.isDark ||
+    (appArchetype === "agency" && page.paletteId === "ocean");
+
+  const resolvedBlueprint: SiteBlueprint =
+    page.blueprint && page.blueprint.archetype === appArchetype
+      ? {
+          ...page.blueprint,
+          sectionOrder: resolvedSections,
+        }
+      : buildSiteBlueprint(
+          appArchetype,
+          resolvedSections,
+          resolvedFeatures,
+          isPesantren,
+          isDarkPalette
+        );
+
   return {
     appArchetype,
     layoutVariant: page.layoutVariant ?? layoutVariantMap[appArchetype],
     layoutArchetype,
     themeVariant: page.themeVariant ?? derivedTheme,
-    enabledSections:
-      Array.isArray(page.enabledSections) && page.enabledSections.length > 0
-        ? page.enabledSections
-        : defaultSectionsMap[layoutArchetype],
+    enabledSections: resolvedSections,
     enabledFeatures: resolvedFeatures,
+    blueprint: resolvedBlueprint,
   };
 }
 
@@ -2774,6 +2890,17 @@ export function runFrontendAgent(
     themeVariant: archetypeProfile.themeVariant,
     enabledSections: archetypeProfile.enabledSections,
     enabledFeatures: promptDrivenFeatures,
+    blueprint: buildSiteBlueprint(
+      archetypeProfile.appArchetype,
+      archetypeProfile.enabledSections,
+      promptDrivenFeatures,
+      isPesantrenText(
+        `${brand} ${blueprint.categoryLabel} ${brief.businessChallenge}`
+      ),
+      THEME_PALETTES[blueprint.paletteId]?.isDark ||
+        (archetypeProfile.appArchetype === "agency" &&
+          blueprint.paletteId === "ocean")
+    ),
     showPortalLogin: promptDrivenFeatures.portalLogin,
     toneLabel: blueprint.toneLabel,
     promoBanner: {

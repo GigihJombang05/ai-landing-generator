@@ -6,16 +6,16 @@ import {
   ArrowUpRight,
   Briefcase,
   Calendar,
-  MessageCircle,
+  Phone,
   Sparkles,
   TrendingUp,
 } from "lucide-react";
 import { BusinessFlowModule } from "@/components/BusinessFlowModule";
 import {
+  formatWhatsappDisplay,
   getBrandInitials,
   ShellAboutSection,
   ShellFaqSection,
-  ShellFooter,
   ShellPromoBanner,
   ShellTestimonialsSection,
   type CommonShellProps,
@@ -69,25 +69,33 @@ export function AgencyShell({
   ];
 
   return (
-    <div style={{ backgroundColor: palette.pageBg, color: palette.bodyText }}>
+    <div
+      style={{
+        backgroundColor: palette.pageBg,
+        color: palette.bodyText,
+        fontFamily: "var(--font-display), var(--font-sans)",
+      }}
+    >
       <ShellPromoBanner page={page} palette={palette} />
 
-      {/* Bold Editorial / Tech Navbar */}
-      <header
-        className={`sticky z-20 border-b backdrop-blur-xl ${
+      {/* Detached Floating Glass Pill Navbar (Distinct High-End Tech Agency Look) */}
+      <div
+        className={`sticky z-20 px-4 pt-3 ${
           isMobile ? "top-0" : stickyTopOffsetClass
         }`}
-        style={{
-          backgroundColor: palette.isDark
-            ? "rgba(7, 13, 31, 0.85)"
-            : "rgba(255, 255, 255, 0.9)",
-          borderColor: palette.borderColor,
-        }}
       >
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3.5 sm:px-6">
+        <header
+          className="mx-auto flex max-w-5xl items-center justify-between gap-3 rounded-2xl border px-4 py-2.5 shadow-2xl backdrop-blur-xl sm:px-5"
+          style={{
+            backgroundColor: palette.isDark
+              ? "rgba(8, 13, 28, 0.82)"
+              : "rgba(255, 255, 255, 0.88)",
+            borderColor: palette.borderColor,
+          }}
+        >
           <a href="#top" className="flex min-w-0 items-center gap-2.5">
             <span
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-extrabold"
               style={{
                 background: `linear-gradient(135deg, ${palette.primary}, ${palette.secondary})`,
                 color: palette.onPrimaryText,
@@ -96,10 +104,14 @@ export function AgencyShell({
               {getBrandInitials(page.brandName)}
             </span>
             <span
-              className="truncate text-sm font-extrabold tracking-tight sm:text-base"
+              className="truncate text-sm font-bold tracking-tight sm:text-base"
               style={{ color: palette.headingText }}
             >
               {page.brandName}
+            </span>
+            <span className="hidden items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-400 sm:inline-flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              OPEN Q2
             </span>
           </a>
 
@@ -109,7 +121,7 @@ export function AgencyShell({
                 <a
                   key={`ag-n-${l.href}`}
                   href={l.href}
-                  className="rounded-lg px-3 py-1.5 text-xs font-semibold hover:opacity-75"
+                  className="rounded-lg px-3 py-1.5 text-xs font-semibold transition hover:opacity-75"
                   style={{ color: palette.bodyText }}
                 >
                   {l.label}
@@ -127,18 +139,18 @@ export function AgencyShell({
             }}
           >
             <Calendar className="h-3.5 w-3.5" />
-            <span>Jadwalkan Meeting</span>
+            <span>Book Call</span>
           </a>
-        </div>
-      </header>
+        </header>
+      </div>
 
-      {/* Bold Asymmetric Editorial Hero with Bento KPI Grid */}
+      {/* Oversized Asymmetric Editorial Dark Hero with Dot Matrix & Bento Metrics */}
       <section
         id="top"
-        className="relative overflow-hidden border-b"
+        className="site-agency-dots relative overflow-hidden border-b"
         style={{
           background: palette.isDark
-            ? `radial-gradient(circle at 82% 16%, ${palette.primary}30 0%, transparent 45%), radial-gradient(circle at 14% 85%, ${palette.secondary}28 0%, transparent 48%), ${palette.heroGradient}`
+            ? `radial-gradient(circle at 84% 14%, ${palette.primary}28 0%, transparent 44%), radial-gradient(circle at 12% 84%, ${palette.secondary}25 0%, transparent 48%), ${palette.heroGradient}`
             : palette.heroGradient,
           borderColor: palette.borderColor,
         }}
@@ -152,20 +164,20 @@ export function AgencyShell({
         >
           <div className={isMobile ? "" : "lg:col-span-7"}>
             <div
-              className="inline-flex items-center gap-2 rounded-lg border px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider"
+              className="inline-flex items-center gap-2 rounded-full border px-3.5 py-1 font-mono text-[10px] font-bold uppercase tracking-widest"
               style={{
                 backgroundColor: palette.badgeBg,
                 borderColor: palette.borderColor,
                 color: palette.badgeText,
               }}
             >
-              <Briefcase className="h-3.5 w-3.5" />
+              <Briefcase className="h-3 w-3" />
               <span>{page.hero.badge}</span>
             </div>
 
             <h1
-              className={`mt-6 font-extrabold leading-[1.06] tracking-tight ${
-                isMobile ? "text-3xl" : "text-4xl md:text-6xl"
+              className={`mt-6 font-bold leading-[1.03] tracking-tighter ${
+                isMobile ? "text-3xl" : "text-5xl md:text-7xl"
               }`}
               style={{ color: palette.headingText }}
             >
@@ -173,7 +185,7 @@ export function AgencyShell({
             </h1>
 
             <p
-              className="mt-5 max-w-2xl text-sm leading-relaxed md:text-lg"
+              className="mt-5 max-w-xl text-sm leading-relaxed md:text-base"
               style={{ color: palette.mutedText }}
             >
               {page.hero.subheadline}
@@ -182,82 +194,115 @@ export function AgencyShell({
             <div className="mt-8 flex flex-wrap gap-3">
               <a
                 href="#layanan"
-                className="inline-flex items-center gap-2 rounded-xl px-7 py-3.5 text-sm font-extrabold shadow-lg transition hover:-translate-y-0.5"
+                className="inline-flex items-center gap-2 rounded-xl px-7 py-3.5 text-sm font-extrabold shadow-xl transition hover:-translate-y-0.5 hover:brightness-110"
                 style={{
                   backgroundColor: palette.primary,
                   color: palette.onPrimaryText,
                 }}
               >
-                <span>Request Proposal Proyek</span>
+                <span>Ajukan Proposal Proyek</span>
                 <ArrowRight className="h-4 w-4" />
               </a>
               <a
-                href={ctaHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl border px-6 py-3.5 text-sm font-bold"
+                href="#studi-kasus"
+                className="inline-flex items-center gap-2 rounded-xl border px-6 py-3.5 text-sm font-bold backdrop-blur-sm transition hover:opacity-90"
                 style={{
                   backgroundColor: palette.surfaceBg,
                   borderColor: palette.borderColor,
                   color: palette.headingText,
                 }}
               >
-                <MessageCircle
-                  className="h-4 w-4"
-                  style={{ color: palette.primary }}
-                />
-                <span>{page.ctaText || "Diskusi via WA"}</span>
+                <span>Lihat Studi Kasus</span>
+                <ArrowUpRight className="h-4 w-4" />
               </a>
             </div>
           </div>
 
-          {/* Right: Asymmetric Bento KPI & Active Capabilities Grid */}
+          {/* Right: Asymmetric Bento KPI & Scope Matrix */}
           <div className={isMobile ? "" : "lg:col-span-5"}>
             <div className="grid grid-cols-2 gap-3">
-              {page.hero.stats.slice(0, 3).map((st, idx) => (
+              {page.hero.stats.slice(0, 2).map((st, i) => (
                 <div
-                  key={`ag-kpi-${idx}`}
-                  className={`rounded-xl border p-5 ${
-                    idx === 0 ? "col-span-2" : ""
-                  }`}
+                  key={`ag-st-${i}`}
+                  className="rounded-2xl border p-5 backdrop-blur-md"
                   style={{
                     backgroundColor: palette.surfaceBg,
-                    borderColor:
-                      idx === 0 ? palette.primary : palette.borderColor,
+                    borderColor: palette.borderColor,
                   }}
                 >
-                  <div className="flex items-center justify-between">
-                    <span
-                      className="font-mono text-[10px] font-bold uppercase tracking-widest"
-                      style={{ color: palette.mutedText }}
-                    >
-                      METRIK 0{idx + 1}
-                    </span>
-                    <TrendingUp
-                      className="h-4 w-4"
-                      style={{ color: accentColor }}
-                    />
+                  <div
+                    className="font-mono text-[10px] font-bold uppercase tracking-widest"
+                    style={{ color: palette.mutedText }}
+                  >
+                    KPI 0{i + 1}
                   </div>
                   <div
-                    className="mt-2 text-2xl font-extrabold sm:text-3xl"
-                    style={{ color: palette.primary }}
+                    className="mt-2 font-mono text-2xl font-extrabold sm:text-3xl"
+                    style={{ color: i === 0 ? palette.primary : accentColor }}
                   >
                     {st.value}
                   </div>
                   <div
                     className="mt-1 text-xs font-semibold"
-                    style={{ color: palette.bodyText }}
+                    style={{ color: palette.mutedText }}
                   >
                     {st.label}
                   </div>
                 </div>
               ))}
+
+              <div
+                className="col-span-2 rounded-2xl border p-5 backdrop-blur-md"
+                style={{
+                  backgroundColor: palette.surfaceBg,
+                  borderColor: palette.borderColor,
+                }}
+              >
+                <div className="flex items-center justify-between">
+                  <span
+                    className="font-mono text-[10px] font-extrabold uppercase tracking-widest"
+                    style={{ color: palette.primary }}
+                  >
+                    CORE ENGAGEMENT PACKAGES
+                  </span>
+                  <Sparkles
+                    className="h-4 w-4"
+                    style={{ color: palette.primary }}
+                  />
+                </div>
+                <div className="mt-3 space-y-2">
+                  {flow.businessFlowItems.slice(0, 3).map((item) => (
+                    <a
+                      key={`ag-hi-${item.id}`}
+                      href="#layanan"
+                      className="flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-xs transition hover:-translate-y-0.5"
+                      style={{
+                        backgroundColor: palette.pageBg,
+                        borderColor: palette.borderColor,
+                      }}
+                    >
+                      <span
+                        className="truncate font-bold"
+                        style={{ color: palette.headingText }}
+                      >
+                        {item.name}
+                      </span>
+                      <span
+                        className="shrink-0 font-mono font-extrabold"
+                        style={{ color: palette.primary }}
+                      >
+                        {formatRupiah(item.price)}
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Asymmetric Bento Capabilities Grid (#fitur) */}
+      {/* Asymmetric Bento Capabilities Grid */}
       <section
         id="fitur"
         className="scroll-mt-24 border-b"
@@ -268,66 +313,57 @@ export function AgencyShell({
       >
         <div
           className={`mx-auto max-w-6xl ${
-            isMobile ? "px-5 py-12" : "px-6 py-16 md:py-22"
+            isMobile ? "px-5 py-14" : "px-6 py-20"
           }`}
         >
-          <div className="max-w-2xl">
+          <div className="mb-10 max-w-2xl">
             <div
-              className="font-mono text-xs font-bold uppercase tracking-widest"
+              className="font-mono text-[11px] font-bold uppercase tracking-widest"
               style={{ color: palette.primary }}
             >
-              Kapabilitas Inti
+              01 // CAPABILITIES BENTO
             </div>
             <h2
-              className={`mt-2 font-extrabold tracking-tight ${
-                isMobile ? "text-2xl" : "text-3xl md:text-4xl"
-              }`}
+              className="mt-2 text-2xl font-bold tracking-tight sm:text-4xl"
               style={{ color: palette.headingText }}
             >
               {page.features.sectionTitle}
             </h2>
           </div>
 
-          <div
-            className={`mt-9 grid gap-4 ${
-              isMobile ? "grid-cols-1" : "grid-cols-1 md:grid-cols-12"
-            }`}
-          >
-            {page.features.items.map((feat, idx) => {
-              const span =
-                isMobile
-                  ? ""
-                  : idx === 0 || idx === 3
-                    ? "md:col-span-7"
-                    : "md:col-span-5";
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-6">
+            {page.features.items.slice(0, 4).map((feat, idx) => {
+              const spanClass =
+                idx === 0 || idx === 3 ? "md:col-span-4" : "md:col-span-2";
               return (
-                <article
-                  key={`ag-f-${feat.id}`}
-                  className={`flex flex-col justify-between rounded-xl border p-6 transition hover:-translate-y-0.5 ${span}`}
+                <div
+                  key={`ag-bf-${feat.id}`}
+                  className={`flex flex-col justify-between rounded-3xl border p-6 transition hover:-translate-y-1 ${spanClass}`}
                   style={{
                     backgroundColor: palette.surfaceBg,
-                    borderColor:
-                      idx === 0 ? palette.primary : palette.borderColor,
+                    borderColor: palette.borderColor,
                   }}
                 >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className="rounded-md px-2.5 py-1 font-mono text-[10px] font-bold uppercase"
-                        style={{
-                          backgroundColor: palette.badgeBg,
-                          color: palette.badgeText,
-                        }}
-                      >
-                        {feat.metric}
-                      </span>
-                      <Sparkles
-                        className="h-4 w-4"
-                        style={{ color: palette.primary }}
-                      />
-                    </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className="font-mono text-xs font-extrabold"
+                      style={{ color: palette.primary }}
+                    >
+                      0{idx + 1}
+                    </span>
+                    <span
+                      className="rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold"
+                      style={{
+                        backgroundColor: palette.badgeBg,
+                        color: palette.badgeText,
+                      }}
+                    >
+                      {feat.metric}
+                    </span>
+                  </div>
+                  <div className="mt-6">
                     <h3
-                      className="mt-4 text-lg font-extrabold"
+                      className="text-lg font-bold tracking-tight"
                       style={{ color: palette.headingText }}
                     >
                       {feat.title}
@@ -339,15 +375,15 @@ export function AgencyShell({
                       {feat.description}
                     </p>
                   </div>
-                </article>
+                </div>
               );
             })}
           </div>
         </div>
       </section>
 
-      {/* Filterable Portofolio / Studi Kasus (#studi-kasus) */}
-      {features.caseStudies && caseStudies.length > 0 && (
+      {/* Filterable Case Studies / Portfolio Grid */}
+      {features.caseStudies && (
         <section
           id="studi-kasus"
           className="scroll-mt-24 border-b"
@@ -358,36 +394,34 @@ export function AgencyShell({
         >
           <div
             className={`mx-auto max-w-6xl ${
-              isMobile ? "px-5 py-12" : "px-6 py-16 md:py-22"
+              isMobile ? "px-5 py-14" : "px-6 py-20"
             }`}
           >
-            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
               <div>
                 <div
-                  className="font-mono text-xs font-bold uppercase tracking-widest"
+                  className="font-mono text-[11px] font-bold uppercase tracking-widest"
                   style={{ color: palette.primary }}
                 >
-                  Portofolio &amp; Studi Kasus
+                  02 // SELECTED CASE STUDIES
                 </div>
                 <h2
-                  className={`mt-2 font-extrabold tracking-tight ${
-                    isMobile ? "text-2xl" : "text-3xl md:text-4xl"
-                  }`}
+                  className="mt-2 text-2xl font-bold tracking-tight sm:text-4xl"
                   style={{ color: palette.headingText }}
                 >
-                  Implementasi Nyata {page.brandName}
+                  Studi Kasus &amp; Solusi Terimplementasi
                 </h2>
               </div>
 
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 {caseCategories.map((cat) => {
                   const active = caseFilter === cat;
                   return (
                     <button
-                      key={`ag-c-${cat}`}
+                      key={`ag-cf-${cat}`}
                       type="button"
                       onClick={() => setCaseFilter(cat)}
-                      className="rounded-lg border px-3.5 py-1.5 text-xs font-bold transition"
+                      className="rounded-xl border px-3.5 py-1.5 font-mono text-[11px] font-bold transition"
                       style={{
                         backgroundColor: active
                           ? palette.primary
@@ -395,7 +429,9 @@ export function AgencyShell({
                         borderColor: active
                           ? palette.primary
                           : palette.borderColor,
-                        color: active ? palette.onPrimaryText : palette.bodyText,
+                        color: active
+                          ? palette.onPrimaryText
+                          : palette.headingText,
                       }}
                     >
                       {cat}
@@ -405,15 +441,11 @@ export function AgencyShell({
               </div>
             </div>
 
-            <div
-              className={`mt-9 grid gap-5 ${
-                isMobile ? "grid-cols-1" : "grid-cols-1 md:grid-cols-3"
-              }`}
-            >
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
               {visibleCases.map((cs) => (
-                <article
+                <div
                   key={cs.id}
-                  className="flex flex-col justify-between rounded-xl border p-6 transition hover:-translate-y-1"
+                  className="flex flex-col justify-between rounded-3xl border p-6 transition hover:-translate-y-1"
                   style={{
                     backgroundColor: palette.pageBg,
                     borderColor: palette.borderColor,
@@ -422,7 +454,7 @@ export function AgencyShell({
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <span
-                        className="rounded-md px-2 py-0.5 font-mono text-[10px] font-bold"
+                        className="rounded-md px-2.5 py-1 font-mono text-[10px] font-bold uppercase"
                         style={{
                           backgroundColor: palette.badgeBg,
                           color: palette.badgeText,
@@ -430,43 +462,45 @@ export function AgencyShell({
                       >
                         {cs.category}
                       </span>
-                      <span
-                        className="text-xs font-extrabold"
-                        style={{ color: palette.primary }}
-                      >
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[11px] font-bold text-emerald-400">
+                        <TrendingUp className="h-3 w-3" />
                         {cs.metric}
                       </span>
                     </div>
                     <h3
-                      className="mt-4 text-base font-extrabold"
+                      className="mt-4 text-lg font-bold tracking-tight"
                       style={{ color: palette.headingText }}
                     >
                       {cs.title}
                     </h3>
                     <p
-                      className="mt-2 text-xs leading-relaxed"
+                      className="mt-2 text-xs leading-relaxed sm:text-sm"
                       style={{ color: palette.mutedText }}
                     >
                       {cs.summary}
                     </p>
                   </div>
+
                   <div
                     className="mt-5 flex items-center justify-between border-t pt-4 text-xs"
                     style={{ borderColor: palette.borderColor }}
                   >
-                    <span className="font-mono text-[11px] font-bold">
-                      {formatRupiah(cs.startingPrice)}
+                    <span
+                      className="font-mono"
+                      style={{ color: palette.mutedText }}
+                    >
+                      Est. {cs.timeline} • mulai {formatRupiah(cs.startingPrice)}
                     </span>
                     <a
                       href="#layanan"
-                      className="inline-flex items-center gap-1 font-extrabold hover:underline"
+                      className="inline-flex items-center gap-1 font-bold hover:underline"
                       style={{ color: palette.primary }}
                     >
-                      <span>Minta Proposal</span>
+                      <span>Diskusikan</span>
                       <ArrowUpRight className="h-3.5 w-3.5" />
                     </a>
                   </div>
-                </article>
+                </div>
               ))}
             </div>
           </div>
@@ -485,24 +519,29 @@ export function AgencyShell({
         >
           <div
             className={`mx-auto max-w-6xl ${
-              isMobile ? "px-5 py-12" : "px-6 py-16"
+              isMobile ? "px-5 py-14" : "px-6 py-20"
             }`}
           >
-            <div
-              className="mb-8 font-mono text-xs font-bold uppercase tracking-widest"
-              style={{ color: palette.primary }}
-            >
-              Proses Kerja Terstruktur
+            <div className="mb-10">
+              <div
+                className="font-mono text-[11px] font-bold uppercase tracking-widest"
+                style={{ color: palette.primary }}
+              >
+                03 // DELIVERY METHODOLOGY
+              </div>
+              <h2
+                className="mt-2 text-2xl font-bold tracking-tight sm:text-4xl"
+                style={{ color: palette.headingText }}
+              >
+                Alur Kolaborasi Hingga Go-Live
+              </h2>
             </div>
-            <div
-              className={`grid gap-4 ${
-                isMobile ? "grid-cols-1" : "grid-cols-2 lg:grid-cols-4"
-              }`}
-            >
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {flow.businessFlowSteps.slice(0, 4).map((step, idx) => (
                 <div
-                  key={`ag-st-${idx}`}
-                  className="rounded-xl border p-5"
+                  key={`ag-pt-${idx}`}
+                  className="rounded-2xl border p-5"
                   style={{
                     backgroundColor: palette.surfaceBg,
                     borderColor: palette.borderColor,
@@ -512,10 +551,10 @@ export function AgencyShell({
                     className="font-mono text-xs font-extrabold"
                     style={{ color: palette.primary }}
                   >
-                    0{idx + 1} /
+                    PHASE 0{idx + 1}
                   </div>
                   <div
-                    className="mt-2 text-sm font-extrabold"
+                    className="mt-3 text-sm font-bold leading-snug"
                     style={{ color: palette.headingText }}
                   >
                     {step}
@@ -543,7 +582,6 @@ export function AgencyShell({
           page={page}
           palette={palette}
           isMobile={isMobile}
-          cardRadius="rounded-xl"
           highlighted={highlightedSection === "about"}
         />
       )}
@@ -553,7 +591,6 @@ export function AgencyShell({
           page={page}
           palette={palette}
           isMobile={isMobile}
-          cardRadius="rounded-xl"
         />
       )}
 
@@ -562,19 +599,89 @@ export function AgencyShell({
           page={page}
           palette={palette}
           isMobile={isMobile}
-          cardRadius="rounded-xl"
           highlighted={highlightedSection === "faq"}
         />
       )}
 
-      <ShellFooter
-        page={page}
-        palette={palette}
-        isMobile={isMobile}
-        navLinks={navLinks}
-        hoursLabel="Senin – Jumat • 09:00 – 18:00 WIB"
-        locationLabel="Konsultasi Proyek Online & Tatap Muka"
-      />
+      {/* Bold Editorial Dark Footer with Oversized Brand Watermark */}
+      <footer
+        id="kontak"
+        className="overflow-hidden border-t"
+        style={{
+          backgroundColor: palette.pageBg,
+          borderColor: palette.borderColor,
+          color: palette.mutedText,
+        }}
+      >
+        <div className="mx-auto max-w-6xl px-5 pb-10 pt-16 sm:px-6">
+          <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+            <div>
+              <div
+                className="font-mono text-[11px] font-bold uppercase tracking-widest"
+                style={{ color: palette.primary }}
+              >
+                START A PROJECT
+              </div>
+              <div
+                className="mt-2 text-3xl font-bold tracking-tight sm:text-5xl"
+                style={{ color: palette.headingText }}
+              >
+                {page.brandName}
+              </div>
+              <p className="mt-2 max-w-md text-xs leading-relaxed">
+                {page.tagline}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <a
+                href="#layanan"
+                className="inline-flex items-center gap-2 rounded-xl px-5 py-3 text-xs font-extrabold"
+                style={{
+                  backgroundColor: palette.primary,
+                  color: palette.onPrimaryText,
+                }}
+              >
+                <Calendar className="h-4 w-4" />
+                <span>Request Proposal</span>
+              </a>
+              <a
+                href={ctaHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl border px-5 py-3 font-mono text-xs font-bold"
+                style={{
+                  borderColor: palette.borderColor,
+                  color: palette.headingText,
+                }}
+              >
+                <Phone className="h-3.5 w-3.5" style={{ color: palette.primary }} />
+                <span>{formatWhatsappDisplay(page.ctaWhatsappNumber)}</span>
+              </a>
+            </div>
+          </div>
+
+          <div
+            className="mt-10 flex flex-col justify-between gap-2 border-t pt-6 font-mono text-[11px] sm:flex-row"
+            style={{ borderColor: palette.borderColor }}
+          >
+            <div>
+              &copy; {new Date().getFullYear()} {page.brandName.toUpperCase()} —
+              ALL RIGHTS RESERVED
+            </div>
+            <div className="flex items-center gap-4">
+              {navLinks.map((l) => (
+                <a
+                  key={`ag-f-${l.href}`}
+                  href={l.href}
+                  className="hover:opacity-80"
+                >
+                  {l.label}
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

@@ -43,6 +43,7 @@ export function LiveWebsiteView({
     stickyTopOffsetClass,
     highlightedSection,
     features: profile.enabledFeatures,
+    blueprint: profile.blueprint,
   };
 
   const renderShell = () => {
@@ -65,6 +66,9 @@ export function LiveWebsiteView({
     <div
       data-app-archetype={profile.appArchetype}
       data-layout-variant={profile.layoutVariant}
+      data-navbar-style={profile.blueprint.navbarStyle}
+      data-hero-style={profile.blueprint.heroStyle}
+      data-font-pair={profile.blueprint.fontPair}
       className={`min-h-screen w-full transition-all duration-300 ${
         isMobile
           ? "mx-auto my-6 min-h-[780px] max-w-[395px] overflow-hidden rounded-[36px] border-[6px] border-slate-800 shadow-[0_28px_90px_rgba(0,0,0,0.58)]"
