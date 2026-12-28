@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 28 Desember 2026 pukul 10.00.59 |
+| **Terakhir Diperbarui** | 28 Desember 2026 pukul 10.03.46 |
 | **Brand / Produk Klien** | PrintLab Modern |
 | **Slug Proyek** | `printlab-modern` |
 | **Jenis Alur Bisnis** | Spesifikasi Custom Order & Estimasi Harga (`custom_order`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 2 revisi |
+| **Total Revisi** | 3 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printlab-modern |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printlab-modern&mode=live |
 
@@ -53,7 +53,13 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (2)
+## 5. Riwayat Revisi Klien Terkini (3)
+
+### Revisi #3 — 10.03 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Pada kartu konfirmasi order di screenshot, pertahankan tombol 'Kirim Order ke WhatsApp' di sebelah kiri, lalu tambahkan tombol baru berwarna hijau/oranye kontras bertuliskan 'Bayar Sekarang' di sebelahnya. Ketika tombol 'Bayar Sekarang' diklik, tampilkan modal/pop-up pembayaran online yang memuat opsi QRIS dan transfer bank."
+- **Perubahan Diterapkan:**
+  - Menambahkan tombol 'Bayar Sekarang' di sebelah tombol 'Kirim Order ke WhatsApp' pada kartu konfirmasi pesanan.
+  - Mengonfigurasi modal/pop-up pembayaran online yang memuat opsi QRIS dan transfer bank saat tombol 'Bayar Sekarang' diklik.
 
 ### Revisi #2 — 10.00 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Implementasikan sistem modal popup interaktif untuk halaman pembayaran yang muncul secara mulus ketika tombol 'Pesan Sekarang' atau 'Checkout' diklik pada keranjang/halaman kustomisasi. Integrasikan opsi QRIS dengan kode QR dinamis dan nomor rekening transfer bank langsung di dalam modal tersebut."
