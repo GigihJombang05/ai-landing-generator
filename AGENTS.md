@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 28 Desember 2026 pukul 14.46.48 |
+| **Terakhir Diperbarui** | 28 Desember 2026 pukul 14.48.15 |
 | **Brand / Produk Klien** | Kopi Senja |
 | **Slug Proyek** | `kopi-senja` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 0 revisi |
+| **Total Revisi** | 1 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja&mode=live |
 
@@ -49,10 +49,14 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
-- **Status Penyimpanan:** Metadata SEO tervalidasi, tersimpan di PostgreSQL (terastech_db), dan link Preview + Website Asli aktif.
+- **Status Penyimpanan:** Metadata SEO tervalidasi, tersimpan di ai_lp_sites, dan link Preview + Website Asli aktif.
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (0)
+## 5. Riwayat Revisi Klien Terkini (1)
 
-_Belum ada revisi tambahan dari klien. Website menggunakan hasil generate awal 3 AI Agent._
+### Revisi #1 — 14.48 (Mode Chat • Fallback Lokal)
+- **Instruksi Klien:** "buatkan untuk halaman keranjang berbentuk modal pop up yang muncul di tengah, dan ubah nomor whatsaap jadi 082179783208, rubah semuanya yanga bersangkutan dengan whatsapp"
+- **Perubahan Diterapkan:**
+  - Tombol CTA: "Pesan Menu via WhatsApp" → "Hubungi via WhatsApp"
+  - Nomor WhatsApp: 6281234567890 → 6282179783208
