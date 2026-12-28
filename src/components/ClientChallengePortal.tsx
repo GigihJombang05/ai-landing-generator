@@ -196,12 +196,12 @@ export function ClientChallengePortal({
 
   return (
     <div className="space-y-5">
-      {/* Main Command Bar Container (Focal Point — v0 / Bolt / Lovable aesthetic) */}
+      {/* Main Command Studio Container — Luminous 1px Gradient Rim + Deep Glass Interior */}
       <section
         ref={promptSectionRef}
-        className="group/command relative rounded-2xl border border-slate-200/90 bg-white/95 p-1 shadow-xl shadow-slate-900/[0.04] backdrop-blur-xl transition-all duration-300 focus-within:border-cyan-400/50 focus-within:ring-2 focus-within:ring-cyan-400/15 focus-within:shadow-[0_0_40px_rgba(34,211,238,0.14)] dark:border-white/10 dark:bg-slate-900/75 dark:shadow-[0_24px_70px_rgba(0,0,0,0.5)] dark:focus-within:border-cyan-400/50 dark:focus-within:ring-2 dark:focus-within:ring-cyan-400/15"
+        className="group/command relative rounded-3xl bg-gradient-to-b from-slate-200 via-cyan-400/35 to-slate-200/70 p-[1px] shadow-2xl shadow-slate-900/[0.08] transition-all duration-300 focus-within:from-cyan-400/60 focus-within:via-cyan-400/45 focus-within:to-indigo-500/35 focus-within:shadow-[0_0_55px_rgba(34,211,238,0.18)] dark:from-white/20 dark:via-cyan-400/25 dark:to-white/5 dark:shadow-[0_28px_90px_rgba(0,0,0,0.65)]"
       >
-        <div className="rounded-[14px] bg-white/70 dark:bg-[#0b1020]/70">
+        <div className="rounded-[23px] bg-white/95 backdrop-blur-2xl dark:bg-[#0b1121]/90">
           {/* Command Box Top Strip */}
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/75 px-4 py-3 dark:border-white/[0.08] sm:px-5">
             <div className="flex flex-wrap items-center gap-2">
@@ -551,11 +551,11 @@ export function ClientChallengePortal({
                   type="button"
                   onClick={() => setIsConsultantOpen(true)}
                   title="Konsultasi ide, upload referensi desain (.jpg/.png/.pdf), dan dapatkan 2 opsi UI/UX"
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-cyan-500/35 bg-cyan-50/80 px-4 text-xs font-bold text-cyan-900 transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400 hover:bg-cyan-100/80 hover:shadow-md dark:border-cyan-400/25 dark:bg-cyan-500/10 dark:text-cyan-200 dark:hover:border-cyan-400/50 dark:hover:bg-cyan-500/15 sm:px-5 sm:text-sm"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-cyan-500/35 bg-cyan-50/80 px-5 text-xs font-bold text-cyan-900 transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400 hover:bg-cyan-100/80 hover:shadow-md dark:border-white/15 dark:bg-white/[0.04] dark:text-cyan-200 dark:hover:border-cyan-400/50 dark:hover:bg-cyan-500/10 sm:text-sm"
                 >
                   <Bot className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
                   <span>AI Consultant</span>
-                  <span className="hidden rounded-md bg-cyan-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-cyan-700 dark:bg-cyan-400/15 dark:text-cyan-300 md:inline">
+                  <span className="hidden rounded-full bg-cyan-500/15 px-2 py-0.5 text-[10px] font-semibold text-cyan-700 dark:bg-cyan-400/15 dark:text-cyan-300 md:inline">
                     2 Opsi UI/UX
                   </span>
                 </button>
@@ -565,7 +565,7 @@ export function ClientChallengePortal({
                   disabled={
                     isGenerating || (APP_CONFIG.LIMIT_ENABLED && !quotaAllowed)
                   }
-                  className="group inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 px-6 text-sm font-bold text-white shadow-lg shadow-cyan-500/20 ring-1 ring-white/15 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-cyan-500/30 hover:brightness-110 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-65 disabled:hover:translate-y-0 sm:min-w-[220px]"
+                  className="group inline-flex h-11 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-600 px-7 text-sm font-bold text-white shadow-[0_8px_30px_rgba(34,211,238,0.28)] ring-1 ring-white/25 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_38px_rgba(34,211,238,0.42)] hover:brightness-110 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-65 disabled:hover:translate-y-0 sm:min-w-[230px]"
                 >
                   {isGenerating ? (
                     <>

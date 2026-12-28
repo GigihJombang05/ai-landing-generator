@@ -67,7 +67,7 @@ export function AgentOrchestrationPanel({
   const isExpanded = isGenerating || hasError || showLogs;
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-slate-200/85 bg-white/85 shadow-sm backdrop-blur-md transition-colors duration-300 dark:border-white/10 dark:bg-[#0d1426]/75">
+    <section className="overflow-hidden rounded-3xl border border-slate-200/85 bg-white/90 shadow-lg shadow-slate-900/[0.04] backdrop-blur-2xl transition-colors duration-300 dark:border-white/10 dark:bg-[#0b1121]/85 dark:shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
       {/* Slim Animated Progress Rail */}
       <div className="h-1 w-full overflow-hidden bg-slate-100 dark:bg-white/[0.06]">
         <div
@@ -139,14 +139,14 @@ export function AgentOrchestrationPanel({
             return (
               <div
                 key={agent.id}
-                className={`relative flex h-full items-start gap-3 rounded-xl border p-4 transition-all duration-200 ${
+                className={`relative flex h-full items-start gap-3 rounded-2xl border p-4 transition-all duration-300 hover:-translate-y-0.5 ${
                   isError
                     ? "border-rose-300 bg-rose-50/80 dark:border-rose-500/40 dark:bg-rose-500/10"
                     : isRunning
-                      ? "border-cyan-400/60 bg-cyan-50/70 shadow-sm shadow-cyan-500/15 dark:border-cyan-400/50 dark:bg-cyan-500/10 dark:shadow-[0_0_24px_rgba(34,211,238,0.12)]"
+                      ? "border-cyan-400/60 bg-cyan-50/75 shadow-md shadow-cyan-500/15 dark:border-cyan-400/50 dark:bg-cyan-500/10 dark:shadow-[0_0_28px_rgba(34,211,238,0.16)]"
                       : isCompleted
-                        ? "border-emerald-500/30 bg-emerald-50/50 dark:border-emerald-400/25 dark:bg-emerald-500/[0.06]"
-                        : "border-slate-200/80 bg-slate-50/60 dark:border-white/[0.08] dark:bg-slate-900/50"
+                        ? "border-emerald-500/35 bg-emerald-50/50 dark:border-emerald-400/30 dark:bg-emerald-500/[0.07]"
+                        : "border-slate-200/80 bg-slate-50/70 dark:border-white/[0.08] dark:bg-white/[0.025]"
                 }`}
               >
                 <div

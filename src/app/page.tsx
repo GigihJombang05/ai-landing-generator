@@ -901,22 +901,26 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* Main Centered AI Website Studio (v0 / Lovable / Framer AI / Bolt aesthetic) */}
-      <main className="relative mx-auto w-full max-w-7xl flex-1 px-4 pb-24 pt-10 sm:px-6 sm:pt-16 lg:px-8">
-        {/* Subtle Architectural Grid & Ambient Spotlight Backdrop */}
+      {/* Main Centered AI Website Studio (High-Craft Cinematic Dark Mode) */}
+      <main className="relative mx-auto w-full max-w-6xl flex-1 px-4 pb-24 pt-10 sm:px-6 sm:pt-16 lg:px-8">
+        {/* Subtle Architectural Dot/Grid & Layered Ambient Aurora Backdrop */}
         <div
           aria-hidden="true"
-          className="bg-hero-grid pointer-events-none absolute inset-x-0 top-0 -z-10 h-[500px]"
+          className="bg-hero-grid pointer-events-none absolute inset-x-0 -top-6 -z-10 h-[560px]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-4 -z-10 h-64 w-[min(92vw,780px)] -translate-x-1/2 rounded-full bg-gradient-to-r from-cyan-500/15 via-blue-500/15 to-indigo-500/15 blur-3xl"
+          className="pointer-events-none absolute left-1/2 top-2 -z-10 h-72 w-[min(94vw,860px)] -translate-x-1/2 rounded-full bg-gradient-to-r from-cyan-500/20 via-blue-500/15 to-indigo-500/20 blur-[110px]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 top-56 -z-10 h-56 w-[min(80vw,640px)] -translate-x-1/2 rounded-full bg-cyan-400/10 blur-[90px]"
         />
 
         {/* Hero Section — Centered Focal Point */}
         <section className="mx-auto max-w-4xl text-center">
           {/* 3 AI Agent Live Status Badge */}
-          <div className="mb-6 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-slate-200/85 bg-white/85 px-4 py-1.5 text-[11px] font-semibold text-slate-700 shadow-2xs backdrop-blur-md dark:border-white/10 dark:bg-slate-900/70 dark:text-slate-200">
+          <div className="mb-6 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-slate-200/85 bg-white/85 px-4 py-1.5 text-[11px] font-semibold text-slate-700 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200">
             <span className="inline-flex items-center gap-1.5">
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
@@ -927,7 +931,7 @@ export default function HomePage() {
               />
               <span>UI/UX Agent</span>
             </span>
-            <span className="text-slate-300 dark:text-white/20">•</span>
+            <span className="text-slate-300 dark:text-white/20">→</span>
             <span className="inline-flex items-center gap-1.5">
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
@@ -938,7 +942,7 @@ export default function HomePage() {
               />
               <span>Frontend Agent</span>
             </span>
-            <span className="text-slate-300 dark:text-white/20">•</span>
+            <span className="text-slate-300 dark:text-white/20">→</span>
             <span className="inline-flex items-center gap-1.5">
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
@@ -951,22 +955,23 @@ export default function HomePage() {
             </span>
           </div>
 
-          <h1 className="mx-auto max-w-3xl text-3xl font-extrabold leading-[1.12] tracking-tight text-slate-900 dark:text-white sm:text-5xl">
-            Ubah Ide Bisnis Menjadi{" "}
-            <span className="bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-500 bg-clip-text text-transparent dark:from-cyan-400 dark:via-blue-400 dark:to-indigo-400">
-              Website Custom Siap Pakai
+          <h1 className="mx-auto max-w-4xl text-4xl font-bold leading-[1.1] tracking-tight text-slate-900 dark:text-white sm:text-5xl lg:text-6xl">
+            Bangun Website Bisnis Siap Pakai dalam Hitungan Detik bersama{" "}
+            <span className="bg-gradient-to-r from-blue-600 via-cyan-600 to-indigo-600 bg-clip-text text-transparent dark:from-white dark:via-cyan-100 dark:to-cyan-400">
+              AI Website Builder TerasTech
             </span>
           </h1>
 
-          <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">
-            Tulis atau ucapkan kebutuhan usaha Anda — 3 AI Agent menyusun
-            layout, section dinamis, dan fitur transaksi secara otomatis.
+          <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">
+            Deskripsikan bisnis Anda lewat teks atau suara — tiga AI Agent kami
+            langsung merancang desain eksklusif, section dinamis, dan fitur
+            transaksi aktif yang siap live.
           </p>
         </section>
 
         {/* Focal Point: Command Bar Prompt Studio + 2x2 Quick Business Flow Cards */}
         <div
-          className={`mx-auto mt-9 max-w-4xl sm:mt-11 ${
+          className={`mx-auto mt-10 max-w-4xl sm:mt-12 ${
             mobileTab === "portal" ? "block" : "hidden lg:block"
           }`}
         >

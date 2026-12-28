@@ -657,21 +657,21 @@ export function DynamicBlockRenderer({
                   primaryColor={design.primary}
                   secondaryColor={design.secondary}
                   loading="eager"
-                  className="absolute inset-0 h-full w-full object-cover"
+                  className="absolute inset-0 h-full w-full scale-[1.02] object-cover"
                 />
                 <div
                   aria-hidden="true"
                   className="absolute inset-0"
                   style={{
-                    background:
-                      "linear-gradient(135deg, rgba(6,12,26,0.9) 0%, rgba(12,25,52,0.75) 55%, rgba(6,12,26,0.88) 100%)",
+                    background: `radial-gradient(circle at 50% 18%, ${design.primary}38 0%, transparent 55%), linear-gradient(180deg, rgba(5,10,24,0.82) 0%, rgba(7,14,32,0.74) 50%, rgba(5,10,24,0.94) 100%)`,
                   }}
                 />
                 <div className="relative mx-auto max-w-7xl px-4 py-20 text-center sm:px-6 md:py-28 lg:px-8">
                   {block.eyebrow && (
                     <span
-                      className={`inline-flex items-center gap-1.5 border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-bold backdrop-blur-md ${corners.badge}`}
+                      className={`inline-flex items-center gap-2 border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-bold tracking-wide shadow-lg backdrop-blur-xl ${corners.badge}`}
                     >
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
                       <Sparkles
                         className="h-3.5 w-3.5"
                         style={{ color: design.accent }}
@@ -680,7 +680,7 @@ export function DynamicBlockRenderer({
                     </span>
                   )}
                   <h1
-                    className={`mx-auto mt-6 max-w-4xl font-extrabold leading-[1.1] tracking-tight ${
+                    className={`mx-auto mt-6 max-w-4xl font-extrabold leading-[1.08] tracking-tight drop-shadow-sm ${
                       isMobile ? "text-3xl" : "text-4xl md:text-6xl"
                     }`}
                     style={{ fontFamily: fonts.heading }}
@@ -688,18 +688,18 @@ export function DynamicBlockRenderer({
                     {block.title}
                   </h1>
                   {block.subtitle && (
-                    <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-white/90 md:text-lg">
+                    <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-white/85 md:text-lg">
                       {block.subtitle}
                     </p>
                   )}
-                  <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
+                  <div className="mt-9 flex flex-wrap items-center justify-center gap-3.5">
                     <a
                       href={
                         block.ctaHref && block.ctaHref !== "#formulir-aksi"
                           ? block.ctaHref
                           : primaryActionAnchor
                       }
-                      className={`inline-flex items-center gap-2 px-7 py-3.5 text-sm font-extrabold text-white shadow-xl transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 ${corners.btn}`}
+                      className={`inline-flex items-center gap-2 px-7 py-3.5 text-sm font-extrabold text-white shadow-[0_14px_38px_rgba(0,0,0,0.35)] transition-all duration-300 hover:-translate-y-1 hover:brightness-110 ${corners.btn}`}
                       style={{ backgroundColor: design.primary }}
                     >
                       <span>{block.ctaLabel || "Mulai Sekarang"}</span>
@@ -709,7 +709,7 @@ export function DynamicBlockRenderer({
                       href={ctaHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`inline-flex items-center gap-2 border border-white/35 bg-white/10 px-6 py-3.5 text-sm font-bold text-white backdrop-blur-sm transition hover:bg-white/20 ${corners.btn}`}
+                      className={`inline-flex items-center gap-2 border border-white/30 bg-white/10 px-6 py-3.5 text-sm font-bold text-white backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/20 ${corners.btn}`}
                     >
                       <MessageCircle className="h-4 w-4" />
                       <span>Konsultasi WhatsApp</span>
@@ -727,14 +727,15 @@ export function DynamicBlockRenderer({
               <section
                 key={block.id}
                 id={block.id}
-                className="border-b"
+                className="relative overflow-hidden border-b"
                 style={{
                   backgroundColor: design.surface,
                   borderColor: design.border,
+                  backgroundImage: `radial-gradient(circle at ${imageFirst ? "22%" : "82%"} 18%, ${design.primary}1F 0%, transparent 52%)`,
                 }}
               >
                 <div
-                  className={`mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 md:py-22 lg:px-8 ${
+                  className={`relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 md:py-24 lg:px-8 ${
                     isMobile ? "grid-cols-1" : "grid-cols-1 lg:grid-cols-12"
                   }`}
                 >
@@ -745,9 +746,10 @@ export function DynamicBlockRenderer({
                   >
                     {block.eyebrow && (
                       <span
-                        className={`inline-flex items-center gap-1.5 px-3.5 py-1 text-xs font-bold ${corners.badge}`}
+                        className={`inline-flex items-center gap-2 border px-3.5 py-1.5 text-xs font-bold ${corners.badge}`}
                         style={{
-                          backgroundColor: `${design.primary}1A`,
+                          backgroundColor: `${design.primary}14`,
+                          borderColor: `${design.primary}30`,
                           color: design.primary,
                         }}
                       >
@@ -774,15 +776,18 @@ export function DynamicBlockRenderer({
                         {block.subtitle}
                       </p>
                     )}
-                    <div className="mt-8 flex flex-wrap gap-3">
+                    <div className="mt-8 flex flex-wrap gap-3.5">
                       <a
                         href={
-                        block.ctaHref && block.ctaHref !== "#formulir-aksi"
-                          ? block.ctaHref
-                          : primaryActionAnchor
-                      }
-                        className={`inline-flex items-center gap-2 px-7 py-3.5 text-sm font-extrabold text-white shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 ${corners.btn}`}
-                        style={{ backgroundColor: design.primary }}
+                          block.ctaHref && block.ctaHref !== "#formulir-aksi"
+                            ? block.ctaHref
+                            : primaryActionAnchor
+                        }
+                        className={`inline-flex items-center gap-2 px-7 py-3.5 text-sm font-extrabold text-white shadow-xl transition-all duration-300 hover:-translate-y-1 hover:brightness-110 ${corners.btn}`}
+                        style={{
+                          backgroundColor: design.primary,
+                          boxShadow: `0 12px 32px ${design.primary}38`,
+                        }}
                       >
                         <span>{block.ctaLabel || "Mulai Sekarang"}</span>
                         <ArrowRight className="h-4 w-4" />
@@ -791,7 +796,7 @@ export function DynamicBlockRenderer({
                         href={ctaHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={`inline-flex items-center gap-2 border px-6 py-3.5 text-sm font-bold transition hover:opacity-80 ${corners.btn}`}
+                        className={`inline-flex items-center gap-2 border px-6 py-3.5 text-sm font-bold transition-all duration-300 hover:-translate-y-0.5 hover:opacity-85 ${corners.btn}`}
                         style={{
                           borderColor: design.border,
                           color: design.headingText,
@@ -812,7 +817,7 @@ export function DynamicBlockRenderer({
                     }`}
                   >
                     <div
-                      className={`relative aspect-[4/3] overflow-hidden border shadow-2xl ${corners.card}`}
+                      className={`group relative aspect-[4/3] overflow-hidden border shadow-[0_28px_72px_rgba(0,0,0,0.22)] ${corners.card}`}
                       style={{ borderColor: design.border }}
                     >
                       <SmartImage
@@ -823,8 +828,18 @@ export function DynamicBlockRenderer({
                         primaryColor={design.primary}
                         secondaryColor={design.secondary}
                         loading="eager"
-                        className="h-full w-full object-cover"
+                        className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                       />
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-slate-950/75 via-slate-950/20 to-transparent"
+                      />
+                      <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3">
+                        <div className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-slate-950/70 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md">
+                          <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                          <span className="truncate">{page.categoryLabel || page.brandName}</span>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -838,18 +853,20 @@ export function DynamicBlockRenderer({
               <section
                 key={block.id}
                 id={block.id}
-                className="border-b"
+                className="relative overflow-hidden border-b"
                 style={{
                   backgroundColor: design.surface,
                   borderColor: design.border,
+                  backgroundImage: `radial-gradient(ellipse at 50% 0%, ${design.primary}1F 0%, transparent 60%)`,
                 }}
               >
-                <div className="mx-auto max-w-5xl px-4 py-14 text-center sm:px-6 md:py-20 lg:px-8">
+                <div className="relative mx-auto max-w-5xl px-4 py-16 text-center sm:px-6 md:py-24 lg:px-8">
                   {block.eyebrow && (
                     <span
-                      className={`inline-flex items-center gap-1.5 px-3.5 py-1 text-xs font-bold ${corners.badge}`}
+                      className={`inline-flex items-center gap-1.5 border px-3.5 py-1.5 text-xs font-bold ${corners.badge}`}
                       style={{
-                        backgroundColor: `${design.primary}1A`,
+                        backgroundColor: `${design.primary}14`,
+                        borderColor: `${design.primary}30`,
                         color: design.primary,
                       }}
                     >
@@ -858,7 +875,7 @@ export function DynamicBlockRenderer({
                     </span>
                   )}
                   <h1
-                    className={`mx-auto mt-5 max-w-4xl font-extrabold leading-[1.1] tracking-tight ${
+                    className={`mx-auto mt-5 max-w-4xl font-extrabold leading-[1.08] tracking-tight ${
                       isMobile ? "text-3xl" : "text-4xl md:text-6xl"
                     }`}
                     style={{
@@ -876,15 +893,18 @@ export function DynamicBlockRenderer({
                       {block.subtitle}
                     </p>
                   )}
-                  <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                  <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
                     <a
                       href={
                         block.ctaHref && block.ctaHref !== "#formulir-aksi"
                           ? block.ctaHref
                           : primaryActionAnchor
                       }
-                      className={`inline-flex items-center gap-2 px-7 py-3.5 text-sm font-extrabold text-white shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 ${corners.btn}`}
-                      style={{ backgroundColor: design.primary }}
+                      className={`inline-flex items-center gap-2 px-7 py-3.5 text-sm font-extrabold text-white shadow-xl transition-all duration-300 hover:-translate-y-1 hover:brightness-110 ${corners.btn}`}
+                      style={{
+                        backgroundColor: design.primary,
+                        boxShadow: `0 12px 32px ${design.primary}38`,
+                      }}
                     >
                       <span>{block.ctaLabel || "Mulai Sekarang"}</span>
                       <ArrowRight className="h-4 w-4" />
@@ -893,7 +913,7 @@ export function DynamicBlockRenderer({
                       href={ctaHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`inline-flex items-center gap-2 border px-6 py-3.5 text-sm font-bold ${corners.btn}`}
+                      className={`inline-flex items-center gap-2 border px-6 py-3.5 text-sm font-bold transition-all duration-300 hover:-translate-y-0.5 ${corners.btn}`}
                       style={{
                         borderColor: design.border,
                         color: design.headingText,
@@ -907,7 +927,7 @@ export function DynamicBlockRenderer({
                     </a>
                   </div>
                   <div
-                    className={`relative mx-auto mt-10 aspect-[21/9] max-w-4xl overflow-hidden border shadow-xl ${corners.card}`}
+                    className={`group relative mx-auto mt-11 aspect-[21/9] max-w-4xl overflow-hidden border shadow-[0_28px_72px_rgba(0,0,0,0.20)] ${corners.card}`}
                     style={{ borderColor: design.border }}
                   >
                     <SmartImage
@@ -918,7 +938,7 @@ export function DynamicBlockRenderer({
                       primaryColor={design.primary}
                       secondaryColor={design.secondary}
                       loading="eager"
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                     />
                   </div>
                 </div>
@@ -932,7 +952,7 @@ export function DynamicBlockRenderer({
               <section
                 key={block.id}
                 id={block.id}
-                className="border-b py-8"
+                className="border-b py-10"
                 style={{
                   backgroundColor: design.subtle,
                   borderColor: design.border,
@@ -942,7 +962,7 @@ export function DynamicBlockRenderer({
                   {block.items.slice(0, 3).map((st, idx) => (
                     <div
                       key={`st-${idx}`}
-                      className={`border p-4 text-center ${corners.card}`}
+                      className={`border p-5 text-center shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${corners.card}`}
                       style={{
                         backgroundColor: design.surface,
                         borderColor: design.border,
@@ -1235,7 +1255,7 @@ export function DynamicBlockRenderer({
                       return (
                         <div
                           key={item.id}
-                          className={`group flex h-full flex-col overflow-hidden border shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg ${corners.card}`}
+                          className={`group flex h-full flex-col overflow-hidden border shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl ${corners.card}`}
                           style={{
                             backgroundColor: design.surface,
                             borderColor: design.border,
@@ -1694,7 +1714,7 @@ export function DynamicBlockRenderer({
                     {block.items.map((item, idx) => (
                       <div
                         key={item.id || `${block.id}-${idx}`}
-                        className={`group flex h-full flex-col overflow-hidden border shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg ${corners.card}`}
+                        className={`group flex h-full flex-col overflow-hidden border shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl ${corners.card}`}
                         style={{
                           backgroundColor: design.surface,
                           borderColor: design.border,
@@ -1940,7 +1960,7 @@ export function DynamicBlockRenderer({
                     {block.items.map((item, idx) => (
                       <div
                         key={`ba-${idx}`}
-                        className={`group flex h-full flex-col overflow-hidden border shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg ${corners.card}`}
+                        className={`group flex h-full flex-col overflow-hidden border shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl ${corners.card}`}
                         style={{
                           backgroundColor: design.surface,
                           borderColor: design.border,
@@ -2093,7 +2113,7 @@ export function DynamicBlockRenderer({
                     {block.items.map((f, idx) => (
                       <div
                         key={f.id || `bf-${idx}`}
-                        className={`flex h-full flex-col justify-between border p-6 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg ${corners.card} ${
+                        className={`flex h-full flex-col justify-between border p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl ${corners.card} ${
                           isBento
                             ? idx === 0 || idx === 3
                               ? "md:col-span-4"
@@ -2183,7 +2203,7 @@ export function DynamicBlockRenderer({
                     {block.items.map((m, idx) => (
                       <div
                         key={`tm-${idx}`}
-                        className={`flex items-center gap-4 border p-5 ${corners.card}`}
+                        className={`flex items-center gap-4 border p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${corners.card}`}
                         style={{
                           backgroundColor: design.background,
                           borderColor: design.border,

@@ -27,6 +27,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { SmartImage } from "@/components/site-templates/SmartImage";
 import { THEME_PALETTES } from "@/data/presets";
 import { resolveBusinessFlow, resolveCtaHref } from "@/lib/agentEngine";
 import { formatHistoryTimestamp } from "@/lib/historyStorage";
@@ -798,13 +799,13 @@ export function GeneratedSiteCard({
                 return (
                   <article
                     key={site.slug}
-                    className={`group flex h-full flex-col justify-between rounded-2xl border p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400/50 hover:shadow-lg hover:shadow-cyan-500/10 ${
+                    className={`group flex h-full flex-col justify-between overflow-hidden rounded-2xl border transition-all duration-300 hover:-translate-y-1 hover:border-cyan-400/50 hover:shadow-xl hover:shadow-cyan-500/10 ${
                       isSelected
                         ? "border-cyan-500/60 bg-cyan-50/45 ring-2 ring-cyan-500/15 dark:border-cyan-400/55 dark:bg-cyan-500/[0.09]"
-                        : "border-slate-200/85 bg-slate-50/60 hover:bg-white dark:border-white/10 dark:bg-slate-900/55 dark:hover:bg-slate-900/80"
+                        : "border-slate-200/85 bg-slate-50/60 hover:bg-white dark:border-white/10 dark:bg-[#0b1121]/80 dark:hover:bg-[#0f172a]"
                     }`}
                   >
-                    {/* Card Top: Brand Name + Crisp LIVE / DRAFT Badge + Business Flow Label */}
+                    {/* Visual Mini-Preview Header Strip */}
                     <div>
                       <button
                         type="button"
@@ -816,54 +817,74 @@ export function GeneratedSiteCard({
                         }}
                         className="w-full text-left"
                       >
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex min-w-0 items-center gap-2.5">
+                        <div
+                          className="relative h-24 w-full overflow-hidden border-b border-slate-200/70 dark:border-white/10"
+                          style={{
+                            background: `linear-gradient(135deg, ${sitePalette.primary}, ${sitePalette.secondary})`,
+                          }}
+                        >
+                          {site.landingPage.heroImage && (
+                            <SmartImage
+                              src={site.landingPage.heroImage}
+                              alt={site.landingPage.brandName}
+                              fallbackLabel={site.landingPage.brandName}
+                              primaryColor={sitePalette.primary}
+                              secondaryColor={sitePalette.secondary}
+                              loading="lazy"
+                              className="h-full w-full object-cover opacity-80 transition duration-500 group-hover:scale-105"
+                            />
+                          )}
+                          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/30 to-transparent" />
+                          <div className="absolute right-2.5 top-2.5">
                             <span
-                              className="h-3.5 w-3.5 shrink-0 rounded-full ring-2 ring-black/10 dark:ring-white/20"
+                              className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider backdrop-blur-md ${
+                                isPublishedSite
+                                  ? "border border-emerald-400/50 bg-emerald-500/85 text-slate-950"
+                                  : "border border-white/25 bg-slate-950/75 text-slate-200"
+                              }`}
+                            >
+                              {isPublishedSite ? (
+                                <CheckCircle2 className="h-2.5 w-2.5" />
+                              ) : (
+                                <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
+                              )}
+                              <span>{isPublishedSite ? "LIVE" : "DRAFT"}</span>
+                            </span>
+                          </div>
+                          <div className="absolute bottom-2.5 left-3 right-3 flex items-center gap-2">
+                            <span
+                              className="h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-white/50"
                               style={{ backgroundColor: sitePalette.primary }}
                             />
-                            <h4 className="truncate text-[13px] font-bold text-slate-900 transition-colors group-hover:text-cyan-700 dark:text-white dark:group-hover:text-cyan-300">
+                            <h4 className="truncate text-[13px] font-bold text-white drop-shadow-xs">
                               {site.landingPage.brandName}
                             </h4>
                           </div>
-
-                          <span
-                            className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${
-                              isPublishedSite
-                                ? "border border-emerald-500/35 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                                : "border border-amber-500/30 bg-amber-500/12 text-amber-700 dark:border-slate-600/70 dark:bg-slate-800/90 dark:text-slate-300"
-                            }`}
-                          >
-                            {isPublishedSite ? (
-                              <CheckCircle2 className="h-2.5 w-2.5" />
-                            ) : (
-                              <span className="h-1.5 w-1.5 rounded-full bg-current opacity-75" />
-                            )}
-                            <span>{isPublishedSite ? "LIVE" : "DRAFT"}</span>
-                          </span>
                         </div>
 
-                        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                          <span className="inline-flex items-center rounded-md border border-indigo-500/20 bg-indigo-50/90 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:border-indigo-400/20 dark:bg-indigo-500/10 dark:text-indigo-300">
-                            {flowLabel}
-                          </span>
-                          <span className="inline-flex items-center gap-1 text-[10px] text-slate-500 dark:text-slate-400">
-                            <Clock className="h-3 w-3 opacity-70" />
-                            {formatUpdatedAt(site.updatedAt)}
-                          </span>
-                        </div>
+                        <div className="p-4 pb-0">
+                          <div className="flex flex-wrap items-center justify-between gap-1.5">
+                            <span className="inline-flex items-center rounded-md border border-indigo-500/20 bg-indigo-50/90 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:border-indigo-400/20 dark:bg-indigo-500/10 dark:text-indigo-300">
+                              {flowLabel}
+                            </span>
+                            <span className="inline-flex items-center gap-1 text-[10px] text-slate-500 dark:text-slate-400">
+                              <Clock className="h-3 w-3 opacity-70" />
+                              {formatUpdatedAt(site.updatedAt)}
+                            </span>
+                          </div>
 
-                        {/* Slug */}
-                        <div className="mt-2.5">
-                          <code className="inline-block max-w-full truncate rounded-md border border-slate-200/70 bg-white/80 px-2 py-0.5 font-mono text-[10px] text-slate-600 dark:border-white/10 dark:bg-[#080d1a] dark:text-slate-300">
-                            /{site.slug}
-                          </code>
+                          {/* Slug */}
+                          <div className="mt-2.5">
+                            <code className="inline-block max-w-full truncate rounded-md border border-slate-200/70 bg-white/80 px-2 py-0.5 font-mono text-[10px] text-slate-600 dark:border-white/10 dark:bg-[#070c18] dark:text-slate-300">
+                              /{site.slug}
+                            </code>
+                          </div>
                         </div>
                       </button>
                     </div>
 
                     {/* Proportional Card Actions: Preview | Revisi | Delete */}
-                    <div className="mt-4 flex items-center gap-2 border-t border-slate-200/75 pt-3.5 dark:border-white/[0.08]">
+                    <div className="mx-4 mb-4 mt-4 flex items-center gap-2 border-t border-slate-200/75 pt-3.5 dark:border-white/[0.08]">
                       <a
                         href={buildSitePublicPath(site.slug)}
                         target="_blank"
