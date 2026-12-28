@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Membangun Solusi Digital Masa Depan dengan Presisi dan Kecepatan Tinggi |
 | **Slug URL** | `nexaforge-studio` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 1 revisi |
-| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 14.44.47 |
+| **Total Revisi Final** | 2 revisi |
+| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 14.45.37 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=nexaforge-studio |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=nexaforge-studio&mode=live |
 
@@ -38,21 +38,21 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 - **Hero Headline:** Desain Tajam, Cetak Presisi & Tepat Waktu di NexaForge Studio
 - **Hero Subheadline:** Solusi satu pintu dari konsep visual hingga cetak siap kirim untuk Startup founder, pemilik UMKM berkembang, dan enterprise yang membutuhkan solusi web/app kustom berstandar tinggi. agar tampil makin profesional bersama NexaForge Studio. Fokus solusi: Kalkulator estimasi biaya real-time, portofolio interaktif dengan filter kategori, hero section futuristik, dan form pemesanan multi-langkah.
 - **Metrik Social Proof:** **24 Jam** (Estimasi Produksi Kilat) • **2.500+** (UMKM & Brand Terbantu) • **99.4%** (Pengiriman Tepat Deadline)
-- **CTA WhatsApp Aktif:** `Minta Penawaran Instan` → `https://wa.me/6282179783208?text=Halo%20NexaForge%20Studio%2C%20saya%20ingin%20menjadwalkan%20konsultasi%20proyek%20digital`
+- **CTA WhatsApp Aktif:** `Minta Penawaran Instan` → `https://wa.me/6282179783208?text=Halo%20NexaForge%20Studio%2C%20saya%20ingin%20memesan%20layanan%20dengan%20detail%20berikut.`
 
 ---
 
 ## 4. Alur Bisnis Fungsional Produksi (`appointment`)
 
-- **Judul Modul:** Reservasi Treatment & Janji Dokter
-- **Deskripsi Modul:** Pilih perawatan wajah di NexaForge Studio, tentukan tanggal & jam kedatangan, lalu terima tiket reservasi instan.
+- **Judul Modul:** Form Pemesanan Multi-Langkah
+- **Deskripsi Modul:** Pilih layanan, isi detail singkat dengan indikator step, dan kirim konfirmasi instan via WhatsApp.
 - **Slot Jam Operasional:** `09:00`, `10:30`, `13:00`, `14:30`, `16:00`, `18:30`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih Layanan Treatment
-2. Pilih Tanggal & Jam Kunjungan
-3. Isi Data Pasien & Keluhan Kulit
-4. Terima Kartu Reservasi & Konfirmasi WA
+1. Step 1: Pilih Layanan
+2. Step 2: Isi Detail & Jadwal
+3. Step 3: Konfirmasi Pesanan
+4. Step 4: Kirim ke WhatsApp
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
@@ -88,7 +88,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[14.44]** "Ubah semua formulir appointment dan konsultasi menjadi modal pop-up yang muncul saat tombol diklik; ganti seluruh nomor WhatsApp pada tombol, tautan, dan floating widget menjadi 082179783208; sesuaikan teks pesan otomatis WhatsApp menjadi 'Halo NexaForge Studio, saya ingin menjadwalkan konsultasi proyek digital'; pastikan tombol modal responsif di perangkat mobile." → Tombol Masuk Portal ditambahkan ke Navbar; Nomor WhatsApp: 6281234567890 → 6282179783208; Pesan otomatis WhatsApp diperbarui; Kuota "Konsultasi Dokter & Skin Mapping": - → 12 seat; Kuota "Hydro Glow Facial Treatment": - → 12 seat; Kuota "Acne Calm Laser & Medical Peel": - → 12 seat; Kuota "Glass Skin DNA Salmon Booster": - → 12 seat; Daftar pertanyaan FAQ diperbarui; Daftar Keunggulan / Fitur diperbarui (4 item)
+1. **[14.45]** "Implementasikan form modal pop-up multi-langkah (tahap pilih layanan, isi detail singkat, lalu konfirmasi); arahkan aksi akhir submit atau tombol chat langsung ke nomor WhatsApp 082179783208 dengan format pesan pre-filled yang mencakup nama dan jenis layanan yang dipilih klien; tambahkan indikator step pada modal pop-up." → Pesan otomatis WhatsApp diperbarui
+2. **[14.44]** "Ubah semua formulir appointment dan konsultasi menjadi modal pop-up yang muncul saat tombol diklik; ganti seluruh nomor WhatsApp pada tombol, tautan, dan floating widget menjadi 082179783208; sesuaikan teks pesan otomatis WhatsApp menjadi 'Halo NexaForge Studio, saya ingin menjadwalkan konsultasi proyek digital'; pastikan tombol modal responsif di perangkat mobile." → Tombol Masuk Portal ditambahkan ke Navbar; Nomor WhatsApp: 6281234567890 → 6282179783208; Pesan otomatis WhatsApp diperbarui; Kuota "Konsultasi Dokter & Skin Mapping": - → 12 seat; Kuota "Hydro Glow Facial Treatment": - → 12 seat; Kuota "Acne Calm Laser & Medical Peel": - → 12 seat; Kuota "Glass Skin DNA Salmon Booster": - → 12 seat; Daftar pertanyaan FAQ diperbarui; Daftar Keunggulan / Fitur diperbarui (4 item)
 
 ---
 
