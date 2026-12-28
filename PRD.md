@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (Kopi Senja)
+# PRD.md — Spesifikasi Hasil Akhir Produk (Lumina Skill Academy)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,60 +8,59 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | Kopi Senja |
-| **Kategori Industri** | F&B & Kopi Artisanal |
-| **Tagline** | Seduhan Terbaik untuk Hari yang Lebih Hidup |
-| **Slug URL** | `kopi-senja` |
+| **Nama Brand / Produk** | Lumina Skill Academy |
+| **Kategori Industri** | Akademi Teknologi & Profesional |
+| **Tagline** | Kuasai Masa Depan Digital Bersama Mentor Industri Berpengalaman |
+| **Slug URL** | `lumina-skill-academy` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
 | **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 11.37.22 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja&mode=live |
+| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 11.43.29 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=lumina-skill-academy |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=lumina-skill-academy&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buatkan website kafe kopi dan matcha bernama Kopi Senja dengan katalog menu, keranjang belanja, dan checkout pesanan WhatsApp
-- **Masalah / Tantangan yang Diselesaikan:** Menurunnya efisiensi pencatatan pesanan manual saat jam sibuk dan pelanggan kesulitan melihat menu terbaru beserta ketersediaannya secara real-time.
-- **Target Pasar Utama:** Anak muda urban, pekerja kantoran, mahasiswa, dan penikmat kopi yang mencari tempat nongkrong atau memesan minuman praktis secara online.
-- **Tujuan & Konversi Utama:** Katalog menu interaktif (kopi dan matcha), sistem keranjang belanja online, dan fitur checkout pesanan langsung ke WhatsApp.
+- **Prompt Acuan Klien:** Buatkan website Lumina Skill Academy — Banyak lulusan baru dan karyawan ingin naik level di bidang AI, desain produk, dan digital marketing, namun kesulitan mengikuti materi yang terlalu teoritis tanpa studi kasus nyata dan mentoring.
+- **Masalah / Tantangan yang Diselesaikan:** Banyak lulusan baru dan karyawan ingin naik level di bidang AI, desain produk, dan digital marketing, namun kesulitan mengikuti materi yang terlalu teoritis tanpa studi kasus nyata dan mentoring.
+- **Target Pasar Utama:** Fresh graduate, freelancer, dan profesional muda usia 20–34 tahun
+- **Tujuan & Konversi Utama:** Meningkatkan pendaftaran kelas batch terbaru dan konsultasi kurikulum
 
 ---
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Hijau Matcha Organik (`matcha`) — Hangat, Natural & Artisanal
-  - Primary: `#2F6B4F` | Secondary: `#5B8E70` | Accent: `#C89B54`
-- **Gaya Tata Letak & Tone:** `standard` — Hangat, santai, ramah, dan menggugah selera
-- **Hero Badge:** Buka Setiap Hari • Pesan Cepat via WhatsApp
-- **Hero Headline:** Nikmati Secangkir Kopi Senja Terbaik Kapan Saja
-- **Hero Subheadline:** Pesan menu kopi artisanal, matcha premium, dan hidangan favorit langsung dari genggaman Anda tanpa antre.
-- **Metrik Social Proof:** **15+** (Varian Kopi & Matcha) • **100%** (Biji Kopi Pilihan Lokal) • **< 10 Min** (Estimasi Siap Ambil/Kirim)
-- **CTA WhatsApp Aktif:** `Pesan Menu Sekarang` → `https://wa.me/6281234567890?text=Halo%20Kak%2C%20saya%20mau%20pesan%20menu%20Kopi%20Senja%20berikut%3A%0A%0A%5BSebutkan%20pesanan%20%2F%20masukkan%20dari%20keranjang%5D%0A%0AMohon%20info%20ketersediaan%20dan%20total%20pembayarannya%20ya.%20Terima%20kasih!`
+- **Palet Warna:** Ungu Royal Tech (`royal`) — Inovatif, Futuristik & Eksklusif
+  - Primary: `#6D28D9` | Secondary: `#8B5CF6` | Accent: `#EC4899`
+- **Gaya Tata Letak & Tone:** `standard` — Inovatif, Futuristik, & Eksklusif
+- **Hero Badge:** Pendaftaran Batch Terbaru • Garansi Portofolio
+- **Hero Headline:** Kuasai AI, Desain, & Digital Marketing Langsung dari Praktisi Top Industri
+- **Hero Subheadline:** Tingkatkan karier Anda dengan kurikulum berbasis studi kasus nyata, sesi mentoring intensif, dan garansi penyaluran kerja eksklusif di Lumina Skill Academy.
+- **Metrik Social Proof:** **95%** (Lulusan Langsung Kerja) • **30+** (Mentor Expert Industri) • **4.9/5** (Rating Kepuasan Alumni)
+- **CTA WhatsApp Aktif:** `Konsultasi Kurikulum Via WhatsApp` → `https://wa.me/6281234567890?text=Halo%20Admin%20Lumina%20Skill%20Academy%2C%20saya%20ingin%20konsultasi%20mengenai%20pilihan%20kelas%20dan%20pendaftaran%20batch%20terbaru.`
 
 ---
 
-## 4. Alur Bisnis Fungsional Produksi (`catalog_cart`)
+## 4. Alur Bisnis Fungsional Produksi (`package_registration`)
 
-- **Judul Modul:** Katalog Menu & Keranjang Belanja Online
-- **Deskripsi Modul:** Pilih menu favoritmu, atur jumlahnya, dan kirim pesanan langsung ke WhatsApp kami.
-- **Slot Jam Operasional:** `08:00 - 22:00 WIB`
+- **Judul Modul:** Pilih Program Bootcamp & Kursus Unggulan
+- **Deskripsi Modul:** Amankan kursi Anda di batch terbaru sebelum kuota penuh
+- **Slot Jam Operasional:** `Batch Reguler (Malam Kerja 19:00 - 21:00 WIB)`, `Batch Weekend (Sabtu & Minggu 10:00 - 13:00 WIB)`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih kategori menu kopi atau matcha favoritmu
-2. Masukkan menu ke keranjang belanja online
-3. Periksa kembali pesanan dan tambahkan catatan khusus (misal: less sugar)
-4. Klik tombol checkout untuk mengirim pesanan otomatis ke WhatsApp barista
+1. Pilih program kelas atau bootcamp sesuai minat karier Anda
+2. Klik tombol daftar atau konsultasikan kurikulum via WhatsApp
+3. Lakukan konfirmasi pendaftaran dan amankan jadwal sesi belajar
+4. Mulai perjalanan akselerasi karier bersama mentor expert
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Es Kopi Senja Signature** | Kopi Susu | Rp 24.000 / cup | Stok Tersedia |
-| 2 | **Uji Matcha Latte** | Matcha Series | Rp 28.000 / cup | Stok Tersedia |
-| 3 | **Americano Hot/Ice** | Coffee | Rp 20.000 / cup | Stok Tersedia |
-| 4 | **Creamy Regal Croissant** | Pastry & Snack | Rp 22.000 / pcs | Fresh From Oven |
+| 1 | **AI & Prompt Engineering Masterclass** | Artificial Intelligence | Rp 2.499.000 / program | 8 Minggu • Sisa 5 Kursi |
+| 2 | **UI/UX Product Design Complete Bootcamp** | Design & Tech | Rp 2.999.000 / program | 12 Minggu • Sisa 3 Kursi |
+| 3 | **Growth Digital Marketing & AI Tools** | Marketing | Rp 1.999.000 / program | 6 Minggu • Sisa 8 Kursi |
 
 ---
 
@@ -70,18 +69,19 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 ### Section Aktif
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
-3. Modul Alur Bisnis Produksi (#layanan — catalog_cart)
-4. Tentang Kami / About (#about — Tentang Kopi Senja)
+3. Modul Alur Bisnis Produksi (#layanan — package_registration)
+4. Tentang Kami / About (#about — Tentang Lumina Skill Academy)
 5. Tantangan & Solusi (#tentang)
-6. Fitur Unggulan Bento Grid (#fitur — 3 kartu)
-7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
+6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
+7. Testimoni Editorial 5-Bintang (#testimoni — 3 ulasan)
 8. Tanya Jawab / FAQ Accordion (#faq — 4 pertanyaan)
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Matcha & Kopi Premium** (Rasa Otentik) — Menggunakan bubuk matcha asli Jepang dan biji kopi pilihan nusantara berkualitas tinggi.
-2. **Pesan Online & Ambil** (Bebas Antre) — Pesan lewat web, tentukan waktu ambil, pesanan langsung siap tanpa perlu menunggu lama.
-3. **Suasana Co-Working & Cozy** (Nyaman & Tenang) — Tempat nongkrong yang nyaman dilengkapi Wi-Fi cepat dan colokan di setiap sudut.
+1. **Kurikulum Berbasis AI & Industri** (Update Berkala) — Materi selalu diperbarui mengikuti tren teknologi global dan kebutuhan rekruter saat ini.
+2. **Garansi Mentoring Sampai Kerja** (Job Connector) — Dampingan karier intensif, simulasi interview, hingga penyaluran langsung ke hiring partner.
+3. **Sertifikat Resmi & Portofolio** (Portfolio Ready) — Setiap kelas menghasilkan project nyata yang siap dipajang di LinkedIn dan portofolio Anda.
+4. **Fleksibel untuk Profesional** (Part-Time Friendly) — Jadwal kelas malam dan akhir pekan yang dirancang ramah bagi pekerja kantoran maupun mahasiswa.
 
 ---
 
