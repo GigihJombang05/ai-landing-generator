@@ -8,44 +8,44 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 28 Desember 2026 pukul 12.04.57 |
-| **Brand / Produk Klien** | SewaLonte Profesional |
-| **Slug Proyek** | `sewalonte-profesional` |
-| **Jenis Alur Bisnis** | Booking Jadwal & Slot Jam (`booking_schedule`) |
+| **Terakhir Diperbarui** | 28 Desember 2026 pukul 12.47.42 |
+| **Brand / Produk Klien** | PrintCepat |
+| **Slug Proyek** | `printcepat` |
+| **Jenis Alur Bisnis** | Spesifikasi Custom Order & Estimasi Harga (`custom_order`) |
 | **Status Publikasi** | Draft / Preview |
 | **Total Revisi** | 0 revisi |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=sewalonte-profesional |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=sewalonte-profesional&mode=live |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printcepat |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printcepat&mode=live |
 
 ---
 
 ## 2. Prompt Asli Klien
 
-> Buatkan saya website penyewaan lonte
+> Buatkan website percetakan dan desain kemasan custom bernama PrintCepat dengan form spesifikasi ukuran, bahan, jumlah, dan estimasi harga otomatis
 
 ---
 
 ## 3. Konteks & Brief Bisnis Terstruktur
 
-- **Nama Brand / Produk:** SewaLonte Profesional
-- **Tantangan Bisnis:** Menghadapi kesulitan dalam mengelola pemesanan secara diskrit, aman, dan terpercaya bagi klien yang membutuhkan layanan pendamping.
-- **Target Pasar:** Pria dewasa, eksekutif, dan wisatawan yang mencari layanan hiburan serta pendampingan eksklusif
-- **Kebutuhan / Alur Utama:** Katalog profil terkurasi, sistem booking privat, integrasi chat WhatsApp rahasia, dan informasi tarif transparan
-- **Nuansa & Warna:** Nuansa gelap yang misterius, elegan, dan eksklusif dengan aksen warna merah muda atau emas
+- **Nama Brand / Produk:** PrintCepat
+- **Tantangan Bisnis:** Sering kehabisan waktu dalam melayani konsultasi spesifikasi bahan dan estimasi harga kemasan custom secara manual melalui chat.
+- **Target Pasar:** Pelaku UMKM, pemilik brand kuliner, dan online shop yang membutuhkan cetak kemasan custom berkualitas dengan cepat.
+- **Kebutuhan / Alur Utama:** Form spesifikasi ukuran, pilihan bahan, kalkulator estimasi harga otomatis, upload desain, dan integrasi WhatsApp.
+- **Nuansa & Warna:** Profesional, modern, dan kreatif dengan dominasi warna biru dinamis dan aksen oranye energik.
 
 ---
 
 ## 4. Alur Kerja & Instruksi Teknis 3 AI Agent
 
 ### 1. UI/UX Agent (Arsitek Visual & Copywriting)
-- **Fokus:** Menjaga keselarasan visual brand **SewaLonte Profesional** dengan palet **Obsidian Gold Luxury** (`obsidian` — Primary `#D9A441`, Secondary `#F5D07E`) dan nuansa *Nuansa gelap yang misterius, elegan, dan eksklusif dengan aksen warna merah muda atau emas*.
-- **Target Audiens:** Pria dewasa, eksekutif, dan wisatawan yang mencari layanan hiburan serta pendampingan eksklusif.
-- **Keputusan Terakhir:** Palet "Obsidian Gold Luxury" & arsitektur 8 section dirancang khusus untuk SewaLonte Profesional.
+- **Fokus:** Menjaga keselarasan visual brand **PrintCepat** dengan palet **Biru Ocean Modern** (`ocean` — Primary `#0F62FE`, Secondary `#0EA5E9`) dan nuansa *Profesional, modern, dan kreatif dengan dominasi warna biru dinamis dan aksen oranye energik.*.
+- **Target Audiens:** Pelaku UMKM, pemilik brand kuliner, dan online shop yang membutuhkan cetak kemasan custom berkualitas dengan cepat..
+- **Keputusan Terakhir:** Palet "Biru Ocean Modern" & arsitektur 8 section dirancang khusus untuk PrintCepat.
 
 ### 2. Frontend Agent (Komponen Interaktif & Business Flow)
-- **Modul Fungsional Wajib:** Booking Jadwal & Slot Jam (`booking_schedule`)
-- **Instruksi Teknis:** Render grid ketersediaan slot jam live (`Tersedia`/`Terbooked`), pilihan tanggal, kalkulasi total per jam, kunci slot ke PostgreSQL `/api/orders`, dan E-Tiket Booking (`BK-...`).
-- **Status Implementasi:** Seluruh komponen responsif & copywriting spesifik berhasil dirakit untuk SewaLonte Profesional.
+- **Modul Fungsional Wajib:** Spesifikasi Custom Order & Estimasi Harga (`custom_order`)
+- **Instruksi Teknis:** Render form spesifikasi produksi (Ukuran, Bahan/Finishing, Jumlah/Qty + diskon grosir otomatis, Target Selesai), kalkulator estimasi harga real-time, dan konfirmasi order (`ORD-...`) ke `/api/orders`.
+- **Status Implementasi:** 5 blok komponen responsif (Desktop & Mobile) berhasil dirakit spesifik untuk PrintCepat.
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
