@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 28 Desember 2026 pukul 14.44.45 |
+| **Terakhir Diperbarui** | 28 Desember 2026 pukul 14.45.35 |
 | **Brand / Produk Klien** | NexaForge Studio |
 | **Slug Proyek** | `nexaforge-studio` |
 | **Jenis Alur Bisnis** | Reservasi & Janji Temu (`appointment`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 1 revisi |
+| **Total Revisi** | 2 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=nexaforge-studio |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=nexaforge-studio&mode=live |
 
@@ -53,7 +53,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (1)
+## 5. Riwayat Revisi Klien Terkini (2)
+
+### Revisi #2 — 14.45 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Implementasikan form modal pop-up multi-langkah (tahap pilih layanan, isi detail singkat, lalu konfirmasi); arahkan aksi akhir submit atau tombol chat langsung ke nomor WhatsApp 082179783208 dengan format pesan pre-filled yang mencakup nama dan jenis layanan yang dipilih klien; tambahkan indikator step pada modal pop-up."
+- **Perubahan Diterapkan:**
+  - Pesan otomatis WhatsApp diperbarui
 
 ### Revisi #1 — 14.44 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Ubah semua formulir appointment dan konsultasi menjadi modal pop-up yang muncul saat tombol diklik; ganti seluruh nomor WhatsApp pada tombol, tautan, dan floating widget menjadi 082179783208; sesuaikan teks pesan otomatis WhatsApp menjadi 'Halo NexaForge Studio, saya ingin menjadwalkan konsultasi proyek digital'; pastikan tombol modal responsif di perangkat mobile."
