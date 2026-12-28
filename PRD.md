@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Transformasi Digital Kelas Enterprise untuk Korporasi Masa Depan |
 | **Slug URL** | `aksara-digital-corpora` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 14.03.52 |
+| **Total Revisi Final** | 1 revisi |
+| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 14.04.28 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=aksara-digital-corpora |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=aksara-digital-corpora&mode=live |
 
@@ -31,8 +31,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Ungu Royal Tech (`royal`) — Inovatif, Futuristik & Eksklusif
-  - Primary: `#6D28D9` | Secondary: `#8B5CF6` | Accent: `#EC4899`
+- **Palet Warna:** Rose Pearl Aesthetic (`rose`) — Elegan, Lembut & Premium Beauty
+  - Primary: `#BE3E6A` | Secondary: `#E07A9A` | Accent: `#D4A373`
 - **Gaya Tata Letak & Tone:** `standard` — Profesional, otoritatif, inovatif, dan tepercaya
 - **Hero Badge:** Buka Konsultasi • Solusi Software Enterprise
 - **Hero Headline:** Transformasi Digital Kelas Enterprise untuk Korporasi Masa Depan
@@ -86,7 +86,7 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
+1. **[14.04]** "ubah tampilan menjadi warna pink" → Primary Color: #6D28D9 → #E11D48; Accent Color: → #FB7185; Daftar pertanyaan FAQ diperbarui; Daftar Keunggulan / Fitur diperbarui (3 item)
 
 ---
 
