@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Membangun Generasi Unggul Berkarakter Salaf Berwawasan Modern |
 | **Slug URL** | `pondok-pesantren-as-salafiyyah-as-syafiiyyah` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 09.48.12 |
+| **Total Revisi Final** | 1 revisi |
+| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 09.50.54 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-as-syafiiyyah |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-as-syafiiyyah&mode=live |
 
@@ -38,7 +38,7 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 - **Hero Headline:** Membangun Generasi Unggul Berkarakter Salaf Berwawasan Modern
 - **Hero Subheadline:** Daftarkan putra-putri Anda secara online, nikmati simulasi pembayaran transparan, dan lengkapi kebutuhan literatur santri langsung dari pesantren.
 - **Metrik Social Proof:** **25+** (Tahun Pengabdian) • **1.500+** (Santri Aktif) • **100%** (Kurikulum Terpadu)
-- **CTA WhatsApp Aktif:** `Daftar Santri Sekarang` → `https://wa.me/6281234567890?text=Halo%20Panitia%20PSB%20As%20Salafiyyah%20As%20Syafiiyyah%2C%20saya%20ingin%20mendaftarkan%20santri%20baru%20dan%20berkonsultasi%20mengenai%20alur%20pendaftaran%20serta%20rincian%20biayanya.`
+- **CTA WhatsApp Aktif:** `Daftar Santri Sekarang` → `https://wa.me/6282179783208?text=Halo%20Panitia%20PSB%20As%20Salafiyyah%20As%20Syafiiyyah%2C%20saya%20ingin%20mendaftarkan%20santri%20baru%20dan%20berkonsultasi%20mengenai%20alur%20pendaftaran%20serta%20rincian%20biayanya.`
 
 ---
 
@@ -88,7 +88,7 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
+1. **[09.50]** "rubah semua nomor whatsapp nya jadi nomor saya 082179783208, rubah semuanya yang bersangkutan dengan whatsapp" → Mengubah nomor WhatsApp tujuan menjadi 6282179783208 pada seluruh tombol dan integrasi pesan otomatis.
 
 ---
 
