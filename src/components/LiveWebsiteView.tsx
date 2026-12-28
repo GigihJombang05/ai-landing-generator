@@ -1,16 +1,19 @@
 "use client";
 
-import { AgencyShell } from "@/components/shells/AgencyShell";
-import { BookingShell } from "@/components/shells/BookingShell";
-import { EstimatorShell } from "@/components/shells/EstimatorShell";
-import { PortalShell } from "@/components/shells/PortalShell";
-import { StorefrontShell } from "@/components/shells/StorefrontShell";
+import { AgencyB2BTemplate } from "@/components/site-templates/AgencyB2BTemplate";
+import { BookingKlinikTemplate } from "@/components/site-templates/BookingKlinikTemplate";
+import { EstimatorCetakTemplate } from "@/components/site-templates/EstimatorCetakTemplate";
+import { PortalInstitusiTemplate } from "@/components/site-templates/PortalInstitusiTemplate";
+import { StorefrontKafeTemplate } from "@/components/site-templates/StorefrontKafeTemplate";
 import {
-  resolveShellPalette,
-  type CommonShellProps,
-} from "@/components/shells/shellUtils";
-import { resolveSiteArchetypeProfile } from "@/lib/agentEngine";
-import type { LandingPageData } from "@/types/generator";
+  computeBrandVariantIndex,
+  type SiteTemplateProps,
+} from "@/components/site-templates/templateHelpers";
+import {
+  resolveBusinessFlow,
+  resolveSiteArchetypeProfile,
+} from "@/lib/agentEngine";
+import type { AppArchetype, LandingPageData } from "@/types/generator";
 
 interface LiveWebsiteViewProps {
   page: LandingPageData;
@@ -19,6 +22,28 @@ interface LiveWebsiteViewProps {
   highlightedSection?: string | null;
   stickyTopOffsetClass?: string;
   isLiveMode?: boolean;
+}
+
+function resolveStrictTemplateKey(
+  page: LandingPageData,
+  profileArchetype: AppArchetype
+): AppArchetype {
+  if (page.appArchetype) return page.appArchetype;
+  const flowType = resolveBusinessFlow(page).businessFlowType;
+  switch (flowType) {
+    case "package_registration":
+      return "portal";
+    case "catalog_cart":
+      return "storefront";
+    case "booking_schedule":
+    case "appointment":
+      return "booking";
+    case "custom_order":
+      return "estimator";
+    case "lead_consultation":
+    default:
+      return profileArchetype;
+  }
 }
 
 export function LiveWebsiteView({
@@ -30,79 +55,64 @@ export function LiveWebsiteView({
 }: LiveWebsiteViewProps) {
   const isMobile = viewport === "mobile";
   const profile = resolveSiteArchetypeProfile(page);
-  const { palette, accentColor } = resolveShellPalette(
-    page,
-    profile.appArchetype
-  );
+  const templateKey = resolveStrictTemplateKey(page, profile.appArchetype);
+  const variantIndex = computeBrandVariantIndex(page.brandName, page.seo?.slug);
 
-  const shellProps: CommonShellProps = {
+  const templateProps: SiteTemplateProps = {
     page,
-    palette,
-    accentColor,
     isMobile,
     stickyTopOffsetClass,
     highlightedSection,
     features: profile.enabledFeatures,
     blueprint: profile.blueprint,
+    variantIndex,
   };
 
-  const renderShell = () => {
-    switch (profile.appArchetype) {
+  // Strict 100% independent full-page template switcher (ZERO shared Navbar/Hero/Card/Footer)
+  const renderIndependentTemplate = () => {
+    switch (templateKey) {
       case "portal":
-        return <PortalShell {...shellProps} />;
+        return <PortalInstitusiTemplate {...templateProps} />;
       case "storefront":
-        return <StorefrontShell {...shellProps} />;
+        return <StorefrontKafeTemplate {...templateProps} />;
       case "booking":
-        return <BookingShell {...shellProps} />;
+        return <BookingKlinikTemplate {...templateProps} />;
       case "estimator":
-        return <EstimatorShell {...shellProps} />;
+        return <EstimatorCetakTemplate {...templateProps} />;
       case "agency":
       default:
-        return <AgencyShell {...shellProps} />;
+        return <AgencyB2BTemplate {...templateProps} />;
     }
   };
 
-  const shellContainer = (
+  const container = (
     <div
-      data-app-archetype={profile.appArchetype}
-      data-layout-variant={profile.layoutVariant}
-      data-navbar-style={profile.blueprint.navbarStyle}
-      data-hero-style={profile.blueprint.heroStyle}
+      data-site-template={templateKey}
+      data-layout-variant={`${profile.layoutVariant}-v${variantIndex + 1}`}
       data-font-pair={profile.blueprint.fontPair}
       className={`min-h-screen w-full transition-all duration-300 ${
         isMobile
           ? "mx-auto my-6 min-h-[780px] max-w-[395px] overflow-hidden rounded-[36px] border-[6px] border-slate-800 shadow-[0_28px_90px_rgba(0,0,0,0.58)]"
           : ""
       } ${revisionFlash ? "ring-4 ring-emerald-400/70" : ""}`}
-      style={{
-        backgroundColor: palette.pageBg,
-        color: palette.bodyText,
-      }}
     >
       {isMobile && (
-        <div
-          className="flex items-center justify-center py-2.5"
-          style={{
-            backgroundColor: palette.isDark
-              ? "rgba(11, 15, 25, 0.96)"
-              : palette.surfaceBg,
-          }}
-        >
-          <span className="h-1.5 w-20 rounded-full bg-slate-400/50" />
+        <div className="flex items-center justify-center bg-slate-900 py-2.5">
+          <span className="h-1.5 w-20 rounded-full bg-slate-500/60" />
         </div>
       )}
 
-      {renderShell()}
+      {renderIndependentTemplate()}
     </div>
   );
 
   if (isMobile) {
     return (
       <div className="min-h-screen w-full bg-slate-950 px-4 py-4">
-        {shellContainer}
+        {container}
       </div>
     );
   }
 
-  return shellContainer;
+  return container;
 }
