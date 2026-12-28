@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (PrintLab Modern)
+# PRD.md — Spesifikasi Hasil Akhir Produk (Pondok Pesantren As Salafiyyah As Syafiiyyah)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,60 +8,60 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | PrintLab Modern |
-| **Kategori Industri** | Percetakan & Custom Manufaktur Digital |
-| **Tagline** | Wujudkan Kebutuhan Cetak Custom Anda Tanpa Ribet |
-| **Slug URL** | `printlab-modern` |
+| **Nama Brand / Produk** | Pondok Pesantren As Salafiyyah As Syafiiyyah |
+| **Kategori Industri** | Pesantren Modern & Edutech |
+| **Tagline** | Membangun Generasi Unggul Berkarakter Salaf Berwawasan Modern |
+| **Slug URL** | `pondok-pesantren-as-salafiyyah-as-syafiiyyah` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 7 revisi |
-| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 10.08.42 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printlab-modern |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printlab-modern&mode=live |
+| **Total Revisi Final** | 2 revisi |
+| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 10.22.11 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-as-syafiiyyah |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-as-syafiiyyah&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buatkan landing page e-commerce percetakan modern dengan warna dasar dark gray dan aksen neon cyan. Fitur utama: katalog produk cetak (banner, stiker, kartu nama), kalkulator harga otomatis berdasarkan ukuran dan kuantitas, tombol upload file desain pelanggan (.pdf/.cdr/.ai), serta integrasi keranjang belanja dan checkout pembayaran otomatis via Midtrans.
-- **Masalah / Tantangan yang Diselesaikan:** Kesulitan mengelola pesanan cetak custom dengan spesifikasi ukuran dan file desain yang bervariasi tanpa proses konfirmasi manual yang memakan waktu.
-- **Target Pasar Utama:** Pelaku UMKM, desainer grafis, corporate procurement, dan penyelenggara event yang membutuhkan layanan cetak cepat secara online.
-- **Tujuan & Konversi Utama:** Katalog produk cetak interaktif, kalkulator harga otomatis berdasarkan ukuran dan kuantitas, fitur upload file desain (.pdf/.cdr/.ai), serta integrasi keranjang belanja dan checkout otomatis via Midtrans.
+- **Prompt Acuan Klien:** Develop a comprehensive web platform for 'Pondok Pesantren As Salafiyyah As Syafiiyyah' utilizing a Professional Tosca Blue and Light Gray theme. Core functional features: 1. Dynamic Registration module with document upload capability and real-time status tracking. 2. Integrated Payment Gateway simulation for bank transfers supporting unique payment codes and verification workflow. 3. Functional Santri Book Store with search, category filter, cart, and order summary generation. 4. Clean dashboard interface optimized for both prospective santri guardians and administrative staff.
+- **Masalah / Tantangan yang Diselesaikan:** Mengelola proses pendaftaran santri baru, simulasi pembayaran transparan, dan sistem pemesanan kitab secara digital yang terintegrasi dengan baik.
+- **Target Pasar Utama:** Orang tua santri, calon santri, serta masyarakat yang ingin mengakses informasi dan literatur pesantren secara online.
+- **Tujuan & Konversi Utama:** Modul pendaftaran dinamis dengan upload dokumen, simulasi payment gateway untuk transfer bank, toko kitab online dengan filter kategori, serta dashboard admin dan wali santri.
 
 ---
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Sunset Energetic (`sunset`) — Berani, Kreatif & Dinamis
-  - Primary: `#EA580C` | Secondary: `#F59E0B` | Accent: `#0F172A`
-- **Gaya Tata Letak & Tone:** `standard` — Modern Industrial, Efisien, Profesional, & Cepat
-- **Hero Badge:** Cetak Custom Online • Upload File Langsung
-- **Hero Headline:** Wujudkan Kebutuhan Cetak Custom Anda Tanpa Ribet
-- **Hero Subheadline:** Solusi percetakan digital modern untuk UMKM dan korporat dengan kalkulator harga otomatis dan upload file instan.
-- **Metrik Social Proof:** **100%** (Kualitas Cetak Presisi) • **24 Jam** (Pemesanan Online Fleksibel) • **5.000+** (Proyek UMKM & Korporat)
-- **CTA WhatsApp Aktif:** `Bayar Sekarang` → `https://wa.me/6282179783208?text=Halo%20PrintLab%20Modern%2C%20saya%20ingin%20melakukan%20konfirmasi%20pembayaran%20pesanan%20cetak%20custom%20dan%20melampirkan%20bukti%20transfer%20%2F%20QRIS.`
+- **Palet Warna:** Biru Ocean Modern (`ocean`) — Bersih, Profesional & Terpercaya
+  - Primary: `#0F62FE` | Secondary: `#0EA5E9` | Accent: `#14B8A6`
+- **Gaya Tata Letak & Tone:** `standard` — Islami, Profesional, Terpercaya, dan Edukatif
+- **Hero Badge:** Pendaftaran Santri Baru • Tahun Ajaran 2025/2026
+- **Hero Headline:** Membangun Generasi Unggul Berkarakter Salaf Berwawasan Modern
+- **Hero Subheadline:** Daftarkan putra-putri Anda secara online, nikmati simulasi pembayaran transparan, dan lengkapi kebutuhan literatur santri langsung dari pesantren.
+- **Metrik Social Proof:** **25+** (Tahun Pengabdian) • **1.500+** (Santri Aktif) • **100%** (Kurikulum Terpadu)
+- **CTA WhatsApp Aktif:** `Daftar Santri Sekarang` → `https://wa.me/6282179783208?text=Halo%20Panitia%20PSB%20As%20Salafiyyah%20As%20Syafiiyyah%2C%20saya%20ingin%20melakukan%20konfirmasi%20pembayaran%20pendaftaran%2Fkitab%20melalui%20QRIS%20%2F%20Virtual%20Account.`
 
 ---
 
-## 4. Alur Bisnis Fungsional Produksi (`custom_order`)
+## 4. Alur Bisnis Fungsional Produksi (`package_registration`)
 
-- **Judul Modul:** Katalog Produk & Pembayaran QRIS / Transfer Bank
-- **Deskripsi Modul:** Pilih produk, masukkan spesifikasi, upload file, dan selesaikan pembayaran via QRIS atau transfer bank dengan sistem modal pembayaran interaktif.
-- **Slot Jam Operasional:** `Jam Operasional: Senin - Sabtu (08:00 - 20:00 WIB)`, `Layanan Upload File & Kalkulator: 24/7 Online`
+- **Judul Modul:** Pendaftaran Santri & Metode Pembayaran
+- **Deskripsi Modul:** Pilih program pendidikan atau paket kitab, lalu lakukan pembayaran via QRIS atau Virtual Account bank utama.
+- **Slot Jam Operasional:** `Gelombang 1 (01 Januari - 31 Maret)`, `Gelombang 2 (01 April - 30 Juni)`, `Jalur Prestasi (Dibuka Setiap Bulan)`, `Pemesanan Kitab (Setiap Hari 08:00 - 16:00)`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih jenis produk cetak yang Anda butuhkan
-2. Atur ukuran, bahan, dan masukkan jumlah kuantitas
-3. Buka modal popup pembayaran instan untuk QRIS & Transfer Bank
-4. Konfirmasi pembayaran via WhatsApp untuk mempercepat proses produksi
+1. Pilih program pendidikan atau paket kitab yang diinginkan
+2. Isi formulir data diri dan unggah dokumen pendukung
+3. Scan QRIS dinamis atau transfer via Virtual Account BCA, Mandiri, BNI, BRI
+4. Klik tombol konfirmasi pembayaran otomatis via WhatsApp
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Cetak Banner / Spanduk Fleksi** | Outdoor Promotion | Rp 25.000 / meter | Estimasi 1 Hari Jadi |
-| 2 | **Box Kemasan Produk / Packaging Custom** | F&B & Retail | Rp 3.500 / pcs | Min. order 100 pcs |
-| 3 | **Brosur / Flyer Full Color A4** | Marketing Collateral | Rp 750.000 / rim (500 lbr) | Estimasi 2 Hari Jadi |
-| 4 | **Stiker Vinyl Label Produk Die-Cut** | Product Label | Rp 65.000 / lembar A3+ | Potong sesuai pola |
+| 1 | **Pendaftaran Santri Baru - Program Salaf Terpadu** | Pendaftaran PSB | Rp 750.000 / pendaftar | Sisa Kuota: 45 Kursi |
+| 2 | **Paket Kitab Kuning Standar Kelas 1 Tsanawiyah** | Toko Kitab | Rp 320.000 / paket | Ready Stock |
+| 3 | **Pendaftaran Santri Baru - Program Tahfidz Al-Qur'an** | Pendaftaran PSB | Rp 850.000 / pendaftar | Sisa Kuota: 20 Kursi |
+| 4 | **Paket Kitab Kuning Lanjutan Kelas 1 Aliyah** | Toko Kitab | Rp 450.000 / paket | Ready Stock |
 
 ---
 
@@ -70,32 +70,26 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 ### Section Aktif
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
-3. Modul Alur Bisnis Produksi (#layanan — custom_order)
-4. Tentang Kami / About (#about — Tentang PrintLab Modern)
+3. Modul Alur Bisnis Produksi (#layanan — package_registration)
+4. Tentang Kami / About (#about — Tentang Pondok Pesantren As Salafiyyah As Syafiiyyah)
 5. Tantangan & Solusi (#tentang)
 6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
-7. Testimoni Editorial 5-Bintang (#testimoni — 3 ulasan)
+7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
 8. Tanya Jawab / FAQ Accordion (#faq — 4 pertanyaan)
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Kalkulator Harga Otomatis** (Real-time Calc) — Hitung estimasi biaya cetak secara instan berdasarkan spesifikasi ukuran dan bahan.
-2. **Upload File Desain Aman** (Multi-format) — Mendukung berbagai format profesional seperti .pdf, .cdr, dan .ai dengan sistem preflight.
-3. **Proses Cepat & Tepat Waktu** (Express Delivery) — Didukung mesin cetak berkecepatan tinggi untuk mengejar deadline event Anda.
-4. **Standar Kualitas Korporat** (Premium Quality) — Hasil warna akurat dan ketajaman detail tinggi untuk berbagai media promosi.
+1. **Pendaftaran Online Terintegrasi** (Proses Cepat) — Formulir pendaftaran santri baru yang mudah diakses kapan saja dengan fitur unggah dokumen persyaratan yang aman.
+2. **Simulasi Pembayaran Transparan** (100% Transparan) — Simulasikan total biaya daftar ulang dan SPP secara real-time dengan pilihan rekening bank resmi pesantren.
+3. **Pojok Kitab & Literasi Salaf** (Lengkap & Asli) — Belanja kitab kuning, buku panduan, dan seragam santri langsung dari galeri koperasi pondok pesantren.
+4. **Dashboard Wali Santri** (Akses 24/7) — Pantau perkembangan akademik, status pembayaran, dan rekam jejak kegiatan santri secara berkala.
 
 ---
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[10.08]** "Sediakan dua tombol berdampingan di dalam Featured Payment Banner: tombol primer 'Bayar Sekarang' untuk membuka modal pop-up pembayaran secara instan, dan tombol sekunder 'Detail' untuk melihat rincian order, dengan styling yang sangat kontras agar mudah ditekan." → Menambahkan tombol sekunder 'Detail' berdampingan dengan tombol primer 'Bayar Sekarang' pada hero banner untuk akses rincian order.
-2. **[10.07]** "Tambahkan tombol 'Bayar Sekarang' dengan warna aksen utama berikon kartu/dompet di samping tombol 'Kirim ke WhatsApp' pada setiap kartu pesanan di area daftar pesanan. Ketika diklik, tombol ini harus memicu komponen modal/pop-up pembayaran instan yang menampilkan ringkasan nominal dan opsi metode pembayaran (QRIS & Transfer Bank)." → Menambahkan integrasi tombol 'Bayar Sekarang' berikon dompet/kartu pada setiap kartu produk di section transaksi untuk membuka popup modal pembayaran instan QRIS & Transfer Bank.
-3. **[10.06]** "Tambahkan tombol 'Bayar Sekarang' dengan warna aksen utama berikon kartu/dompet di samping tombol 'Kirim ke WhatsApp' pada setiap kartu pesanan di area daftar pesanan. Ketika diklik, tombol ini harus memicu komponen modal/pop-up pembayaran instan yang menampilkan ringkasan nominal dan opsi metode pembayaran (QRIS & Transfer Bank).
-
-tolong revisi dengan baik dan teliti" → Menambahkan integrasi tombol 'Bayar Sekarang' berikon dompet/kartu pada setiap kartu pesanan di area katalog/transaksi.; Mengonfigurasi tombol tersebut untuk memicu modal pop-up pembayaran instan QRIS dan Transfer Bank.
-4. **[10.04]** "Pada kartu konfirmasi order di screenshot, ubah tombol oranye 'Kirim Order ke WhatsApp' menjadi 'Bayar Sekarang' dengan warna oranye aksen gradient (sesuai palet sunset). Saat tombol diklik, trigger modal/pop-up interaktif yang menampilkan pilihan metode pembayaran online (QRIS dan Transfer Bank) serta tombol konfirmasi pembayaran." → Mengubah teks tombol konfirmasi order/CTA menjadi 'Bayar Sekarang' dengan gaya gradasi palet sunset.; Mengonfigurasi aksi klik tombol untuk menampilkan modal interaktif pilihan metode pembayaran QRIS dan Transfer Bank.
-5. **[10.03]** "Pada kartu konfirmasi order di screenshot, pertahankan tombol 'Kirim Order ke WhatsApp' di sebelah kiri, lalu tambahkan tombol baru berwarna hijau/oranye kontras bertuliskan 'Bayar Sekarang' di sebelahnya. Ketika tombol 'Bayar Sekarang' diklik, tampilkan modal/pop-up pembayaran online yang memuat opsi QRIS dan transfer bank." → Menambahkan tombol 'Bayar Sekarang' di sebelah tombol 'Kirim Order ke WhatsApp' pada kartu konfirmasi pesanan.; Mengonfigurasi modal/pop-up pembayaran online yang memuat opsi QRIS dan transfer bank saat tombol 'Bayar Sekarang' diklik.
-6. **[10.00]** "Implementasikan sistem modal popup interaktif untuk halaman pembayaran yang muncul secara mulus ketika tombol 'Pesan Sekarang' atau 'Checkout' diklik pada keranjang/halaman kustomisasi. Integrasikan opsi QRIS dengan kode QR dinamis dan nomor rekening transfer bank langsung di dalam modal tersebut." → Menambahkan konfigurasi sistem modal popup interaktif untuk halaman pembayaran QRIS dan transfer bank pada modul transaksi produk.
+1. **[10.22]** "Tambahkan section metode pembayaran pada alur registrasi, tampilkan pilihan QRIS dinamis untuk semua e-wallet dan logo bank utama (BCA, Mandiri, BNI, BRI) dengan nomor virtual account, serta tambahkan tombol konfirmasi pembayaran otomatis via WhatsApp." → Pesan otomatis WhatsApp diperbarui; Daftar pertanyaan FAQ diperbarui; Daftar Keunggulan / Fitur diperbarui (4 item)
+2. **[09.50]** "rubah semua nomor whatsapp nya jadi nomor saya 082179783208, rubah semuanya yang bersangkutan dengan whatsapp" → Mengubah nomor WhatsApp tujuan menjadi 6282179783208 pada seluruh tombol dan integrasi pesan otomatis.
 
 ---
 
