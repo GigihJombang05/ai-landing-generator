@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 28 Desember 2026 pukul 10.07.42 |
+| **Terakhir Diperbarui** | 28 Desember 2026 pukul 10.08.40 |
 | **Brand / Produk Klien** | PrintLab Modern |
 | **Slug Proyek** | `printlab-modern` |
 | **Jenis Alur Bisnis** | Spesifikasi Custom Order & Estimasi Harga (`custom_order`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 6 revisi |
+| **Total Revisi** | 7 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printlab-modern |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printlab-modern&mode=live |
 
@@ -53,7 +53,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (6)
+## 5. Riwayat Revisi Klien Terkini (7)
+
+### Revisi #7 — 10.08 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Sediakan dua tombol berdampingan di dalam Featured Payment Banner: tombol primer 'Bayar Sekarang' untuk membuka modal pop-up pembayaran secara instan, dan tombol sekunder 'Detail' untuk melihat rincian order, dengan styling yang sangat kontras agar mudah ditekan."
+- **Perubahan Diterapkan:**
+  - Menambahkan tombol sekunder 'Detail' berdampingan dengan tombol primer 'Bayar Sekarang' pada hero banner untuk akses rincian order.
 
 ### Revisi #6 — 10.07 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Tambahkan tombol 'Bayar Sekarang' dengan warna aksen utama berikon kartu/dompet di samping tombol 'Kirim ke WhatsApp' pada setiap kartu pesanan di area daftar pesanan. Ketika diklik, tombol ini harus memicu komponen modal/pop-up pembayaran instan yang menampilkan ringkasan nominal dan opsi metode pembayaran (QRIS & Transfer Bank)."
