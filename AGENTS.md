@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 28 Desember 2026 pukul 10.06.44 |
+| **Terakhir Diperbarui** | 28 Desember 2026 pukul 10.07.42 |
 | **Brand / Produk Klien** | PrintLab Modern |
 | **Slug Proyek** | `printlab-modern` |
 | **Jenis Alur Bisnis** | Spesifikasi Custom Order & Estimasi Harga (`custom_order`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 5 revisi |
+| **Total Revisi** | 6 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printlab-modern |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printlab-modern&mode=live |
 
@@ -53,7 +53,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (5)
+## 5. Riwayat Revisi Klien Terkini (6)
+
+### Revisi #6 — 10.07 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Tambahkan tombol 'Bayar Sekarang' dengan warna aksen utama berikon kartu/dompet di samping tombol 'Kirim ke WhatsApp' pada setiap kartu pesanan di area daftar pesanan. Ketika diklik, tombol ini harus memicu komponen modal/pop-up pembayaran instan yang menampilkan ringkasan nominal dan opsi metode pembayaran (QRIS & Transfer Bank)."
+- **Perubahan Diterapkan:**
+  - Menambahkan integrasi tombol 'Bayar Sekarang' berikon dompet/kartu pada setiap kartu produk di section transaksi untuk membuka popup modal pembayaran instan QRIS & Transfer Bank.
 
 ### Revisi #5 — 10.06 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Tambahkan tombol 'Bayar Sekarang' dengan warna aksen utama berikon kartu/dompet di samping tombol 'Kirim ke WhatsApp' pada setiap kartu pesanan di area daftar pesanan. Ketika diklik, tombol ini harus memicu komponen modal/pop-up pembayaran instan yang menampilkan ringkasan nominal dan opsi metode pembayaran (QRIS & Transfer Bank).
