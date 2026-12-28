@@ -14,7 +14,6 @@ import {
   User,
   Volume2,
   VolumeX,
-  Wand2,
   X,
 } from "lucide-react";
 import {
@@ -540,72 +539,91 @@ export function ConsultantPanel({
                             {opt.summary}
                           </p>
 
-                          {contextMode === "revision" ? (
-                            /* Kotak Pilihan Opsi: 2 tombol jelas (Lanjut Consultant | Lanjut ke AI Revisi) */
-                            <div className="mt-3 rounded-xl border border-white/10 bg-slate-900/80 p-2">
-                              <div className="mb-2 flex items-center justify-between gap-1 text-[10px] font-semibold text-slate-400">
-                                <span>Pilih langkah selanjutnya:</span>
-                                {isSavedDraft && (
-                                  <span className="inline-flex items-center gap-1 text-cyan-300">
-                                    <Check className="h-3 w-3" />
-                                    Tersimpan sementara
-                                  </span>
-                                )}
-                              </div>
-                              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                                <button
-                                  type="button"
-                                  disabled={isBusyAction}
-                                  onClick={() =>
-                                    handleContinueConsultant(
-                                      opt.label,
-                                      opt.title,
-                                      opt.prompt
-                                    )
-                                  }
-                                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-600/80 bg-transparent px-2.5 py-2 text-[11px] font-bold text-slate-200 transition hover:border-cyan-400/70 hover:bg-cyan-500/10 hover:text-white disabled:opacity-50"
-                                >
-                                  <MessageSquare className="h-3.5 w-3.5 text-cyan-400" />
-                                  <span>Lanjut Consultant</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={isBusyAction}
-                                  onClick={() => handleSelectOption(opt.prompt)}
-                                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-cyan-600 to-indigo-600 px-2.5 py-2 text-[11px] font-bold text-white shadow-xs transition hover:from-cyan-500 hover:to-indigo-500 disabled:opacity-50"
-                                >
-                                  <span>Lanjut ke AI Revisi</span>
-                                  <ArrowRight className="h-3.5 w-3.5" />
-                                </button>
-                              </div>
-                            </div>
-                          ) : (
-                            <button
-                              type="button"
-                              disabled={isBusyAction}
-                              onClick={() => handleSelectOption(opt.prompt)}
-                              className="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-cyan-600 to-indigo-600 px-3 py-2 text-[11px] font-bold text-white shadow-xs transition hover:from-cyan-500 hover:to-indigo-500 disabled:opacity-50"
+                          {/* Kotak Pilihan Opsi: 2 tombol jelas (Lanjut Consultant | Lanjut ke Prompt & Brief / Lanjut ke AI Revisi) */}
+                          <div
+                            className={`mt-3 rounded-xl border p-2 ${
+                              isFloating
+                                ? "border-white/10 bg-slate-900/80"
+                                : "border-slate-200/80 bg-slate-50/90 dark:border-white/10 dark:bg-slate-950/75"
+                            }`}
+                          >
+                            <div
+                              className={`mb-2 flex items-center justify-between gap-1 text-[10px] font-semibold ${
+                                isFloating
+                                  ? "text-slate-400"
+                                  : "text-slate-500 dark:text-slate-400"
+                              }`}
                             >
-                              <Wand2 className="h-3.5 w-3.5" />
-                              <span>Gunakan Opsi Ini</span>
-                              <ArrowRight className="h-3 w-3" />
-                            </button>
-                          )}
+                              <span>Pilih langkah selanjutnya:</span>
+                              {isSavedDraft && (
+                                <span className="inline-flex items-center gap-1 text-cyan-600 dark:text-cyan-300">
+                                  <Check className="h-3 w-3" />
+                                  Tersimpan sementara
+                                </span>
+                              )}
+                            </div>
+                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                              <button
+                                type="button"
+                                disabled={isBusyAction}
+                                onClick={() =>
+                                  handleContinueConsultant(
+                                    opt.label,
+                                    opt.title,
+                                    opt.prompt
+                                  )
+                                }
+                                className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg border px-2.5 py-2 text-[11px] font-bold transition disabled:opacity-50 ${
+                                  isFloating
+                                    ? "border-slate-600/80 bg-transparent text-slate-200 hover:border-cyan-400/70 hover:bg-cyan-500/10 hover:text-white"
+                                    : "border-slate-300 bg-white text-slate-700 hover:border-cyan-500/70 hover:bg-cyan-50 hover:text-cyan-800 dark:border-slate-600/80 dark:bg-transparent dark:text-slate-200 dark:hover:border-cyan-400/70 dark:hover:bg-cyan-500/10 dark:hover:text-white"
+                                }`}
+                              >
+                                <MessageSquare className="h-3.5 w-3.5 text-cyan-500 dark:text-cyan-400" />
+                                <span>Lanjut Consultant</span>
+                              </button>
+                              <button
+                                type="button"
+                                disabled={isBusyAction}
+                                onClick={() => handleSelectOption(opt.prompt)}
+                                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-cyan-600 to-indigo-600 px-2.5 py-2 text-[11px] font-bold text-white shadow-xs transition hover:from-cyan-500 hover:to-indigo-500 disabled:opacity-50"
+                              >
+                                <span>
+                                  {contextMode === "revision"
+                                    ? "Lanjut ke AI Revisi"
+                                    : "Lanjut ke Prompt & Brief"}
+                                </span>
+                                <ArrowRight className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                          </div>
                         </div>
                       );
                     })}
                   </div>
                 )}
 
-                {/* Fallback Action Box on /site/ if assistant responds without structured options */}
+                {/* Fallback Action Box if assistant responds without structured options */}
                 {isAssistant &&
-                  contextMode === "revision" &&
                   !msg.id.startsWith("consult-welcome-") &&
                   (!msg.options || msg.options.length === 0) && (
-                    <div className="mt-2 rounded-xl border border-white/10 bg-slate-900/80 p-2.5">
-                      <div className="mb-2 text-[10px] font-semibold text-slate-400">
-                        Lanjutkan diskusi atau kirim rangkuman ke kolom AI
-                        Revisi?
+                    <div
+                      className={`mt-2 rounded-xl border p-2.5 ${
+                        isFloating
+                          ? "border-white/10 bg-slate-900/80"
+                          : "border-slate-200/80 bg-slate-50/90 dark:border-white/10 dark:bg-slate-950/75"
+                      }`}
+                    >
+                      <div
+                        className={`mb-2 text-[10px] font-semibold ${
+                          isFloating
+                            ? "text-slate-400"
+                            : "text-slate-500 dark:text-slate-400"
+                        }`}
+                      >
+                        {contextMode === "revision"
+                          ? "Lanjutkan diskusi atau kirim rangkuman ke kolom AI Revisi?"
+                          : "Lanjutkan diskusi atau salin rangkuman ke kotak Prompt & Brief?"}
                       </div>
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                         <button
@@ -618,9 +636,13 @@ export function ConsultantPanel({
                               msg.text
                             )
                           }
-                          className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-600/80 bg-transparent px-2.5 py-2 text-[11px] font-bold text-slate-200 transition hover:border-cyan-400/70 hover:bg-cyan-500/10 hover:text-white disabled:opacity-50"
+                          className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg border px-2.5 py-2 text-[11px] font-bold transition disabled:opacity-50 ${
+                            isFloating
+                              ? "border-slate-600/80 bg-transparent text-slate-200 hover:border-cyan-400/70 hover:bg-cyan-500/10 hover:text-white"
+                              : "border-slate-300 bg-white text-slate-700 hover:border-cyan-500/70 hover:bg-cyan-50 hover:text-cyan-800 dark:border-slate-600/80 dark:bg-transparent dark:text-slate-200 dark:hover:border-cyan-400/70 dark:hover:bg-cyan-500/10 dark:hover:text-white"
+                          }`}
                         >
-                          <MessageSquare className="h-3.5 w-3.5 text-cyan-400" />
+                          <MessageSquare className="h-3.5 w-3.5 text-cyan-500 dark:text-cyan-400" />
                           <span>Lanjut Consultant</span>
                         </button>
                         <button
@@ -629,7 +651,11 @@ export function ConsultantPanel({
                           onClick={() => handleSelectOption(msg.text)}
                           className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-cyan-600 to-indigo-600 px-2.5 py-2 text-[11px] font-bold text-white shadow-xs transition hover:from-cyan-500 hover:to-indigo-500 disabled:opacity-50"
                         >
-                          <span>Lanjut ke AI Revisi</span>
+                          <span>
+                            {contextMode === "revision"
+                              ? "Lanjut ke AI Revisi"
+                              : "Lanjut ke Prompt & Brief"}
+                          </span>
                           <ArrowRight className="h-3.5 w-3.5" />
                         </button>
                       </div>
@@ -715,27 +741,37 @@ export function ConsultantPanel({
             : "border-slate-200/80 bg-slate-50/70 dark:border-white/10 dark:bg-[#080d1a]/80"
         }`}
       >
-        {contextMode === "revision" && savedOptionNotice && (
-          <div className="mb-2 flex items-center justify-between gap-2 rounded-xl border border-cyan-500/35 bg-cyan-500/10 px-2.5 py-1.5 text-[10px] text-cyan-200">
+        {savedOptionNotice && (
+          <div
+            className={`mb-2 flex items-center justify-between gap-2 rounded-xl border px-2.5 py-1.5 text-[10px] ${
+              isFloating
+                ? "border-cyan-500/35 bg-cyan-500/10 text-cyan-200"
+                : "border-cyan-500/35 bg-cyan-50 text-cyan-900 dark:bg-cyan-500/10 dark:text-cyan-200"
+            }`}
+          >
             <div className="min-w-0 truncate">
-              <strong className="font-bold text-cyan-300">
+              <strong className="font-bold text-cyan-700 dark:text-cyan-300">
                 {savedOptionNotice.label} disimpan sementara
               </strong>{" "}
-              — lanjutkan diskusi atau kirim ke AI Revisi.
+              — lanjutkan diskusi atau kirim ke{" "}
+              {contextMode === "revision" ? "AI Revisi" : "Prompt & Brief"}.
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => handleSelectOption(savedOptionNotice.prompt)}
-                className="rounded-md bg-cyan-500/20 px-2 py-0.5 font-bold text-cyan-200 transition hover:bg-cyan-500/35"
+                className="rounded-md bg-cyan-500/20 px-2 py-0.5 font-bold text-cyan-800 transition hover:bg-cyan-500/35 dark:text-cyan-200"
               >
-                Ke AI Revisi &rarr;
+                {contextMode === "revision"
+                  ? "Ke AI Revisi"
+                  : "Ke Prompt & Brief"}{" "}
+                &rarr;
               </button>
               <button
                 type="button"
                 onClick={() => setSavedOptionNotice(null)}
                 aria-label="Hapus catatan opsi sementara"
-                className="text-slate-400 hover:text-white"
+                className="text-slate-400 hover:text-slate-700 dark:hover:text-white"
               >
                 <X className="h-3 w-3" />
               </button>

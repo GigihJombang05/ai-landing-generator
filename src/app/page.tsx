@@ -513,51 +513,105 @@ export default function HomePage() {
     [clearTimers, tts, waitStep]
   );
 
-  const handleGenerate = useCallback(() => {
-    const currentCount = getGenerateCount();
-    if (APP_CONFIG.LIMIT_ENABLED && !canGenerateMore(currentCount)) {
-      const nowLabel = formatShortTime(new Date());
-      const limitNotice = `Kuota gratis ${APP_CONFIG.FREE_GENERATE_LIMIT}x generate telah tercapai. Silakan lanjutkan publikasi proyek atau hubungi tim ${APP_CONFIG.brandName}.`;
-      const nextMessages: ChatMessage[] = [
-        ...chatMessagesRef.current,
-        {
-          id: `ai-limit-${Date.now()}`,
-          sender: "ai",
-          text: limitNotice,
-          timestamp: nowLabel,
-          mode: interactionModeRef.current,
-        },
-      ];
-      chatMessagesRef.current = nextMessages;
-      setChatMessages(nextMessages);
-      return;
-    }
-
-    const current = briefRef.current;
-    if (!current.brandName.trim() && !current.businessChallenge.trim()) {
-      setMobileTab("portal");
-      const nowLabel = formatShortTime(new Date());
-      const reminder =
-        "Form brief masih kosong. Silakan ceritakan proyek Anda lewat Mode Chat / Mode Voice, isi form manual, atau pilih salah satu Preset Contoh Demo terlebih dahulu.";
-      const nextMessages: ChatMessage[] = [
-        ...chatMessagesRef.current,
-        {
-          id: `ai-empty-${Date.now()}`,
-          sender: "ai",
-          text: reminder,
-          timestamp: nowLabel,
-          mode: interactionModeRef.current,
-        },
-      ];
-      chatMessagesRef.current = nextMessages;
-      setChatMessages(nextMessages);
-      if (interactionModeRef.current === "voice") {
-        tts.speak(reminder);
+  const handleGenerate = useCallback(
+    async (promptOverride?: string) => {
+      const currentCount = getGenerateCount();
+      if (APP_CONFIG.LIMIT_ENABLED && !canGenerateMore(currentCount)) {
+        const nowLabel = formatShortTime(new Date());
+        const limitNotice = `Kuota gratis ${APP_CONFIG.FREE_GENERATE_LIMIT}x generate telah tercapai. Silakan lanjutkan publikasi proyek atau hubungi tim ${APP_CONFIG.brandName}.`;
+        const nextMessages: ChatMessage[] = [
+          ...chatMessagesRef.current,
+          {
+            id: `ai-limit-${Date.now()}`,
+            sender: "ai",
+            text: limitNotice,
+            timestamp: nowLabel,
+            mode: interactionModeRef.current,
+          },
+        ];
+        chatMessagesRef.current = nextMessages;
+        setChatMessages(nextMessages);
+        return;
       }
-      return;
-    }
-    runGenerationPipeline(current);
-  }, [runGenerationPipeline, tts]);
+
+      const cleanedPrompt = (promptOverride || "").trim();
+      if (cleanedPrompt) {
+        if (isGeneratingRef.current || isUnderstandingBriefRef.current) return;
+        isUnderstandingBriefRef.current = true;
+        setIsUnderstandingBrief(true);
+        const nowLabel = formatShortTime(new Date());
+        const clientMsg: ChatMessage = {
+          id: `client-${Date.now()}`,
+          sender: "client",
+          text: cleanedPrompt,
+          timestamp: nowLabel,
+          mode: "chat",
+        };
+        const withClient = [...chatMessagesRef.current, clientMsg];
+        chatMessagesRef.current = withClient;
+        setChatMessages(withClient);
+
+        try {
+          const extracted = await extractBriefWithAI(
+            cleanedPrompt,
+            briefRef.current
+          );
+          const nextBrief: ClientBrief = { ...extracted.brief };
+          briefRef.current = nextBrief;
+          setBrief(nextBrief);
+          setSelectedPresetId(null);
+          setLastSavedAt(formatShortTime(new Date()));
+
+          const aiMsg: ChatMessage = {
+            id: `ai-${Date.now() + 1}`,
+            sender: "ai",
+            text: extracted.summaryReply,
+            timestamp: formatShortTime(new Date()),
+            mode: "chat",
+            updatedFields: [
+              extracted.usedGemini ? "Gemini AI" : "Mode Lokal",
+              ...extracted.updatedFields,
+            ],
+          };
+          const nextMessages = [...chatMessagesRef.current, aiMsg];
+          chatMessagesRef.current = nextMessages;
+          setChatMessages(nextMessages);
+
+          runGenerationPipeline(nextBrief);
+        } finally {
+          isUnderstandingBriefRef.current = false;
+          setIsUnderstandingBrief(false);
+        }
+        return;
+      }
+
+      const current = briefRef.current;
+      if (!current.brandName.trim() && !current.businessChallenge.trim()) {
+        setMobileTab("portal");
+        const nowLabel = formatShortTime(new Date());
+        const reminder =
+          "Form brief masih kosong. Silakan ceritakan proyek Anda lewat Mode Chat / Mode Voice, isi form manual, atau pilih salah satu Preset Contoh Demo terlebih dahulu.";
+        const nextMessages: ChatMessage[] = [
+          ...chatMessagesRef.current,
+          {
+            id: `ai-empty-${Date.now()}`,
+            sender: "ai",
+            text: reminder,
+            timestamp: nowLabel,
+            mode: interactionModeRef.current,
+          },
+        ];
+        chatMessagesRef.current = nextMessages;
+        setChatMessages(nextMessages);
+        if (interactionModeRef.current === "voice") {
+          tts.speak(reminder);
+        }
+        return;
+      }
+      runGenerationPipeline(current);
+    },
+    [runGenerationPipeline, tts]
+  );
 
   const handleChangeBrief = (next: ClientBrief) => {
     const nextBrief = { ...next };

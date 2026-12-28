@@ -15,6 +15,7 @@ import {
   SlidersHorizontal,
   Sparkles,
   VolumeX,
+  X,
 } from "lucide-react";
 import { AIComposerBar } from "@/components/AIComposerBar";
 import { ConsultantPanel } from "@/components/ConsultantPanel";
@@ -47,7 +48,7 @@ interface ClientChallengePortalProps {
   onStopAiSpeaking: () => void;
   onChangeBrief: (next: ClientBrief) => void;
   onSelectPreset: (preset: DemoPreset) => void;
-  onGenerate: () => void;
+  onGenerate: (promptOverride?: string) => void;
 }
 
 const BUSINESS_FLOW_QUICK_PROMPTS: Array<{
@@ -118,15 +119,18 @@ export function ClientChallengePortal({
   onGenerate,
 }: ClientChallengePortalProps) {
   const [chatInput, setChatInput] = useState("");
+  const [consultantPrefillNotice, setConsultantPrefillNotice] = useState(false);
   const [showBriefEditor, setShowBriefEditor] = useState(false);
   const [showConversationLog, setShowConversationLog] = useState(false);
   const [isConsultantOpen, setIsConsultantOpen] = useState(false);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
+  const promptSectionRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (resetSignal === 0) return;
     const clearTimer = window.setTimeout(() => {
       setChatInput("");
+      setConsultantPrefillNotice(false);
     }, 0);
     return () => window.clearTimeout(clearTimer);
   }, [resetSignal]);
@@ -152,13 +156,29 @@ export function ClientChallengePortal({
 
   const handleSubmitForm = (event: React.FormEvent) => {
     event.preventDefault();
+    const pendingPrompt = chatInput.trim();
+    if (pendingPrompt) {
+      setConsultantPrefillNotice(false);
+      setChatInput("");
+      onGenerate(pendingPrompt);
+      return;
+    }
     onGenerate();
   };
 
   const handleUseConsultantOption = (ideaPrompt: string) => {
+    // JANGAN langsung generate — hanya pre-fill ke kotak Prompt & Brief agar user bisa cek & edit dulu
     onChangeMode("chat");
     setChatInput(ideaPrompt);
-    onSubmitAssistantMessage(ideaPrompt, "chat");
+    setConsultantPrefillNotice(true);
+    window.setTimeout(() => {
+      promptSectionRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+      const textarea = promptSectionRef.current?.querySelector("textarea");
+      textarea?.focus();
+    }, 80);
   };
 
   const clientMessagesCount = chatMessages.filter(
@@ -177,7 +197,10 @@ export function ClientChallengePortal({
   return (
     <div className="space-y-5">
       {/* Main Command Bar Container (Focal Point — v0 / Bolt / Lovable aesthetic) */}
-      <section className="group/command relative rounded-2xl border border-slate-200/90 bg-white/95 p-1 shadow-xl shadow-slate-900/[0.04] backdrop-blur-xl transition-all duration-300 focus-within:border-cyan-400/50 focus-within:shadow-[0_0_40px_rgba(34,211,238,0.12)] dark:border-white/10 dark:bg-[#0d1426]/85 dark:shadow-[0_20px_60px_rgba(0,0,0,0.45)] dark:focus-within:border-cyan-400/45">
+      <section
+        ref={promptSectionRef}
+        className="group/command relative rounded-2xl border border-slate-200/90 bg-white/95 p-1 shadow-xl shadow-slate-900/[0.04] backdrop-blur-xl transition-all duration-300 focus-within:border-cyan-400/50 focus-within:shadow-[0_0_40px_rgba(34,211,238,0.12)] dark:border-white/10 dark:bg-[#0d1426]/85 dark:shadow-[0_20px_60px_rgba(0,0,0,0.45)] dark:focus-within:border-cyan-400/45"
+      >
         <div className="rounded-[14px] bg-white/70 dark:bg-[#0b1020]/70">
           {/* Command Box Top Strip */}
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/75 px-4 py-3 dark:border-white/[0.08] sm:px-5">
@@ -222,6 +245,29 @@ export function ClientChallengePortal({
 
           {/* Command Composer + Actions */}
           <div className="space-y-4 p-4 sm:p-5">
+            {consultantPrefillNotice && chatInput.trim().length > 0 && (
+              <div className="flex items-start justify-between gap-2.5 rounded-xl border border-cyan-500/35 bg-cyan-50/90 px-3.5 py-2.5 text-xs text-cyan-900 dark:border-cyan-400/30 dark:bg-cyan-500/10 dark:text-cyan-200">
+                <div className="flex items-start gap-2">
+                  <Bot className="mt-0.5 h-4 w-4 shrink-0 text-cyan-600 dark:text-cyan-400" />
+                  <span>
+                    <strong className="font-bold">
+                      Draf dari AI Consultant siap dicek:
+                    </strong>{" "}
+                    Silakan baca atau edit teks di bawah, lalu klik{" "}
+                    <strong>Generate Website</strong> jika sudah sesuai.
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setConsultantPrefillNotice(false)}
+                  aria-label="Tutup pemberitahuan draf"
+                  className="shrink-0 text-cyan-700/70 hover:text-cyan-900 dark:text-cyan-300/70 dark:hover:text-white"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
+
             {/* Unified Capsule Bar: [Mic] -> [Textarea] -> [Send] (NO Upload on Build Bot) */}
             <AIComposerBar
               surface="auto"
@@ -232,6 +278,7 @@ export function ClientChallengePortal({
               isProcessing={isUnderstandingBrief}
               resetSignal={resetSignal}
               onSubmit={(text, source) => {
+                setConsultantPrefillNotice(false);
                 onChangeMode(source === "voice" ? "voice" : "chat");
                 onSubmitAssistantMessage(
                   text,
