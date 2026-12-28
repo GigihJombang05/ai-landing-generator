@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Wujudkan Kebutuhan Cetak Custom Anda Tanpa Ribet |
 | **Slug URL** | `printlab-modern` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 09.53.56 |
+| **Total Revisi Final** | 1 revisi |
+| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 09.57.50 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printlab-modern |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printlab-modern&mode=live |
 
@@ -38,21 +38,21 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 - **Hero Headline:** Wujudkan Kebutuhan Cetak Custom Anda Tanpa Ribet
 - **Hero Subheadline:** Solusi percetakan digital modern untuk UMKM dan korporat dengan kalkulator harga otomatis dan upload file instan.
 - **Metrik Social Proof:** **100%** (Kualitas Cetak Presisi) • **24 Jam** (Pemesanan Online Fleksibel) • **5.000+** (Proyek UMKM & Korporat)
-- **CTA WhatsApp Aktif:** `Chat WhatsApp Admin` → `https://wa.me/6281234567890?text=Halo%20PrintLab%20Modern%2C%20saya%20ingin%20berkonsultasi%20mengenai%20pesanan%20cetak%20custom%20dan%20spesifikasi%20file%20desain%20saya.`
+- **CTA WhatsApp Aktif:** `Konfirmasi Pembayaran via WhatsApp` → `https://wa.me/6282179783208?text=Halo%20PrintLab%20Modern%2C%20saya%20ingin%20melakukan%20konfirmasi%20pembayaran%20pesanan%20cetak%20custom%20dan%20melampirkan%20bukti%20transfer%20%2F%20QRIS.`
 
 ---
 
 ## 4. Alur Bisnis Fungsional Produksi (`custom_order`)
 
-- **Judul Modul:** Katalog Produk & Kalkulator Cetak Custom
-- **Deskripsi Modul:** Pilih produk, masukkan spesifikasi ukuran & kuantitas, upload file, dan selesaikan pesanan dalam hitungan menit.
+- **Judul Modul:** Katalog Produk & Pembayaran QRIS / Transfer Bank
+- **Deskripsi Modul:** Pilih produk, masukkan spesifikasi, upload file, dan selesaikan pembayaran via QRIS atau transfer bank dengan konfirmasi instan.
 - **Slot Jam Operasional:** `Jam Operasional: Senin - Sabtu (08:00 - 20:00 WIB)`, `Layanan Upload File & Kalkulator: 24/7 Online`
 
 ### Langkah Alur Transaksi End-to-End
 1. Pilih jenis produk cetak yang Anda butuhkan
 2. Atur ukuran, bahan, dan masukkan jumlah kuantitas
-3. Upload file desain (.pdf / .cdr / .ai) dan checkout via Midtrans
-4. Pesanan diproses dan dikirim langsung ke alamat Anda
+3. Pilih metode pembayaran (QRIS atau Transfer Bank)
+4. Konfirmasi pembayaran via WhatsApp untuk mempercepat proses produksi
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
@@ -88,7 +88,7 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
+1. **[09.57]** "Tambahkan modul pilihan pembayaran QRIS dan transfer bank pada halaman checkout, serta sediakan tombol 'Konfirmasi Pembayaran via WhatsApp' yang terhubung langsung ke nomor 082179783208. Pastikan seluruh elemen footer, halaman contact, dan floating button WhatsApp telah menggunakan nomor 082179783208." → Menambahkan opsi modul pembayaran QRIS dan transfer bank pada halaman checkout.; Mengubah teks tombol CTA utama dan footer menjadi 'Konfirmasi Pembayaran via WhatsApp'.; Memperbarui nomor WhatsApp tujuan dan floating button ke nomor 6282179783208.
 
 ---
 
