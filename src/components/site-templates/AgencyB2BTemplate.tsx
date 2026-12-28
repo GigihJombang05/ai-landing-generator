@@ -224,7 +224,7 @@ export function AgencyB2BTemplate({
         }`}
       >
         <header
-          className="mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full border px-4 py-2.5 shadow-2xl backdrop-blur-xl sm:px-6"
+          className="mx-auto flex max-w-7xl items-center justify-between gap-3 rounded-full border px-4 py-2.5 shadow-2xl backdrop-blur-xl sm:px-6"
           style={{
             backgroundColor: useDark
               ? "rgba(6, 9, 19, 0.78)"
@@ -248,7 +248,7 @@ export function AgencyB2BTemplate({
           </a>
 
           {!isMobile && (
-            <nav className="hidden items-center gap-1 lg:flex">
+            <nav className="hidden items-center gap-1 whitespace-nowrap lg:flex">
               {[
                 { href: "#studi-kasus", label: "Studi Kasus" },
                 { href: "#proses-kerja", label: "Proses Kerja" },
@@ -257,7 +257,7 @@ export function AgencyB2BTemplate({
                 <a
                   key={l.href}
                   href={l.href}
-                  className="rounded-full px-3.5 py-1.5 text-xs font-semibold transition hover:opacity-75"
+                  className="whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition hover:opacity-75"
                   style={{ color: textMuted }}
                 >
                   {l.label}
@@ -268,7 +268,7 @@ export function AgencyB2BTemplate({
 
           <a
             href="#request-proposal"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold shadow-lg transition hover:brightness-110"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-xs font-extrabold shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:brightness-110"
             style={{ backgroundColor: primary, color: "#04121F" }}
           >
             <span>Request Proposal</span>
@@ -289,7 +289,7 @@ export function AgencyB2BTemplate({
         }}
       >
         <div
-          className={`mx-auto grid max-w-6xl items-center gap-10 px-5 sm:px-6 ${
+          className={`mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:px-8 ${
             isMobile
               ? "grid-cols-1 py-12"
               : "grid-cols-1 py-16 lg:grid-cols-12 md:py-24"
@@ -459,7 +459,7 @@ export function AgencyB2BTemplate({
       {/* 3. Bento Grid Studi Kasus dengan Filter Kategori */}
       <section
         id="studi-kasus"
-        className="mx-auto max-w-6xl px-5 py-16 sm:px-6 md:py-20"
+        className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8"
       >
         <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
@@ -506,7 +506,7 @@ export function AgencyB2BTemplate({
             return (
               <div
                 key={cs.id}
-                className={`group flex flex-col justify-between overflow-hidden rounded-3xl border transition hover:-translate-y-1 ${colSpan}`}
+                className={`group flex h-full flex-col justify-between overflow-hidden rounded-3xl border transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg ${colSpan}`}
                 style={{ backgroundColor: bgCard, borderColor: borderHairline }}
               >
                 <div>
@@ -578,10 +578,10 @@ export function AgencyB2BTemplate({
       {/* 4. Horizontal Process Timeline */}
       <section
         id="proses-kerja"
-        className="border-y py-16"
+        className="border-y py-16 md:py-24"
         style={{ backgroundColor: bgCard, borderColor: borderHairline }}
       >
-        <div className="mx-auto max-w-6xl px-5 sm:px-6">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-10">
             <span
               className="font-mono text-[11px] font-bold uppercase tracking-widest"
@@ -627,7 +627,7 @@ export function AgencyB2BTemplate({
       {/* 5. Built-in Request Proposal Form (KNS-... -> POST /api/orders) */}
       <section
         id="request-proposal"
-        className="mx-auto max-w-5xl px-5 py-16 sm:px-6 md:py-20"
+        className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8"
       >
         <div
           className="rounded-3xl border p-6 sm:p-10"
@@ -857,7 +857,7 @@ export function AgencyB2BTemplate({
         className="border-t px-5 py-10 font-mono text-xs sm:px-6"
         style={{ borderColor: borderHairline, color: textMuted }}
       >
-        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
           <div>
             <span className="text-base font-extrabold" style={{ color: textMain }}>
               {page.brandName.toUpperCase()}

@@ -199,7 +199,7 @@ export function ClientChallengePortal({
       {/* Main Command Bar Container (Focal Point — v0 / Bolt / Lovable aesthetic) */}
       <section
         ref={promptSectionRef}
-        className="group/command relative rounded-2xl border border-slate-200/90 bg-white/95 p-1 shadow-xl shadow-slate-900/[0.04] backdrop-blur-xl transition-all duration-300 focus-within:border-cyan-400/50 focus-within:shadow-[0_0_40px_rgba(34,211,238,0.12)] dark:border-white/10 dark:bg-[#0d1426]/85 dark:shadow-[0_20px_60px_rgba(0,0,0,0.45)] dark:focus-within:border-cyan-400/45"
+        className="group/command relative rounded-2xl border border-slate-200/90 bg-white/95 p-1 shadow-xl shadow-slate-900/[0.04] backdrop-blur-xl transition-all duration-300 focus-within:border-cyan-400/50 focus-within:ring-2 focus-within:ring-cyan-400/15 focus-within:shadow-[0_0_40px_rgba(34,211,238,0.14)] dark:border-white/10 dark:bg-slate-900/70 dark:shadow-[0_24px_70px_rgba(0,0,0,0.5)] dark:focus-within:border-cyan-400/50 dark:focus-within:ring-2 dark:focus-within:ring-cyan-400/15"
       >
         <div className="rounded-[14px] bg-white/70 dark:bg-[#0b1020]/70">
           {/* Command Box Top Strip */}
@@ -545,18 +545,18 @@ export function ClientChallengePortal({
                 )}
               </div>
 
-              {/* Dual-Bot Action Row: LEFT = AI Consultant Bot | RIGHT = Generate Website */}
-              <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+              {/* Bottom Toolbar: LEFT = AI Consultant | RIGHT = Generate Website */}
+              <div className="flex flex-col gap-2.5 border-t border-slate-200/70 pt-3.5 dark:border-white/[0.08] sm:flex-row sm:items-center sm:justify-between">
                 <button
                   type="button"
                   onClick={() => setIsConsultantOpen(true)}
                   title="Konsultasi ide, upload referensi desain (.jpg/.png/.pdf), dan dapatkan 2 opsi UI/UX"
-                  className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-cyan-500/35 bg-cyan-50/80 px-4 text-sm font-bold text-cyan-900 transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400 hover:bg-cyan-100/80 dark:border-cyan-400/25 dark:bg-cyan-500/10 dark:text-cyan-200 dark:hover:border-cyan-400/50 dark:hover:bg-cyan-500/15"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-cyan-500/35 bg-cyan-50/80 px-4 text-xs font-bold text-cyan-900 transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400 hover:bg-cyan-100/80 hover:shadow-md dark:border-cyan-400/25 dark:bg-cyan-500/10 dark:text-cyan-200 dark:hover:border-cyan-400/50 dark:hover:bg-cyan-500/15 sm:px-5 sm:text-sm"
                 >
                   <Bot className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
-                  <span>AI Consultant Bot</span>
+                  <span>AI Consultant</span>
                   <span className="hidden rounded-md bg-cyan-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-cyan-700 dark:bg-cyan-400/15 dark:text-cyan-300 md:inline">
-                    Upload &amp; 2 Opsi UI/UX
+                    2 Opsi UI/UX
                   </span>
                 </button>
 
@@ -565,7 +565,7 @@ export function ClientChallengePortal({
                   disabled={
                     isGenerating || (APP_CONFIG.LIMIT_ENABLED && !quotaAllowed)
                   }
-                  className="group inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 px-6 text-sm font-bold text-white shadow-lg shadow-cyan-500/20 ring-1 ring-white/15 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-cyan-500/25 hover:brightness-110 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-65 disabled:hover:translate-y-0"
+                  className="group inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 px-6 text-sm font-bold text-white shadow-lg shadow-cyan-500/20 ring-1 ring-white/15 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-cyan-500/30 hover:brightness-110 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-65 disabled:hover:translate-y-0 sm:min-w-[220px]"
                 >
                   {isGenerating ? (
                     <>
@@ -607,7 +607,7 @@ export function ClientChallengePortal({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           {BUSINESS_FLOW_QUICK_PROMPTS.map((item) => {
             const Icon = item.icon;
             return (
@@ -616,7 +616,7 @@ export function ClientChallengePortal({
                 type="button"
                 disabled={isUnderstandingBrief}
                 onClick={() => onSubmitAssistantMessage(item.prompt, "chat")}
-                className="group flex items-start gap-3.5 rounded-2xl border border-slate-200/85 bg-white/80 p-3.5 text-left backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400/60 hover:bg-white hover:shadow-md hover:shadow-cyan-500/5 disabled:opacity-50 dark:border-white/10 dark:bg-white/[0.025] dark:hover:border-cyan-400/50 dark:hover:bg-white/[0.05]"
+                className="group flex h-full items-start gap-3.5 rounded-2xl border border-slate-200/85 bg-white/85 p-4 text-left backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400/60 hover:bg-white hover:shadow-lg hover:shadow-cyan-500/10 disabled:opacity-50 dark:border-white/10 dark:bg-slate-900/55 dark:hover:border-cyan-400/50 dark:hover:bg-slate-900/80"
               >
                 <div
                   className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 transition-transform duration-200 group-hover:scale-105 ${item.accentClass}`}
@@ -624,17 +624,19 @@ export function ClientChallengePortal({
                   <Icon className="h-4 w-4" />
                 </div>
 
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-[13px] font-bold text-slate-900 transition-colors group-hover:text-cyan-700 dark:text-white dark:group-hover:text-cyan-300">
-                      {item.label}
-                    </span>
-                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-slate-300 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-cyan-400 dark:text-slate-600" />
+                <div className="flex h-full min-w-0 flex-1 flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="truncate text-[13px] font-bold text-slate-900 transition-colors group-hover:text-cyan-700 dark:text-white dark:group-hover:text-cyan-300">
+                        {item.label}
+                      </span>
+                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-slate-300 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-cyan-400 dark:text-slate-600" />
+                    </div>
+                    <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                      {item.description}
+                    </p>
                   </div>
-                  <p className="mt-0.5 line-clamp-1 text-[11px] text-slate-500 dark:text-slate-400">
-                    {item.description}
-                  </p>
-                  <span className="mt-2 inline-flex items-center rounded-full border border-slate-200/80 bg-slate-100/80 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:border-white/10 dark:bg-white/[0.05] dark:text-cyan-300">
+                  <span className="mt-3 inline-flex w-fit items-center rounded-full border border-slate-200/80 bg-slate-100/80 px-2.5 py-0.5 text-[10px] font-semibold text-slate-600 dark:border-white/10 dark:bg-white/[0.05] dark:text-cyan-300">
                     {item.flowTag}
                   </span>
                 </div>

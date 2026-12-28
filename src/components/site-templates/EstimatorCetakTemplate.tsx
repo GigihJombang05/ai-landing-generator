@@ -251,7 +251,7 @@ export function EstimatorCetakTemplate({
           borderColor: textMain,
         }}
       >
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <a href="#top" className="flex min-w-0 items-center gap-3">
             <span
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm font-mono text-xs font-extrabold"
@@ -276,7 +276,7 @@ export function EstimatorCetakTemplate({
           </a>
 
           {!isMobile && (
-            <nav className="hidden items-center gap-1 lg:flex">
+            <nav className="hidden items-center gap-1 whitespace-nowrap lg:flex">
               {[
                 { href: "#top", label: "KALKULATOR" },
                 { href: "#katalog-bahan", label: "KATALOG BAHAN" },
@@ -286,7 +286,7 @@ export function EstimatorCetakTemplate({
                 <a
                   key={l.href}
                   href={l.href}
-                  className="rounded-sm px-3 py-1.5 font-mono text-[11px] font-bold tracking-wider hover:opacity-70"
+                  className="whitespace-nowrap rounded-sm px-3 py-1.5 font-mono text-[11px] font-bold tracking-wider hover:opacity-70"
                 >
                   {l.label}
                 </a>
@@ -296,7 +296,7 @@ export function EstimatorCetakTemplate({
 
           <a
             href="#kirim-order"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-sm px-4 py-2 font-mono text-xs font-extrabold uppercase tracking-wider text-white shadow-sm"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm px-4 py-2 font-mono text-xs font-extrabold uppercase tracking-wider text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
             style={{ backgroundColor: primary }}
           >
             <Calculator className="h-3.5 w-3.5" />
@@ -312,10 +312,10 @@ export function EstimatorCetakTemplate({
         style={{ borderColor: borderCol }}
       >
         <div
-          className={`mx-auto grid max-w-6xl items-start gap-8 px-5 py-10 sm:px-6 ${
+          className={`mx-auto grid max-w-7xl items-start gap-8 px-4 py-12 sm:px-6 lg:px-8 ${
             isMobile
               ? "grid-cols-1"
-              : "grid-cols-1 lg:grid-cols-12 lg:py-16"
+              : "grid-cols-1 lg:grid-cols-12 lg:py-20"
           }`}
         >
           {/* Left 5 cols: Crisp Industrial Value Prop */}
@@ -619,10 +619,10 @@ export function EstimatorCetakTemplate({
       {/* 3. Material & Specification Comparison Table */}
       <section
         id="katalog-bahan"
-        className="border-b py-14"
+        className="border-b py-16 md:py-24"
         style={{ backgroundColor: bgSurface, borderColor: borderCol }}
       >
-        <div className="mx-auto max-w-6xl px-5 sm:px-6">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-7">
             <span
               className="font-mono text-[11px] font-extrabold uppercase tracking-widest"
@@ -687,7 +687,7 @@ export function EstimatorCetakTemplate({
       {/* 4. Production Gallery (Masonry / Varied Grid) */}
       <section
         id="portofolio-produksi"
-        className="mx-auto max-w-6xl px-5 py-14 sm:px-6"
+        className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8"
       >
         <div className="mb-8 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
           <div>
@@ -710,7 +710,7 @@ export function EstimatorCetakTemplate({
           {flow.businessFlowItems.slice(0, 4).map((item, idx) => (
             <div
               key={`gal-${item.id}`}
-              className="group flex flex-col justify-between overflow-hidden rounded-sm border"
+              className="group flex h-full flex-col justify-between overflow-hidden rounded-sm border transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
               style={{ backgroundColor: bgSurface, borderColor: borderCol }}
             >
               <div className="relative aspect-[4/3] w-full overflow-hidden text-white">
@@ -748,7 +748,7 @@ export function EstimatorCetakTemplate({
       {/* 5. Submit Order Form (ORD-... -> POST /api/orders) with Design Reference */}
       <section
         id="kirim-order"
-        className="border-t py-14"
+        className="border-t py-16 md:py-24"
         style={{ backgroundColor: bgSurface, borderColor: borderCol }}
       >
         <div className="mx-auto max-w-4xl px-5 sm:px-6">
@@ -930,7 +930,7 @@ export function EstimatorCetakTemplate({
         className="border-t-2 bg-slate-950 px-5 py-10 text-xs text-slate-400 sm:px-6"
         style={{ borderColor: primary }}
       >
-        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-6 md:flex-row md:items-center">
+        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-6 px-4 sm:px-6 md:flex-row md:items-center lg:px-8">
           <div>
             <div className="font-mono text-sm font-extrabold uppercase text-white">
               {page.brandName} // WORKSHOP

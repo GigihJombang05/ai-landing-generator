@@ -139,14 +139,14 @@ export function AgentOrchestrationPanel({
             return (
               <div
                 key={agent.id}
-                className={`relative flex items-start gap-3 rounded-xl border p-3.5 transition-all duration-300 ${
+                className={`relative flex h-full items-start gap-3 rounded-xl border p-4 transition-all duration-200 ${
                   isError
                     ? "border-rose-300 bg-rose-50/80 dark:border-rose-500/40 dark:bg-rose-500/10"
                     : isRunning
                       ? "border-cyan-400/60 bg-cyan-50/70 shadow-sm shadow-cyan-500/15 dark:border-cyan-400/50 dark:bg-cyan-500/10 dark:shadow-[0_0_24px_rgba(34,211,238,0.12)]"
                       : isCompleted
                         ? "border-emerald-500/30 bg-emerald-50/50 dark:border-emerald-400/25 dark:bg-emerald-500/[0.06]"
-                        : "border-slate-200/80 bg-slate-50/60 dark:border-white/[0.08] dark:bg-white/[0.02]"
+                        : "border-slate-200/80 bg-slate-50/60 dark:border-white/[0.08] dark:bg-slate-900/50"
                 }`}
               >
                 <div

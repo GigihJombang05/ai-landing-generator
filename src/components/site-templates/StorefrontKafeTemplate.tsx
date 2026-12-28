@@ -258,7 +258,7 @@ export function StorefrontKafeTemplate({
           borderColor: borderCol,
         }}
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3.5 sm:px-6">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
           <a href="#top" className="flex shrink-0 items-center gap-2.5">
             <span
               className="flex h-10 w-10 items-center justify-center rounded-full text-xs font-extrabold text-white shadow-sm"
@@ -320,7 +320,7 @@ export function StorefrontKafeTemplate({
                 setDrawerTab("cart");
                 setDrawerOpen(true);
               }}
-              className="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-extrabold text-white shadow-md transition hover:brightness-110"
+              className="inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 text-xs font-extrabold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:brightness-110"
               style={{ backgroundColor: primary }}
             >
               <ShoppingBag className="h-4 w-4" />
@@ -493,10 +493,10 @@ export function StorefrontKafeTemplate({
         </div>
       </section>
 
-      {/* 3. Horizontal Category Filter Bar + 3-4 Column 4:5 Product Grid */}
+      {/* 3. Horizontal Category Filter Bar + 3-4 Column 4:3 Product Grid */}
       <section
         id="katalog-produk"
-        className="mx-auto max-w-7xl px-5 py-14 sm:px-6 md:py-18"
+        className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8"
       >
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
@@ -568,7 +568,7 @@ export function StorefrontKafeTemplate({
             return (
               <div
                 key={item.id}
-                className="group flex flex-col overflow-hidden rounded-3xl border shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
+                className="group flex h-full flex-col overflow-hidden rounded-3xl border shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
                 style={{ backgroundColor: bgCard, borderColor: borderCol }}
               >
                 {/* 4:3 High-Resolution Product Photo Frame */}
@@ -622,7 +622,7 @@ export function StorefrontKafeTemplate({
                     </p>
                   </div>
 
-                  <div className="mt-4 pt-3">
+                  <div className="mt-auto pt-4">
                     {qty === 0 ? (
                       <button
                         type="button"
@@ -680,10 +680,10 @@ export function StorefrontKafeTemplate({
 
       {/* 4. Warm Editorial Reviews + Outlet Location Band */}
       <section
-        className="border-t py-14"
+        className="border-t py-16 md:py-24"
         style={{ backgroundColor: bgCard, borderColor: borderCol }}
       >
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-5 sm:px-6 lg:grid-cols-12">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-7">
             <span
               className="text-[11px] font-extrabold uppercase tracking-widest"

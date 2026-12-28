@@ -768,29 +768,43 @@ export function GeneratedSiteCard({
           )}
 
           {savedSites.length === 0 ? (
-            <div className="px-6 py-10 text-center text-xs text-slate-500 dark:text-slate-400">
+            <div className="px-6 py-12 text-center text-xs text-slate-500 dark:text-slate-400">
               Belum ada proyek tersimpan. Website yang Anda generate akan muncul
               otomatis di sini.
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-3.5 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3">
               {savedSites.map((site) => {
                 const isSelected = activeSite?.slug === site.slug;
                 const isPublishedSite = Boolean(site.publishedAt);
                 const sitePalette =
                   THEME_PALETTES[site.landingPage.paletteId] ??
                   THEME_PALETTES.matcha;
+                const siteFlowType = resolveBusinessFlow(
+                  site.landingPage
+                ).businessFlowType;
+                const flowLabel =
+                  siteFlowType === "package_registration"
+                    ? "Portal & Pendaftaran"
+                    : siteFlowType === "catalog_cart"
+                      ? "Katalog & Keranjang"
+                      : siteFlowType === "booking_schedule" ||
+                          siteFlowType === "appointment"
+                        ? "Booking Jadwal"
+                        : siteFlowType === "custom_order"
+                          ? "Kalkulator Custom"
+                          : "B2B & Proposal";
 
                 return (
                   <article
                     key={site.slug}
-                    className={`group flex flex-col justify-between rounded-2xl border p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400/50 hover:shadow-lg hover:shadow-cyan-500/5 ${
+                    className={`group flex h-full flex-col justify-between rounded-2xl border p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400/50 hover:shadow-lg hover:shadow-cyan-500/10 ${
                       isSelected
                         ? "border-cyan-500/60 bg-cyan-50/45 ring-2 ring-cyan-500/15 dark:border-cyan-400/55 dark:bg-cyan-500/[0.09]"
-                        : "border-slate-200/85 bg-slate-50/60 hover:bg-white dark:border-white/10 dark:bg-white/[0.025] dark:hover:bg-white/[0.05]"
+                        : "border-slate-200/85 bg-slate-50/60 hover:bg-white dark:border-white/10 dark:bg-slate-900/55 dark:hover:bg-slate-900/80"
                     }`}
                   >
-                    {/* Card Top: Brand Name + Crisp LIVE / DRAFT Badge */}
+                    {/* Card Top: Brand Name + Crisp LIVE / DRAFT Badge + Business Flow Label */}
                     <div>
                       <button
                         type="button"
@@ -829,21 +843,27 @@ export function GeneratedSiteCard({
                           </span>
                         </div>
 
-                        {/* Slug & Update Time */}
-                        <div className="mt-3 flex flex-wrap items-center justify-between gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-                          <code className="max-w-[165px] truncate rounded-md border border-slate-200/70 bg-white/80 px-1.5 py-0.5 font-mono text-[10px] text-slate-600 dark:border-white/10 dark:bg-[#080d1a] dark:text-slate-300">
-                            /{site.slug}
-                          </code>
-                          <span className="inline-flex items-center gap-1 text-[10px]">
+                        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                          <span className="inline-flex items-center rounded-md border border-indigo-500/20 bg-indigo-50/90 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:border-indigo-400/20 dark:bg-indigo-500/10 dark:text-indigo-300">
+                            {flowLabel}
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-[10px] text-slate-500 dark:text-slate-400">
                             <Clock className="h-3 w-3 opacity-70" />
                             {formatUpdatedAt(site.updatedAt)}
                           </span>
+                        </div>
+
+                        {/* Slug */}
+                        <div className="mt-2.5">
+                          <code className="inline-block max-w-full truncate rounded-md border border-slate-200/70 bg-white/80 px-2 py-0.5 font-mono text-[10px] text-slate-600 dark:border-white/10 dark:bg-[#080d1a] dark:text-slate-300">
+                            /{site.slug}
+                          </code>
                         </div>
                       </button>
                     </div>
 
                     {/* Proportional Card Actions: Preview | Revisi | Delete */}
-                    <div className="mt-4 flex items-center gap-2 border-t border-slate-200/75 pt-3 dark:border-white/[0.08]">
+                    <div className="mt-4 flex items-center gap-2 border-t border-slate-200/75 pt-3.5 dark:border-white/[0.08]">
                       <a
                         href={buildSitePublicPath(site.slug)}
                         target="_blank"

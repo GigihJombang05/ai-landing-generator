@@ -350,7 +350,7 @@ export function PortalInstitusiTemplate({
           className="border-b border-white/10 px-6 py-2 text-[11px] font-medium text-white/90"
           style={{ backgroundColor: "#09261A" }}
         >
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-5">
               <span className="inline-flex items-center gap-1.5">
                 <Clock className="h-3 w-3" style={{ color: accent }} />
@@ -397,7 +397,7 @@ export function PortalInstitusiTemplate({
           borderColor: borderCol,
         }}
       >
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3.5 sm:px-6">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
           <a href="#top" className="flex min-w-0 items-center gap-3">
             <span
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 font-serif text-sm font-bold shadow-sm"
@@ -423,10 +423,10 @@ export function PortalInstitusiTemplate({
           </a>
 
           {!isMobile && (
-            <nav className="hidden items-center gap-1 lg:flex">
+            <nav className="hidden items-center gap-1 whitespace-nowrap lg:flex">
               <a
                 href="#top"
-                className="border-b-2 px-3 py-2 text-xs font-bold"
+                className="whitespace-nowrap border-b-2 px-3 py-2 text-xs font-bold"
                 style={{ borderColor: primary, color: primary }}
               >
                 Beranda
@@ -435,7 +435,7 @@ export function PortalInstitusiTemplate({
                 <button
                   type="button"
                   onClick={() => setDropdownOpen((v) => !v)}
-                  className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold hover:opacity-75"
+                  className="inline-flex items-center gap-1 whitespace-nowrap px-3 py-2 text-xs font-semibold hover:opacity-75"
                 >
                   <span>Layanan Utama</span>
                   <ChevronDown
@@ -608,7 +608,7 @@ export function PortalInstitusiTemplate({
         />
 
         <div
-          className={`relative mx-auto grid max-w-6xl items-center gap-10 px-5 pb-20 pt-14 sm:px-6 ${
+          className={`relative mx-auto grid max-w-7xl items-center gap-10 px-4 pb-20 pt-14 sm:px-6 lg:px-8 ${
             isMobile
               ? "grid-cols-1"
               : "grid-cols-1 md:pb-28 md:pt-20 lg:grid-cols-12"
@@ -705,8 +705,8 @@ export function PortalInstitusiTemplate({
 
       {/* 4. Floating Stats Bar Overlapping Hero Boundary */}
       <section
-        className={`relative z-10 mx-auto max-w-6xl ${
-          isMobile ? "-mt-8 px-4" : "-mt-12 px-6"
+        className={`relative z-10 mx-auto max-w-7xl ${
+          isMobile ? "-mt-8 px-4" : "-mt-12 px-4 sm:px-6 lg:px-8"
         }`}
       >
         <div
@@ -761,7 +761,7 @@ export function PortalInstitusiTemplate({
       </section>
 
       {/* 5. Grid Layanan Utama 4 Kolom (Ikon Bulat -> Membuka Modal Fungsional) */}
-      <section id="layanan-utama" className="mx-auto max-w-6xl px-5 py-16 sm:px-6">
+      <section id="layanan-utama" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
         <div className="mb-10 text-center">
           <span
             className="text-[11px] font-extrabold uppercase tracking-widest"
@@ -814,7 +814,7 @@ export function PortalInstitusiTemplate({
               key={card.id}
               type="button"
               onClick={() => setActiveModal(card.id)}
-              className="group flex flex-col overflow-hidden rounded-2xl border text-center shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+              className="group flex h-full flex-col overflow-hidden rounded-2xl border text-center shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
               style={{ backgroundColor: bgSoft, borderColor: borderCol }}
             >
               <div className="relative aspect-[16/10] w-full overflow-hidden">
@@ -861,10 +861,10 @@ export function PortalInstitusiTemplate({
       {/* 6. Inline Direct Registration & Seat Quota Cards */}
       <section
         id="pendaftaran-langsung"
-        className="border-y py-16"
+        className="border-y py-16 md:py-24"
         style={{ backgroundColor: bgSoft, borderColor: borderCol }}
       >
-        <div className="mx-auto max-w-6xl px-5 sm:px-6">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-8 flex flex-col justify-between gap-3 md:flex-row md:items-end">
             <div>
               <span
@@ -894,7 +894,7 @@ export function PortalInstitusiTemplate({
               return (
                 <div
                   key={item.id}
-                  className="group flex flex-col justify-between overflow-hidden rounded-2xl border shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+                  className="group flex h-full flex-col justify-between overflow-hidden rounded-2xl border shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
                   style={{ backgroundColor: bgMain, borderColor: borderCol }}
                 >
                   <div>
@@ -971,7 +971,7 @@ export function PortalInstitusiTemplate({
       </section>
 
       {/* 7. Daily Schedule Preview & Wide Institutional Quote Banner */}
-      <section id="jadwal-harian" className="mx-auto max-w-6xl px-5 py-16 sm:px-6">
+      <section id="jadwal-harian" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <span
@@ -1079,7 +1079,7 @@ export function PortalInstitusiTemplate({
         className="border-t-4 text-white"
         style={{ backgroundColor: "#09261A", borderColor: accent }}
       >
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-5 py-14 sm:px-6 md:grid-cols-3">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-14 sm:px-6 md:grid-cols-3 lg:px-8">
           <div>
             <div className="flex items-center gap-3">
               <span

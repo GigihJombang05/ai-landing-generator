@@ -236,7 +236,7 @@ export function BookingKlinikTemplate({
           borderColor: borderCol,
         }}
       >
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-5 py-3.5 sm:px-6">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
           <a href="#top" className="flex min-w-0 items-center gap-2.5">
             <span
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold text-white"
@@ -255,11 +255,11 @@ export function BookingKlinikTemplate({
             </div>
           </a>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 whitespace-nowrap">
             {!isMobile && (
               <a
                 href="#tim-praktisi"
-                className="hidden text-xs font-medium hover:opacity-75 sm:inline"
+                className="hidden whitespace-nowrap text-xs font-medium hover:opacity-75 sm:inline"
                 style={{ color: textMuted }}
               >
                 Tim &amp; Standar
@@ -267,7 +267,7 @@ export function BookingKlinikTemplate({
             )}
             <a
               href="#reservasi-stepper"
-              className="inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:brightness-110"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-4 py-2 text-xs font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:brightness-110"
               style={{ backgroundColor: primary }}
             >
               <Calendar className="h-3.5 w-3.5" />
@@ -378,7 +378,7 @@ export function BookingKlinikTemplate({
       {/* 3. Built-in Interactive 1-2-3 Reservation Stepper (BKG-... -> POST /api/orders) */}
       <section
         id="reservasi-stepper"
-        className="mx-auto max-w-5xl px-5 py-14 sm:px-6 md:py-16"
+        className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8"
       >
         <div
           className="overflow-hidden rounded-xl border shadow-sm"
@@ -499,7 +499,7 @@ export function BookingKlinikTemplate({
                             key={item.id}
                             type="button"
                             onClick={() => setSelectedServiceId(item.id)}
-                            className="group flex flex-col justify-between overflow-hidden rounded-xl border text-left transition hover:shadow-md"
+                            className="group flex h-full flex-col justify-between overflow-hidden rounded-xl border text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
                             style={{
                               backgroundColor: picked ? `${primary}0D` : bgCanvas,
                               borderColor: picked ? primary : borderCol,
@@ -794,10 +794,10 @@ export function BookingKlinikTemplate({
       {features.teamProfiles && (
         <section
           id="tim-praktisi"
-          className="border-t py-14"
+          className="border-t py-16 md:py-24"
           style={{ backgroundColor: bgCard, borderColor: borderCol }}
         >
-          <div className="mx-auto max-w-5xl px-5 sm:px-6">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mb-8 text-center">
               <span
                 className="text-[11px] font-bold uppercase tracking-widest"
@@ -814,7 +814,7 @@ export function BookingKlinikTemplate({
               {practitioners.map((p, idx) => (
                 <div
                   key={`pr-${idx}`}
-                  className="overflow-hidden rounded-xl border p-5"
+                  className="flex h-full flex-col justify-between overflow-hidden rounded-xl border p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
                   style={{ backgroundColor: bgCanvas, borderColor: borderCol }}
                 >
                   <div className="flex items-center gap-3.5">
@@ -856,7 +856,7 @@ export function BookingKlinikTemplate({
         className="border-t px-5 py-8 text-xs sm:px-6"
         style={{ backgroundColor: bgCanvas, borderColor: borderCol, color: textMuted }}
       >
-        <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-4">
             <strong style={{ color: textMain }}>{page.brandName}</strong>
             <span className="inline-flex items-center gap-1">
