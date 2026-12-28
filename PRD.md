@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (Fitness Zone Arena)
+# PRD.md — Spesifikasi Hasil Akhir Produk (EduSmart Academy)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,60 +8,59 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | Fitness Zone Arena |
-| **Kategori Industri** | Olahraga & Pusat Kebugaran |
-| **Tagline** | Capai Target Kebugaranmu dengan Sistem Booking Real-Time & Trainer Profesional |
-| **Slug URL** | `fitness-zone-arena` |
+| **Nama Brand / Produk** | EduSmart Academy |
+| **Kategori Industri** | Akademi & Institusi Pendidikan |
+| **Tagline** | Masa Depan Gemilang Dimulai dari Pendaftaran yang Mudah dan Transparan |
+| **Slug URL** | `edusmart-academy` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
 | **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 13.16.12 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=fitness-zone-arena |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=fitness-zone-arena&mode=live |
+| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 13.17.47 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=edusmart-academy |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=edusmart-academy&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buatkan website pusat kebugaran dan booking studio olahraga bernama Fitness Zone Arena dengan tampilan higienis modern, daftar sesi kelas & tarif, kalender cek slot jam real-time, profil trainer, dan kode booking BKG via WhatsApp.
-- **Masalah / Tantangan yang Diselesaikan:** Calon member sering kesulitan melihat jadwal kelas yang kosong secara real-time dan memesan sesi trainer pribadi secara efisien tanpa harus datang langsung ke lokasi.
-- **Target Pasar Utama:** Professional muda, ekspatriat, dan pegiat kebugaran di perkotaan yang mencari pusat kebugaran modern dengan fasilitas lengkap dan kemudahan reservasi digital.
-- **Tujuan & Konversi Utama:** Daftar sesi kelas & tarif, kalender cek slot jam real-time, profil trainer profesional, serta sistem booking instan dengan kode unik BKG via WhatsApp.
+- **Prompt Acuan Klien:** Buatkan portal resmi institusi pendidikan bernama EduSmart Academy dengan layanan pendaftaran online PSB kode REG dan kuota seat otomatis, cek status pendaftar, unggah bukti pembayaran, serta jadwal harian & brosur.
+- **Masalah / Tantangan yang Diselesaikan:** Orang tua calon siswa sering mengalami kesulitan dalam memantau sisa kuota kursi secara real-time, memverifikasi status kelulusan seleksi, dan mengunggah dokumen pendaftaran secara terpusat tanpa harus bolak-balik datang ke sekolah.
+- **Target Pasar Utama:** Orang tua murid milenial dan calon siswa baru dari tingkat SD, SMP, hingga SMA/K yang mencari institusi pendidikan unggulan dengan sistem administrasi yang transparan, modern, dan serba digital.
+- **Tujuan & Konversi Utama:** Formulir pendaftaran online PSB dengan kode unik REG dan kuota seat otomatis, sistem cek status pendaftar, fitur unggah bukti pembayaran, jadwal kegiatan harian, serta unduh brosur informasi sekolah.
 
 ---
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Hijau Matcha Organik (`matcha`) — Hangat, Natural & Artisanal
-  - Primary: `#2F6B4F` | Secondary: `#5B8E70` | Accent: `#C89B54`
-- **Gaya Tata Letak & Tone:** `standard` — Energik, profesional, dan modern
-- **Hero Badge:** Buka Setiap Hari • Booking Sesi Instant
-- **Hero Headline:** Capai Target Kebugaranmu dengan Sistem Booking Real-Time & Trainer Profesional
-- **Hero Subheadline:** Nikmati fasilitas gym modern terbaik dengan kemudahan cek slot kelas dan pemesanan trainer pribadi langsung dari genggamanmu.
-- **Metrik Social Proof:** **15+** (Kelas Profesional) • **100%** (Trainer Tersertifikasi) • **24/7** (Akses Fleksibel)
-- **CTA WhatsApp Aktif:** `Chat WhatsApp Booking` → `https://wa.me/6281234567890?text=Halo%20Fitness%20Zone%20Arena%2C%20saya%20ingin%20booking%20sesi%20latihan%2Fkelas%20dengan%20kode%20BKG.%20Mohon%20info%20ketersediaan%20slot%20jam%20dan%20tarif%20terbarunya.`
+- **Palet Warna:** Ungu Royal Tech (`royal`) — Inovatif, Futuristik & Eksklusif
+  - Primary: `#6D28D9` | Secondary: `#8B5CF6` | Accent: `#EC4899`
+- **Gaya Tata Letak & Tone:** `standard` — Profesional, modern, terpercaya, dan informatif
+- **Hero Badge:** Penerimaan Siswa Baru • Tahun Ajaran 2025/2026
+- **Hero Headline:** Wujudkan Masa Depan Gemilang Buah Hati Bersama EduSmart Academy
+- **Hero Subheadline:** Daftar sekolah online dengan sistem kuota seat real-time, transparansi seleksi, dan administrasi serba digital yang mudah.
+- **Metrik Social Proof:** **100%** (Kurikulum Nasional Plus) • **15+** (Ekstrakurikuler Unggulan) • **98%** (Lulusan Masuk PTN Favorit)
+- **CTA WhatsApp Aktif:** `Daftar PSB Online Sekarang` → `https://wa.me/6281234567890?text=Halo%20Admin%20EduSmart%20Academy%2C%20saya%20ingin%20mendaftarkan%20anak%20saya%20untuk%20PSB%20tahun%20ajaran%20ini%20dan%20ingin%20mengetahui%20panduan%20pengisian%20formulir%20dengan%20kode%20REG.`
 
 ---
 
-## 4. Alur Bisnis Fungsional Produksi (`booking_schedule`)
+## 4. Alur Bisnis Fungsional Produksi (`package_registration`)
 
-- **Judul Modul:** Pilih Sesi Kelas & Trainer Favoritmu
-- **Deskripsi Modul:** Cek slot real-time, pilih jadwal latihan, dan dapatkan kode booking instan via WhatsApp
-- **Slot Jam Operasional:** `07:00 - 08:00 (Pagi)`, `09:00 - 10:00 (Pagi)`, `16:00 - 17:00 (Sore)`, `18:30 - 19:30 (Malam)`, `20:00 - 21:00 (Malam)`
+- **Judul Modul:** Pilih Jenjang & Paket Pendaftaran PSB
+- **Deskripsi Modul:** Pilih tingkat pendidikan, cek ketersediaan kuota kursi, dan amankan bangku sekolah pilihan Anda sekarang juga.
+- **Slot Jam Operasional:** `Gelombang 1: 01 - 30 November 2024`, `Gelombang 2: 01 - 31 Desember 2024`, `Gelombang 3: 01 - 31 Januari 2025`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih paket kelas atau sesi personal trainer di bawah ini
-2. Tentukan jam latihan yang diinginkan pada slot tersedia
-3. Klik tombol booking dan kirim pesan WhatsApp otomatis
-4. Tunjukkan kode unik BKG saat tiba di resepsionis gym
+1. Pilih jenjang sekolah (SD, SMP, atau SMA/K) yang diinginkan
+2. Klik daftar dan lengkapi formulir online untuk mendapatkan kode REG
+3. Lakukan pembayaran biaya pendaftaran & unggah bukti transfer
+4. Pantau status seleksi dan tunggu jadwal tes masuk dari panitia
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Personal Training Session (1 on 1)** | Trainer Pribadi | Rp 150.000 / sesi | Durasi 60 Menit |
-| 2 | **HIIT & Cardio Burn Class** | Kelas Group | Rp 75.000 / orang | Durasi 45 Menit |
-| 3 | **Yoga & Core Flexibility** | Kelas Group | Rp 65.000 / orang | Durasi 60 Menit |
-| 4 | **Daily Gym Pass (Full Access)** | Akses Mandiri | Rp 50.000 / hari | Akses Sepuasnya |
+| 1 | **Pendaftaran SD EduSmart Academy** | Tingkat Dasar | Rp 250.000 / pendaftar | Sisa 12 Kursi |
+| 2 | **Pendaftaran SMP EduSmart Academy** | Tingkat Menengah Pertama | Rp 350.000 / pendaftar | Sisa 8 Kursi |
+| 3 | **Pendaftaran SMA/K EduSmart Academy** | Tingkat Menengah Atas/Kejuruan | Rp 500.000 / pendaftar | Sisa 5 Kursi |
 
 ---
 
@@ -70,18 +69,19 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 ### Section Aktif
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
-3. Modul Alur Bisnis Produksi (#layanan — booking_schedule)
-4. Tentang Kami / About (#about — Tentang Fitness Zone Arena)
+3. Modul Alur Bisnis Produksi (#layanan — package_registration)
+4. Tentang Kami / About (#about — Tentang EduSmart Academy)
 5. Tantangan & Solusi (#tentang)
-6. Fitur Unggulan Bento Grid (#fitur — 3 kartu)
+6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
 7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
 8. Tanya Jawab / FAQ Accordion (#faq — 4 pertanyaan)
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Real-Time Slot Checker** (Akurat 100%) — Cek ketersediaan kelas dan alat secara langsung sebelum Anda berangkat ke gym.
-2. **Sertified Personal Trainer** (Pro Trainers) — Latihan didampingi oleh trainer profesional berpengalaman sesuai goals kebugaranmu.
-3. **Higienis & Modern** (Premium Gear) — Peralatan gym berstandar internasional dengan protokol kebersihan yang sangat ketat.
+1. **Kode Unik REG Otomatis** (Real-time Tracking) — Setiap pendaftar mendapatkan nomor registrasi unik untuk melacak seluruh tahapan seleksi secara transparan.
+2. **Cek Status Seleksi Instan** (Akses 24/7) — Orang tua dapat memantau hasil verifikasi berkas dan ujian masuk kapan saja tanpa harus datang ke sekolah.
+3. **Upload Dokumen Terpusat** (Paperless System) — Unggah rapor, akta kelahiran, dan kartu keluarga langsung dari smartphone dengan aman dan praktis.
+4. **Kuota Kursi Terbatas** (Eksklusif & Terjaga) — Sistem otomatis menutup pendaftaran kelas tertentu jika kuota sudah terpenuhi guna menjaga kualitas rasio kelas.
 
 ---
 
