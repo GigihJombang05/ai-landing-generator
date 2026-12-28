@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (NexaForge Studio)
+# PRD.md — Spesifikasi Hasil Akhir Produk (Pondok Pesantren As-Salafiyyah Asy-Syafiiyyah Tambakberas Jombang)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,60 +8,59 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | NexaForge Studio |
-| **Kategori Industri** | Agensi Software & Pengembangan Digital Kustom |
-| **Tagline** | Membangun Solusi Digital Masa Depan dengan Presisi dan Kecepatan Tinggi |
-| **Slug URL** | `nexaforge-studio` |
+| **Nama Brand / Produk** | Pondok Pesantren As-Salafiyyah Asy-Syafiiyyah Tambakberas Jombang |
+| **Kategori Industri** | Pesantren & Pendidikan Islam |
+| **Tagline** | Mencetak Generasi Unggul Berkarakter Salaf & Modern di Era Digital |
+| **Slug URL** | `pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
 | **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 14.09.48 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=nexaforge-studio |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=nexaforge-studio&mode=live |
+| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 14.12.07 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buat website agency jasa pembuatan web profesional dengan tema Dark Mode modern (Background abu-abu gelap, aksen Cyan dan Neon Hijau). Fitur utama: Hero section dengan animasi 3D, kalkulator estimasi biaya pembuatan web/app interaktif secara real-time, portofolio grid interaktif dengan filter kategori, serta tombol Call-to-Action 'Jadwalkan Konsultasi Gratis' yang terintegrasi dengan form pemesanan multi-langkah.
-- **Masalah / Tantangan yang Diselesaikan:** Banyak agensi digital gagal menampilkan kredibilitas visual yang kuat dan transparansi harga, membuat calon klien ragu untuk memulai konsultasi.
-- **Target Pasar Utama:** Startup founder, pemilik UMKM berkembang, dan enterprise yang membutuhkan solusi web/app kustom berstandar tinggi.
-- **Tujuan & Konversi Utama:** Kalkulator estimasi biaya real-time, portofolio interaktif dengan filter kategori, hero section futuristik, dan form pemesanan multi-langkah.
+- **Prompt Acuan Klien:** buatkan saya website pondok pesantren as salafiyyah asy syafiiyyah tambakberas jombang, dimana untuk pendaftaran dan pembayaran syariah masih dilakukan manual, serta buatkan juga dokument pembukuan santri
+- **Masalah / Tantangan yang Diselesaikan:** Proses pendaftaran santri baru dan pencatatan pembayaran administrasi pesantren masih dilakukan secara manual, sehingga rentan terjadi antrean panjang dan kesalahan rekapitulasi pembukuan.
+- **Target Pasar Utama:** Orang tua/wali murid calon santri baru, para alumni, serta masyarakat luas yang ingin mendaftarkan putra-putrinya ke pesantren.
+- **Tujuan & Konversi Utama:** Formulir pendaftaran santri online, sistem informasi status kelulusan, katalog informasi program pendidikan (Madrasah Diniyah, Tahfidz, Formal), serta modul pembayaran iuran dan pembukuan keuangan pesantren.
 
 ---
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Obsidian Gold Luxury (`obsidian`) — Mewah, Gelap & Eksekutif
-  - Primary: `#D9A441` | Secondary: `#F5D07E` | Accent: `#38BDF8`
-- **Gaya Tata Letak & Tone:** `standard` — Futuristik, tepercaya, transparan, dan profesional
-- **Hero Badge:** Fast Turnaround & Precision Print
-- **Hero Headline:** Desain Tajam, Cetak Presisi & Tepat Waktu di NexaForge Studio
-- **Hero Subheadline:** Solusi satu pintu dari konsep visual hingga cetak siap kirim untuk Startup founder, pemilik UMKM berkembang, dan enterprise yang membutuhkan solusi web/app kustom berstandar tinggi. agar tampil makin profesional bersama NexaForge Studio. Fokus solusi: Kalkulator estimasi biaya real-time, portofolio interaktif dengan filter kategori, hero section futuristik, dan form pemesanan multi-langkah.
-- **Metrik Social Proof:** **24 Jam** (Estimasi Produksi Kilat) • **2.500+** (UMKM & Brand Terbantu) • **99.4%** (Pengiriman Tepat Deadline)
-- **CTA WhatsApp Aktif:** `Minta Penawaran Instan` → `https://wa.me/6281234567890?text=Halo%20NexaForge%20Studio%2C%20saya%20tertarik%20dengan%20kalkulator%20estimasi%20biaya%20real-time%2C%20portofolio%20interaktif%20dengan%20filter%20kategori%2C%20hero%20section%20futuristik%2C%20dan%20form%20pemesanan%20multi-langkah.%20Boleh%20minta%20informasi%20lengkapnya%3F`
+- **Palet Warna:** Hijau Matcha Organik (`matcha`) — Hangat, Natural & Artisanal
+  - Primary: `#2F6B4F` | Secondary: `#5B8E70` | Accent: `#C89B54`
+- **Gaya Tata Letak & Tone:** `standard` — Religius, formal, ramah, dan tepercaya
+- **Hero Badge:** Penerimaan Santri Baru Tahun Ajaran 2025/2026 • Resmi
+- **Hero Headline:** Pondok Pesantren As-Salafiyyah Asy-Syafiiyyah Tambakberas Jombang
+- **Hero Subheadline:** Mencetak Generasi Unggul Berkarakter Salaf & Modern di Era Digital dengan kurikulum terpadu dan bimbingan ulama khos.
+- **Metrik Social Proof:** **100%** (Sanad Keilmuan Jelas) • **15+** (Program Unggulan) • **5000+** (Alumni Berprestasi)
+- **CTA WhatsApp Aktif:** `Daftar Santri Baru Sekarang` → `https://wa.me/6281234567890?text=Assalamualaikum%2C%20saya%20ingin%20mendapatkan%20informasi%20lengkap%20mengenai%20pendaftaran%20santri%20baru%20di%20Pondok%20Pesantren%20As-Salafiyyah%20Asy-Syafiiyyah%20Tambakberas%20Jombang.`
 
 ---
 
-## 4. Alur Bisnis Fungsional Produksi (`appointment`)
+## 4. Alur Bisnis Fungsional Produksi (`package_registration`)
 
-- **Judul Modul:** Reservasi Treatment & Janji Dokter
-- **Deskripsi Modul:** Pilih perawatan wajah di NexaForge Studio, tentukan tanggal & jam kedatangan, lalu terima tiket reservasi instan.
-- **Slot Jam Operasional:** `09:00`, `10:30`, `13:00`, `14:30`, `16:00`, `18:30`
+- **Judul Modul:** Pendaftaran & Pembayaran Administrasi Pesantren
+- **Deskripsi Modul:** Pilih program pendidikan pilihan, isi formulir pendaftaran online, dan selesaikan administrasi dengan mudah.
+- **Slot Jam Operasional:** `Gelombang 1: 01 Januari - 31 Maret`, `Gelombang 2: 01 April - 30 Juni`, `Gelombang 3: 01 Juli - 31 Juli (Jika kuota masih ada)`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih Layanan Treatment
-2. Pilih Tanggal & Jam Kunjungan
-3. Isi Data Pasien & Keluhan Kulit
-4. Terima Kartu Reservasi & Konfirmasi WA
+1. Pilih program pendidikan atau jenjang yang diminati
+2. Klik daftar dan lengkapi data diri calon santri
+3. Lakukan pembayaran biaya pendaftaran & administrasi awal
+4. Dapatkan bukti pendaftaran & akses kartu tes online
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Konsultasi Dokter & Skin Mapping** | Analisis Awal | Gratis / sesi | 30 Menit • Dokter Estetika |
-| 2 | **Hydro Glow Facial Treatment** | Best Seller | Rp 275.000 / sesi | 60 Menit • Tanpa Downtime |
-| 3 | **Acne Calm Laser & Medical Peel** | Solusi Jerawat | Rp 450.000 / sesi | 45 Menit • Medis Steril |
-| 4 | **Glass Skin DNA Salmon Booster** | Premium Care | Rp 690.000 / sesi | 60 Menit • VIP Room |
+| 1 | **Program Madrasah Diniyah & Tahfidz Terpadu** | Program Unggulan | Rp 750.000 / pendaftaran | Sisa Kuota: 45 Santri |
+| 2 | **Paket Pendaftaran Reguler (Madrasah Tsanawiyah / Aliyah)** | Pendidikan Formal | Rp 600.000 / pendaftaran | Sisa Kuota: 80 Santri |
+| 3 | **Iuran Bulanan / Syahriyah Pesantren (Estimasi)** | Administrasi Bulanan | Rp 450.000 / bulan | Pembayaran Rutin |
 
 ---
 
@@ -70,19 +69,18 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 ### Section Aktif
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
-3. Modul Alur Bisnis Produksi (#layanan — appointment)
-4. Tentang Kami / About (#about — Tentang NexaForge Studio)
+3. Modul Alur Bisnis Produksi (#layanan — package_registration)
+4. Tentang Kami / About (#about — Tentang Pondok Pesantren As-Salafiyyah Asy-Syafiiyyah Tambakberas Jombang)
 5. Tantangan & Solusi (#tentang)
-6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
+6. Fitur Unggulan Bento Grid (#fitur — 3 kartu)
 7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
 8. Tanya Jawab / FAQ Accordion (#faq — 4 pertanyaan)
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Kalkulator estimasi biaya real-time** (Prioritas Utama) — Dirancang khusus di NexaForge Studio untuk mendukung kalkulator estimasi biaya real-time secara cepat, rapi, dan nyaman bagi startup founder.
-2. **Portofolio interaktif dengan filter kategori** (Siap Pakai) — Dirancang khusus di NexaForge Studio untuk mendukung portofolio interaktif dengan filter kategori secara cepat, rapi, dan nyaman bagi startup founder.
-3. **Proses Kilat & Revisi Gesit** (Express Service) — Alur kerja ringkas dari brief hingga final artwork agar promo dan acara Anda tidak pernah terlambat.
-4. **Warna Akurat & Bahan Premium** (HD Color Match) — Mesin cetak resolusi tinggi dengan pilihan kertas, stiker, dan kemasan yang kokoh serta rapi.
+1. **Kurikulum Salaf & Modern** (Standar Mutu) — Memadukan kitab kuning klasik dengan ilmu pengetahuan modern serta penguasaan bahasa Arab & Inggris.
+2. **Tahfidzul Quran Intensif** (Hafal 30 Juz) — Program karantina dan hafalan Al-Quran dengan metode talaqqi langsung bersama para hafiz dan ulama.
+3. **Sistem Administrasi 24/7** (Akses Mudah) — Kemudahan pendaftaran, cek status seleksi, dan pembayaran iuran bulanan dalam satu platform digital.
 
 ---
 
