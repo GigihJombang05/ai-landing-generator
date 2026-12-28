@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Wujudkan Kebutuhan Cetak Custom Anda Tanpa Ribet |
 | **Slug URL** | `printlab-modern` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 1 revisi |
-| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 09.57.50 |
+| **Total Revisi Final** | 2 revisi |
+| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 10.01.00 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printlab-modern |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printlab-modern&mode=live |
 
@@ -45,13 +45,13 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 ## 4. Alur Bisnis Fungsional Produksi (`custom_order`)
 
 - **Judul Modul:** Katalog Produk & Pembayaran QRIS / Transfer Bank
-- **Deskripsi Modul:** Pilih produk, masukkan spesifikasi, upload file, dan selesaikan pembayaran via QRIS atau transfer bank dengan konfirmasi instan.
+- **Deskripsi Modul:** Pilih produk, masukkan spesifikasi, upload file, dan selesaikan pembayaran via QRIS atau transfer bank dengan sistem modal pembayaran interaktif.
 - **Slot Jam Operasional:** `Jam Operasional: Senin - Sabtu (08:00 - 20:00 WIB)`, `Layanan Upload File & Kalkulator: 24/7 Online`
 
 ### Langkah Alur Transaksi End-to-End
 1. Pilih jenis produk cetak yang Anda butuhkan
 2. Atur ukuran, bahan, dan masukkan jumlah kuantitas
-3. Pilih metode pembayaran (QRIS atau Transfer Bank)
+3. Buka modal popup pembayaran instan untuk QRIS & Transfer Bank
 4. Konfirmasi pembayaran via WhatsApp untuk mempercepat proses produksi
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
@@ -88,7 +88,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[09.57]** "Tambahkan modul pilihan pembayaran QRIS dan transfer bank pada halaman checkout, serta sediakan tombol 'Konfirmasi Pembayaran via WhatsApp' yang terhubung langsung ke nomor 082179783208. Pastikan seluruh elemen footer, halaman contact, dan floating button WhatsApp telah menggunakan nomor 082179783208." → Menambahkan opsi modul pembayaran QRIS dan transfer bank pada halaman checkout.; Mengubah teks tombol CTA utama dan footer menjadi 'Konfirmasi Pembayaran via WhatsApp'.; Memperbarui nomor WhatsApp tujuan dan floating button ke nomor 6282179783208.
+1. **[10.00]** "Implementasikan sistem modal popup interaktif untuk halaman pembayaran yang muncul secara mulus ketika tombol 'Pesan Sekarang' atau 'Checkout' diklik pada keranjang/halaman kustomisasi. Integrasikan opsi QRIS dengan kode QR dinamis dan nomor rekening transfer bank langsung di dalam modal tersebut." → Menambahkan konfigurasi sistem modal popup interaktif untuk halaman pembayaran QRIS dan transfer bank pada modul transaksi produk.
+2. **[09.57]** "Tambahkan modul pilihan pembayaran QRIS dan transfer bank pada halaman checkout, serta sediakan tombol 'Konfirmasi Pembayaran via WhatsApp' yang terhubung langsung ke nomor 082179783208. Pastikan seluruh elemen footer, halaman contact, dan floating button WhatsApp telah menggunakan nomor 082179783208." → Menambahkan opsi modul pembayaran QRIS dan transfer bank pada halaman checkout.; Mengubah teks tombol CTA utama dan footer menjadi 'Konfirmasi Pembayaran via WhatsApp'.; Memperbarui nomor WhatsApp tujuan dan floating button ke nomor 6282179783208.
 
 ---
 
