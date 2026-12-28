@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (NexaForge Studio)
+# PRD.md — Spesifikasi Hasil Akhir Produk (PackCraft Studio)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,60 +8,60 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | NexaForge Studio |
-| **Kategori Industri** | Agensi Software & Pengembangan Digital Kustom |
-| **Tagline** | Membangun Solusi Digital Masa Depan dengan Presisi dan Kecepatan Tinggi |
-| **Slug URL** | `nexaforge-studio` |
-| **Status Publikasi** | Published (14.51) |
-| **Total Revisi Final** | 2 revisi |
-| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 14.51.13 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=nexaforge-studio |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=nexaforge-studio&mode=live |
+| **Nama Brand / Produk** | PackCraft Studio |
+| **Kategori Industri** | Percetakan & Kemasan Custom |
+| **Tagline** | Wujudkan Kemasan Impian Produk Anda dengan Mudah dan Transparan |
+| **Slug URL** | `packcraft-studio` |
+| **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
+| **Total Revisi Final** | 0 revisi |
+| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 14.52.54 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=packcraft-studio |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=packcraft-studio&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buat website agency jasa pembuatan web profesional dengan tema Dark Mode modern (Background abu-abu gelap, aksen Cyan dan Neon Hijau). Fitur utama: Hero section dengan animasi 3D, kalkulator estimasi biaya pembuatan web/app interaktif secara real-time, portofolio grid interaktif dengan filter kategori, serta tombol Call-to-Action 'Jadwalkan Konsultasi Gratis' yang terintegrasi dengan form pemesanan multi-langkah.
-- **Masalah / Tantangan yang Diselesaikan:** Banyak agensi digital gagal menampilkan kredibilitas visual yang kuat dan transparansi harga, membuat calon klien ragu untuk memulai konsultasi.
-- **Target Pasar Utama:** Startup founder, pemilik UMKM berkembang, dan enterprise yang membutuhkan solusi web/app kustom berstandar tinggi.
-- **Tujuan & Konversi Utama:** Kalkulator estimasi biaya real-time, portofolio interaktif dengan filter kategori, hero section futuristik, dan form pemesanan multi-langkah.
+- **Prompt Acuan Klien:** Buat website pemesanan kemasan custom dengan tema Vibrant Creative, menggunakan palet warna Coral hangat dan Tosca segar. Fitur utama: Katalog visual berdasarkan industri (Kuliner, Fashion, Skincare), form spesifikasi order visual dengan ikon grafis interaktif untuk pilihan bahan dan ketebalan, simulasi estimasi grosir bertingkat, serta fitur konsultasi via live chat dan sistem tracking status cetak real-time.
+- **Masalah / Tantangan yang Diselesaikan:** Banyak UMKM dan brand lokal kesulitan menemukan produsen kemasan custom yang transparan, mudah diatur spesifikasinya secara online, dan memiliki estimasi harga grosir yang jelas.
+- **Target Pasar Utama:** Pemilik bisnis kuliner, brand fashion, dan industri skincare/kosmetik yang membutuhkan kemasan produk berkualitas tinggi dengan desain kustom.
+- **Tujuan & Konversi Utama:** Katalog visual berdasarkan industri, form spesifikasi order interaktif, simulasi estimasi grosir bertingkat, live chat konsultasi, dan tracking status cetak real-time.
 
 ---
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Obsidian Gold Luxury (`obsidian`) — Mewah, Gelap & Eksekutif
-  - Primary: `#D9A441` | Secondary: `#F5D07E` | Accent: `#38BDF8`
-- **Gaya Tata Letak & Tone:** `standard` — Futuristik, tepercaya, transparan, dan profesional
-- **Hero Badge:** Fast Turnaround & Precision Print
-- **Hero Headline:** Desain Tajam, Cetak Presisi & Tepat Waktu di NexaForge Studio
-- **Hero Subheadline:** Solusi satu pintu dari konsep visual hingga cetak siap kirim untuk Startup founder, pemilik UMKM berkembang, dan enterprise yang membutuhkan solusi web/app kustom berstandar tinggi. agar tampil makin profesional bersama NexaForge Studio. Fokus solusi: Kalkulator estimasi biaya real-time, portofolio interaktif dengan filter kategori, hero section futuristik, dan form pemesanan multi-langkah.
-- **Metrik Social Proof:** **24 Jam** (Estimasi Produksi Kilat) • **2.500+** (UMKM & Brand Terbantu) • **99.4%** (Pengiriman Tepat Deadline)
-- **CTA WhatsApp Aktif:** `Minta Penawaran Instan` → `https://wa.me/6282179783208?text=Halo%20NexaForge%20Studio%2C%20saya%20ingin%20memesan%20layanan%20dengan%20detail%20berikut.`
+- **Palet Warna:** Sunset Energetic (`sunset`) — Berani, Kreatif & Dinamis
+  - Primary: `#EA580C` | Secondary: `#F59E0B` | Accent: `#0F172A`
+- **Gaya Tata Letak & Tone:** `standard` — Energik, Profesional, dan Modern
+- **Hero Badge:** Solusi Kemasan Custom • Mulai dari 500 Pcs
+- **Hero Headline:** Wujudkan Kemasan Impian Produk Anda dengan Mudah dan Transparan
+- **Hero Subheadline:** Platform cetak kemasan custom terpercaya untuk brand kuliner, kosmetik, dan fashion dengan kualitas ekspor dan harga grosir kompetitif.
+- **Metrik Social Proof:** **1.500+** (Brand UMKM Puas) • **1 Juta+** (Kemasan Diproduksi) • **100%** (Garansi Kualitas Cetak)
+- **CTA WhatsApp Aktif:** `Konsultasi Kemasan via WhatsApp` → `https://wa.me/6281234567890?text=Halo%20PackCraft%20Studio%2C%20saya%20ingin%20berkonsultasi%20mengenai%20pembuatan%20kemasan%20custom%20untuk%20produk%20brand%20saya.`
 
 ---
 
-## 4. Alur Bisnis Fungsional Produksi (`appointment`)
+## 4. Alur Bisnis Fungsional Produksi (`custom_order`)
 
-- **Judul Modul:** Form Pemesanan Multi-Langkah
-- **Deskripsi Modul:** Pilih layanan, isi detail singkat dengan indikator step, dan kirim konfirmasi instan via WhatsApp.
-- **Slot Jam Operasional:** `09:00`, `10:30`, `13:00`, `14:30`, `16:00`, `18:30`
+- **Judul Modul:** Kalkulator & Form Spesifikasi Kemasan Custom
+- **Deskripsi Modul:** Pilih jenis kemasan impian Anda, tentukan spesifikasi, dan dapatkan estimasi harga instan.
+- **Slot Jam Operasional:** `Konsultasi Online: 09:00 - 17:00 WIB`, `Proses Cetak: Senin - Sabtu`
 
 ### Langkah Alur Transaksi End-to-End
-1. Step 1: Pilih Layanan
-2. Step 2: Isi Detail & Jadwal
-3. Step 3: Konfirmasi Pesanan
-4. Step 4: Kirim ke WhatsApp
+1. Pilih jenis produk kemasan (Box Kuliner, Skincare, Pouch, dll)
+2. Tentukan bahan, ukuran, dan jenis finishing yang diinginkan
+3. Masukkan jumlah kuantitas untuk melihat estimasi harga grosir
+4. Kirim spesifikasi ke WhatsApp untuk konfirmasi order & cetak sampel
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Konsultasi Dokter & Skin Mapping** | Analisis Awal | Gratis / sesi | 30 Menit • Dokter Estetika |
-| 2 | **Hydro Glow Facial Treatment** | Best Seller | Rp 275.000 / sesi | 60 Menit • Tanpa Downtime |
-| 3 | **Acne Calm Laser & Medical Peel** | Solusi Jerawat | Rp 450.000 / sesi | 45 Menit • Medis Steril |
-| 4 | **Glass Skin DNA Salmon Booster** | Premium Care | Rp 690.000 / sesi | 60 Menit • VIP Room |
+| 1 | **Box Makanan / Food Pail Custom** | Kuliner & F&B | Rp 1.250 / pcs | Min. Order 500 pcs |
+| 2 | **Box Skincare / Kosmetik Eksklusif** | Skincare & Kecantikan | Rp 2.800 / pcs | Min. Order 500 pcs |
+| 3 | **Rigid Box / Hard Box Produk Fashion** | Fashion & Gift | Rp 8.500 / pcs | Min. Order 300 pcs |
+| 4 | **Standing Pouch Kopi / Snack Foil** | F&B & Retail | Rp 1.750 / pcs | Min. Order 1000 pcs |
 
 ---
 
@@ -70,26 +70,25 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 ### Section Aktif
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
-3. Modul Alur Bisnis Produksi (#layanan — appointment)
-4. Tentang Kami / About (#about — Tentang NexaForge Studio)
+3. Modul Alur Bisnis Produksi (#layanan — custom_order)
+4. Tentang Kami / About (#about — Tentang PackCraft Studio)
 5. Tantangan & Solusi (#tentang)
 6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
-7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
+7. Testimoni Editorial 5-Bintang (#testimoni — 3 ulasan)
 8. Tanya Jawab / FAQ Accordion (#faq — 4 pertanyaan)
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Kalkulator estimasi biaya real-time** (Prioritas Utama) — Dirancang khusus di NexaForge Studio untuk mendukung kalkulator estimasi biaya real-time secara cepat, rapi, dan nyaman bagi startup founder.
-2. **Portofolio interaktif dengan filter kategori** (Siap Pakai) — Dirancang khusus di NexaForge Studio untuk mendukung portofolio interaktif dengan filter kategori secara cepat, rapi, dan nyaman bagi startup founder.
-3. **Proses Kilat & Revisi Gesit** (Express Service) — Alur kerja ringkas dari brief hingga final artwork agar promo dan acara Anda tidak pernah terlambat.
-4. **Warna Akurat & Bahan Premium** (HD Color Match) — Mesin cetak resolusi tinggi dengan pilihan kertas, stiker, dan kemasan yang kokoh serta rapi.
+1. **Finishing Premium** (Banyak Pilihan) — Pilihan laminasi DOFF, GLOSSY, Hot Print Gold/Silver, hingga Spot UV untuk mendongkrak nilai jual produk.
+2. **Bahan Food Grade & Kuat** (100% Aman) — Menggunakan kertas Kraft, Duplex, Ivory, dan Corrugated bersertifikat aman untuk makanan dan kosmetik.
+3. **Ketepatan Waktu Produksi** (Tepat Waktu) — Komitmen timeline pengerjaan yang jelas dengan update status produksi secara real-time.
+4. **Simulasi Harga Cepat** (Hitung Instan) — Hitung estimasi biaya cetak kemasan sesuai ukuran dan jumlah secara instan tanpa menunggu lama.
 
 ---
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[14.45]** "Implementasikan form modal pop-up multi-langkah (tahap pilih layanan, isi detail singkat, lalu konfirmasi); arahkan aksi akhir submit atau tombol chat langsung ke nomor WhatsApp 082179783208 dengan format pesan pre-filled yang mencakup nama dan jenis layanan yang dipilih klien; tambahkan indikator step pada modal pop-up." → Pesan otomatis WhatsApp diperbarui
-2. **[14.44]** "Ubah semua formulir appointment dan konsultasi menjadi modal pop-up yang muncul saat tombol diklik; ganti seluruh nomor WhatsApp pada tombol, tautan, dan floating widget menjadi 082179783208; sesuaikan teks pesan otomatis WhatsApp menjadi 'Halo NexaForge Studio, saya ingin menjadwalkan konsultasi proyek digital'; pastikan tombol modal responsif di perangkat mobile." → Tombol Masuk Portal ditambahkan ke Navbar; Nomor WhatsApp: 6281234567890 → 6282179783208; Pesan otomatis WhatsApp diperbarui; Kuota "Konsultasi Dokter & Skin Mapping": - → 12 seat; Kuota "Hydro Glow Facial Treatment": - → 12 seat; Kuota "Acne Calm Laser & Medical Peel": - → 12 seat; Kuota "Glass Skin DNA Salmon Booster": - → 12 seat; Daftar pertanyaan FAQ diperbarui; Daftar Keunggulan / Fitur diperbarui (4 item)
+- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
 
 ---
 
