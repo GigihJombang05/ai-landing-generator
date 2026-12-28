@@ -6,6 +6,7 @@ import {
   normalizeWhatsappNumber,
   processAssistantBriefMessage,
   resolveBusinessFlow,
+  resolveSiteArchetypeProfile,
   runFrontendAgent,
   runUiUxAgent,
   type UiUxBlueprint,
@@ -1650,8 +1651,33 @@ ${JSON.stringify({
             .slice(0, 3)
         : base.aboutHighlights;
 
+    const resolvedFlow = sanitizeBusinessFlow(
+      aiData.businessFlow,
+      resolveBusinessFlow(base)
+    );
+    const resolvedArchetype = resolveSiteArchetypeProfile({
+      brandName: base.brandName,
+      categoryLabel: base.categoryLabel,
+      tagline: base.tagline,
+      paletteId: base.paletteId,
+      businessFlow: resolvedFlow,
+      hero: {
+        badge: asNonEmptyString(aiData.hero?.badge) || base.hero.badge,
+        headline: asNonEmptyString(aiData.hero?.headline) || base.hero.headline,
+        subheadline:
+          asNonEmptyString(aiData.hero?.subheadline) || base.hero.subheadline,
+        primaryCta: ctaText,
+        secondaryCta:
+          asNonEmptyString(aiData.hero?.secondaryCta) || base.hero.secondaryCta,
+        stats: validStats.length > 0 ? validStats : base.hero.stats,
+      },
+    });
+
     const nextPage: LandingPageData = {
       ...base,
+      layoutArchetype: resolvedArchetype.layoutArchetype,
+      themeVariant: resolvedArchetype.themeVariant,
+      enabledSections: resolvedArchetype.enabledSections,
       showAbout: Boolean(blueprint.showAbout || base.showAbout),
       hero: {
         badge: asNonEmptyString(aiData.hero?.badge) || base.hero.badge,

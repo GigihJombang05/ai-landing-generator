@@ -24,12 +24,20 @@ import {
   Quote,
   Search,
   Shield,
+  ShoppingBag,
   Sparkles,
   Star,
   TrendingUp,
   X,
   Zap,
 } from "lucide-react";
+import {
+  CurriculumScheduleSection,
+  LocationHoursSection,
+  ProductionGallerySection,
+  StorefrontCatalogSection,
+  TeamPractitionersSection,
+} from "@/components/ArchetypeSections";
 import { BusinessFlowModule } from "@/components/BusinessFlowModule";
 import {
   PortalServicesHub,
@@ -41,9 +49,11 @@ import {
   isPesantrenText,
   resolveBusinessFlow,
   resolveCtaHref,
+  resolveSiteArchetypeProfile,
 } from "@/lib/agentEngine";
 import { formatRupiah } from "@/lib/orderStorage";
 import type {
+  EnabledSectionKey,
   FeatureIconKey,
   LandingPageData,
   ThemePalette,
@@ -213,18 +223,77 @@ export function LiveWebsiteView({
   const [activePortalModal, setActivePortalModal] =
     useState<PortalModalKind>(null);
   const [caseStudyFilter, setCaseStudyFilter] = useState<string>("Semua");
+  const [openCartSignal, setOpenCartSignal] = useState(0);
+  const [storefrontCartCount, setStorefrontCartCount] = useState(0);
 
   const businessFlow = resolveBusinessFlow(page);
+  const archetypeProfile = resolveSiteArchetypeProfile(page);
+  const { layoutArchetype, enabledSections } = archetypeProfile;
   const combinedBrandText = `${page.brandName} ${page.categoryLabel} ${page.tagline} ${page.seo.slug} ${page.hero.headline}`;
   const isPesantren = isPesantrenText(combinedBrandText);
+  const isStorefront = layoutArchetype === "storefront_fnb";
+  const isCustomWorkspace = layoutArchetype === "custom_workspace";
+  const isInstitutionPortal = layoutArchetype === "institution_portal";
+  const isBookingStudio = layoutArchetype === "booking_studio";
   const isCafeFnb =
     !isPesantren &&
-    (businessFlow.businessFlowType === "catalog_cart" ||
+    (isStorefront ||
       /(kafe|cafe|kopi|coffee|matcha|resto|kuliner|bakery|roastery)/i.test(
         combinedBrandText
       ));
-  const isB2bAgency =
-    !isPesantren && businessFlow.businessFlowType === "lead_consultation";
+  const isB2bAgency = layoutArchetype === "b2b_editorial";
+
+  const archetypeButtonShape =
+    isCustomWorkspace || isB2bAgency ? "rounded-xl" : "rounded-full";
+  const archetypeCardShape = isStorefront
+    ? "rounded-3xl"
+    : isCustomWorkspace || isB2bAgency
+      ? "rounded-xl"
+      : "rounded-2xl";
+
+  const archetypeNavLinks: Array<{ href: string; label: string; highlight?: boolean }> =
+    isInstitutionPortal
+      ? [
+          { href: "#top", label: "Beranda" },
+          { href: "#layanan-utama", label: "Layanan Utama" },
+          {
+            href: "#layanan",
+            label: isPesantren ? "PSB Online" : "Pendaftaran",
+            highlight: true,
+          },
+          {
+            href: "#kurikulum-jadwal",
+            label: isPesantren ? "Kurikulum & Jadwal" : "Jadwal Program",
+          },
+        ]
+      : isStorefront
+        ? [
+            { href: "#top", label: "Beranda" },
+            { href: "#layanan", label: "Katalog & Menu", highlight: true },
+            { href: "#lokasi", label: "Lokasi & Jam" },
+            { href: "#testimoni", label: "Ulasan" },
+          ]
+        : isBookingStudio
+          ? [
+              { href: "#top", label: "Beranda" },
+              { href: "#layanan", label: "Jadwal & Tarif", highlight: true },
+              { href: "#tim-praktisi", label: "Tim & Fasilitas" },
+              { href: "#fitur", label: "Keunggulan" },
+            ]
+          : isCustomWorkspace
+            ? [
+                { href: "#top", label: "Beranda" },
+                { href: "#layanan", label: "Kalkulator Harga", highlight: true },
+                { href: "#galeri-produksi", label: "Galeri Produksi" },
+                { href: "#cara-kerja", label: "Alur Cetak" },
+              ]
+            : [
+                { href: "#top", label: "Beranda" },
+                { href: "#fitur", label: "Kapabilitas" },
+                { href: "#studi-kasus", label: "Studi Kasus", highlight: true },
+                { href: "#cara-kerja", label: "Proses Kerja" },
+                { href: "#layanan", label: "Proposal" },
+              ];
 
   const basePalette = THEME_PALETTES[page.paletteId] ?? THEME_PALETTES.matcha;
   const palette: ThemePalette = isPesantren
@@ -517,6 +586,35 @@ export function LiveWebsiteView({
     el?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
+  // Dynamic ordered section list per LayoutArchetype (always honors explicit AI Revision toggles)
+  const effectiveOrderedSections: EnabledSectionKey[] = [...enabledSections];
+  if (page.showAbout && !effectiveOrderedSections.includes("about")) {
+    const testiIdx = effectiveOrderedSections.indexOf("testimonials");
+    effectiveOrderedSections.splice(
+      testiIdx >= 0 ? testiIdx : effectiveOrderedSections.length - 1,
+      0,
+      "about"
+    );
+  }
+  if (
+    highlightedSection === "faq" &&
+    shouldShowFaq &&
+    !effectiveOrderedSections.includes("faq")
+  ) {
+    const ctaIdx = effectiveOrderedSections.indexOf("closing_cta");
+    effectiveOrderedSections.splice(
+      ctaIdx >= 0 ? ctaIdx : effectiveOrderedSections.length,
+      0,
+      "faq"
+    );
+  }
+  const hasSection = (key: EnabledSectionKey): boolean =>
+    effectiveOrderedSections.includes(key);
+  const getSectionOrder = (key: EnabledSectionKey): number => {
+    const idx = effectiveOrderedSections.indexOf(key);
+    return idx >= 0 ? idx : 99;
+  };
+
   const content = (
     <div
       className={`min-h-screen w-full overflow-x-clip transition-colors duration-300 ${
@@ -621,43 +719,38 @@ export function LiveWebsiteView({
           {!isMobile && (
             <nav
               aria-label="Navigasi utama"
-              className="hidden items-center gap-1 rounded-full border px-2 py-1.5 text-xs font-semibold lg:flex"
+              className={`hidden items-center gap-1 border px-2 py-1.5 text-xs font-semibold lg:flex ${archetypeButtonShape}`}
               style={{
                 backgroundColor: palette.surfaceBg,
                 borderColor: palette.borderColor,
               }}
             >
-              <a
-                href="#top"
-                className="rounded-full px-3 py-1.5 transition hover:opacity-75"
-                style={{ color: palette.bodyText }}
-              >
-                Beranda
-              </a>
-              <a
-                href="#layanan-utama"
-                className="rounded-full px-3 py-1.5 transition hover:opacity-75"
-                style={{ color: palette.bodyText }}
-              >
-                Layanan Utama
-              </a>
-              <a
-                href="#layanan"
-                className="rounded-full px-3.5 py-1.5 font-bold transition hover:opacity-80"
-                style={{
-                  color: palette.primary,
-                  backgroundColor: palette.badgeBg,
-                }}
-              >
-                {flowNavLabel}
-              </a>
+              {archetypeNavLinks.map((navLink) => (
+                <a
+                  key={`desk-nav-${navLink.href}`}
+                  href={navLink.href}
+                  className={`${archetypeButtonShape} px-3 py-1.5 transition hover:opacity-80 ${
+                    navLink.highlight ? "font-bold" : ""
+                  }`}
+                  style={
+                    navLink.highlight
+                      ? {
+                          color: palette.primary,
+                          backgroundColor: palette.badgeBg,
+                        }
+                      : { color: palette.bodyText }
+                  }
+                >
+                  {navLink.label}
+                </a>
+              ))}
 
-              {/* Interactive Portal Info Dropdown */}
+              {/* Interactive Portal Info Dropdown (Cek Status, Bukti Bayar, Jadwal, Portal) */}
               <div className="relative">
                 <button
                   type="button"
                   onClick={() => setInfoDropdownOpen((prev) => !prev)}
-                  className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 transition hover:opacity-75"
+                  className={`inline-flex items-center gap-1 px-3 py-1.5 transition hover:opacity-75 ${archetypeButtonShape}`}
                   style={{ color: palette.bodyText }}
                 >
                   <span>Informasi</span>
@@ -720,18 +813,6 @@ export function LiveWebsiteView({
                       />
                       <span>Jadwal &amp; Brosur</span>
                     </button>
-                    <a
-                      href="#fitur"
-                      onClick={() => setInfoDropdownOpen(false)}
-                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold transition hover:opacity-80"
-                      style={{ color: palette.headingText }}
-                    >
-                      <Award
-                        className="h-3.5 w-3.5"
-                        style={{ color: palette.primary }}
-                      />
-                      <span>Keunggulan &amp; Profil</span>
-                    </a>
                     <button
                       type="button"
                       onClick={() => {
@@ -747,42 +828,59 @@ export function LiveWebsiteView({
                       />
                       <span>Masuk Portal</span>
                     </button>
+                    <a
+                      href="#kontak"
+                      onClick={() => setInfoDropdownOpen(false)}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold transition hover:opacity-80"
+                      style={{ color: palette.headingText }}
+                    >
+                      <Phone
+                        className="h-3.5 w-3.5"
+                        style={{ color: palette.primary }}
+                      />
+                      <span>Kontak Resmi</span>
+                    </a>
                   </div>
                 )}
               </div>
-
-              {isB2bAgency && (
-                <a
-                  href="#studi-kasus"
-                  className="rounded-full px-3 py-1.5 transition hover:opacity-75"
-                  style={{ color: palette.bodyText }}
-                >
-                  Studi Kasus
-                </a>
-              )}
-              <a
-                href="#kontak"
-                className="rounded-full px-3 py-1.5 transition hover:opacity-75"
-                style={{ color: palette.bodyText }}
-              >
-                Kontak
-              </a>
             </nav>
           )}
 
           <div className="flex shrink-0 items-center gap-2">
-            <a
-              href="#layanan"
-              className="inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-xs font-extrabold transition-all duration-300 hover:-translate-y-0.5 hover:brightness-110"
-              style={{
-                background: brandGradient,
-                color: palette.onPrimaryText,
-                boxShadow: `0 10px 26px -6px ${palette.primary}75`,
-              }}
-            >
-              <span>{isMobile ? navPrimaryActionLabel.split(" ")[0] : navPrimaryActionLabel}</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </a>
+            {isStorefront ? (
+              <button
+                type="button"
+                onClick={() => setOpenCartSignal((prev) => prev + 1)}
+                className={`inline-flex shrink-0 items-center gap-2 px-4 py-2.5 text-xs font-extrabold transition-all duration-300 hover:-translate-y-0.5 hover:brightness-110 ${archetypeButtonShape}`}
+                style={{
+                  background: brandGradient,
+                  color: palette.onPrimaryText,
+                  boxShadow: `0 10px 26px -6px ${palette.primary}75`,
+                }}
+              >
+                <ShoppingBag className="h-3.5 w-3.5" />
+                <span>
+                  Keranjang{storefrontCartCount > 0 ? ` (${storefrontCartCount})` : ""}
+                </span>
+              </button>
+            ) : (
+              <a
+                href="#layanan"
+                className={`inline-flex shrink-0 items-center gap-2 px-4 py-2.5 text-xs font-extrabold transition-all duration-300 hover:-translate-y-0.5 hover:brightness-110 ${archetypeButtonShape}`}
+                style={{
+                  background: brandGradient,
+                  color: palette.onPrimaryText,
+                  boxShadow: `0 10px 26px -6px ${palette.primary}75`,
+                }}
+              >
+                <span>
+                  {isMobile
+                    ? navPrimaryActionLabel.split(" ")[0]
+                    : navPrimaryActionLabel}
+                </span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </a>
+            )}
 
             <button
               type="button"
@@ -909,10 +1007,14 @@ export function LiveWebsiteView({
         <div
           className={`relative mx-auto ${
             isMobile
-              ? "max-w-full px-5 pb-16 pt-12"
-              : isCompact
-                ? "max-w-6xl px-6 pb-24 pt-16 md:pb-28 md:pt-20"
-                : "max-w-6xl px-6 pb-28 pt-20 md:pb-32 md:pt-24"
+              ? "max-w-full px-5 pb-14 pt-10"
+              : isCustomWorkspace
+                ? "max-w-6xl px-6 py-12 md:py-16"
+                : isStorefront
+                  ? "max-w-6xl px-6 py-14 md:py-20"
+                  : isCompact
+                    ? "max-w-6xl px-6 pb-24 pt-16 md:pb-28 md:pt-20"
+                    : "max-w-6xl px-6 pb-28 pt-20 md:pb-32 md:pt-24"
           }`}
         >
           <div
@@ -1355,15 +1457,23 @@ export function LiveWebsiteView({
         </div>
       </section>
 
-      {/* Floating Stats Bar — Elevated Strip Bridging Hero & Layanan Utama */}
+      {/* ====================================================================
+          DYNAMIC MULTI-ARCHETYPE SECTION PIPELINE (flex-col + CSS order)
+          Each business archetype renders ONLY its relevant sections in its
+          own tailored visual order — never one rigid identical template!
+         ==================================================================== */}
+      <div className="flex flex-col">
+      {/* Floating Stats Bar — Rendered for Institution Portal, Booking Studio & B2B Editorial */}
+      {hasSection("floating_stats") && (
       <section
         aria-label="Statistik utama"
-        className={`relative z-10 mx-auto max-w-6xl ${
+        className={`relative z-10 mx-auto w-full max-w-6xl ${
           isMobile ? "-mt-6 px-4" : "-mt-10 px-6"
         }`}
+        style={{ order: getSectionOrder("floating_stats") }}
       >
         <div
-          className="overflow-hidden rounded-2xl border shadow-xl transition-all duration-300"
+          className={`overflow-hidden border shadow-xl transition-all duration-300 ${archetypeCardShape}`}
           style={{
             backgroundColor: palette.surfaceBg,
             borderColor: isPesantren
@@ -1407,37 +1517,106 @@ export function LiveWebsiteView({
           </div>
         </div>
       </section>
+      )}
 
-      {/* Interactive Layanan Utama Cards & Live Portal Modals */}
-      <PortalServicesHub
-        page={page}
-        palette={palette}
-        accentColor={goldOrAccent}
-        isMobile={isMobile}
-        activeModal={activePortalModal}
-        onOpenModal={setActivePortalModal}
-        onCloseModal={() => setActivePortalModal(null)}
-      />
+      {/* Interactive Layanan Utama Cards (on Institution Portal) + Global Portal Modals Host */}
+      <div style={{ order: getSectionOrder("portal_services") }}>
+        <PortalServicesHub
+          page={page}
+          palette={palette}
+          accentColor={goldOrAccent}
+          isMobile={isMobile}
+          hideCardGrid={!hasSection("portal_services")}
+          activeModal={activePortalModal}
+          onOpenModal={setActivePortalModal}
+          onCloseModal={() => setActivePortalModal(null)}
+        />
+      </div>
 
-      {/* Main Production Business Flow Workspace (#layanan / #booking / #transaksi) */}
-      <BusinessFlowModule
-        page={page}
-        palette={palette}
-        isMobile={isMobile}
-        highlighted={
-          highlightedSection === "transaksi" ||
-          highlightedSection === "layanan" ||
-          highlightedSection === "booking"
-        }
-        openHistorySignal={openHistorySignal}
-      />
+      {/* Storefront F&B / Retail: E-Commerce Catalog + Slide-Over Cart Drawer */}
+      {hasSection("storefront_menu_drawer") && (
+        <div style={{ order: getSectionOrder("storefront_menu_drawer") }}>
+          <StorefrontCatalogSection
+            page={page}
+            palette={palette}
+            isMobile={isMobile}
+            openCartSignal={openCartSignal}
+            onCartCountChange={setStorefrontCartCount}
+          />
+        </div>
+      )}
+
+      {/* Main Production Business Flow Workspace (#layanan — PSB / Booking / Custom Order / B2B Proposal) */}
+      {hasSection("business_flow") && (
+        <div style={{ order: getSectionOrder("business_flow") }}>
+          <BusinessFlowModule
+            page={page}
+            palette={palette}
+            isMobile={isMobile}
+            highlighted={
+              highlightedSection === "transaksi" ||
+              highlightedSection === "layanan" ||
+              highlightedSection === "booking"
+            }
+            openHistorySignal={openHistorySignal}
+          />
+        </div>
+      )}
+
+      {/* Institution Portal: Jadwal Harian Santri & Kurikulum Kitab / Program */}
+      {hasSection("curriculum_schedule") && (
+        <div style={{ order: getSectionOrder("curriculum_schedule") }}>
+          <CurriculumScheduleSection
+            page={page}
+            palette={palette}
+            accentColor={goldOrAccent}
+            isMobile={isMobile}
+            onOpenScheduleModal={() => setActivePortalModal("schedule")}
+          />
+        </div>
+      )}
+
+      {/* Storefront F&B: Signature Favorites + Lokasi & Jam Buka */}
+      {hasSection("location_hours") && (
+        <div style={{ order: getSectionOrder("location_hours") }}>
+          <LocationHoursSection
+            page={page}
+            palette={palette}
+            ctaHref={ctaHref}
+            isMobile={isMobile}
+          />
+        </div>
+      )}
+
+      {/* Booking Studio: Profil Praktisi / Tim & Fasilitas */}
+      {hasSection("team_practitioners") && (
+        <div style={{ order: getSectionOrder("team_practitioners") }}>
+          <TeamPractitionersSection
+            page={page}
+            palette={palette}
+            isMobile={isMobile}
+          />
+        </div>
+      )}
+
+      {/* Custom Workspace: Galeri Hasil Produksi & Spesifikasi Material */}
+      {hasSection("production_gallery") && (
+        <div style={{ order: getSectionOrder("production_gallery") }}>
+          <ProductionGallerySection
+            page={page}
+            palette={palette}
+            isMobile={isMobile}
+          />
+        </div>
+      )}
 
       {/* B2B Portofolio & Studi Kasus Terstruktur dengan Filter Layanan (#studi-kasus) */}
-      {isB2bAgency && b2bCaseStudies.length > 0 && (
+      {hasSection("case_studies") && b2bCaseStudies.length > 0 && (
         <section
           id="studi-kasus"
           className="scroll-mt-24 border-b"
           style={{
+            order: getSectionOrder("case_studies"),
             backgroundColor: palette.surfaceBg,
             borderColor: palette.borderColor,
           }}
@@ -1578,10 +1757,14 @@ export function LiveWebsiteView({
       )}
 
       {/* Elegant Editorial Quote / Highlight Banner with Secondary CTA */}
+      {hasSection("quote_banner") && (
       <section
         id="kutipan"
         className="scroll-mt-24 px-5 py-12 md:px-6 md:py-16"
-        style={{ backgroundColor: palette.pageBg }}
+        style={{
+          order: getSectionOrder("quote_banner"),
+          backgroundColor: palette.pageBg,
+        }}
       >
         <div className="mx-auto max-w-6xl">
           <div
@@ -1642,12 +1825,15 @@ export function LiveWebsiteView({
           </div>
         </div>
       </section>
+      )}
 
       {/* Section Cara Kerja / Alur Layanan (#cara-kerja — Visual Numbered Timeline) */}
+      {hasSection("process_timeline") && (
       <section
         id="cara-kerja"
         className="scroll-mt-24 border-b"
         style={{
+          order: getSectionOrder("process_timeline"),
           backgroundColor: palette.subtleBg,
           borderColor: palette.borderColor,
         }}
@@ -1724,9 +1910,10 @@ export function LiveWebsiteView({
           </div>
         </div>
       </section>
+      )}
 
       {/* Section About / Tentang Kami (#about — dynamic via AI Revision) */}
-      {page.showAbout && (
+      {hasSection("about") && page.showAbout && (
         <section
           id="about"
           className={`scroll-mt-24 border-b transition-all duration-500 ${
@@ -1735,6 +1922,7 @@ export function LiveWebsiteView({
               : ""
           }`}
           style={{
+            order: getSectionOrder("about"),
             backgroundColor: palette.surfaceBg,
             borderColor: palette.borderColor,
           }}
@@ -1817,7 +2005,12 @@ export function LiveWebsiteView({
       )}
 
       {/* Section Tantangan & Solusi (#tentang — 2 Contrasting Side-by-Side Cards) */}
-      <section id="tentang" className="scroll-mt-24">
+      {hasSection("challenge_solution") && (
+      <section
+        id="tentang"
+        className="scroll-mt-24"
+        style={{ order: getSectionOrder("challenge_solution") }}
+      >
         <div className={`mx-auto max-w-6xl ${sectionSpacing}`}>
           <div className="max-w-3xl">
             <div
@@ -1966,12 +2159,15 @@ export function LiveWebsiteView({
           </div>
         </div>
       </section>
+      )}
 
       {/* Section Fitur Unggulan (#fitur — Modern Bento Card Grid) */}
+      {hasSection("features") && (
       <section
         id="fitur"
         className="scroll-mt-24 border-y transition-colors duration-300"
         style={{
+          order: getSectionOrder("features"),
           backgroundColor: palette.surfaceBg,
           borderColor: palette.borderColor,
         }}
@@ -2093,9 +2289,15 @@ export function LiveWebsiteView({
           </div>
         </div>
       </section>
+      )}
 
       {/* Section Testimoni (#testimoni — Editorial Modern Cards with 5 Amber Stars) */}
-      <section id="testimoni" className="scroll-mt-24">
+      {hasSection("testimonials") && (
+      <section
+        id="testimoni"
+        className="scroll-mt-24"
+        style={{ order: getSectionOrder("testimonials") }}
+      >
         <div className={`mx-auto max-w-6xl ${sectionSpacing}`}>
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-2xl">
@@ -2220,9 +2422,10 @@ export function LiveWebsiteView({
           </div>
         </div>
       </section>
+      )}
 
       {/* Section Interactive Accordion FAQ (#faq) */}
-      {shouldShowFaq && (
+      {hasSection("faq") && shouldShowFaq && (
         <section
           id="faq"
           className={`scroll-mt-24 border-t transition-all duration-500 ${
@@ -2231,6 +2434,7 @@ export function LiveWebsiteView({
               : ""
           }`}
           style={{
+            order: getSectionOrder("faq"),
             backgroundColor: palette.surfaceBg,
             borderColor: palette.borderColor,
           }}
@@ -2326,7 +2530,12 @@ export function LiveWebsiteView({
       )}
 
       {/* Closing CTA Section */}
-      <section id="cta" className="scroll-mt-24 px-5 pb-20 md:px-6 md:pb-28">
+      {hasSection("closing_cta") && (
+      <section
+        id="cta"
+        className="scroll-mt-24 px-5 pb-20 pt-10 md:px-6 md:pb-28"
+        style={{ order: getSectionOrder("closing_cta") }}
+      >
         <div className="mx-auto max-w-6xl">
           <div
             className="relative overflow-hidden rounded-3xl px-7 py-14 text-center text-white shadow-2xl sm:px-12 md:py-20"
@@ -2405,6 +2614,8 @@ export function LiveWebsiteView({
           </div>
         </div>
       </section>
+      )}
+      </div>
 
       {/* Complete Multi-Column Client Footer (#kontak — No TerasTech Branding) */}
       <footer

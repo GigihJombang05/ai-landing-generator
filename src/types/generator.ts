@@ -10,6 +10,40 @@ export type PaletteId =
 
 export type LayoutStyle = "standard" | "compact" | "bold";
 
+export type LayoutArchetype =
+  | "institution_portal"
+  | "storefront_fnb"
+  | "booking_studio"
+  | "custom_workspace"
+  | "b2b_editorial";
+
+export type ThemeVariant =
+  | "emerald_heritage"
+  | "warm_artisan"
+  | "calm_clinical"
+  | "industrial_craft"
+  | "dark_tech_editorial"
+  | "brand_adaptive";
+
+export type EnabledSectionKey =
+  | "floating_stats"
+  | "portal_services"
+  | "business_flow"
+  | "curriculum_schedule"
+  | "storefront_menu_drawer"
+  | "location_hours"
+  | "team_practitioners"
+  | "production_gallery"
+  | "case_studies"
+  | "process_timeline"
+  | "quote_banner"
+  | "about"
+  | "challenge_solution"
+  | "features"
+  | "testimonials"
+  | "faq"
+  | "closing_cta";
+
 export interface ThemePalette {
   id: PaletteId;
   name: string;
@@ -168,6 +202,9 @@ export interface LandingPageData {
   categoryLabel: string;
   paletteId: PaletteId;
   layoutStyle?: LayoutStyle;
+  layoutArchetype?: LayoutArchetype;
+  themeVariant?: ThemeVariant;
+  enabledSections?: EnabledSectionKey[];
   toneLabel: string;
   promoBanner: {
     enabled: boolean;

@@ -336,6 +336,15 @@ export function LiveSiteExperience() {
           const nextPage: LandingPageData = {
             ...updatedSite,
             layoutStyle: updatedSite.layoutStyle ?? "standard",
+            layoutArchetype:
+              updatedSite.layoutArchetype ?? latestRecord.landingPage.layoutArchetype,
+            themeVariant:
+              updatedSite.themeVariant ?? latestRecord.landingPage.themeVariant,
+            enabledSections: updatedSite.enabledSections
+              ? [...updatedSite.enabledSections]
+              : latestRecord.landingPage.enabledSections
+                ? [...latestRecord.landingPage.enabledSections]
+                : undefined,
             promoBanner: { ...updatedSite.promoBanner },
             hero: {
               ...updatedSite.hero,

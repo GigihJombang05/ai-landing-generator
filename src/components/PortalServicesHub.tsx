@@ -56,6 +56,7 @@ interface PortalServicesHubProps {
   palette: ThemePalette;
   accentColor: string;
   isMobile: boolean;
+  hideCardGrid?: boolean;
   activeModal: PortalModalKind;
   onOpenModal: (modal: PortalModalKind) => void;
   onCloseModal: () => void;
@@ -105,6 +106,7 @@ export function PortalServicesHub({
   palette,
   accentColor,
   isMobile,
+  hideCardGrid = false,
   activeModal,
   onOpenModal,
   onCloseModal,
@@ -538,7 +540,8 @@ export function PortalServicesHub({
 
   return (
     <>
-      {/* Section Layanan Utama — 4 Interactive Production Cards */}
+      {/* Section Layanan Utama — 4 Interactive Production Cards (Rendered on Institution Portal) */}
+      {!hideCardGrid && (
       <section
         id="layanan-utama"
         className="scroll-mt-24 border-b transition-colors duration-300"
@@ -693,6 +696,7 @@ export function PortalServicesHub({
           </div>
         </div>
       </section>
+      )}
 
       {/* Interactive Functional Modal Layer */}
       {activeModal && (

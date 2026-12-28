@@ -4,11 +4,14 @@ import type {
   BusinessFlowConfig,
   BusinessFlowItem,
   ClientBrief,
+  EnabledSectionKey,
   LandingFaqItem,
   LandingFeature,
   LandingPageData,
   LandingTestimonial,
+  LayoutArchetype,
   PaletteId,
+  ThemeVariant,
 } from "@/types/generator";
 
 export interface UiUxBlueprint {
@@ -1234,6 +1237,127 @@ export function detectPaletteFromText(
   return fallback;
 }
 
+export interface ResolvedSiteArchetypeProfile {
+  layoutArchetype: LayoutArchetype;
+  themeVariant: ThemeVariant;
+  enabledSections: EnabledSectionKey[];
+}
+
+export function resolveSiteArchetypeProfile(
+  page: Pick<
+    LandingPageData,
+    | "brandName"
+    | "categoryLabel"
+    | "tagline"
+    | "paletteId"
+    | "businessFlow"
+    | "layoutArchetype"
+    | "themeVariant"
+    | "enabledSections"
+    | "hero"
+  >
+): ResolvedSiteArchetypeProfile {
+  const flow = resolveBusinessFlow(page as LandingPageData);
+  const combined =
+    `${page.brandName} ${page.categoryLabel} ${page.tagline} ${page.hero?.headline || ""}`.toLowerCase();
+  const isPesantren = isPesantrenText(combined);
+
+  let derivedArchetype: LayoutArchetype;
+  if (flow.businessFlowType === "package_registration" || isPesantren) {
+    derivedArchetype = "institution_portal";
+  } else if (flow.businessFlowType === "catalog_cart") {
+    derivedArchetype = "storefront_fnb";
+  } else if (
+    flow.businessFlowType === "booking_schedule" ||
+    flow.businessFlowType === "appointment"
+  ) {
+    derivedArchetype = "booking_studio";
+  } else if (flow.businessFlowType === "custom_order") {
+    derivedArchetype = "custom_workspace";
+  } else {
+    derivedArchetype = "b2b_editorial";
+  }
+
+  const layoutArchetype = page.layoutArchetype ?? derivedArchetype;
+
+  let derivedTheme: ThemeVariant;
+  switch (layoutArchetype) {
+    case "institution_portal":
+      derivedTheme = isPesantren ? "emerald_heritage" : "brand_adaptive";
+      break;
+    case "storefront_fnb":
+      derivedTheme = "warm_artisan";
+      break;
+    case "booking_studio":
+      derivedTheme = "calm_clinical";
+      break;
+    case "custom_workspace":
+      derivedTheme = "industrial_craft";
+      break;
+    case "b2b_editorial":
+      derivedTheme = "dark_tech_editorial";
+      break;
+    default:
+      derivedTheme = "brand_adaptive";
+  }
+
+  const defaultSectionsMap: Record<LayoutArchetype, EnabledSectionKey[]> = {
+    institution_portal: [
+      "floating_stats",
+      "portal_services",
+      "business_flow",
+      "curriculum_schedule",
+      "quote_banner",
+      "about",
+      "testimonials",
+      "faq",
+      "closing_cta",
+    ],
+    storefront_fnb: [
+      "storefront_menu_drawer",
+      "location_hours",
+      "about",
+      "testimonials",
+      "closing_cta",
+    ],
+    booking_studio: [
+      "floating_stats",
+      "business_flow",
+      "team_practitioners",
+      "features",
+      "testimonials",
+      "faq",
+      "closing_cta",
+    ],
+    custom_workspace: [
+      "business_flow",
+      "production_gallery",
+      "process_timeline",
+      "testimonials",
+      "faq",
+      "closing_cta",
+    ],
+    b2b_editorial: [
+      "floating_stats",
+      "features",
+      "case_studies",
+      "process_timeline",
+      "business_flow",
+      "testimonials",
+      "closing_cta",
+    ],
+  };
+
+  return {
+    layoutArchetype,
+    themeVariant: page.themeVariant ?? derivedTheme,
+    enabledSections:
+      Array.isArray(page.enabledSections) && page.enabledSections.length > 0
+        ? page.enabledSections
+        : defaultSectionsMap[layoutArchetype],
+  };
+}
+
 export function isPesantrenText(text: string): boolean {
   return /(pesantren|pondok|santri|salaf|syafii|syafi'?iyyah|kitab\s+kuning|madrasah|diniyah|tahfidz|asrama\s+santri|\bpsb\b|\bppdb\b|kyai|pengasuh|ngaji)/i.test(
     text
@@ -2413,12 +2537,31 @@ export function runFrontendAgent(
     blueprint.categoryLabel
   );
 
+  const archetypeProfile = resolveSiteArchetypeProfile({
+    brandName: brand,
+    categoryLabel: blueprint.categoryLabel,
+    tagline: blueprint.tagline,
+    paletteId: blueprint.paletteId,
+    businessFlow,
+    hero: {
+      badge: industry.heroBadge,
+      headline: industry.headlineTemplate(brand),
+      subheadline: enrichedSubheadline,
+      primaryCta: tailoredCta,
+      secondaryCta: industry.secondaryCta,
+      stats: industry.stats,
+    },
+  });
+
   const pageData: LandingPageData = {
     brandName: brand,
     tagline: blueprint.tagline,
     categoryLabel: blueprint.categoryLabel,
     paletteId: blueprint.paletteId,
     layoutStyle: "standard",
+    layoutArchetype: archetypeProfile.layoutArchetype,
+    themeVariant: archetypeProfile.themeVariant,
+    enabledSections: archetypeProfile.enabledSections,
     toneLabel: blueprint.toneLabel,
     promoBanner: {
       enabled: false,
