@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (NexaForge Studio)
+# PRD.md — Spesifikasi Hasil Akhir Produk (Kopi Senja)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,60 +8,60 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | NexaForge Studio |
-| **Kategori Industri** | Agensi Software & Pengembangan Digital Kustom |
-| **Tagline** | Membangun Solusi Digital Masa Depan dengan Presisi dan Kecepatan Tinggi |
-| **Slug URL** | `nexaforge-studio` |
+| **Nama Brand / Produk** | Kopi Senja |
+| **Kategori Industri** | Kafe & Kopi Artisanal |
+| **Tagline** | Seduhan Kopi & Matcha Terbaik Tanpa Perlu Antre |
+| **Slug URL** | `kopi-senja` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 2 revisi |
-| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 14.45.37 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=nexaforge-studio |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=nexaforge-studio&mode=live |
+| **Total Revisi Final** | 0 revisi |
+| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 14.46.50 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buat website agency jasa pembuatan web profesional dengan tema Dark Mode modern (Background abu-abu gelap, aksen Cyan dan Neon Hijau). Fitur utama: Hero section dengan animasi 3D, kalkulator estimasi biaya pembuatan web/app interaktif secara real-time, portofolio grid interaktif dengan filter kategori, serta tombol Call-to-Action 'Jadwalkan Konsultasi Gratis' yang terintegrasi dengan form pemesanan multi-langkah.
-- **Masalah / Tantangan yang Diselesaikan:** Banyak agensi digital gagal menampilkan kredibilitas visual yang kuat dan transparansi harga, membuat calon klien ragu untuk memulai konsultasi.
-- **Target Pasar Utama:** Startup founder, pemilik UMKM berkembang, dan enterprise yang membutuhkan solusi web/app kustom berstandar tinggi.
-- **Tujuan & Konversi Utama:** Kalkulator estimasi biaya real-time, portofolio interaktif dengan filter kategori, hero section futuristik, dan form pemesanan multi-langkah.
+- **Prompt Acuan Klien:** Buatkan website kafe kopi dan matcha bernama Kopi Senja dengan katalog menu, keranjang belanja, dan checkout pesanan WhatsApp
+- **Masalah / Tantangan yang Diselesaikan:** Menjangkau pelanggan lokal lebih luas secara online serta memudahkan pemesanan menu minuman dan makanan tanpa harus mengantre panjang di kasir kafe.
+- **Target Pasar Utama:** Anak muda, pekerja kantoran, dan mahasiswa pencinta kopi serta matcha yang menyukai tempat nongkrong estetik dan praktis memesan via digital.
+- **Tujuan & Konversi Utama:** Katalog menu interaktif (kopi dan matcha), fitur keranjang belanja, dan tombol checkout pesanan langsung ke WhatsApp.
 
 ---
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Obsidian Gold Luxury (`obsidian`) — Mewah, Gelap & Eksekutif
-  - Primary: `#D9A441` | Secondary: `#F5D07E` | Accent: `#38BDF8`
-- **Gaya Tata Letak & Tone:** `standard` — Futuristik, tepercaya, transparan, dan profesional
-- **Hero Badge:** Fast Turnaround & Precision Print
-- **Hero Headline:** Desain Tajam, Cetak Presisi & Tepat Waktu di NexaForge Studio
-- **Hero Subheadline:** Solusi satu pintu dari konsep visual hingga cetak siap kirim untuk Startup founder, pemilik UMKM berkembang, dan enterprise yang membutuhkan solusi web/app kustom berstandar tinggi. agar tampil makin profesional bersama NexaForge Studio. Fokus solusi: Kalkulator estimasi biaya real-time, portofolio interaktif dengan filter kategori, hero section futuristik, dan form pemesanan multi-langkah.
-- **Metrik Social Proof:** **24 Jam** (Estimasi Produksi Kilat) • **2.500+** (UMKM & Brand Terbantu) • **99.4%** (Pengiriman Tepat Deadline)
-- **CTA WhatsApp Aktif:** `Minta Penawaran Instan` → `https://wa.me/6282179783208?text=Halo%20NexaForge%20Studio%2C%20saya%20ingin%20memesan%20layanan%20dengan%20detail%20berikut.`
+- **Palet Warna:** Hijau Matcha Organik (`matcha`) — Hangat, Natural & Artisanal
+  - Primary: `#2F6B4F` | Secondary: `#5B8E70` | Accent: `#C89B54`
+- **Gaya Tata Letak & Tone:** `standard` — Santai, estetik, hangat, dan ramah anak muda
+- **Hero Badge:** Seduhan Terbaik • Pesan Tanpa Antre
+- **Hero Headline:** Nikmati Kopi dan Matcha Favoritmu Tanpa Ribet Mengantre di Kasir
+- **Hero Subheadline:** Pesan menu Kopi Senja secara online langsung lewat WhatsApp, siap ambil atau nikmati di tempat dengan suasana kafe yang estetik.
+- **Metrik Social Proof:** **15+** (Varian Menu Kopi & Matcha) • **100%** (Biji Kopi Pilihan Lokal) • **10 mnt** (Estimasi Siap Saji)
+- **CTA WhatsApp Aktif:** `Pesan Menu via WhatsApp` → `https://wa.me/6281234567890?text=Halo%20Kak%2C%20saya%20mau%20pesan%20menu%20Kopi%20Senja%20berikut%3A%0A%0A%5BSebutkan%20Nama%20Menu%20%26%20Jumlah%5D%0A%0AMetode%3A%20%5BAmbil%20di%20Tempat%20%2F%20Dine-in%5D%0ACatatan%3A%20...`
 
 ---
 
-## 4. Alur Bisnis Fungsional Produksi (`appointment`)
+## 4. Alur Bisnis Fungsional Produksi (`catalog_cart`)
 
-- **Judul Modul:** Form Pemesanan Multi-Langkah
-- **Deskripsi Modul:** Pilih layanan, isi detail singkat dengan indikator step, dan kirim konfirmasi instan via WhatsApp.
-- **Slot Jam Operasional:** `09:00`, `10:30`, `13:00`, `14:30`, `16:00`, `18:30`
+- **Judul Modul:** Katalog Menu & Keranjang Belanja
+- **Deskripsi Modul:** Pilih menu favoritmu, masukkan ke keranjang, dan kirim pesanan langsung ke WhatsApp barista kami.
+- **Slot Jam Operasional:** `08:00 - 22:00 WIB (Setiap Hari)`
 
 ### Langkah Alur Transaksi End-to-End
-1. Step 1: Pilih Layanan
-2. Step 2: Isi Detail & Jadwal
-3. Step 3: Konfirmasi Pesanan
-4. Step 4: Kirim ke WhatsApp
+1. Jelajahi kategori Kopi, Matcha, atau Makanan Pendamping
+2. Klik tombol 'Tambah ke Keranjang' pada menu pilihanmu
+3. Periksa daftar pesanan di keranjang belanja
+4. Klik 'Checkout WhatsApp' untuk mengirim pesanan secara instan
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Konsultasi Dokter & Skin Mapping** | Analisis Awal | Gratis / sesi | 30 Menit • Dokter Estetika |
-| 2 | **Hydro Glow Facial Treatment** | Best Seller | Rp 275.000 / sesi | 60 Menit • Tanpa Downtime |
-| 3 | **Acne Calm Laser & Medical Peel** | Solusi Jerawat | Rp 450.000 / sesi | 45 Menit • Medis Steril |
-| 4 | **Glass Skin DNA Salmon Booster** | Premium Care | Rp 690.000 / sesi | 60 Menit • VIP Room |
+| 1 | **Es Kopi Susu Senja** | Kopi Susu | Rp 22.000 / cup | Ready Stock |
+| 2 | **Uji Matcha Latte** | Matcha Series | Rp 28.000 / cup | Ready Stock |
+| 3 | **Americano Senja** | Coffee Black | Rp 18.000 / cup | Ready Stock |
+| 4 | **Croissant Butter Classic** | Pastry & Bakery | Rp 20.000 / pcs | Freshly Baked |
 
 ---
 
@@ -70,8 +70,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 ### Section Aktif
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
-3. Modul Alur Bisnis Produksi (#layanan — appointment)
-4. Tentang Kami / About (#about — Tentang NexaForge Studio)
+3. Modul Alur Bisnis Produksi (#layanan — catalog_cart)
+4. Tentang Kami / About (#about — Tentang Kopi Senja)
 5. Tantangan & Solusi (#tentang)
 6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
 7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
@@ -79,17 +79,16 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Kalkulator estimasi biaya real-time** (Prioritas Utama) — Dirancang khusus di NexaForge Studio untuk mendukung kalkulator estimasi biaya real-time secara cepat, rapi, dan nyaman bagi startup founder.
-2. **Portofolio interaktif dengan filter kategori** (Siap Pakai) — Dirancang khusus di NexaForge Studio untuk mendukung portofolio interaktif dengan filter kategori secara cepat, rapi, dan nyaman bagi startup founder.
-3. **Proses Kilat & Revisi Gesit** (Express Service) — Alur kerja ringkas dari brief hingga final artwork agar promo dan acara Anda tidak pernah terlambat.
-4. **Warna Akurat & Bahan Premium** (HD Color Match) — Mesin cetak resolusi tinggi dengan pilihan kertas, stiker, dan kemasan yang kokoh serta rapi.
+1. **Matcha Premium Authentic** (Rasa Khas) — Diracik dari bubuk matcha Jepang pilihan yang pekat, harum, dan berpadu sempurna dengan susu segar.
+2. **Checkout Cepat ke WhatsApp** (Tanpa Antre) — Pilih menu, masukkan keranjang, dan langsung kirim pesanan ke barista kami tanpa ribet.
+3. **Suasana Hangat & Estetik** (Cozy Spot) — Interior bernuansa earth tone yang nyaman untuk nugas, meeting santai, atau sekadar me-time.
+4. **Ready on Arrival** (Hemat Waktu) — Pesan dalam perjalanan, sesampainya di kafe minuman segar siap disajikan untukmu.
 
 ---
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[14.45]** "Implementasikan form modal pop-up multi-langkah (tahap pilih layanan, isi detail singkat, lalu konfirmasi); arahkan aksi akhir submit atau tombol chat langsung ke nomor WhatsApp 082179783208 dengan format pesan pre-filled yang mencakup nama dan jenis layanan yang dipilih klien; tambahkan indikator step pada modal pop-up." → Pesan otomatis WhatsApp diperbarui
-2. **[14.44]** "Ubah semua formulir appointment dan konsultasi menjadi modal pop-up yang muncul saat tombol diklik; ganti seluruh nomor WhatsApp pada tombol, tautan, dan floating widget menjadi 082179783208; sesuaikan teks pesan otomatis WhatsApp menjadi 'Halo NexaForge Studio, saya ingin menjadwalkan konsultasi proyek digital'; pastikan tombol modal responsif di perangkat mobile." → Tombol Masuk Portal ditambahkan ke Navbar; Nomor WhatsApp: 6281234567890 → 6282179783208; Pesan otomatis WhatsApp diperbarui; Kuota "Konsultasi Dokter & Skin Mapping": - → 12 seat; Kuota "Hydro Glow Facial Treatment": - → 12 seat; Kuota "Acne Calm Laser & Medical Peel": - → 12 seat; Kuota "Glass Skin DNA Salmon Booster": - → 12 seat; Daftar pertanyaan FAQ diperbarui; Daftar Keunggulan / Fitur diperbarui (4 item)
+- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
 
 ---
 
