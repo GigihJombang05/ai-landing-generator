@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 28 Desember 2026 pukul 09.57.49 |
+| **Terakhir Diperbarui** | 28 Desember 2026 pukul 10.00.59 |
 | **Brand / Produk Klien** | PrintLab Modern |
 | **Slug Proyek** | `printlab-modern` |
 | **Jenis Alur Bisnis** | Spesifikasi Custom Order & Estimasi Harga (`custom_order`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 1 revisi |
+| **Total Revisi** | 2 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printlab-modern |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printlab-modern&mode=live |
 
@@ -53,7 +53,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (1)
+## 5. Riwayat Revisi Klien Terkini (2)
+
+### Revisi #2 — 10.00 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Implementasikan sistem modal popup interaktif untuk halaman pembayaran yang muncul secara mulus ketika tombol 'Pesan Sekarang' atau 'Checkout' diklik pada keranjang/halaman kustomisasi. Integrasikan opsi QRIS dengan kode QR dinamis dan nomor rekening transfer bank langsung di dalam modal tersebut."
+- **Perubahan Diterapkan:**
+  - Menambahkan konfigurasi sistem modal popup interaktif untuk halaman pembayaran QRIS dan transfer bank pada modul transaksi produk.
 
 ### Revisi #1 — 09.57 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Tambahkan modul pilihan pembayaran QRIS dan transfer bank pada halaman checkout, serta sediakan tombol 'Konfirmasi Pembayaran via WhatsApp' yang terhubung langsung ke nomor 082179783208. Pastikan seluruh elemen footer, halaman contact, dan floating button WhatsApp telah menggunakan nomor 082179783208."
