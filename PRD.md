@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (Business Pro Studio)
+# PRD.md — Spesifikasi Hasil Akhir Produk (Fitness Zone Arena)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,60 +8,60 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | Business Pro Studio |
-| **Kategori Industri** | Agensi Digital & Software House |
-| **Tagline** | Partner Teknologi Strategis untuk Transformasi Korporat Modern |
-| **Slug URL** | `business-pro-studio` |
+| **Nama Brand / Produk** | Fitness Zone Arena |
+| **Kategori Industri** | Olahraga & Pusat Kebugaran |
+| **Tagline** | Capai Target Kebugaranmu dengan Sistem Booking Real-Time & Trainer Profesional |
+| **Slug URL** | `fitness-zone-arena` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
 | **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 13.15.14 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=business-pro-studio |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=business-pro-studio&mode=live |
+| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 13.16.12 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=fitness-zone-arena |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=fitness-zone-arena&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buatkan website agensi digital dan software house profesional bernama Business Pro Studio bertema dark editorial modern dengan studi kasus berfilter, proses kerja 4 tahap, dan form Request Proposal otomatis via WhatsApp.
-- **Masalah / Tantangan yang Diselesaikan:** Banyak calon klien korporat kesulitan menemukan agensi digital dan software house yang transparan, memiliki rekam jejak portofolio teruji, serta alur kerja kolaborasi yang jelas.
-- **Target Pasar Utama:** Perusahaan skala menengah hingga besar, startup berkembang, serta decision-maker (CTO, VP Product, Founder) yang membutuhkan partner teknologi dan pengembangan software profesional.
-- **Tujuan & Konversi Utama:** Studi kasus interaktif dengan sistem filter, penjelasan proses kerja 4 tahap secara transparan, serta form Request Proposal terintegrasi otomatis dengan WhatsApp.
+- **Prompt Acuan Klien:** Buatkan website pusat kebugaran dan booking studio olahraga bernama Fitness Zone Arena dengan tampilan higienis modern, daftar sesi kelas & tarif, kalender cek slot jam real-time, profil trainer, dan kode booking BKG via WhatsApp.
+- **Masalah / Tantangan yang Diselesaikan:** Calon member sering kesulitan melihat jadwal kelas yang kosong secara real-time dan memesan sesi trainer pribadi secara efisien tanpa harus datang langsung ke lokasi.
+- **Target Pasar Utama:** Professional muda, ekspatriat, dan pegiat kebugaran di perkotaan yang mencari pusat kebugaran modern dengan fasilitas lengkap dan kemudahan reservasi digital.
+- **Tujuan & Konversi Utama:** Daftar sesi kelas & tarif, kalender cek slot jam real-time, profil trainer profesional, serta sistem booking instan dengan kode unik BKG via WhatsApp.
 
 ---
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Obsidian Gold Luxury (`obsidian`) — Mewah, Gelap & Eksekutif
-  - Primary: `#D9A441` | Secondary: `#F5D07E` | Accent: `#38BDF8`
-- **Gaya Tata Letak & Tone:** `standard` — Profesional, Eksklusif, Otoritatif, dan Transparan
-- **Hero Badge:** Fast Turnaround & Precision Print
-- **Hero Headline:** Desain Tajam, Cetak Presisi & Tepat Waktu di Business Pro Studio
-- **Hero Subheadline:** Solusi satu pintu dari konsep visual hingga cetak siap kirim untuk Perusahaan skala menengah hingga besar, startup berkembang, serta decision-maker (CTO, VP Product, Founder) yang membutuhkan partner teknologi dan pengembangan software profesional. agar tampil makin profesional bersama Business Pro Studio. Fokus solusi: Studi kasus interaktif dengan sistem filter, penjelasan proses kerja 4 tahap secara transparan, serta form Request Proposal terintegrasi otomatis dengan WhatsApp.
-- **Metrik Social Proof:** **24 Jam** (Estimasi Produksi Kilat) • **2.500+** (UMKM & Brand Terbantu) • **99.4%** (Pengiriman Tepat Deadline)
-- **CTA WhatsApp Aktif:** `Minta Penawaran Instan` → `https://wa.me/6281234567890?text=Halo%20Business%20Pro%20Studio%2C%20saya%20tertarik%20dengan%20studi%20kasus%20interaktif%20dengan%20sistem%20filter%2C%20penjelasan%20proses%20kerja%204%20tahap%20secara%20transparan%2C%20serta%20form%20request%20proposal%20terintegrasi%20otomatis%20dengan%20whatsapp.%20Boleh%20minta%20informasi%20lengkapnya%3F`
+- **Palet Warna:** Hijau Matcha Organik (`matcha`) — Hangat, Natural & Artisanal
+  - Primary: `#2F6B4F` | Secondary: `#5B8E70` | Accent: `#C89B54`
+- **Gaya Tata Letak & Tone:** `standard` — Energik, profesional, dan modern
+- **Hero Badge:** Buka Setiap Hari • Booking Sesi Instant
+- **Hero Headline:** Capai Target Kebugaranmu dengan Sistem Booking Real-Time & Trainer Profesional
+- **Hero Subheadline:** Nikmati fasilitas gym modern terbaik dengan kemudahan cek slot kelas dan pemesanan trainer pribadi langsung dari genggamanmu.
+- **Metrik Social Proof:** **15+** (Kelas Profesional) • **100%** (Trainer Tersertifikasi) • **24/7** (Akses Fleksibel)
+- **CTA WhatsApp Aktif:** `Chat WhatsApp Booking` → `https://wa.me/6281234567890?text=Halo%20Fitness%20Zone%20Arena%2C%20saya%20ingin%20booking%20sesi%20latihan%2Fkelas%20dengan%20kode%20BKG.%20Mohon%20info%20ketersediaan%20slot%20jam%20dan%20tarif%20terbarunya.`
 
 ---
 
-## 4. Alur Bisnis Fungsional Produksi (`appointment`)
+## 4. Alur Bisnis Fungsional Produksi (`booking_schedule`)
 
-- **Judul Modul:** Reservasi Treatment & Janji Dokter
-- **Deskripsi Modul:** Pilih perawatan wajah di Business Pro Studio, tentukan tanggal & jam kedatangan, lalu terima tiket reservasi instan.
-- **Slot Jam Operasional:** `09:00`, `10:30`, `13:00`, `14:30`, `16:00`, `18:30`
+- **Judul Modul:** Pilih Sesi Kelas & Trainer Favoritmu
+- **Deskripsi Modul:** Cek slot real-time, pilih jadwal latihan, dan dapatkan kode booking instan via WhatsApp
+- **Slot Jam Operasional:** `07:00 - 08:00 (Pagi)`, `09:00 - 10:00 (Pagi)`, `16:00 - 17:00 (Sore)`, `18:30 - 19:30 (Malam)`, `20:00 - 21:00 (Malam)`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih Layanan Treatment
-2. Pilih Tanggal & Jam Kunjungan
-3. Isi Data Pasien & Keluhan Kulit
-4. Terima Kartu Reservasi & Konfirmasi WA
+1. Pilih paket kelas atau sesi personal trainer di bawah ini
+2. Tentukan jam latihan yang diinginkan pada slot tersedia
+3. Klik tombol booking dan kirim pesan WhatsApp otomatis
+4. Tunjukkan kode unik BKG saat tiba di resepsionis gym
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Konsultasi Dokter & Skin Mapping** | Analisis Awal | Gratis / sesi | 30 Menit • Dokter Estetika |
-| 2 | **Hydro Glow Facial Treatment** | Best Seller | Rp 275.000 / sesi | 60 Menit • Tanpa Downtime |
-| 3 | **Acne Calm Laser & Medical Peel** | Solusi Jerawat | Rp 450.000 / sesi | 45 Menit • Medis Steril |
-| 4 | **Glass Skin DNA Salmon Booster** | Premium Care | Rp 690.000 / sesi | 60 Menit • VIP Room |
+| 1 | **Personal Training Session (1 on 1)** | Trainer Pribadi | Rp 150.000 / sesi | Durasi 60 Menit |
+| 2 | **HIIT & Cardio Burn Class** | Kelas Group | Rp 75.000 / orang | Durasi 45 Menit |
+| 3 | **Yoga & Core Flexibility** | Kelas Group | Rp 65.000 / orang | Durasi 60 Menit |
+| 4 | **Daily Gym Pass (Full Access)** | Akses Mandiri | Rp 50.000 / hari | Akses Sepuasnya |
 
 ---
 
@@ -70,19 +70,18 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 ### Section Aktif
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
-3. Modul Alur Bisnis Produksi (#layanan — appointment)
-4. Tentang Kami / About (#about — Tentang Business Pro Studio)
+3. Modul Alur Bisnis Produksi (#layanan — booking_schedule)
+4. Tentang Kami / About (#about — Tentang Fitness Zone Arena)
 5. Tantangan & Solusi (#tentang)
-6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
+6. Fitur Unggulan Bento Grid (#fitur — 3 kartu)
 7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
 8. Tanya Jawab / FAQ Accordion (#faq — 4 pertanyaan)
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Studi kasus interaktif dengan sistem filter** (Prioritas Utama) — Dirancang khusus di Business Pro Studio untuk mendukung studi kasus interaktif dengan sistem filter secara cepat, rapi, dan nyaman bagi perusahaan skala menengah hingga besar.
-2. **Penjelasan proses kerja 4 tahap secara transparan** (Siap Pakai) — Dirancang khusus di Business Pro Studio untuk mendukung penjelasan proses kerja 4 tahap secara transparan secara cepat, rapi, dan nyaman bagi perusahaan skala menengah hingga besar.
-3. **Proses Kilat & Revisi Gesit** (Express Service) — Alur kerja ringkas dari brief hingga final artwork agar promo dan acara Anda tidak pernah terlambat.
-4. **Warna Akurat & Bahan Premium** (HD Color Match) — Mesin cetak resolusi tinggi dengan pilihan kertas, stiker, dan kemasan yang kokoh serta rapi.
+1. **Real-Time Slot Checker** (Akurat 100%) — Cek ketersediaan kelas dan alat secara langsung sebelum Anda berangkat ke gym.
+2. **Sertified Personal Trainer** (Pro Trainers) — Latihan didampingi oleh trainer profesional berpengalaman sesuai goals kebugaranmu.
+3. **Higienis & Modern** (Premium Gear) — Peralatan gym berstandar internasional dengan protokol kebersihan yang sangat ketat.
 
 ---
 
