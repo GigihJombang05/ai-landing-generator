@@ -8,7 +8,7 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 28 Desember 2026 pukul 09.45.42 |
+| **Terakhir Diperbarui** | 28 Desember 2026 pukul 09.46.26 |
 | **Brand / Produk Klien** | Pondok Pesantren As Salafiyyah As Syafiiyyah |
 | **Slug Proyek** | `pondok-pesantren-as-salafiyyah-as-syafiiyyah` |
 | **Jenis Alur Bisnis** | Pendaftaran Paket & Kuota Seat (`package_registration`) |
@@ -21,25 +21,25 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ## 2. Prompt Asli Klien
 
-> Buat website responsif untuk Pondok Pesantren As Salafiyyah As Syafiiyyah dengan palet warna hijau emerald dan emas. Halaman utama memiliki menu: 1. Pendaftaran Santri Baru (formulir multi-step lengkap dengan upload berkas), 2. Portal Pembayaran Syahriah & Daftar Ulang (integrasi pilihan transfer bank & konfirmasi otomatis), 3. Rak Kitab & Buku Santri Digital (menampilkan daftar buku panduan, yasin & tahlil, diba', manaqib dengan fitur baca preview atau unduh PDF). Desain harus ramah seluler (mobile-first), tipografi elegan dengan nuansa pondok pesantren modern.
+> Buat website portal resmi Pondok Pesantren As Salafiyyah As Syafiiyyah bergaya minimalis modern dengan warna toska segar dan putih bersih. Struktur halaman terbagi menjadi: 1. Pendaftaran Online Cepat (alur pendaftaran singkat dengan validasi NIK), 2. Dashboard Pembayaran (fitur riwayat pembayaran SPP/infaq via transfer bank dan VA), 3. E-Library Buku Santri (katalog interaktif buku panduan ibadah, yasin, tahlil, maulid diba', dan manaqib yang dilengkapi mode baca malam dan pencarian cepat). Pastikan UX sangat intuitif dan tombol CTA menonjol.
 
 ---
 
 ## 3. Konteks & Brief Bisnis Terstruktur
 
 - **Nama Brand / Produk:** Pondok Pesantren As Salafiyyah As Syafiiyyah
-- **Tantangan Bisnis:** Menyediakan portal digital terpadu untuk pendaftaran santri baru, transparansi pembayaran syahriah, dan akses literatur kitab secara digital yang ramah seluler bagi wali santri.
-- **Target Pasar:** Orang tua/wali santri baru, calon santri, serta masyarakat umum yang membutuhkan akses informasi dan literatur keagamaan secara cepat dan transparan.
-- **Kebutuhan / Alur Utama:** Formulir pendaftaran santri baru multi-step dengan upload berkas, portal pembayaran syahriah & daftar ulang dengan pilihan transfer bank, serta e-library kitab dan buku santri digital yang mendukung fitur baca preview dan unduh PDF.
-- **Nuansa & Warna:** Hijau emerald yang elegan dikombinasikan dengan aksen emas untuk menciptakan kesan religius, modern, dan berwibawa.
+- **Tantangan Bisnis:** Menyediakan portal digital terpadu dengan navigasi minimalis modern untuk pendaftaran santri cepat, transparansi pembayaran SPP/VA, dan akses e-library kitab digital yang ramah pengguna.
+- **Target Pasar:** Orang tua/wali santri baru, calon santri, serta masyarakat luas yang membutuhkan informasi serta literatur keagamaan secara praktis dan cepat.
+- **Kebutuhan / Alur Utama:** Formulir pendaftaran online cepat dengan validasi NIK, dashboard pembayaran riwayat SPP & infaq via transfer/VA, serta katalog e-library interaktif dengan mode baca malam dan pencarian cepat.
+- **Nuansa & Warna:** Toska segar dan putih bersih menciptakan kesan modern, bersih, dan menenangkan.
 
 ---
 
 ## 4. Alur Kerja & Instruksi Teknis 3 AI Agent
 
 ### 1. UI/UX Agent (Arsitek Visual & Copywriting)
-- **Fokus:** Menjaga keselarasan visual brand **Pondok Pesantren As Salafiyyah As Syafiiyyah** dengan palet **Hijau Matcha Organik** (`matcha` — Primary `#2F6B4F`, Secondary `#5B8E70`) dan nuansa *Hijau emerald yang elegan dikombinasikan dengan aksen emas untuk menciptakan kesan religius, modern, dan berwibawa.*.
-- **Target Audiens:** Orang tua/wali santri baru, calon santri, serta masyarakat umum yang membutuhkan akses informasi dan literatur keagamaan secara cepat dan transparan..
+- **Fokus:** Menjaga keselarasan visual brand **Pondok Pesantren As Salafiyyah As Syafiiyyah** dengan palet **Hijau Matcha Organik** (`matcha` — Primary `#2F6B4F`, Secondary `#5B8E70`) dan nuansa *Toska segar dan putih bersih menciptakan kesan modern, bersih, dan menenangkan.*.
+- **Target Audiens:** Orang tua/wali santri baru, calon santri, serta masyarakat luas yang membutuhkan informasi serta literatur keagamaan secara praktis dan cepat..
 - **Keputusan Terakhir:** Palet "Hijau Matcha Organik" & arsitektur 8 section dirancang khusus untuk Pondok Pesantren As Salafiyyah As Syafiiyyah.
 
 ### 2. Frontend Agent (Komponen Interaktif & Business Flow)
