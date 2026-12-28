@@ -8,44 +8,44 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 28 Desember 2026 pukul 13.16.10 |
-| **Brand / Produk Klien** | Fitness Zone Arena |
-| **Slug Proyek** | `fitness-zone-arena` |
-| **Jenis Alur Bisnis** | Booking Jadwal & Slot Jam (`booking_schedule`) |
+| **Terakhir Diperbarui** | 28 Desember 2026 pukul 13.17.45 |
+| **Brand / Produk Klien** | EduSmart Academy |
+| **Slug Proyek** | `edusmart-academy` |
+| **Jenis Alur Bisnis** | Pendaftaran Paket & Kuota Seat (`package_registration`) |
 | **Status Publikasi** | Draft / Preview |
 | **Total Revisi** | 0 revisi |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=fitness-zone-arena |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=fitness-zone-arena&mode=live |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=edusmart-academy |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=edusmart-academy&mode=live |
 
 ---
 
 ## 2. Prompt Asli Klien
 
-> Buatkan website pusat kebugaran dan booking studio olahraga bernama Fitness Zone Arena dengan tampilan higienis modern, daftar sesi kelas & tarif, kalender cek slot jam real-time, profil trainer, dan kode booking BKG via WhatsApp.
+> Buatkan portal resmi institusi pendidikan bernama EduSmart Academy dengan layanan pendaftaran online PSB kode REG dan kuota seat otomatis, cek status pendaftar, unggah bukti pembayaran, serta jadwal harian & brosur.
 
 ---
 
 ## 3. Konteks & Brief Bisnis Terstruktur
 
-- **Nama Brand / Produk:** Fitness Zone Arena
-- **Tantangan Bisnis:** Calon member sering kesulitan melihat jadwal kelas yang kosong secara real-time dan memesan sesi trainer pribadi secara efisien tanpa harus datang langsung ke lokasi.
-- **Target Pasar:** Professional muda, ekspatriat, dan pegiat kebugaran di perkotaan yang mencari pusat kebugaran modern dengan fasilitas lengkap dan kemudahan reservasi digital.
-- **Kebutuhan / Alur Utama:** Daftar sesi kelas & tarif, kalender cek slot jam real-time, profil trainer profesional, serta sistem booking instan dengan kode unik BKG via WhatsApp.
-- **Nuansa & Warna:** Nuansa higienis modern yang bersih dengan kombinasi putih bersih, abu-abu terang, dan aksen hijau mint yang energik.
+- **Nama Brand / Produk:** EduSmart Academy
+- **Tantangan Bisnis:** Orang tua calon siswa sering mengalami kesulitan dalam memantau sisa kuota kursi secara real-time, memverifikasi status kelulusan seleksi, dan mengunggah dokumen pendaftaran secara terpusat tanpa harus bolak-balik datang ke sekolah.
+- **Target Pasar:** Orang tua murid milenial dan calon siswa baru dari tingkat SD, SMP, hingga SMA/K yang mencari institusi pendidikan unggulan dengan sistem administrasi yang transparan, modern, dan serba digital.
+- **Kebutuhan / Alur Utama:** Formulir pendaftaran online PSB dengan kode unik REG dan kuota seat otomatis, sistem cek status pendaftar, fitur unggah bukti pembayaran, jadwal kegiatan harian, serta unduh brosur informasi sekolah.
+- **Nuansa & Warna:** Nuansa institusi pendidikan yang profesional, terpercaya, dan modern dengan kombinasi warna biru navy, putih bersih, dan aksen emas elegan.
 
 ---
 
 ## 4. Alur Kerja & Instruksi Teknis 3 AI Agent
 
 ### 1. UI/UX Agent (Arsitek Visual & Copywriting)
-- **Fokus:** Menjaga keselarasan visual brand **Fitness Zone Arena** dengan palet **Hijau Matcha Organik** (`matcha` — Primary `#2F6B4F`, Secondary `#5B8E70`) dan nuansa *Nuansa higienis modern yang bersih dengan kombinasi putih bersih, abu-abu terang, dan aksen hijau mint yang energik.*.
-- **Target Audiens:** Professional muda, ekspatriat, dan pegiat kebugaran di perkotaan yang mencari pusat kebugaran modern dengan fasilitas lengkap dan kemudahan reservasi digital..
-- **Keputusan Terakhir:** Palet "Hijau Matcha Organik" & arsitektur 8 section dirancang khusus untuk Fitness Zone Arena.
+- **Fokus:** Menjaga keselarasan visual brand **EduSmart Academy** dengan palet **Ungu Royal Tech** (`royal` — Primary `#6D28D9`, Secondary `#8B5CF6`) dan nuansa *Nuansa institusi pendidikan yang profesional, terpercaya, dan modern dengan kombinasi warna biru navy, putih bersih, dan aksen emas elegan.*.
+- **Target Audiens:** Orang tua murid milenial dan calon siswa baru dari tingkat SD, SMP, hingga SMA/K yang mencari institusi pendidikan unggulan dengan sistem administrasi yang transparan, modern, dan serba digital..
+- **Keputusan Terakhir:** Palet "Ungu Royal Tech" & arsitektur 8 section dirancang khusus untuk EduSmart Academy.
 
 ### 2. Frontend Agent (Komponen Interaktif & Business Flow)
-- **Modul Fungsional Wajib:** Booking Jadwal & Slot Jam (`booking_schedule`)
-- **Instruksi Teknis:** Render grid ketersediaan slot jam live (`Tersedia`/`Terbooked`), pilihan tanggal, kalkulasi total per jam, kunci slot ke PostgreSQL `/api/orders`, dan E-Tiket Booking (`BK-...`).
-- **Status Implementasi:** Seluruh komponen responsif & copywriting spesifik berhasil dirakit untuk Fitness Zone Arena.
+- **Modul Fungsional Wajib:** Pendaftaran Paket & Kuota Seat (`package_registration`)
+- **Instruksi Teknis:** Render katalog paket lengkap dengan kuota seat tersisa (berkurang otomatis saat pendaftar baru masuk), kalkulator jumlah peserta, dan nomor registrasi (`REG-...`) ke `/api/orders`.
+- **Status Implementasi:** Seluruh komponen responsif & copywriting spesifik berhasil dirakit untuk EduSmart Academy.
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
