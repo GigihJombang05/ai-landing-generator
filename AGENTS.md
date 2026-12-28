@@ -8,48 +8,48 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 28 Desember 2026 pukul 11.18.48 |
-| **Brand / Produk Klien** | Pondok Pesantren As-Salafiyyah Asy-Syafiiyyah Tambakberas Jombang |
-| **Slug Proyek** | `pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta` |
-| **Jenis Alur Bisnis** | Pendaftaran Paket & Kuota Seat (`package_registration`) |
-| **Status Publikasi** | Published (Siap Live) |
+| **Terakhir Diperbarui** | 28 Desember 2026 pukul 11.35.41 |
+| **Brand / Produk Klien** | SmashArena Badminton Center |
+| **Slug Proyek** | `smasharena-badminton-center` |
+| **Jenis Alur Bisnis** | Booking Jadwal & Slot Jam (`booking_schedule`) |
+| **Status Publikasi** | Draft / Preview |
 | **Total Revisi** | 0 revisi |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta&mode=live |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=smasharena-badminton-center |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=smasharena-badminton-center&mode=live |
 
 ---
 
 ## 2. Prompt Asli Klien
 
-> Buat website portal terpadu untuk Pondok Pesantren As-Salafiyyah Asy-Syafiiyyah Tambakberas Jombang menggunakan gaya minimalis modern bernuansa Emerald Green (#0A5C36) dan putih bersih. Layout menggunakan card grid fasilitas seperti referensi gambar Pondok1.jpg. Fitur utama wajib mencakup: 1. Portal Wali Santri untuk cek & bayar SPP bulanan + histori pembayaran. 2. Pustaka Kitab & Wirid (Buku Panduan, Tahlil, Yasin, Diba', Manaqib) dengan mode baca malam (dark mode) agar nyaman diakses santri di pondok.
+> Buatkan website penyewaan lapangan bulu tangkis dengan jadwal booking lapangan, pilihan tanggal dan slot jam, serta kode booking otomatis
 
 ---
 
 ## 3. Konteks & Brief Bisnis Terstruktur
 
-- **Nama Brand / Produk:** Pondok Pesantren As-Salafiyyah Asy-Syafiiyyah Tambakberas Jombang
-- **Tantangan Bisnis:** Keterbatasan akses informasi wali santri terkait tagihan SPP dan perlunya digitalisasi pustaka kitab serta wirid harian agar mudah diakses santri secara mandiri.
-- **Target Pasar:** Wali santri, calon santri baru, serta para santri aktif yang membutuhkan akses cepat ke informasi akademik, keuangan, dan literatur kepesantrenan.
-- **Kebutuhan / Alur Utama:** Portal Wali Santri untuk cek dan bayar SPP bulanan beserta histori pembayaran, serta Pustaka Kitab & Wirid digital lengkap dengan mode baca malam (dark mode).
-- **Nuansa & Warna:** Emerald Green elegan (#0A5C36) yang dipadukan dengan putih bersih untuk kesan Islami, modern, dan menenangkan.
+- **Nama Brand / Produk:** SmashArena Badminton Center
+- **Tantangan Bisnis:** Kesulitan mengelola jadwal booking lapangan secara manual yang sering terjadi bentrok waktu antar pemain dan proses konfirmasi pembayaran yang lambat.
+- **Target Pasar:** Komunitas badminton lokal, klub latihan privat, pekerja kantoran yang mencari tempat olahraga sepulang kerja, dan mahasiswa.
+- **Kebutuhan / Alur Utama:** Sistem booking lapangan real-time, pilihan kalender tanggal & slot jam, kalkulasi harga otomatis berdasarkan jam prime-time/reguler, dan generate kode booking via WhatsApp.
+- **Nuansa & Warna:** Nuansa sporty dan energetik dengan kombinasi warna hijau lapangan dan biru tua profesional.
 
 ---
 
 ## 4. Alur Kerja & Instruksi Teknis 3 AI Agent
 
 ### 1. UI/UX Agent (Arsitek Visual & Copywriting)
-- **Fokus:** Menjaga keselarasan visual brand **Pondok Pesantren As-Salafiyyah Asy-Syafiiyyah Tambakberas Jombang** dengan palet **Hijau Matcha Organik** (`matcha` — Primary `#2F6B4F`, Secondary `#5B8E70`) dan nuansa *Emerald Green elegan (#0A5C36) yang dipadukan dengan putih bersih untuk kesan Islami, modern, dan menenangkan.*.
-- **Target Audiens:** Wali santri, calon santri baru, serta para santri aktif yang membutuhkan akses cepat ke informasi akademik, keuangan, dan literatur kepesantrenan..
-- **Keputusan Terakhir:** Palet "Hijau Matcha Organik" & arsitektur 8 section dirancang khusus untuk Pondok Pesantren As-Salafiyyah Asy-Syafiiyyah Tambakberas Jombang.
+- **Fokus:** Menjaga keselarasan visual brand **SmashArena Badminton Center** dengan palet **Hijau Matcha Organik** (`matcha` — Primary `#2F6B4F`, Secondary `#5B8E70`) dan nuansa *Nuansa sporty dan energetik dengan kombinasi warna hijau lapangan dan biru tua profesional.*.
+- **Target Audiens:** Komunitas badminton lokal, klub latihan privat, pekerja kantoran yang mencari tempat olahraga sepulang kerja, dan mahasiswa..
+- **Keputusan Terakhir:** Palet "Hijau Matcha Organik" & arsitektur 8 section dirancang khusus untuk SmashArena Badminton Center.
 
 ### 2. Frontend Agent (Komponen Interaktif & Business Flow)
-- **Modul Fungsional Wajib:** Pendaftaran Paket & Kuota Seat (`package_registration`)
-- **Instruksi Teknis:** Render katalog paket lengkap dengan kuota seat tersisa (berkurang otomatis saat pendaftar baru masuk), kalkulator jumlah peserta, dan nomor registrasi (`REG-...`) ke `/api/orders`.
-- **Status Implementasi:** Seluruh komponen responsif & copywriting spesifik berhasil dirakit untuk Pondok Pesantren As-Salafiyyah Asy-Syafiiyyah Tambakberas Jombang.
+- **Modul Fungsional Wajib:** Booking Jadwal & Slot Jam (`booking_schedule`)
+- **Instruksi Teknis:** Render grid ketersediaan slot jam live (`Tersedia`/`Terbooked`), pilihan tanggal, kalkulasi total per jam, kunci slot ke PostgreSQL `/api/orders`, dan E-Tiket Booking (`BK-...`).
+- **Status Implementasi:** Seluruh komponen responsif & copywriting spesifik berhasil dirakit untuk SmashArena Badminton Center.
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
-- **Status Penyimpanan:** Metadata SEO tervalidasi, tersimpan di ai_lp_sites, dan link Preview + Website Asli aktif.
+- **Status Penyimpanan:** Metadata SEO tervalidasi, tersimpan di PostgreSQL (terastech_db), dan link Preview + Website Asli aktif.
 
 ---
 
