@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Seduhan Kopi & Matcha Terbaik Tanpa Perlu Antre |
 | **Slug URL** | `kopi-senja` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 1 revisi |
-| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 14.48.16 |
+| **Total Revisi Final** | 2 revisi |
+| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 14.49.06 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja&mode=live |
 
@@ -44,14 +44,14 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 4. Alur Bisnis Fungsional Produksi (`catalog_cart`)
 
-- **Judul Modul:** Katalog Menu & Keranjang Belanja
-- **Deskripsi Modul:** Pilih menu favoritmu, masukkan ke keranjang, dan kirim pesanan langsung ke WhatsApp barista kami.
+- **Judul Modul:** Katalog Menu & Keranjang Pop-Up
+- **Deskripsi Modul:** Pilih menu favoritmu, masukkan ke keranjang modal pop-up, dan kirim pesanan langsung ke WhatsApp barista kami di 082179783208.
 - **Slot Jam Operasional:** `08:00 - 22:00 WIB (Setiap Hari)`
 
 ### Langkah Alur Transaksi End-to-End
 1. Jelajahi kategori Kopi, Matcha, atau Makanan Pendamping
-2. Klik tombol 'Tambah ke Keranjang' pada menu pilihanmu
-3. Periksa daftar pesanan di keranjang belanja
+2. Klik tombol 'Tambah ke Keranjang' untuk membuka modal pop-up
+3. Periksa daftar pesanan di keranjang pop-up tengah
 4. Klik 'Checkout WhatsApp' untuk mengirim pesanan secara instan
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
@@ -80,7 +80,7 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ### Fitur & Keunggulan Utama
 1. **Matcha Premium Authentic** (Rasa Khas) — Diracik dari bubuk matcha Jepang pilihan yang pekat, harum, dan berpadu sempurna dengan susu segar.
-2. **Checkout Cepat ke WhatsApp** (Tanpa Antre) — Pilih menu, masukkan keranjang, dan langsung kirim pesanan ke barista kami tanpa ribet.
+2. **Checkout Cepat ke WhatsApp** (Tanpa Antre) — Pilih menu, masukkan ke keranjang modal pop-up, dan langsung kirim pesanan ke barista kami.
 3. **Suasana Hangat & Estetik** (Cozy Spot) — Interior bernuansa earth tone yang nyaman untuk nugas, meeting santai, atau sekadar me-time.
 4. **Ready on Arrival** (Hemat Waktu) — Pesan dalam perjalanan, sesampainya di kafe minuman segar siap disajikan untukmu.
 
@@ -88,7 +88,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[14.48]** "buatkan untuk halaman keranjang berbentuk modal pop up yang muncul di tengah, dan ubah nomor whatsaap jadi 082179783208, rubah semuanya yanga bersangkutan dengan whatsapp" → Tombol CTA: "Pesan Menu via WhatsApp" → "Hubungi via WhatsApp"; Nomor WhatsApp: 6281234567890 → 6282179783208
+1. **[14.49]** "buatkan untuk halaman keranjang berbentuk modal pop up yang muncul di tengah, dan ubah nomor whatsaap jadi 082179783208, rubah semuanya yanga bersangkutan dengan whatsapp" → Daftar pertanyaan FAQ diperbarui; Daftar Keunggulan / Fitur diperbarui (4 item); Testimoni pelanggan diperbarui (2 ulasan)
+2. **[14.48]** "buatkan untuk halaman keranjang berbentuk modal pop up yang muncul di tengah, dan ubah nomor whatsaap jadi 082179783208, rubah semuanya yanga bersangkutan dengan whatsapp" → Tombol CTA: "Pesan Menu via WhatsApp" → "Hubungi via WhatsApp"; Nomor WhatsApp: 6281234567890 → 6282179783208
 
 ---
 
