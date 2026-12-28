@@ -384,6 +384,8 @@ export interface LandingPageData {
   layoutStyle?: LayoutStyle;
   appArchetype?: AppArchetype;
   layoutVariant?: string;
+  colorMode?: "light" | "warm" | "dark";
+  fontPair?: "serif" | "sans" | "grotesk";
   layoutArchetype?: LayoutArchetype;
   themeVariant?: ThemeVariant;
   enabledSections?: EnabledSectionKey[];

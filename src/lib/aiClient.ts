@@ -1311,6 +1311,11 @@ function mergeSafeLandingPage(
     );
     merged.sections = synced.sections;
     merged.dynamicDesign = synced.dynamicDesign;
+    merged.colorMode = synced.dynamicDesign.colorMode;
+    merged.fontPair =
+      synced.dynamicDesign.fontPair === "grotesk_mono"
+        ? "grotesk"
+        : synced.dynamicDesign.fontPair;
   }
 
   return merged;
@@ -2003,7 +2008,12 @@ ${JSON.stringify({
       resolvedArchetype.appArchetype,
       enrichedAiFlow
     );
-    nextPage.renderMode = "dynamic";
+    nextPage.renderMode = composedAi.recommendedRenderMode;
+    nextPage.layoutVariant = composedAi.layoutVariant;
+    nextPage.colorMode = composedAi.colorMode;
+    nextPage.fontPair = composedAi.fontPair;
+    nextPage.heroImage = nextPage.heroImage || composedAi.heroImage;
+    nextPage.bannerImage = nextPage.bannerImage || composedAi.bannerImage;
     nextPage.dynamicDesign = composedAi.design;
     nextPage.sections = composedAi.sections;
     nextPage.customFeatures = composedAi.customFeatures;

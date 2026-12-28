@@ -37,6 +37,7 @@ import {
   formatWaDisplay,
   getBrandInitials,
   resolveTemplateColors,
+  resolveTemplateTypography,
   type SiteTemplateProps,
 } from "@/components/site-templates/templateHelpers";
 import { resolveSiteVisuals } from "@/lib/siteImages";
@@ -66,7 +67,11 @@ export function StorefrontKafeTemplate({
   stickyTopOffsetClass,
   variantIndex,
 }: SiteTemplateProps) {
-  const { primary, accent, isDark } = resolveTemplateColors(page, "storefront");
+  const { primary, accent, isDark, colorMode } = resolveTemplateColors(
+    page,
+    "storefront"
+  );
+  const typography = resolveTemplateTypography(page, "storefront");
   const flow = useMemo(() => resolveBusinessFlow(page), [page]);
   const visuals = useMemo(() => resolveSiteVisuals(page, "storefront"), [page]);
   const ctaHref = resolveCtaHref(page);
@@ -228,22 +233,29 @@ export function StorefrontKafeTemplate({
   };
 
   const featuredProduct = flow.businessFlowItems[0];
-  const bgCream = isDark ? "#12100E" : "#FAF6EE";
+  const bgCream = isDark
+    ? "#12100E"
+    : colorMode === "light"
+      ? "#F8FAFC"
+      : "#FAF6EE";
   const bgCard = isDark ? "#1B1714" : "#FFFFFF";
   const textHeading = isDark ? "#FAF5EE" : "#23170F";
   const textMuted = isDark ? "#A89B8E" : "#735F50";
   const borderCol = isDark ? "#2E2721" : "#E7DCC9";
   const headingFont =
-    variantIndex === 2
-      ? "var(--font-sans)"
-      : "var(--font-serif), Georgia, serif";
+    page.fontPair === "grotesk"
+      ? typography.headingFont
+      : variantIndex === 2
+        ? typography.bodyFont
+        : "var(--font-serif), Georgia, serif";
+  const flipHeroSplit = !isMobile && variantIndex === 1;
 
   return (
     <div
       style={{
         backgroundColor: bgCream,
         color: textHeading,
-        fontFamily: "var(--font-sans)",
+        fontFamily: typography.bodyFont,
       }}
     >
       {/* 1. Minimalist E-Commerce Navbar with Center Product Search & Right Cart Badge */}
@@ -346,8 +358,8 @@ export function StorefrontKafeTemplate({
               : "grid-cols-1 py-14 lg:grid-cols-2 lg:py-20"
           }`}
         >
-          {/* Left 50%: Sharp Promotional Copy */}
-          <div>
+          {/* Left 50%: Sharp Promotional Copy (flips to right on variantIndex === 1) */}
+          <div className={flipHeroSplit ? "lg:order-2" : ""}>
             <span
               className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider"
               style={{
@@ -416,7 +428,7 @@ export function StorefrontKafeTemplate({
 
           {/* Right 50%: Editorial Featured Product Showcase with Price Tag & Rating */}
           {featuredProduct && (
-            <div className="relative">
+            <div className={`relative ${flipHeroSplit ? "lg:order-1" : ""}`}>
               <div
                 className="overflow-hidden rounded-[32px] border shadow-2xl"
                 style={{ backgroundColor: bgCard, borderColor: borderCol }}

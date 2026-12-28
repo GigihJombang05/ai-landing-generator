@@ -60,6 +60,51 @@ export function buildWhatsappMessageUrl(
   return `https://wa.me/${phone}?text=${encodeURIComponent(body)}`;
 }
 
+export function resolveTemplateTypography(
+  page: LandingPageData,
+  archetype: AppArchetype
+): {
+  fontPair: "serif" | "sans" | "grotesk";
+  headingFont: string;
+  bodyFont: string;
+} {
+  let fontPair: "serif" | "sans" | "grotesk" =
+    page.fontPair ??
+    (page.dynamicDesign?.fontPair === "serif"
+      ? "serif"
+      : page.dynamicDesign?.fontPair === "grotesk_mono"
+        ? "grotesk"
+        : archetype === "portal"
+          ? "serif"
+          : archetype === "agency" || archetype === "estimator"
+            ? "grotesk"
+            : "sans");
+
+  if (!page.fontPair && archetype === "portal") {
+    fontPair = "serif";
+  }
+
+  if (fontPair === "serif") {
+    return {
+      fontPair,
+      headingFont: "var(--font-serif), Georgia, serif",
+      bodyFont: "var(--font-sans), system-ui, sans-serif",
+    };
+  }
+  if (fontPair === "grotesk") {
+    return {
+      fontPair,
+      headingFont: "var(--font-display), var(--font-sans), sans-serif",
+      bodyFont: "var(--font-display), var(--font-sans), sans-serif",
+    };
+  }
+  return {
+    fontPair,
+    headingFont: "var(--font-calm), var(--font-sans), sans-serif",
+    bodyFont: "var(--font-calm), var(--font-sans), sans-serif",
+  };
+}
+
 export function resolveTemplateColors(
   page: LandingPageData,
   archetype: AppArchetype
@@ -69,6 +114,7 @@ export function resolveTemplateColors(
   secondary: string;
   accent: string;
   isDark: boolean;
+  colorMode: "light" | "warm" | "dark";
 } {
   const base = THEME_PALETTES[page.paletteId] ?? THEME_PALETTES.matcha;
   const combined = `${page.brandName} ${page.categoryLabel} ${page.tagline} ${page.hero.headline}`;
@@ -129,6 +175,23 @@ export function resolveTemplateColors(
     if (typeof ct.isDark === "boolean") isDark = ct.isDark;
   }
 
+  // Respect explicit persisted colorMode override when set
+  if (page.colorMode === "dark" && ct?.isDark !== false) {
+    isDark = true;
+  } else if (
+    (page.colorMode === "light" || page.colorMode === "warm") &&
+    ct?.isDark !== true &&
+    archetype !== "agency"
+  ) {
+    isDark = false;
+  }
+
+  const colorMode: "light" | "warm" | "dark" = isDark
+    ? "dark"
+    : page.colorMode === "warm" || archetype === "storefront"
+      ? "warm"
+      : "light";
+
   return {
     palette: {
       ...base,
@@ -144,5 +207,6 @@ export function resolveTemplateColors(
     secondary,
     accent,
     isDark,
+    colorMode,
   };
 }

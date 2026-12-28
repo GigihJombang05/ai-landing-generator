@@ -29,6 +29,7 @@ import {
   formatWaDisplay,
   getBrandInitials,
   resolveTemplateColors,
+  resolveTemplateTypography,
   type SiteTemplateProps,
 } from "@/components/site-templates/templateHelpers";
 import { resolveSiteVisuals } from "@/lib/siteImages";
@@ -52,10 +53,9 @@ export function AgencyB2BTemplate({
   isMobile,
   stickyTopOffsetClass,
 }: SiteTemplateProps) {
-  const { primary, secondary, accent, isDark } = resolveTemplateColors(
-    page,
-    "agency"
-  );
+  const { primary, secondary, accent, isDark, colorMode } =
+    resolveTemplateColors(page, "agency");
+  const typography = resolveTemplateTypography(page, "agency");
   const flow = useMemo(() => resolveBusinessFlow(page), [page]);
   const visuals = useMemo(() => resolveSiteVisuals(page, "agency"), [page]);
   const ctaHref = resolveCtaHref(page);
@@ -199,9 +199,18 @@ export function AgencyB2BTemplate({
     }
   };
 
-  // Force crisp dark charcoal/navy editorial unless user explicitly revised to light mode
-  const useDark = page.customTheme?.isDark === false ? false : isDark || true;
-  const bgPage = useDark ? "#060913" : "#F8FAFC";
+  // Force crisp dark charcoal/navy editorial unless user explicitly revised to light/warm mode
+  const useDark =
+    page.customTheme?.isDark === false ||
+    page.colorMode === "light" ||
+    page.colorMode === "warm"
+      ? false
+      : isDark || true;
+  const bgPage = useDark
+    ? "#060913"
+    : colorMode === "warm"
+      ? "#FAF7F2"
+      : "#F8FAFC";
   const bgCard = useDark ? "#0D1324" : "#FFFFFF";
   const textMain = useDark ? "#F8FAFC" : "#0F172A";
   const textMuted = useDark ? "#94A3B8" : "#475569";
@@ -214,7 +223,7 @@ export function AgencyB2BTemplate({
       style={{
         backgroundColor: bgPage,
         color: textMain,
-        fontFamily: "var(--font-display), var(--font-sans)",
+        fontFamily: typography.bodyFont,
       }}
     >
       {/* 1. Floating Translucent Pill Navbar with Request Proposal CTA */}

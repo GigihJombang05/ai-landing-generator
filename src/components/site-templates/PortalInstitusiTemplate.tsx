@@ -53,6 +53,7 @@ import {
   formatWaDisplay,
   getBrandInitials,
   resolveTemplateColors,
+  resolveTemplateTypography,
   type SiteTemplateProps,
 } from "@/components/site-templates/templateHelpers";
 import { resolveSiteVisuals } from "@/lib/siteImages";
@@ -83,10 +84,9 @@ export function PortalInstitusiTemplate({
   features,
   variantIndex,
 }: SiteTemplateProps) {
-  const { primary, secondary, accent, isDark } = resolveTemplateColors(
-    page,
-    "portal"
-  );
+  const { primary, secondary, accent, isDark, colorMode } =
+    resolveTemplateColors(page, "portal");
+  const typography = resolveTemplateTypography(page, "portal");
   const flow = useMemo(() => resolveBusinessFlow(page), [page]);
   const visuals = useMemo(() => resolveSiteVisuals(page, "portal"), [page]);
   const ctaHref = resolveCtaHref(page);
@@ -325,8 +325,16 @@ export function PortalInstitusiTemplate({
       ? "“Al-Muhafazhatu 'alal Qadimish Shalih wal Akhdu bil Jadidil Ashlah — Menjaga tradisi keilmuan yang baik dan mengambil inovasi baru yang lebih maslahat.”"
       : `“${page.tagline || `${page.brandName} — Mencetak generasi unggul melalui sistem pendidikan & layanan digital yang amanah.`}”`;
 
-  const bgMain = isDark ? "#0A1410" : "#FFFFFF";
-  const bgSoft = isDark ? "#101E18" : "#F5F8F6";
+  const bgMain = isDark
+    ? "#0A1410"
+    : colorMode === "warm"
+      ? "#FAF7F0"
+      : "#FFFFFF";
+  const bgSoft = isDark
+    ? "#101E18"
+    : colorMode === "warm"
+      ? "#F3EDE1"
+      : "#F5F8F6";
   const textMain = isDark ? "#F1F5F9" : "#0F1E17";
   const textMuted = isDark ? "#94A3B8" : "#4E6359";
   const borderCol = isDark ? "#1E352B" : "#DDE6E1";
@@ -341,7 +349,7 @@ export function PortalInstitusiTemplate({
       style={{
         backgroundColor: bgMain,
         color: textMain,
-        fontFamily: "var(--font-sans)",
+        fontFamily: typography.bodyFont,
       }}
     >
       {/* 1. Formal Institutional Top Utility Ribbon */}

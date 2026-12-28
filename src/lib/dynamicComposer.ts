@@ -393,6 +393,50 @@ function buildExtraFormFields(
   ];
 }
 
+export function shouldUseDynamicSectionRenderer(
+  promptText: string,
+  archetype: AppArchetype,
+  intents: PromptSectionIntents
+): boolean {
+  const lower = (promptText || "").toLowerCase();
+
+  // Explicit hybrid / non-standard domain cues that benefit most from bespoke block composition
+  const explicitCustomDomain =
+    /(kalkulator\s+(?:kpr|cicilan|kredit|roi|zakat|kalori|berat|ongkir|investasi)|simulasi\s+(?:kpr|cicilan|kredit|biaya|roi)|tabel\s+komparasi|perbandingan\s+paket|before\s*[-–/&]?\s*after|sebelum\s*(?:dan|&|vs)?\s*sesudah|custom\s+layout|multi\s+fitur|kombinasi\s+fitur|webinar|seminar\s+nasional|konferensi|turnamen|lomba|crowdfunding|donasi\s+online|portal\s+properti|developer\s+properti|jual\s+beli\s+rumah)/i.test(
+      lower
+    );
+
+  if (explicitCustomDomain) return true;
+  if (intents.comparison || intents.beforeAfter) return true;
+  if (intents.simulator && archetype !== "estimator") return true;
+  if (intents.statusTracker && archetype !== "portal") return true;
+  if (intents.paymentUpload && archetype !== "portal") return true;
+  if (intents.timeline && archetype !== "agency" && archetype !== "portal") {
+    return true;
+  }
+  if (intents.team && archetype !== "booking") return true;
+  if (intents.locationMap && archetype !== "storefront") return true;
+
+  // Count how many distinct extra custom blocks were requested outside core archetype
+  let crossDomainIntents = 0;
+  if (intents.simulator) crossDomainIntents += 1;
+  if (intents.timeline) crossDomainIntents += 1;
+  if (intents.team) crossDomainIntents += 1;
+  if (intents.locationMap) crossDomainIntents += 1;
+  if (intents.statusTracker) crossDomainIntents += 1;
+  if (intents.paymentUpload) crossDomainIntents += 1;
+
+  return crossDomainIntents >= 3;
+}
+
+export function mapDesignFontPairToStandard(
+  fontPair: DynamicSiteDesign["fontPair"]
+): "serif" | "sans" | "grotesk" {
+  if (fontPair === "serif") return "serif";
+  if (fontPair === "grotesk_mono") return "grotesk";
+  return "sans";
+}
+
 export function composeDynamicSectionsForSite(
   page: LandingPageData,
   promptText: string,
@@ -402,11 +446,21 @@ export function composeDynamicSectionsForSite(
   design: DynamicSiteDesign;
   sections: DynamicSectionBlock[];
   customFeatures: string[];
+  recommendedRenderMode: "dynamic" | "template";
+  layoutVariant: string;
+  colorMode: "light" | "warm" | "dark";
+  fontPair: "serif" | "sans" | "grotesk";
+  heroImage: string;
+  bannerImage: string;
 } {
   const intents = detectCustomPromptIntents(promptText);
   const design = resolveDynamicDesignFromPrompt(page, promptText, archetype);
   const visuals = resolveSiteVisuals(page, archetype);
   const seed = hashSeed(`${page.brandName}:${promptText}`);
+  const recommendedRenderMode: "dynamic" | "template" =
+    shouldUseDynamicSectionRenderer(promptText, archetype, intents)
+      ? "dynamic"
+      : "template";
 
   const sections: DynamicSectionBlock[] = [];
 
@@ -732,8 +786,11 @@ export function composeDynamicSectionsForSite(
     });
   }
 
-  // 14. Testimonials
-  if (intents.testimonials || page.testimonials.items.length > 0) {
+  // 14. Testimonials (only if requested or compact page so we never bloat unrelated prompts)
+  if (
+    (intents.testimonials || sections.length <= 5) &&
+    page.testimonials.items.length > 0
+  ) {
     sections.push({
       id: "testimoni",
       type: "testimonials_grid",
@@ -750,7 +807,7 @@ export function composeDynamicSectionsForSite(
     });
   }
 
-  // 15. Location & Maps (if requested!)
+  // 15. Location & Maps (ONLY if requested in prompt!)
   if (intents.locationMap) {
     sections.push({
       id: "lokasi-peta",
@@ -775,8 +832,12 @@ export function composeDynamicSectionsForSite(
     });
   }
 
-  // 16. FAQ Accordion (if requested or available)
-  if ((intents.faq || page.showFaq) && page.faqItems && page.faqItems.length > 0) {
+  // 16. FAQ Accordion (ONLY if explicitly requested or few sections)
+  if (
+    (intents.faq || (page.showFaq && sections.length <= 6)) &&
+    page.faqItems &&
+    page.faqItems.length > 0
+  ) {
     sections.push({
       id: "faq",
       type: "faq_accordion",
@@ -790,10 +851,23 @@ export function composeDynamicSectionsForSite(
     });
   }
 
+  const standardFontPair = mapDesignFontPairToStandard(design.fontPair);
+  const variantNum = (seed % 3) + 1;
+  const layoutVariant =
+    recommendedRenderMode === "dynamic"
+      ? `dynamic_${heroChoice.type}_${design.navbarStyle}_v${variantNum}`
+      : `${archetype}_${design.colorMode}_${standardFontPair}_v${variantNum}`;
+
   return {
     design,
     sections,
     customFeatures: intents.customFeatureLabels,
+    recommendedRenderMode,
+    layoutVariant,
+    colorMode: design.colorMode,
+    fontPair: standardFontPair,
+    heroImage: visuals.heroImage,
+    bannerImage: visuals.bannerImage,
   };
 }
 

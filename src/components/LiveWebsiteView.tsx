@@ -2,7 +2,7 @@
 
 import { AgencyB2BTemplate } from "@/components/site-templates/AgencyB2BTemplate";
 import { BookingKlinikTemplate } from "@/components/site-templates/BookingKlinikTemplate";
-import { DynamicBlockRenderer } from "@/components/site-templates/DynamicBlockRenderer";
+import { DynamicSectionRenderer } from "@/components/site-templates/DynamicSectionRenderer";
 import { EstimatorCetakTemplate } from "@/components/site-templates/EstimatorCetakTemplate";
 import { PortalInstitusiTemplate } from "@/components/site-templates/PortalInstitusiTemplate";
 import { StorefrontKafeTemplate } from "@/components/site-templates/StorefrontKafeTemplate";
@@ -61,9 +61,30 @@ export function LiveWebsiteView({
 
   const hasDynamicSections =
     Array.isArray(page.sections) && page.sections.length > 0;
+  const hasCustomComposedBlock =
+    hasDynamicSections &&
+    page.sections!.some(
+      (sec) =>
+        sec.type === "comparison_table" ||
+        sec.type === "before_after_gallery" ||
+        (sec.type === "interactive_simulator" && templateKey !== "estimator") ||
+        (sec.type === "timeline_schedule" &&
+          templateKey !== "agency" &&
+          templateKey !== "portal") ||
+        (sec.type === "team_profiles" && templateKey !== "booking") ||
+        (sec.type === "location_map" && templateKey !== "storefront") ||
+        (sec.type === "status_tracker" && templateKey !== "portal") ||
+        (sec.type === "payment_proof_upload" && templateKey !== "portal")
+    );
+  const hasExplicitCustomFeatures =
+    Array.isArray(page.customFeatures) && page.customFeatures.length >= 3;
+
+  // Route custom/hybrid prompts (renderMode === "dynamic" with bespoke blocks) to DynamicSectionRenderer;
+  // route pure 5 business-flow projects (including existing saved records) directly to their dedicated independent template file.
   const useDynamicEngine =
-    page.renderMode === "dynamic" ||
-    (hasDynamicSections && page.renderMode !== "template");
+    page.renderMode === "dynamic" &&
+    hasDynamicSections &&
+    (hasCustomComposedBlock || hasExplicitCustomFeatures);
 
   const templateProps: SiteTemplateProps = {
     page,
@@ -75,12 +96,10 @@ export function LiveWebsiteView({
     variantIndex,
   };
 
-  // Prioritize DynamicBlockRenderer when custom prompt-composed sections exist;
-  // fall back to the 5 independent foundation templates otherwise.
   const renderWebsite = () => {
-    if (useDynamicEngine && hasDynamicSections) {
+    if (useDynamicEngine) {
       return (
-        <DynamicBlockRenderer
+        <DynamicSectionRenderer
           page={page}
           archetype={templateKey}
           isMobile={isMobile}
@@ -108,8 +127,13 @@ export function LiveWebsiteView({
     <div
       data-render-mode={useDynamicEngine ? "dynamic" : "template"}
       data-site-template={templateKey}
-      data-layout-variant={`${profile.layoutVariant}-v${variantIndex + 1}`}
-      data-font-pair={page.dynamicDesign?.fontPair || profile.blueprint.fontPair}
+      data-layout-variant={
+        page.layoutVariant || `${profile.layoutVariant}-v${variantIndex + 1}`
+      }
+      data-color-mode={page.colorMode || page.dynamicDesign?.colorMode || "light"}
+      data-font-pair={
+        page.fontPair || page.dynamicDesign?.fontPair || profile.blueprint.fontPair
+      }
       className={`min-h-screen w-full transition-all duration-300 ${
         isMobile
           ? "mx-auto my-6 min-h-[780px] max-w-[395px] overflow-hidden rounded-[36px] border-[6px] border-slate-800 shadow-[0_28px_90px_rgba(0,0,0,0.58)]"

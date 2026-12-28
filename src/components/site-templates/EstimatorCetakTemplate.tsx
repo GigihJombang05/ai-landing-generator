@@ -32,6 +32,7 @@ import {
   formatWaDisplay,
   getBrandInitials,
   resolveTemplateColors,
+  resolveTemplateTypography,
   type SiteTemplateProps,
 } from "@/components/site-templates/templateHelpers";
 import { resolveSiteVisuals } from "@/lib/siteImages";
@@ -80,7 +81,11 @@ export function EstimatorCetakTemplate({
   isMobile,
   stickyTopOffsetClass,
 }: SiteTemplateProps) {
-  const { primary, accent, isDark } = resolveTemplateColors(page, "estimator");
+  const { primary, accent, isDark, colorMode } = resolveTemplateColors(
+    page,
+    "estimator"
+  );
+  const typography = resolveTemplateTypography(page, "estimator");
   const flow = useMemo(() => resolveBusinessFlow(page), [page]);
   const visuals = useMemo(() => resolveSiteVisuals(page, "estimator"), [page]);
   const ctaHref = resolveCtaHref(page);
@@ -225,7 +230,11 @@ export function EstimatorCetakTemplate({
     }
   };
 
-  const bgCanvas = isDark ? "#0D1016" : "#F3F4F6";
+  const bgCanvas = isDark
+    ? "#0D1016"
+    : colorMode === "warm"
+      ? "#F7F4EE"
+      : "#F3F4F6";
   const bgSurface = isDark ? "#151A23" : "#FFFFFF";
   const textMain = isDark ? "#F8FAFC" : "#0F172A";
   const textMuted = isDark ? "#94A3B8" : "#475569";
@@ -236,7 +245,7 @@ export function EstimatorCetakTemplate({
       style={{
         backgroundColor: bgCanvas,
         color: textMain,
-        fontFamily: "var(--font-display), var(--font-sans)",
+        fontFamily: typography.bodyFont,
       }}
     >
       {/* 1. Sharp Industrial Workspace Header */}

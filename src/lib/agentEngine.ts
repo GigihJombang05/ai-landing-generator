@@ -3017,15 +3017,22 @@ export function runFrontendAgent(
     },
   };
 
-  // Always compose a bespoke prompt-driven dynamic blueprint & section list;
-  // the 5 fixed templates remain available as optional fallback for legacy records.
+  // Smart hybrid routing:
+  // - Custom/hybrid prompts -> DynamicSectionRenderer (renderMode = "dynamic")
+  // - Pure 5 business-flow prompts -> Dedicated independent template file (renderMode = "template")
+  // Always persist layoutVariant, colorMode, fontPair, heroImage, bannerImage, and sections to PostgreSQL.
   const composed = composeDynamicSectionsForSite(
     pageData,
     visualContext,
     archetypeProfile.appArchetype,
     enrichedBusinessFlow
   );
-  pageData.renderMode = "dynamic";
+  pageData.renderMode = composed.recommendedRenderMode;
+  pageData.layoutVariant = composed.layoutVariant;
+  pageData.colorMode = composed.colorMode;
+  pageData.fontPair = composed.fontPair;
+  pageData.heroImage = pageData.heroImage || composed.heroImage;
+  pageData.bannerImage = pageData.bannerImage || composed.bannerImage;
   pageData.dynamicDesign = composed.design;
   pageData.sections = composed.sections;
   pageData.customFeatures = composed.customFeatures;
@@ -4966,6 +4973,15 @@ export function applyRevisionInstruction(
     );
     updated.sections = syncedDynamic.sections;
     updated.dynamicDesign = syncedDynamic.dynamicDesign;
+    updated.colorMode = syncedDynamic.dynamicDesign.colorMode;
+    updated.fontPair =
+      syncedDynamic.dynamicDesign.fontPair === "grotesk_mono"
+        ? "grotesk"
+        : syncedDynamic.dynamicDesign.fontPair;
+  } else if (nextCustomTheme?.isDark === true) {
+    updated.colorMode = "dark";
+  } else if (nextCustomTheme?.isDark === false) {
+    updated.colorMode = "light";
   }
 
   // STRICT ANTI-FAKE VERIFICATION: Never claim success if zero fields actually changed

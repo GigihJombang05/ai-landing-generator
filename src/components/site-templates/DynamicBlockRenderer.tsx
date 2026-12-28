@@ -552,29 +552,61 @@ export function DynamicBlockRenderer({
         fontFamily: fonts.body,
       }}
     >
-      {/* Dynamic Navbar (Adapts to floating_glass | institutional | centered_links | minimal) */}
+      {/* Dynamic Navbar (4 truly distinct header structures: institutional | floating_glass | centered_links | minimal) */}
+      {design.navbarStyle === "institutional" && !isMobile && (
+        <div
+          className="border-b border-white/10 px-4 py-1.5 text-[11px] font-medium text-white/90"
+          style={{ backgroundColor: design.primary }}
+        >
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-2 sm:px-4">
+            <span className="truncate font-semibold">
+              {page.categoryLabel} • {page.brandName}
+            </span>
+            <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[10px]">
+              <Phone className="h-3 w-3" />
+              {formatWaDisplay(page.ctaWhatsappNumber)}
+            </span>
+          </div>
+        </div>
+      )}
+
       <div
         className={`sticky z-20 ${
           design.navbarStyle === "floating_glass" ? "px-4 pt-3" : ""
         } ${isMobile ? "top-0" : stickyTopOffsetClass}`}
       >
         <header
-          className={`border-b backdrop-blur-xl transition-all ${
+          className={`backdrop-blur-xl transition-all ${
             design.navbarStyle === "floating_glass"
-              ? "mx-auto max-w-7xl rounded-full border shadow-xl"
-              : "w-full"
+              ? "mx-auto max-w-6xl rounded-full border shadow-2xl"
+              : design.navbarStyle === "institutional"
+                ? "w-full border-b-2 shadow-sm"
+                : "w-full border-b"
           }`}
           style={{
             backgroundColor: isDark
-              ? "rgba(7, 11, 20, 0.85)"
-              : "rgba(255, 255, 255, 0.92)",
-            borderColor: design.border,
+              ? "rgba(7, 11, 20, 0.86)"
+              : design.colorMode === "warm"
+                ? "rgba(250, 246, 239, 0.94)"
+                : "rgba(255, 255, 255, 0.94)",
+            borderColor:
+              design.navbarStyle === "institutional"
+                ? design.primary
+                : design.border,
           }}
         >
-          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
+          <div
+            className={`mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 ${
+              design.navbarStyle === "minimal" ? "py-3" : "py-3.5"
+            }`}
+          >
             <a href="#top" className="flex min-w-0 items-center gap-2.5">
               <span
-                className={`flex h-9 w-9 shrink-0 items-center justify-center text-xs font-extrabold text-white shadow-sm ${corners.btn}`}
+                className={`flex h-9 w-9 shrink-0 items-center justify-center text-xs font-extrabold text-white shadow-sm ${
+                  design.navbarStyle === "floating_glass"
+                    ? "rounded-full"
+                    : corners.btn
+                }`}
                 style={{
                   background: `linear-gradient(135deg, ${design.primary}, ${design.secondary})`,
                 }}
@@ -599,13 +631,31 @@ export function DynamicBlockRenderer({
               </div>
             </a>
 
-            {!isMobile && (
-              <nav className="hidden items-center gap-1 whitespace-nowrap lg:flex">
+            {!isMobile && design.navbarStyle !== "minimal" && (
+              <nav
+                className={`hidden items-center whitespace-nowrap lg:flex ${
+                  design.navbarStyle === "centered_links"
+                    ? "gap-5 rounded-full border px-5 py-1.5"
+                    : "gap-1"
+                }`}
+                style={
+                  design.navbarStyle === "centered_links"
+                    ? {
+                        borderColor: design.border,
+                        backgroundColor: design.subtle,
+                      }
+                    : undefined
+                }
+              >
                 {navItems.map((nav) => (
                   <a
                     key={nav.href}
                     href={nav.href}
-                    className="whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition hover:opacity-75"
+                    className={`whitespace-nowrap text-xs font-semibold transition hover:opacity-75 ${
+                      design.navbarStyle === "centered_links"
+                        ? "py-0.5"
+                        : "rounded-lg px-3 py-1.5"
+                    }`}
                     style={{ color: design.bodyText }}
                   >
                     {nav.label}
@@ -627,7 +677,11 @@ export function DynamicBlockRenderer({
             ) : (
               <a
                 href={primaryActionAnchor}
-                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-4 py-2 text-xs font-extrabold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 ${corners.btn}`}
+                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-4 py-2 text-xs font-extrabold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 ${
+                  design.navbarStyle === "floating_glass"
+                    ? "rounded-full"
+                    : corners.btn
+                }`}
                 style={{ backgroundColor: design.primary }}
               >
                 <span>{page.ctaText || "Mulai Sekarang"}</span>

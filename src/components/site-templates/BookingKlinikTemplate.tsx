@@ -33,6 +33,7 @@ import {
   formatWaDisplay,
   getBrandInitials,
   resolveTemplateColors,
+  resolveTemplateTypography,
   type SiteTemplateProps,
 } from "@/components/site-templates/templateHelpers";
 import { resolveSiteVisuals } from "@/lib/siteImages";
@@ -53,7 +54,8 @@ export function BookingKlinikTemplate({
   stickyTopOffsetClass,
   features,
 }: SiteTemplateProps) {
-  const { primary, isDark } = resolveTemplateColors(page, "booking");
+  const { primary, isDark, colorMode } = resolveTemplateColors(page, "booking");
+  const typography = resolveTemplateTypography(page, "booking");
   const flow = useMemo(() => resolveBusinessFlow(page), [page]);
   const visuals = useMemo(() => resolveSiteVisuals(page, "booking"), [page]);
   const ctaHref = resolveCtaHref(page);
@@ -210,7 +212,11 @@ export function BookingKlinikTemplate({
         { name: "Layanan Pelanggan", role: "Standar Kebersihan & Kenyamanan", exp: "Rating 4.9" },
       ];
 
-  const bgCanvas = isDark ? "#0C1118" : "#F6F8FA";
+  const bgCanvas = isDark
+    ? "#0C1118"
+    : colorMode === "warm"
+      ? "#FBF8F3"
+      : "#F6F8FA";
   const bgCard = isDark ? "#131A24" : "#FFFFFF";
   const textMain = isDark ? "#F1F5F9" : "#0F172A";
   const textMuted = isDark ? "#94A3B8" : "#64748B";
@@ -221,7 +227,7 @@ export function BookingKlinikTemplate({
       style={{
         backgroundColor: bgCanvas,
         color: textMain,
-        fontFamily: "var(--font-calm), var(--font-sans)",
+        fontFamily: typography.bodyFont,
       }}
     >
       {/* 1. Minimal Hygienic Navbar with Live "Buka Hari Ini" Indicator & Single CTA */}
