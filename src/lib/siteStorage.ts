@@ -3,7 +3,7 @@ import {
   normalizeWhatsappNumber,
   resolveBusinessFlow,
 } from "@/lib/agentEngine";
-import { apiFetchJson } from "@/lib/apiClient";
+import { API_URL, apiFetchJson } from "@/lib/apiClient";
 import { supabase } from "@/lib/supabaseClient";
 import type { PaymentProofRecord, StoredSiteRecord } from "@/types/generator";
 
@@ -387,14 +387,18 @@ export function listSites(): StoredSiteRecord[] {
     });
 }
 
-export async function listSitesAsync(): Promise<StoredSiteRecord[]> {
-  const localSites = listSites();
-  const dict = readSitesDictionary();
-  const mergedMap = new Map<string, StoredSiteRecord>();
+export interface SyncedSitesResult {
+  sites: StoredSiteRecord[];
+  source: "database" | "offline";
+}
 
-  // Priority 1: Central PostgreSQL REST API (GET ${API_URL}/api/sites)
-  const apiRes = await apiFetchJson<unknown>("/api/sites", { method: "GET" });
-  if (apiRes.ok && apiRes.data) {
+export async function syncSitesFromServerAsync(): Promise<SyncedSitesResult> {
+  // Priority 1: Central PostgreSQL REST API (GET ${API_URL}/api/sites) as single source of truth
+  const apiRes = await apiFetchJson<unknown>("/api/sites", {
+    method: "GET",
+    cache: "no-store",
+  });
+  if (apiRes.ok && apiRes.data !== null) {
     const rawList = Array.isArray(apiRes.data)
       ? apiRes.data
       : Array.isArray((apiRes.data as { sites?: unknown[] }).sites)
@@ -403,15 +407,30 @@ export async function listSitesAsync(): Promise<StoredSiteRecord[]> {
           ? (apiRes.data as { data: unknown[] }).data
           : [];
 
+    // Overwrite localStorage strictly with PostgreSQL data — NEVER merge back deleted local items
+    const nextDict: Record<string, StoredSiteRecord> = {};
+    const remoteSites: StoredSiteRecord[] = [];
     for (const item of rawList) {
       const record = unwrapApiSiteRecord(item);
       if (record) {
-        mergedMap.set(record.slug, record);
-        dict[record.slug] = record;
+        nextDict[record.slug] = record;
+        remoteSites.push(record);
       }
     }
-  } else if (supabase) {
-    // Priority 2: Direct Supabase fallback if configured
+
+    writeSitesDictionary(nextDict);
+
+    remoteSites.sort((a, b) => {
+      const timeA = Date.parse(a.updatedAt || a.createdAt || "") || 0;
+      const timeB = Date.parse(b.updatedAt || b.createdAt || "") || 0;
+      return timeB - timeA;
+    });
+
+    return { sites: remoteSites, source: "database" };
+  }
+
+  // Priority 2: Direct Supabase fallback if configured
+  if (supabase) {
     try {
       const { data, error } = await supabase
         .from("sites")
@@ -420,41 +439,101 @@ export async function listSitesAsync(): Promise<StoredSiteRecord[]> {
         .limit(40);
 
       if (!error && Array.isArray(data)) {
+        const nextDict: Record<string, StoredSiteRecord> = {};
+        const remoteSites: StoredSiteRecord[] = [];
         for (const row of data as SiteDbRow[]) {
           if (!row?.slug || !row?.landing_page) continue;
           const record = rowToStoredSite(row);
-          mergedMap.set(record.slug, record);
-          dict[record.slug] = record;
+          nextDict[record.slug] = record;
+          remoteSites.push(record);
         }
+        writeSitesDictionary(nextDict);
+        return { sites: remoteSites, source: "database" };
       }
     } catch {
-      // Fallback to local cache
+      // Fall through to offline cache
     }
   }
 
-  for (const local of localSites) {
-    if (!mergedMap.has(local.slug)) {
-      mergedMap.set(local.slug, local);
-    }
+  // Priority 3: Offline-only fallback to localStorage cache
+  return { sites: listSites(), source: "offline" };
+}
+
+export async function listSitesAsync(): Promise<StoredSiteRecord[]> {
+  const { sites } = await syncSitesFromServerAsync();
+  return sites;
+}
+
+export function removeSiteFromLocalCache(slug: string): void {
+  if (typeof window === "undefined") return;
+  const cleanSlug = slugify(slug);
+  const dict = readSitesDictionary();
+  let changed = false;
+  if (dict[slug]) {
+    delete dict[slug];
+    changed = true;
+  }
+  if (dict[cleanSlug]) {
+    delete dict[cleanSlug];
+    changed = true;
+  }
+  if (changed) {
+    writeSitesDictionary(dict);
+  }
+  try {
+    window.localStorage.removeItem(`ai_lp_orders_${slug.toLowerCase()}`);
+    window.localStorage.removeItem(`ai_lp_orders_${cleanSlug}`);
+    window.localStorage.removeItem(`ai_lp_history_${slug.toLowerCase()}`);
+    window.localStorage.removeItem(`ai_lp_history_${cleanSlug}`);
+  } catch {
+    // Ignore storage cleanup errors
+  }
+}
+
+export async function deleteSiteFromServerAsync(
+  slug: string
+): Promise<{ ok: boolean; status: number; errorMessage?: string }> {
+  const trimmedSlug = slug.trim();
+  if (!trimmedSlug) {
+    return { ok: false, status: 400, errorMessage: "Slug proyek tidak valid." };
   }
 
-  writeSitesDictionary(dict);
+  try {
+    const res = await fetch(
+      `${API_URL}/api/sites/${encodeURIComponent(trimmedSlug)}`,
+      {
+        method: "DELETE",
+        cache: "no-store",
+      }
+    );
 
-  return Array.from(mergedMap.values()).sort((a, b) => {
-    const timeA = Date.parse(a.updatedAt || a.createdAt || "") || 0;
-    const timeB = Date.parse(b.updatedAt || b.createdAt || "") || 0;
-    return timeB - timeA;
-  });
+    // 200 OK, 204 No Content, or 404 (already deleted on another device) -> safe to remove locally
+    if (res.ok || res.status === 204 || res.status === 404) {
+      removeSiteFromLocalCache(trimmedSlug);
+      return { ok: true, status: res.status };
+    }
+
+    const detail = (await res.text()).trim();
+    return {
+      ok: false,
+      status: res.status,
+      errorMessage: detail
+        ? `Server menolak penghapusan (HTTP ${res.status}): ${detail.slice(0, 140)}`
+        : `Gagal menghapus proyek dari PostgreSQL (HTTP ${res.status}).`,
+    };
+  } catch {
+    return {
+      ok: false,
+      status: 0,
+      errorMessage:
+        "Tidak dapat terhubung ke server PostgreSQL (https://terastech-api.vercel.app). Periksa koneksi internet Anda lalu coba lagi.",
+    };
+  }
 }
 
 export function deleteSite(slug: string): void {
   const cleanSlug = slugify(slug);
-  const dict = readSitesDictionary();
-  if (dict[slug] || dict[cleanSlug]) {
-    delete dict[slug];
-    delete dict[cleanSlug];
-    writeSitesDictionary(dict);
-  }
+  removeSiteFromLocalCache(slug);
   void apiFetchJson(`/api/sites/${encodeURIComponent(cleanSlug)}`, {
     method: "DELETE",
   });

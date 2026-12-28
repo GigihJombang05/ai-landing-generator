@@ -22,7 +22,6 @@ import {
   runFrontendAgentWithAI,
   runUiUxAgentWithAI,
 } from "@/lib/aiClient";
-import { API_URL } from "@/lib/apiClient";
 import {
   generateAgentsMarkdown,
   generatePrdMarkdown,
@@ -40,12 +39,13 @@ import {
 } from "@/lib/quotaStorage";
 import {
   createUniqueSlug,
-  deleteSite,
+  deleteSiteFromServerAsync,
   listSites,
   listSitesAsync,
   savePaymentProof,
   savePaymentProofAsync,
   saveSiteAsync,
+  syncSitesFromServerAsync,
 } from "@/lib/siteStorage";
 import { clearSavedDraft } from "@/lib/storage";
 import type {
@@ -99,6 +99,12 @@ export default function HomePage() {
   );
   const [activeSite, setActiveSite] = useState<StoredSiteRecord | null>(null);
   const [savedSites, setSavedSites] = useState<StoredSiteRecord[]>([]);
+  const [sitesSyncSource, setSitesSyncSource] = useState<
+    "database" | "offline"
+  >("database");
+  const [isSyncingSites, setIsSyncingSites] = useState(false);
+  const [deletingSiteSlug, setDeletingSiteSlug] = useState<string | null>(null);
+  const [deleteSiteError, setDeleteSiteError] = useState<string | null>(null);
   const [promptHistory, setPromptHistory] = useState<PromptHistoryRecord[]>([]);
   const [historySource, setHistorySource] = useState<"database" | "cache">(
     "cache"
@@ -116,6 +122,7 @@ export default function HomePage() {
   const runIdRef = useRef(0);
   const isGeneratingRef = useRef(false);
   const isUnderstandingBriefRef = useRef(false);
+  const lastSyncAtRef = useRef(0);
   const timersRef = useRef<number[]>([]);
 
   useEffect(() => {
@@ -133,6 +140,29 @@ export default function HomePage() {
   const clearTimers = useCallback(() => {
     timersRef.current.forEach((timerId) => window.clearTimeout(timerId));
     timersRef.current = [];
+  }, []);
+
+  const refreshSavedSitesFromServer = useCallback(async (force = false) => {
+    const now = Date.now();
+    if (!force && now - lastSyncAtRef.current < 1500) {
+      return;
+    }
+    lastSyncAtRef.current = now;
+    setIsSyncingSites(true);
+    try {
+      const { sites, source } = await syncSitesFromServerAsync();
+      setSavedSites(sites);
+      setSitesSyncSource(source);
+      if (source === "database") {
+        setActiveSite((prev) => {
+          if (!prev) return null;
+          const stillExists = sites.find((s) => s.slug === prev.slug);
+          return stillExists ?? null;
+        });
+      }
+    } finally {
+      setIsSyncingSites(false);
+    }
   }, []);
 
   // Load persisted theme & saved sites from PostgreSQL on mount — always start with clean empty generator state
@@ -161,23 +191,30 @@ export default function HomePage() {
       setGenerateCount(getGenerateCount());
       setHasGeminiKey(hasGeminiApiKey());
 
-      // Tetap muat daftar Riwayat Website Tersimpan dari cache & sinkron dari PostgreSQL
-      const cachedSites = listSites();
-      setSavedSites(cachedSites);
-
-      void listSitesAsync().then((syncedSites) => {
-        if (!cancelled) {
-          setSavedSites(syncedSites);
-        }
-      });
+      // Muat daftar Riwayat Website Tersimpan langsung dari PostgreSQL (overwrite cache lokal)
+      void refreshSavedSitesFromServer(true);
     }, 0);
+
+    const handleWindowFocus = () => {
+      void refreshSavedSitesFromServer(false);
+    };
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        void refreshSavedSitesFromServer(false);
+      }
+    };
+
+    window.addEventListener("focus", handleWindowFocus);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
       cancelled = true;
       window.clearTimeout(hydrateTimer);
+      window.removeEventListener("focus", handleWindowFocus);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       clearTimers();
     };
-  }, [clearTimers]);
+  }, [clearTimers, refreshSavedSitesFromServer]);
 
   // Sync prompt & revision history from PostgreSQL whenever activeSite changes
   useEffect(() => {
@@ -628,28 +665,30 @@ export default function HomePage() {
   };
 
   const handleDeleteSavedSite = async (slug: string) => {
-    const apiUrl = API_URL;
+    if (deletingSiteSlug) return;
+    setDeleteSiteError(null);
+    setDeletingSiteSlug(slug);
 
-    // 1. Hapus dari database PostgreSQL (Supabase via Vercel)
-    if (apiUrl) {
-      try {
-        const res = await fetch(`${apiUrl}/api/sites/${encodeURIComponent(slug)}`, {
-          method: "DELETE",
-        });
-        if (!res.ok) {
-          console.error("Gagal menghapus dari database:", await res.text());
-        }
-      } catch (error) {
-        console.error("Error koneksi saat menghapus dari database:", error);
+    try {
+      // 1. Wajib hapus permanen dari database PostgreSQL terlebih dahulu (DELETE ${API_URL}/api/sites/:slug)
+      const result = await deleteSiteFromServerAsync(slug);
+
+      if (!result.ok) {
+        setDeleteSiteError(
+          result.errorMessage ||
+            `Gagal menghapus proyek "${slug}" dari PostgreSQL.`
+        );
+        return;
       }
-    }
 
-    // 2. Hapus dari cache lokal (localStorage) & perbarui tampilan
-    deleteSite(slug);
-    const remaining = listSites();
-    setSavedSites(remaining);
-    if (activeSite?.slug === slug) {
-      setActiveSite(remaining[0] ?? null);
+      // 2. Setelah server sukses (200/204/404), langsung hapus dari state React & cache lokal
+      setSavedSites((prev) => prev.filter((item) => item.slug !== slug));
+      setActiveSite((prev) => (prev?.slug === slug ? null : prev));
+
+      // 3. Sinkronkan ulang dari server agar state 100% identik dengan PostgreSQL
+      void refreshSavedSitesFromServer(true);
+    } finally {
+      setDeletingSiteSlug(null);
     }
   };
 
@@ -916,6 +955,10 @@ export default function HomePage() {
           <GeneratedSiteCard
             activeSite={activeSite}
             savedSites={savedSites}
+            sitesSyncSource={sitesSyncSource}
+            isSyncingSites={isSyncingSites}
+            deletingSiteSlug={deletingSiteSlug}
+            deleteSiteError={deleteSiteError}
             promptHistory={promptHistory}
             historySource={historySource}
             isGenerating={isGenerating}
@@ -923,6 +966,8 @@ export default function HomePage() {
             onOpenPublishModal={handleOpenPublishModal}
             onSelectSavedSite={handleSelectSavedSite}
             onDeleteSavedSite={handleDeleteSavedSite}
+            onDismissDeleteError={() => setDeleteSiteError(null)}
+            onRefreshSavedSites={() => void refreshSavedSitesFromServer(true)}
           />
         </div>
       </main>

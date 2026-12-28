@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
+  AlertTriangle,
   ArrowRight,
   Check,
   CheckCircle2,
@@ -15,13 +16,16 @@ import {
   Globe,
   History,
   Layers,
+  Loader2,
   MessageCircle,
   Monitor,
   Pencil,
+  RefreshCw,
   Rocket,
   Smartphone,
   Sparkles,
   Trash2,
+  X,
 } from "lucide-react";
 import { THEME_PALETTES } from "@/data/presets";
 import { resolveBusinessFlow, resolveCtaHref } from "@/lib/agentEngine";
@@ -41,6 +45,10 @@ import type {
 interface GeneratedSiteCardProps {
   activeSite: StoredSiteRecord | null;
   savedSites: StoredSiteRecord[];
+  sitesSyncSource?: "database" | "offline";
+  isSyncingSites?: boolean;
+  deletingSiteSlug?: string | null;
+  deleteSiteError?: string | null;
   promptHistory?: PromptHistoryRecord[];
   historySource?: "database" | "cache";
   isGenerating: boolean;
@@ -48,6 +56,8 @@ interface GeneratedSiteCardProps {
   onOpenPublishModal: () => void;
   onSelectSavedSite: (site: StoredSiteRecord) => void;
   onDeleteSavedSite: (slug: string) => void;
+  onDismissDeleteError?: () => void;
+  onRefreshSavedSites?: () => void;
 }
 
 function formatUpdatedAt(iso?: string): string {
@@ -65,6 +75,10 @@ function formatUpdatedAt(iso?: string): string {
 export function GeneratedSiteCard({
   activeSite,
   savedSites,
+  sitesSyncSource = "database",
+  isSyncingSites = false,
+  deletingSiteSlug = null,
+  deleteSiteError = null,
   promptHistory = [],
   historySource = "cache",
   isGenerating,
@@ -72,6 +86,8 @@ export function GeneratedSiteCard({
   onOpenPublishModal,
   onSelectSavedSite,
   onDeleteSavedSite,
+  onDismissDeleteError,
+  onRefreshSavedSites,
 }: GeneratedSiteCardProps) {
   const [copied, setCopied] = useState(false);
   const [copiedLive, setCopiedLive] = useState(false);
@@ -698,11 +714,58 @@ export function GeneratedSiteCard({
                 </p>
               </div>
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-slate-50 px-2.5 py-1 font-mono text-[10px] font-medium text-slate-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300">
-              <Database className="h-3 w-3 text-cyan-500" />
-              PostgreSQL + Cache
-            </span>
+            <div className="flex items-center gap-2">
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] font-semibold ${
+                  sitesSyncSource === "database"
+                    ? "border-emerald-500/30 bg-emerald-50/80 text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-500/10 dark:text-emerald-300"
+                    : "border-amber-500/30 bg-amber-50/80 text-amber-700 dark:border-amber-400/25 dark:bg-amber-500/10 dark:text-amber-300"
+                }`}
+              >
+                <Database className="h-3 w-3" />
+                <span>
+                  {isSyncingSites
+                    ? "Menyinkronkan..."
+                    : sitesSyncSource === "database"
+                      ? "PostgreSQL Live Sync"
+                      : "Mode Offline (Cache)"}
+                </span>
+              </span>
+              {onRefreshSavedSites && (
+                <button
+                  type="button"
+                  disabled={isSyncingSites}
+                  onClick={onRefreshSavedSites}
+                  title="Sinkronkan ulang dari PostgreSQL"
+                  aria-label="Sinkronkan ulang daftar proyek dari PostgreSQL"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200/80 bg-white text-slate-500 transition hover:border-cyan-400/50 hover:text-cyan-600 disabled:opacity-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:text-cyan-300"
+                >
+                  <RefreshCw
+                    className={`h-3.5 w-3.5 ${isSyncingSites ? "animate-spin" : ""}`}
+                  />
+                </button>
+              )}
+            </div>
           </div>
+
+          {deleteSiteError && (
+            <div className="mx-4 mt-4 flex items-start justify-between gap-2.5 rounded-xl border border-rose-400/40 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-700 dark:text-rose-200 sm:mx-5">
+              <div className="flex items-start gap-2">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" />
+                <span>{deleteSiteError}</span>
+              </div>
+              {onDismissDeleteError && (
+                <button
+                  type="button"
+                  onClick={onDismissDeleteError}
+                  aria-label="Tutup pesan error"
+                  className="shrink-0 text-rose-500 hover:opacity-75"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+          )}
 
           {savedSites.length === 0 ? (
             <div className="px-6 py-10 text-center text-xs text-slate-500 dark:text-slate-400">
@@ -801,12 +864,17 @@ export function GeneratedSiteCard({
 
                       <button
                         type="button"
+                        disabled={deletingSiteSlug === site.slug}
                         onClick={() => onDeleteSavedSite(site.slug)}
                         aria-label={`Hapus ${site.landingPage.brandName}`}
-                        title={`Hapus ${site.landingPage.brandName}`}
-                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200/80 bg-white text-slate-400 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400 dark:hover:border-rose-500/40 dark:hover:bg-rose-500/15 dark:hover:text-rose-300"
+                        title={`Hapus permanen ${site.landingPage.brandName} dari PostgreSQL`}
+                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200/80 bg-white text-slate-400 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400 dark:hover:border-rose-500/40 dark:hover:bg-rose-500/15 dark:hover:text-rose-300"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        {deletingSiteSlug === site.slug ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin text-rose-500" />
+                        ) : (
+                          <Trash2 className="h-3.5 w-3.5" />
+                        )}
                       </button>
                     </div>
                   </article>
