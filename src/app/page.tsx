@@ -1,31 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  CheckCircle2,
-  Cpu,
-  ExternalLink,
-  Layers,
-  Loader2,
-  Rocket,
-  Sparkles,
-} from "lucide-react";
+import { Layers, Sparkles } from "lucide-react";
 import { AgentOrchestrationPanel } from "@/components/AgentOrchestrationPanel";
 import { AiSettingsModal } from "@/components/AiSettingsModal";
 import { ClientChallengePortal } from "@/components/ClientChallengePortal";
 import { GeneratedSiteCard } from "@/components/GeneratedSiteCard";
 import { HeaderBar } from "@/components/HeaderBar";
-import {
-  FloatingFeatureStrip,
-  HomeFooter,
-  HomeHeroSection,
-  HowItWorksSection,
-  TestimonialsFaqCtaSection,
-  ThreeAgentsSection,
-  VisualTemplatesShowcase,
-} from "@/components/HomeSections";
 import { PublishModal } from "@/components/PublishModal";
-import { SmartImage } from "@/components/site-templates/SmartImage";
 import { APP_CONFIG } from "@/config/appConfig";
 import {
   createIdleAgentLogs,
@@ -56,7 +38,6 @@ import {
   incrementGenerateCount,
 } from "@/lib/quotaStorage";
 import {
-  buildSitePublicPath,
   createUniqueSlug,
   deleteSiteFromServerAsync,
   listSites,
@@ -100,7 +81,7 @@ function createWelcomeMessages(): ChatMessage[] {
 }
 
 export default function HomePage() {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [theme, setTheme] = useState<"light" | "dark">("dark");
   const [brief, setBrief] = useState<ClientBrief>(() => ({ ...EMPTY_BRIEF }));
   const [selectedPresetId, setSelectedPresetId] = useState<string | null>(null);
   const [resetSignal, setResetSignal] = useState(0);
@@ -193,14 +174,14 @@ export default function HomePage() {
         try {
           const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
           const resolvedTheme: "light" | "dark" =
-            savedTheme === "dark" ? "dark" : "light";
+            savedTheme === "light" ? "light" : "dark";
           document.documentElement.classList.toggle(
             "dark",
             resolvedTheme === "dark"
           );
           setTheme(resolvedTheme);
         } catch {
-          document.documentElement.classList.remove("dark");
+          document.documentElement.classList.add("dark");
         }
       }
 
@@ -869,35 +850,8 @@ export default function HomePage() {
     setMobileTab("portal");
   };
 
-  const handleScrollToPrompt = useCallback(() => {
-    setMobileTab("portal");
-    window.setTimeout(() => {
-      const studio = document.getElementById("prompt-studio");
-      studio?.scrollIntoView({ behavior: "smooth", block: "center" });
-      const textarea = studio?.querySelector("textarea");
-      textarea?.focus();
-    }, 60);
-  }, []);
-
-  const handleScrollToDemo = useCallback(() => {
-    setMobileTab("status");
-    window.setTimeout(() => {
-      const target = document.getElementById("riwayat");
-      target?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 60);
-  }, []);
-
-  const handleSelectVisualTemplate = useCallback(
-    (promptText: string) => {
-      handleScrollToPrompt();
-      void handleSubmitAssistantMessage(promptText, "chat");
-    },
-    [handleScrollToPrompt, handleSubmitAssistantMessage]
-  );
-
   return (
-    <div className="flex min-h-screen flex-col overflow-x-clip bg-[#f8fafc] text-slate-900 transition-colors duration-300 dark:bg-[#070b16] dark:text-slate-100">
-      {/* 1. CLEAN WHITE GLASSMORPHISM NAVBAR */}
+    <div className="flex min-h-screen flex-col overflow-x-clip">
       <HeaderBar
         theme={theme}
         generateCount={generateCount}
@@ -912,31 +866,17 @@ export default function HomePage() {
         onToggleTheme={handleToggleTheme}
         onStopSpeaking={tts.stop}
         onResetDraft={handleResetDraft}
-        onStartNow={handleScrollToPrompt}
-        onOpenHistory={handleScrollToDemo}
       />
-
-      {/* 2. HERO SECTION (Light Left + Royal Blue Curved Laptop Mockup Right) */}
-      <HomeHeroSection
-        onStartGenerate={handleScrollToPrompt}
-        onViewDemo={handleScrollToDemo}
-      />
-
-      {/* 3. FLOATING 5-COLUMN FEATURE STRIP */}
-      <FloatingFeatureStrip />
-
-      {/* 4. SECTION: TIGA AI AGENT HEBAT (Split + 3 Numbered Cards with '+') */}
-      <ThreeAgentsSection logs={agentLogs} />
 
       {/* Mobile View Switcher (< lg) */}
-      <div className="sticky top-16 z-20 border-y border-slate-200/80 bg-white/95 px-4 py-2 backdrop-blur-md dark:border-white/10 dark:bg-[#0b1020]/90 lg:hidden">
+      <div className="sticky top-16 z-20 border-b border-slate-200/75 bg-white/85 px-4 py-2 backdrop-blur-md transition-colors duration-300 dark:border-white/10 dark:bg-[#0b1020]/85 lg:hidden">
         <div className="mx-auto grid max-w-md grid-cols-2 gap-1 rounded-xl border border-slate-200/80 bg-slate-100/90 p-1 dark:border-white/10 dark:bg-white/[0.04]">
           <button
             type="button"
             onClick={() => setMobileTab("portal")}
             className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-all ${
               mobileTab === "portal"
-                ? "bg-gradient-to-r from-[#0b2a8f] to-[#2563eb] text-white shadow-xs"
+                ? "bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 text-white shadow-xs"
                 : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white"
             }`}
           >
@@ -948,7 +888,7 @@ export default function HomePage() {
             onClick={() => setMobileTab("status")}
             className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-all ${
               mobileTab === "status"
-                ? "bg-gradient-to-r from-[#0b2a8f] to-[#2563eb] text-white shadow-xs"
+                ? "bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 text-white shadow-xs"
                 : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white"
             }`}
           >
@@ -961,244 +901,142 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* 5. WORKSPACE: GENERATE WEBSITE SEKARANG (Split 2 Columns: Prompt Left + Browser Mockup Live Preview Right) */}
-      <section
-        id="prompt-studio"
-        className="mx-auto w-full max-w-7xl scroll-mt-24 px-4 py-12 sm:px-6 md:py-16 lg:px-8"
-      >
-        <div className="mb-8 flex flex-col justify-between gap-3 md:flex-row md:items-end">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3.5 py-1 text-xs font-bold text-[#1d4ed8] dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-cyan-300">
-              <Sparkles className="h-3.5 w-3.5 text-[#eab308]" />
-              <span>Generate Website Sekarang</span>
+      {/* Main Centered AI Website Studio (v0 / Lovable / Framer AI / Bolt aesthetic) */}
+      <main className="relative mx-auto w-full max-w-7xl flex-1 px-4 pb-24 pt-10 sm:px-6 sm:pt-16 lg:px-8">
+        {/* Subtle Architectural Grid & Ambient Spotlight Backdrop */}
+        <div
+          aria-hidden="true"
+          className="bg-hero-grid pointer-events-none absolute inset-x-0 top-0 -z-10 h-[500px]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 top-4 -z-10 h-64 w-[min(92vw,780px)] -translate-x-1/2 rounded-full bg-gradient-to-r from-cyan-500/15 via-blue-500/15 to-indigo-500/15 blur-3xl"
+        />
+
+        {/* Hero Section — Centered Focal Point */}
+        <section className="mx-auto max-w-4xl text-center">
+          {/* 3 AI Agent Live Status Badge */}
+          <div className="mb-6 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-slate-200/85 bg-white/85 px-4 py-1.5 text-[11px] font-semibold text-slate-700 shadow-2xs backdrop-blur-md dark:border-white/10 dark:bg-slate-900/70 dark:text-slate-200">
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  agentLogs[0]?.status === "running"
+                    ? "animate-ping bg-cyan-400"
+                    : "bg-cyan-400"
+                }`}
+              />
+              <span>UI/UX Agent</span>
             </span>
-            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
-              Jelaskan Ide Website Anda
-            </h2>
+            <span className="text-slate-300 dark:text-white/20">•</span>
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  agentLogs[1]?.status === "running"
+                    ? "animate-ping bg-blue-400"
+                    : "bg-blue-400"
+                }`}
+              />
+              <span>Frontend Agent</span>
+            </span>
+            <span className="text-slate-300 dark:text-white/20">•</span>
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  agentLogs[2]?.status === "running"
+                    ? "animate-ping bg-indigo-400"
+                    : "bg-indigo-400"
+                }`}
+              />
+              <span>Backend Agent</span>
+            </span>
           </div>
-          <p className="max-w-md text-xs leading-relaxed text-slate-600 dark:text-slate-400 sm:text-sm">
-            Pilih mode Teks atau Suara, konsultasikan konsep dengan AI
-            Consultant, lalu lihat hasilnya langsung di browser preview.
+
+          <h1 className="mx-auto max-w-3xl text-3xl font-extrabold leading-[1.12] tracking-tight text-slate-900 dark:text-white sm:text-5xl lg:text-[3.25rem]">
+            Bangun Website Bisnis Siap Pakai dalam Hitungan Detik bersama{" "}
+            <span className="bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 bg-clip-text text-transparent dark:from-cyan-400 dark:via-blue-400 dark:to-indigo-400">
+              AI Website Builder TerasTech
+            </span>
+          </h1>
+
+          <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-base">
+            Tuliskan atau ucapkan kebutuhan bisnis Anda. Tiga AI Agent kami
+            langsung merancang UI/UX, katalog &amp; booking interaktif, hingga
+            halaman preview yang siap revisi dan publish.
           </p>
+        </section>
+
+        {/* Focal Point: Command Bar Prompt Studio + 2x2 Quick Business Flow Cards */}
+        <div
+          className={`mx-auto mt-9 max-w-4xl sm:mt-11 ${
+            mobileTab === "portal" ? "block" : "hidden lg:block"
+          }`}
+        >
+          <ClientChallengePortal
+            brief={brief}
+            selectedPresetId={selectedPresetId}
+            resetSignal={resetSignal}
+            generateCount={generateCount}
+            hasGeminiKey={hasGeminiKey}
+            isUnderstandingBrief={isUnderstandingBrief}
+            interactionMode={interactionMode}
+            chatMessages={chatMessages}
+            isGenerating={isGenerating}
+            isAiSpeaking={tts.isSpeaking}
+            isSpeechSynthesisSupported={tts.isSupported}
+            lastSpokenText={tts.lastSpokenText}
+            onChangeMode={setInteractionMode}
+            onSubmitAssistantMessage={handleSubmitAssistantMessage}
+            onStopAiSpeaking={tts.stop}
+            onChangeBrief={handleChangeBrief}
+            onSelectPreset={handleSelectPreset}
+            onGenerate={handleGenerate}
+          />
         </div>
 
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-          {/* Left Column: Prompt & Brief Input Card + Voice + AI Consultant */}
-          <div
-            className={`lg:col-span-6 ${
-              mobileTab === "portal" ? "block" : "hidden lg:block"
-            }`}
-          >
-            <ClientChallengePortal
-              brief={brief}
-              selectedPresetId={selectedPresetId}
-              resetSignal={resetSignal}
-              generateCount={generateCount}
-              hasGeminiKey={hasGeminiKey}
-              isUnderstandingBrief={isUnderstandingBrief}
-              interactionMode={interactionMode}
-              chatMessages={chatMessages}
-              isGenerating={isGenerating}
-              isAiSpeaking={tts.isSpeaking}
-              isSpeechSynthesisSupported={tts.isSupported}
-              lastSpokenText={tts.lastSpokenText}
-              hideQuickTemplates
-              onChangeMode={setInteractionMode}
-              onSubmitAssistantMessage={handleSubmitAssistantMessage}
-              onStopAiSpeaking={tts.stop}
-              onChangeBrief={handleChangeBrief}
-              onSelectPreset={handleSelectPreset}
-              onGenerate={handleGenerate}
-            />
-          </div>
+        {/* 3 AI Agent Collaboration Strip + Preview & Riwayat Workspace */}
+        <div
+          className={`mt-10 space-y-10 sm:mt-14 ${
+            mobileTab === "status" ? "block" : "hidden lg:block"
+          }`}
+        >
+          <AgentOrchestrationPanel
+            logs={agentLogs}
+            isGenerating={isGenerating}
+            pipelineError={pipelineError}
+            onRetry={handleGenerate}
+          />
 
-          {/* Right Column: Sleek Browser Mockup Live Preview (https://your-website.com) */}
-          <div
-            className={`lg:col-span-6 ${
-              mobileTab === "status" ? "block" : "hidden lg:block"
-            }`}
-          >
-            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-blue-950/[0.06] dark:border-white/10 dark:bg-slate-900/80">
-              {/* Browser Window Chrome */}
-              <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-3 dark:border-white/10 dark:bg-[#0b1020]">
-                <div className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-rose-400" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-                </div>
-                <div className="mx-3 flex-1 truncate rounded-full border border-slate-200 bg-white px-3.5 py-1 text-center font-mono text-[11px] text-slate-600 dark:border-white/10 dark:bg-slate-900 dark:text-slate-300">
-                  {activeSite
-                    ? `https://terastech.ai/site/?id=${activeSite.slug}`
-                    : "https://your-website.com"}
-                </div>
-                {activeSite && !isGenerating && (
-                  <span className="hidden items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 sm:inline-flex">
-                    <CheckCircle2 className="h-3 w-3" />
-                    <span>Website berhasil dibuat!</span>
-                  </span>
-                )}
-              </div>
-
-              {/* Browser Viewport Content */}
-              <div className="p-5 sm:p-6">
-                {isGenerating ? (
-                  <div className="flex flex-col items-center justify-center rounded-2xl border border-blue-100 bg-blue-50/50 px-6 py-14 text-center dark:border-white/10 dark:bg-white/[0.03]">
-                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0b2a8f] to-[#2563eb] text-[#facc15] shadow-lg">
-                      <Loader2 className="h-7 w-7 animate-spin" />
-                    </div>
-                    <h3 className="mt-4 text-base font-extrabold text-slate-900 dark:text-white">
-                      3 AI Agent Sedang Membangun Website Anda...
-                    </h3>
-                    <p className="mt-1.5 max-w-sm text-xs text-slate-600 dark:text-slate-400">
-                      Merancang palet warna, struktur template unik, gambar
-                      visual relevan, dan alur transaksi bisnis secara real-time.
-                    </p>
-                  </div>
-                ) : activeSite ? (
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between gap-2 sm:hidden">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-extrabold text-emerald-700">
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        Website berhasil dibuat!
-                      </span>
-                    </div>
-
-                    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-slate-200 dark:border-white/10">
-                      <SmartImage
-                        src={
-                          activeSite.landingPage.heroImage ||
-                          "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1000&q=80"
-                        }
-                        alt={activeSite.landingPage.brandName}
-                        fallbackLabel={activeSite.landingPage.brandName}
-                        primaryColor="#0b2a8f"
-                        secondaryColor="#1d4ed8"
-                        className="h-full w-full object-cover"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/35 to-transparent" />
-                      <div className="absolute inset-x-4 bottom-4 text-white">
-                        <span className="inline-block rounded-full bg-[#facc15] px-2.5 py-0.5 text-[10px] font-extrabold text-slate-900">
-                          {activeSite.landingPage.categoryLabel}
-                        </span>
-                        <h3 className="mt-1.5 line-clamp-2 text-lg font-extrabold leading-snug">
-                          {activeSite.landingPage.hero.headline}
-                        </h3>
-                        <p className="mt-1 line-clamp-2 text-xs text-slate-200">
-                          {activeSite.landingPage.hero.subheadline}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <a
-                        href={buildSitePublicPath(activeSite.slug)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0b2a8f] to-[#2563eb] px-4 py-2.5 text-xs font-bold text-white shadow-md transition hover:brightness-110"
-                      >
-                        <ExternalLink className="h-3.5 w-3.5" />
-                        <span>Buka Preview &amp; Revisi</span>
-                      </a>
-                      <button
-                        type="button"
-                        onClick={handleOpenPublishModal}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#facc15] px-4 py-2.5 text-xs font-extrabold text-slate-900 shadow-sm transition hover:bg-[#eab308]"
-                      >
-                        <Rocket className="h-3.5 w-3.5" />
-                        <span>Publish</span>
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    <div className="rounded-xl bg-gradient-to-br from-[#061452] via-[#0b2a8f] to-[#1d4ed8] p-6 text-white">
-                      <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[10px] font-bold text-[#facc15]">
-                        <Cpu className="h-3 w-3" />
-                        <span>LIVE PREVIEW READY</span>
-                      </div>
-                      <h3 className="mt-3 text-xl font-extrabold leading-snug">
-                        Hasil Website Anda Akan Tampil Langsung di Sini
-                      </h3>
-                      <p className="mt-2 text-xs leading-relaxed text-blue-100">
-                        Setiap website memiliki desain, navigasi, foto relevan,
-                        dan fitur bisnis unik — mulai dari PSB online, keranjang
-                        kafe, kalender booking, kalkulator cetak, hingga form
-                        proposal B2B.
-                      </p>
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-2.5 text-center text-[11px]">
-                      {[
-                        { label: "5 Template Unik", sub: "Multi-Archetype" },
-                        { label: "PostgreSQL Sync", sub: "Lintas Perangkat" },
-                        { label: "AI Revisi Live", sub: "Teks & Suara" },
-                      ].map((box) => (
-                        <div
-                          key={box.label}
-                          className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-white/10 dark:bg-white/[0.03]"
-                        >
-                          <div className="font-extrabold text-slate-900 dark:text-white">
-                            {box.label}
-                          </div>
-                          <div className="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400">
-                            {box.sub}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
+          <GeneratedSiteCard
+            activeSite={activeSite}
+            savedSites={savedSites}
+            sitesSyncSource={sitesSyncSource}
+            isSyncingSites={isSyncingSites}
+            deletingSiteSlug={deletingSiteSlug}
+            deleteSiteError={deleteSiteError}
+            promptHistory={promptHistory}
+            historySource={historySource}
+            isGenerating={isGenerating}
+            onQuickGenerate={handleGenerate}
+            onOpenPublishModal={handleOpenPublishModal}
+            onSelectSavedSite={handleSelectSavedSite}
+            onDeleteSavedSite={handleDeleteSavedSite}
+            onDismissDeleteError={() => setDeleteSiteError(null)}
+            onRefreshSavedSites={() => void refreshSavedSitesFromServer(true)}
+          />
         </div>
-      </section>
+      </main>
 
-      {/* 6. SECTION: CARA KERJA (5 Langkah Horizontal) */}
-      <HowItWorksSection />
-
-      {/* 7A. SECTION: TEMPLATE WEBSITE (4 Visual Cards) */}
-      <VisualTemplatesShowcase
-        onSelectTemplatePrompt={handleSelectVisualTemplate}
-        disabled={isUnderstandingBrief || isGenerating}
-      />
-
-      {/* 7B. DETAILED ORCHESTRATION LOGS & RIWAYAT WEBSITE TERSIMPAN (PostgreSQL Live Sync) */}
-      <section
-        id="riwayat"
-        className="mx-auto w-full max-w-7xl scroll-mt-24 space-y-8 px-4 pb-16 sm:px-6 lg:px-8"
-      >
-        <AgentOrchestrationPanel
-          logs={agentLogs}
-          isGenerating={isGenerating}
-          pipelineError={pipelineError}
-          onRetry={handleGenerate}
-        />
-
-        <GeneratedSiteCard
-          activeSite={activeSite}
-          savedSites={savedSites}
-          sitesSyncSource={sitesSyncSource}
-          isSyncingSites={isSyncingSites}
-          deletingSiteSlug={deletingSiteSlug}
-          deleteSiteError={deleteSiteError}
-          promptHistory={promptHistory}
-          historySource={historySource}
-          isGenerating={isGenerating}
-          onQuickGenerate={handleGenerate}
-          onOpenPublishModal={handleOpenPublishModal}
-          onSelectSavedSite={handleSelectSavedSite}
-          onDeleteSavedSite={handleDeleteSavedSite}
-          onDismissDeleteError={() => setDeleteSiteError(null)}
-          onRefreshSavedSites={() => void refreshSavedSitesFromServer(true)}
-        />
-      </section>
-
-      {/* 8. SECTION: TESTIMONI, FAQ & ROCKET CTA BANNER */}
-      <TestimonialsFaqCtaSection onStartGenerate={handleScrollToPrompt} />
-
-      {/* 9. FOOTER (Dark Royal Blue #071645) */}
-      <HomeFooter />
+      <footer className="border-t border-slate-200/80 bg-white/70 px-4 py-5 text-center text-xs text-slate-500 backdrop-blur-md transition-colors duration-300 dark:border-white/10 dark:bg-[#0b1020]/75 dark:text-slate-400">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-2 gap-y-1">
+          <span>
+            &copy; 2026{" "}
+            <strong className="font-bold text-slate-900 dark:text-white">
+              Teras<span className="text-cyan-500 dark:text-cyan-400">Tech</span>
+            </strong>{" "}
+            — AI Business Website Generator
+          </span>
+        </div>
+      </footer>
 
       <AiSettingsModal
         isOpen={isAiSettingsOpen}
