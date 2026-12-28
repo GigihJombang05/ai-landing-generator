@@ -8,44 +8,44 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 28 Desember 2026 pukul 14.49.46 |
-| **Brand / Produk Klien** | Kopi Senja |
-| **Slug Proyek** | `kopi-senja` |
-| **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
-| **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 3 revisi |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja&mode=live |
+| **Terakhir Diperbarui** | 28 Desember 2026 pukul 14.51.13 |
+| **Brand / Produk Klien** | NexaForge Studio |
+| **Slug Proyek** | `nexaforge-studio` |
+| **Jenis Alur Bisnis** | Reservasi & Janji Temu (`appointment`) |
+| **Status Publikasi** | Published (Siap Live) |
+| **Total Revisi** | 2 revisi |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=nexaforge-studio |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=nexaforge-studio&mode=live |
 
 ---
 
 ## 2. Prompt Asli Klien
 
-> Buatkan website kafe kopi dan matcha bernama Kopi Senja dengan katalog menu, keranjang belanja, dan checkout pesanan WhatsApp
+> Buat website agency jasa pembuatan web profesional dengan tema Dark Mode modern (Background abu-abu gelap, aksen Cyan dan Neon Hijau). Fitur utama: Hero section dengan animasi 3D, kalkulator estimasi biaya pembuatan web/app interaktif secara real-time, portofolio grid interaktif dengan filter kategori, serta tombol Call-to-Action 'Jadwalkan Konsultasi Gratis' yang terintegrasi dengan form pemesanan multi-langkah.
 
 ---
 
 ## 3. Konteks & Brief Bisnis Terstruktur
 
-- **Nama Brand / Produk:** Kopi Senja
-- **Tantangan Bisnis:** Menjangkau pelanggan lokal lebih luas secara online serta memudahkan pemesanan menu minuman dan makanan tanpa harus mengantre panjang di kasir kafe.
-- **Target Pasar:** Anak muda, pekerja kantoran, dan mahasiswa pencinta kopi serta matcha yang menyukai tempat nongkrong estetik dan praktis memesan via digital.
-- **Kebutuhan / Alur Utama:** Katalog menu interaktif (kopi dan matcha), fitur keranjang belanja, dan tombol checkout pesanan langsung ke WhatsApp.
-- **Nuansa & Warna:** Nuansa hangat dan earthy dengan perpaduan warna hijau matcha, cokelat kopi susu, dan krem senja yang estetik.
+- **Nama Brand / Produk:** NexaForge Studio
+- **Tantangan Bisnis:** Banyak agensi digital gagal menampilkan kredibilitas visual yang kuat dan transparansi harga, membuat calon klien ragu untuk memulai konsultasi.
+- **Target Pasar:** Startup founder, pemilik UMKM berkembang, dan enterprise yang membutuhkan solusi web/app kustom berstandar tinggi.
+- **Kebutuhan / Alur Utama:** Kalkulator estimasi biaya real-time, portofolio interaktif dengan filter kategori, hero section futuristik, dan form pemesanan multi-langkah.
+- **Nuansa & Warna:** Dark Mode modern dengan background abu-abu gelap, dikombinasikan dengan aksen Cyan terang dan Neon Hijau yang futuristik.
 
 ---
 
 ## 4. Alur Kerja & Instruksi Teknis 3 AI Agent
 
 ### 1. UI/UX Agent (Arsitek Visual & Copywriting)
-- **Fokus:** Menjaga keselarasan visual brand **Kopi Senja** dengan palet **Hijau Matcha Organik** (`matcha` — Primary `#2F6B4F`, Secondary `#5B8E70`) dan nuansa *Nuansa hangat dan earthy dengan perpaduan warna hijau matcha, cokelat kopi susu, dan krem senja yang estetik.*.
-- **Target Audiens:** Anak muda, pekerja kantoran, dan mahasiswa pencinta kopi serta matcha yang menyukai tempat nongkrong estetik dan praktis memesan via digital..
-- **Keputusan Terakhir:** Palet "Hijau Matcha Organik" & arsitektur 8 section dirancang khusus untuk Kopi Senja.
+- **Fokus:** Menjaga keselarasan visual brand **NexaForge Studio** dengan palet **Obsidian Gold Luxury** (`obsidian` — Primary `#D9A441`, Secondary `#F5D07E`) dan nuansa *Dark Mode modern dengan background abu-abu gelap, dikombinasikan dengan aksen Cyan terang dan Neon Hijau yang futuristik.*.
+- **Target Audiens:** Startup founder, pemilik UMKM berkembang, dan enterprise yang membutuhkan solusi web/app kustom berstandar tinggi..
+- **Keputusan Terakhir:** Palet "Obsidian Gold Luxury" & arsitektur 10 section dirancang khusus untuk NexaForge Studio.
 
 ### 2. Frontend Agent (Komponen Interaktif & Business Flow)
-- **Modul Fungsional Wajib:** Katalog Produk & Keranjang Belanja (`catalog_cart`)
-- **Instruksi Teknis:** Render katalog produk/menu dengan filter kategori & pencarian, keranjang belanja real-time (`+/-`), subtotal otomatis, opsi Ambil/Delivery, dan Invoice (`INV-...`) ke `/api/orders`.
-- **Status Implementasi:** Seluruh komponen responsif & copywriting spesifik berhasil dirakit untuk Kopi Senja.
+- **Modul Fungsional Wajib:** Reservasi & Janji Temu (`appointment`)
+- **Instruksi Teknis:** Render pemilihan layanan/treatment, kalender tanggal & slot jam kedatangan, form keluhan/catatan, dan kartu reservasi (`APT-...`) ke `/api/orders`.
+- **Status Implementasi:** 5 blok komponen responsif (Desktop & Mobile) berhasil dirakit spesifik untuk NexaForge Studio.
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
@@ -53,24 +53,22 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (3)
+## 5. Riwayat Revisi Klien Terkini (2)
 
-### Revisi #3 — 14.49 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
-- **Instruksi Klien:** "buatkan untuk halaman keranjang berbentuk modal pop up yang muncul di tengah bukan di samping sebelah kanan, dan ubah nomor whatsaap jadi 082179783208, rubah semuanya yanga bersangkutan dengan whatsapp"
+### Revisi #2 — 14.45 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Implementasikan form modal pop-up multi-langkah (tahap pilih layanan, isi detail singkat, lalu konfirmasi); arahkan aksi akhir submit atau tombol chat langsung ke nomor WhatsApp 082179783208 dengan format pesan pre-filled yang mencakup nama dan jenis layanan yang dipilih klien; tambahkan indikator step pada modal pop-up."
 - **Perubahan Diterapkan:**
-  - Subheadline Hero diperbarui
-  - Daftar Keunggulan / Fitur diperbarui (4 item)
-  - Testimoni pelanggan diperbarui (2 ulasan)
+  - Pesan otomatis WhatsApp diperbarui
 
-### Revisi #2 — 14.49 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
-- **Instruksi Klien:** "buatkan untuk halaman keranjang berbentuk modal pop up yang muncul di tengah, dan ubah nomor whatsaap jadi 082179783208, rubah semuanya yanga bersangkutan dengan whatsapp"
+### Revisi #1 — 14.44 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Ubah semua formulir appointment dan konsultasi menjadi modal pop-up yang muncul saat tombol diklik; ganti seluruh nomor WhatsApp pada tombol, tautan, dan floating widget menjadi 082179783208; sesuaikan teks pesan otomatis WhatsApp menjadi 'Halo NexaForge Studio, saya ingin menjadwalkan konsultasi proyek digital'; pastikan tombol modal responsif di perangkat mobile."
 - **Perubahan Diterapkan:**
+  - Tombol Masuk Portal ditambahkan ke Navbar
+  - Nomor WhatsApp: 6281234567890 → 6282179783208
+  - Pesan otomatis WhatsApp diperbarui
+  - Kuota "Konsultasi Dokter & Skin Mapping": - → 12 seat
+  - Kuota "Hydro Glow Facial Treatment": - → 12 seat
+  - Kuota "Acne Calm Laser & Medical Peel": - → 12 seat
+  - Kuota "Glass Skin DNA Salmon Booster": - → 12 seat
   - Daftar pertanyaan FAQ diperbarui
   - Daftar Keunggulan / Fitur diperbarui (4 item)
-  - Testimoni pelanggan diperbarui (2 ulasan)
-
-### Revisi #1 — 14.48 (Mode Chat • Fallback Lokal)
-- **Instruksi Klien:** "buatkan untuk halaman keranjang berbentuk modal pop up yang muncul di tengah, dan ubah nomor whatsaap jadi 082179783208, rubah semuanya yanga bersangkutan dengan whatsapp"
-- **Perubahan Diterapkan:**
-  - Tombol CTA: "Pesan Menu via WhatsApp" → "Hubungi via WhatsApp"
-  - Nomor WhatsApp: 6281234567890 → 6282179783208
