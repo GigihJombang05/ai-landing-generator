@@ -196,16 +196,16 @@ export function ClientChallengePortal({
 
   return (
     <div className="space-y-5">
-      {/* Main Command Bar Container (Focal Point — v0 / Bolt / Lovable aesthetic) */}
+      {/* Main Command Bar Container — Clean Light Royal-Blue Harmonized Card */}
       <section
         ref={promptSectionRef}
-        className="group/command relative rounded-2xl border border-slate-200/90 bg-white/95 p-1 shadow-xl shadow-slate-900/[0.04] backdrop-blur-xl transition-all duration-300 focus-within:border-cyan-400/50 focus-within:ring-2 focus-within:ring-cyan-400/15 focus-within:shadow-[0_0_40px_rgba(34,211,238,0.14)] dark:border-white/10 dark:bg-slate-900/70 dark:shadow-[0_24px_70px_rgba(0,0,0,0.5)] dark:focus-within:border-cyan-400/50 dark:focus-within:ring-2 dark:focus-within:ring-cyan-400/15"
+        className="group/command relative rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl shadow-blue-950/[0.06] transition-all duration-300 focus-within:border-blue-500/60 focus-within:ring-4 focus-within:ring-blue-500/10 dark:border-white/10 dark:bg-slate-900/75 dark:shadow-[0_24px_70px_rgba(0,0,0,0.5)] dark:focus-within:border-cyan-400/50"
       >
-        <div className="rounded-[14px] bg-white/70 dark:bg-[#0b1020]/70">
+        <div className="rounded-[14px] bg-white dark:bg-[#0b1020]/70">
           {/* Command Box Top Strip */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/75 px-4 py-3 dark:border-white/[0.08] sm:px-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 px-4 py-3 dark:border-white/[0.08] sm:px-5">
             <div className="flex flex-wrap items-center gap-2">
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-cyan-500 to-indigo-600 text-white shadow-xs">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#0b2a8f] to-[#2563eb] text-[#facc15] shadow-xs">
                 <Code2 className="h-3.5 w-3.5" />
               </div>
               <span className="text-xs font-bold tracking-tight text-slate-900 dark:text-white sm:text-[13px]">
@@ -546,16 +546,16 @@ export function ClientChallengePortal({
               </div>
 
               {/* Bottom Toolbar: LEFT = AI Consultant | RIGHT = Generate Website */}
-              <div className="flex flex-col gap-2.5 border-t border-slate-200/70 pt-3.5 dark:border-white/[0.08] sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-2.5 border-t border-slate-200/80 pt-3.5 dark:border-white/[0.08] sm:flex-row sm:items-center sm:justify-between">
                 <button
                   type="button"
                   onClick={() => setIsConsultantOpen(true)}
                   title="Konsultasi ide, upload referensi desain (.jpg/.png/.pdf), dan dapatkan 2 opsi UI/UX"
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-cyan-500/35 bg-cyan-50/80 px-4 text-xs font-bold text-cyan-900 transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400 hover:bg-cyan-100/80 hover:shadow-md dark:border-cyan-400/25 dark:bg-cyan-500/10 dark:text-cyan-200 dark:hover:border-cyan-400/50 dark:hover:bg-cyan-500/15 sm:px-5 sm:text-sm"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50/80 px-4 text-xs font-bold text-[#0b2a8f] transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-400 hover:bg-blue-100/80 hover:shadow-md dark:border-cyan-400/25 dark:bg-cyan-500/10 dark:text-cyan-200 dark:hover:border-cyan-400/50 dark:hover:bg-cyan-500/15 sm:px-5 sm:text-sm"
                 >
-                  <Bot className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
+                  <Bot className="h-4 w-4 text-[#2563eb] dark:text-cyan-400" />
                   <span>AI Consultant</span>
-                  <span className="hidden rounded-md bg-cyan-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-cyan-700 dark:bg-cyan-400/15 dark:text-cyan-300 md:inline">
+                  <span className="hidden rounded-md bg-blue-600/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#1d4ed8] dark:bg-cyan-400/15 dark:text-cyan-300 md:inline">
                     2 Opsi UI/UX
                   </span>
                 </button>
@@ -565,7 +565,7 @@ export function ClientChallengePortal({
                   disabled={
                     isGenerating || (APP_CONFIG.LIMIT_ENABLED && !quotaAllowed)
                   }
-                  className="group inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 px-6 text-sm font-bold text-white shadow-lg shadow-cyan-500/20 ring-1 ring-white/15 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-cyan-500/30 hover:brightness-110 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-65 disabled:hover:translate-y-0 sm:min-w-[220px]"
+                  className="group inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0b2a8f] via-[#1d4ed8] to-[#2563eb] px-6 text-sm font-bold text-white shadow-lg shadow-blue-600/25 ring-1 ring-blue-400/25 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-blue-600/35 hover:brightness-110 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-65 disabled:hover:translate-y-0 sm:min-w-[230px]"
                 >
                   {isGenerating ? (
                     <>
