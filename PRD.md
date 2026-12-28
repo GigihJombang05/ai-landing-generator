@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Wujudkan Kebutuhan Cetak Custom Anda Tanpa Ribet |
 | **Slug URL** | `printlab-modern` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 3 revisi |
-| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 10.03.47 |
+| **Total Revisi Final** | 4 revisi |
+| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 10.04.44 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printlab-modern |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printlab-modern&mode=live |
 
@@ -38,7 +38,7 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 - **Hero Headline:** Wujudkan Kebutuhan Cetak Custom Anda Tanpa Ribet
 - **Hero Subheadline:** Solusi percetakan digital modern untuk UMKM dan korporat dengan kalkulator harga otomatis dan upload file instan.
 - **Metrik Social Proof:** **100%** (Kualitas Cetak Presisi) • **24 Jam** (Pemesanan Online Fleksibel) • **5.000+** (Proyek UMKM & Korporat)
-- **CTA WhatsApp Aktif:** `Konfirmasi Pembayaran via WhatsApp` → `https://wa.me/6282179783208?text=Halo%20PrintLab%20Modern%2C%20saya%20ingin%20melakukan%20konfirmasi%20pembayaran%20pesanan%20cetak%20custom%20dan%20melampirkan%20bukti%20transfer%20%2F%20QRIS.`
+- **CTA WhatsApp Aktif:** `Bayar Sekarang` → `https://wa.me/6282179783208?text=Halo%20PrintLab%20Modern%2C%20saya%20ingin%20melakukan%20konfirmasi%20pembayaran%20pesanan%20cetak%20custom%20dan%20melampirkan%20bukti%20transfer%20%2F%20QRIS.`
 
 ---
 
@@ -88,9 +88,10 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[10.03]** "Pada kartu konfirmasi order di screenshot, pertahankan tombol 'Kirim Order ke WhatsApp' di sebelah kiri, lalu tambahkan tombol baru berwarna hijau/oranye kontras bertuliskan 'Bayar Sekarang' di sebelahnya. Ketika tombol 'Bayar Sekarang' diklik, tampilkan modal/pop-up pembayaran online yang memuat opsi QRIS dan transfer bank." → Menambahkan tombol 'Bayar Sekarang' di sebelah tombol 'Kirim Order ke WhatsApp' pada kartu konfirmasi pesanan.; Mengonfigurasi modal/pop-up pembayaran online yang memuat opsi QRIS dan transfer bank saat tombol 'Bayar Sekarang' diklik.
-2. **[10.00]** "Implementasikan sistem modal popup interaktif untuk halaman pembayaran yang muncul secara mulus ketika tombol 'Pesan Sekarang' atau 'Checkout' diklik pada keranjang/halaman kustomisasi. Integrasikan opsi QRIS dengan kode QR dinamis dan nomor rekening transfer bank langsung di dalam modal tersebut." → Menambahkan konfigurasi sistem modal popup interaktif untuk halaman pembayaran QRIS dan transfer bank pada modul transaksi produk.
-3. **[09.57]** "Tambahkan modul pilihan pembayaran QRIS dan transfer bank pada halaman checkout, serta sediakan tombol 'Konfirmasi Pembayaran via WhatsApp' yang terhubung langsung ke nomor 082179783208. Pastikan seluruh elemen footer, halaman contact, dan floating button WhatsApp telah menggunakan nomor 082179783208." → Menambahkan opsi modul pembayaran QRIS dan transfer bank pada halaman checkout.; Mengubah teks tombol CTA utama dan footer menjadi 'Konfirmasi Pembayaran via WhatsApp'.; Memperbarui nomor WhatsApp tujuan dan floating button ke nomor 6282179783208.
+1. **[10.04]** "Pada kartu konfirmasi order di screenshot, ubah tombol oranye 'Kirim Order ke WhatsApp' menjadi 'Bayar Sekarang' dengan warna oranye aksen gradient (sesuai palet sunset). Saat tombol diklik, trigger modal/pop-up interaktif yang menampilkan pilihan metode pembayaran online (QRIS dan Transfer Bank) serta tombol konfirmasi pembayaran." → Mengubah teks tombol konfirmasi order/CTA menjadi 'Bayar Sekarang' dengan gaya gradasi palet sunset.; Mengonfigurasi aksi klik tombol untuk menampilkan modal interaktif pilihan metode pembayaran QRIS dan Transfer Bank.
+2. **[10.03]** "Pada kartu konfirmasi order di screenshot, pertahankan tombol 'Kirim Order ke WhatsApp' di sebelah kiri, lalu tambahkan tombol baru berwarna hijau/oranye kontras bertuliskan 'Bayar Sekarang' di sebelahnya. Ketika tombol 'Bayar Sekarang' diklik, tampilkan modal/pop-up pembayaran online yang memuat opsi QRIS dan transfer bank." → Menambahkan tombol 'Bayar Sekarang' di sebelah tombol 'Kirim Order ke WhatsApp' pada kartu konfirmasi pesanan.; Mengonfigurasi modal/pop-up pembayaran online yang memuat opsi QRIS dan transfer bank saat tombol 'Bayar Sekarang' diklik.
+3. **[10.00]** "Implementasikan sistem modal popup interaktif untuk halaman pembayaran yang muncul secara mulus ketika tombol 'Pesan Sekarang' atau 'Checkout' diklik pada keranjang/halaman kustomisasi. Integrasikan opsi QRIS dengan kode QR dinamis dan nomor rekening transfer bank langsung di dalam modal tersebut." → Menambahkan konfigurasi sistem modal popup interaktif untuk halaman pembayaran QRIS dan transfer bank pada modul transaksi produk.
+4. **[09.57]** "Tambahkan modul pilihan pembayaran QRIS dan transfer bank pada halaman checkout, serta sediakan tombol 'Konfirmasi Pembayaran via WhatsApp' yang terhubung langsung ke nomor 082179783208. Pastikan seluruh elemen footer, halaman contact, dan floating button WhatsApp telah menggunakan nomor 082179783208." → Menambahkan opsi modul pembayaran QRIS dan transfer bank pada halaman checkout.; Mengubah teks tombol CTA utama dan footer menjadi 'Konfirmasi Pembayaran via WhatsApp'.; Memperbarui nomor WhatsApp tujuan dan floating button ke nomor 6282179783208.
 
 ---
 
