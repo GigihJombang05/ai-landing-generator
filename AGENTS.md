@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 28 Desember 2026 pukul 14.49.04 |
+| **Terakhir Diperbarui** | 28 Desember 2026 pukul 14.49.46 |
 | **Brand / Produk Klien** | Kopi Senja |
 | **Slug Proyek** | `kopi-senja` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 2 revisi |
+| **Total Revisi** | 3 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja&mode=live |
 
@@ -53,7 +53,14 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (2)
+## 5. Riwayat Revisi Klien Terkini (3)
+
+### Revisi #3 — 14.49 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "buatkan untuk halaman keranjang berbentuk modal pop up yang muncul di tengah bukan di samping sebelah kanan, dan ubah nomor whatsaap jadi 082179783208, rubah semuanya yanga bersangkutan dengan whatsapp"
+- **Perubahan Diterapkan:**
+  - Subheadline Hero diperbarui
+  - Daftar Keunggulan / Fitur diperbarui (4 item)
+  - Testimoni pelanggan diperbarui (2 ulasan)
 
 ### Revisi #2 — 14.49 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "buatkan untuk halaman keranjang berbentuk modal pop up yang muncul di tengah, dan ubah nomor whatsaap jadi 082179783208, rubah semuanya yanga bersangkutan dengan whatsapp"
