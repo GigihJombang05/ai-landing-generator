@@ -112,7 +112,7 @@ export function HeaderBar({
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
                 </span>
-                <span>Siap Generate</span>
+                <span>3 AI Agents Ready</span>
               </>
             )}
           </div>

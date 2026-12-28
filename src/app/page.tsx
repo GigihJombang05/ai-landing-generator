@@ -951,17 +951,16 @@ export default function HomePage() {
             </span>
           </div>
 
-          <h1 className="mx-auto max-w-3xl text-3xl font-extrabold leading-[1.12] tracking-tight text-slate-900 dark:text-white sm:text-5xl lg:text-[3.25rem]">
-            Bangun Website Bisnis Siap Pakai dalam Hitungan Detik bersama{" "}
-            <span className="bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 bg-clip-text text-transparent dark:from-cyan-400 dark:via-blue-400 dark:to-indigo-400">
-              AI Website Builder TerasTech
+          <h1 className="mx-auto max-w-3xl text-3xl font-extrabold leading-[1.12] tracking-tight text-slate-900 dark:text-white sm:text-5xl">
+            Ubah Ide Bisnis Menjadi{" "}
+            <span className="bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-500 bg-clip-text text-transparent dark:from-cyan-400 dark:via-blue-400 dark:to-indigo-400">
+              Website Custom Siap Pakai
             </span>
           </h1>
 
-          <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-base">
-            Tuliskan atau ucapkan kebutuhan bisnis Anda. Tiga AI Agent kami
-            langsung merancang UI/UX, katalog &amp; booking interaktif, hingga
-            halaman preview yang siap revisi dan publish.
+          <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">
+            Tulis atau ucapkan kebutuhan usaha Anda — 3 AI Agent menyusun
+            layout, section dinamis, dan fitur transaksi secara otomatis.
           </p>
         </section>
 

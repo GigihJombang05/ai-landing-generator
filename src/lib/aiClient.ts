@@ -1,5 +1,10 @@
 import { THEME_PALETTES } from "@/data/presets";
 import {
+  composeDynamicSectionsForSite,
+  detectCustomPromptIntents,
+  resolveDynamicDesignFromPrompt,
+} from "@/lib/dynamicComposer";
+import {
   enrichItemsWithImages,
   resolveHeroAndBannerImages,
 } from "@/lib/siteImages";
@@ -1155,6 +1160,25 @@ function mergeSafeLandingPage(
       incoming.bannerImage === null
         ? undefined
         : asNonEmptyString(incoming.bannerImage) || currentSite.bannerImage,
+    renderMode: currentSite.renderMode,
+    sections: currentSite.sections
+      ? currentSite.sections.map((s) => ({ ...s }))
+      : undefined,
+    dynamicDesign:
+      currentSite.renderMode === "dynamic"
+        ? resolveDynamicDesignFromPrompt(
+            {
+              ...currentSite,
+              paletteId: nextPaletteId,
+              customTheme: nextCustomTheme,
+            },
+            currentSite.tagline,
+            nextAppArchetype ?? "agency"
+          )
+        : currentSite.dynamicDesign,
+    customFeatures: currentSite.customFeatures
+      ? [...currentSite.customFeatures]
+      : undefined,
     toneLabel: asNonEmptyString(incoming.toneLabel) || currentSite.toneLabel,
     promoBanner: {
       enabled:
@@ -1967,6 +1991,22 @@ ${JSON.stringify({
         ).slice(0, 155),
       },
     };
+
+    const aiCustomIntents = detectCustomPromptIntents(
+      `${brief.brandName} ${brief.businessChallenge} ${brief.primaryGoal} ${aiVisualCtx}`
+    );
+    if (aiCustomIntents.hasExplicitCustomIntent) {
+      const composed = composeDynamicSectionsForSite(
+        nextPage,
+        `${brief.brandName} ${brief.businessChallenge} ${brief.primaryGoal}`,
+        resolvedArchetype.appArchetype,
+        enrichedAiFlow
+      );
+      nextPage.renderMode = "dynamic";
+      nextPage.dynamicDesign = composed.design;
+      nextPage.sections = composed.sections;
+      nextPage.customFeatures = composed.customFeatures;
+    }
 
     const durationMs = Math.max(420, Date.now() - startedAt);
 

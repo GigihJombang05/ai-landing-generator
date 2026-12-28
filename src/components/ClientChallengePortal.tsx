@@ -199,7 +199,7 @@ export function ClientChallengePortal({
       {/* Main Command Bar Container (Focal Point — v0 / Bolt / Lovable aesthetic) */}
       <section
         ref={promptSectionRef}
-        className="group/command relative rounded-2xl border border-slate-200/90 bg-white/95 p-1 shadow-xl shadow-slate-900/[0.04] backdrop-blur-xl transition-all duration-300 focus-within:border-cyan-400/50 focus-within:ring-2 focus-within:ring-cyan-400/15 focus-within:shadow-[0_0_40px_rgba(34,211,238,0.14)] dark:border-white/10 dark:bg-slate-900/70 dark:shadow-[0_24px_70px_rgba(0,0,0,0.5)] dark:focus-within:border-cyan-400/50 dark:focus-within:ring-2 dark:focus-within:ring-cyan-400/15"
+        className="group/command relative rounded-2xl border border-slate-200/90 bg-white/95 p-1 shadow-xl shadow-slate-900/[0.04] backdrop-blur-xl transition-all duration-300 focus-within:border-cyan-400/50 focus-within:ring-2 focus-within:ring-cyan-400/15 focus-within:shadow-[0_0_40px_rgba(34,211,238,0.14)] dark:border-white/10 dark:bg-slate-900/75 dark:shadow-[0_24px_70px_rgba(0,0,0,0.5)] dark:focus-within:border-cyan-400/50 dark:focus-within:ring-2 dark:focus-within:ring-cyan-400/15"
       >
         <div className="rounded-[14px] bg-white/70 dark:bg-[#0b1020]/70">
           {/* Command Box Top Strip */}
@@ -579,7 +579,7 @@ export function ClientChallengePortal({
                   ) : (
                     <>
                       <Sparkles className="h-4 w-4 transition-transform duration-200 group-hover:rotate-12" />
-                      <span>Generate Website</span>
+                      <span>Generate Website →</span>
                     </>
                   )}
                 </button>

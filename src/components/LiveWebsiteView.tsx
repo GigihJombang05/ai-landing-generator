@@ -2,6 +2,7 @@
 
 import { AgencyB2BTemplate } from "@/components/site-templates/AgencyB2BTemplate";
 import { BookingKlinikTemplate } from "@/components/site-templates/BookingKlinikTemplate";
+import { DynamicBlockRenderer } from "@/components/site-templates/DynamicBlockRenderer";
 import { EstimatorCetakTemplate } from "@/components/site-templates/EstimatorCetakTemplate";
 import { PortalInstitusiTemplate } from "@/components/site-templates/PortalInstitusiTemplate";
 import { StorefrontKafeTemplate } from "@/components/site-templates/StorefrontKafeTemplate";
@@ -58,6 +59,12 @@ export function LiveWebsiteView({
   const templateKey = resolveStrictTemplateKey(page, profile.appArchetype);
   const variantIndex = computeBrandVariantIndex(page.brandName, page.seo?.slug);
 
+  const hasDynamicSections =
+    Array.isArray(page.sections) && page.sections.length > 0;
+  const useDynamicEngine =
+    page.renderMode === "dynamic" ||
+    (hasDynamicSections && page.renderMode !== "template");
+
   const templateProps: SiteTemplateProps = {
     page,
     isMobile,
@@ -68,8 +75,20 @@ export function LiveWebsiteView({
     variantIndex,
   };
 
-  // Strict 100% independent full-page template switcher (ZERO shared Navbar/Hero/Card/Footer)
-  const renderIndependentTemplate = () => {
+  // Prioritize DynamicBlockRenderer when custom prompt-composed sections exist;
+  // fall back to the 5 independent foundation templates otherwise.
+  const renderWebsite = () => {
+    if (useDynamicEngine && hasDynamicSections) {
+      return (
+        <DynamicBlockRenderer
+          page={page}
+          archetype={templateKey}
+          isMobile={isMobile}
+          stickyTopOffsetClass={stickyTopOffsetClass}
+        />
+      );
+    }
+
     switch (templateKey) {
       case "portal":
         return <PortalInstitusiTemplate {...templateProps} />;
@@ -87,9 +106,10 @@ export function LiveWebsiteView({
 
   const container = (
     <div
+      data-render-mode={useDynamicEngine ? "dynamic" : "template"}
       data-site-template={templateKey}
       data-layout-variant={`${profile.layoutVariant}-v${variantIndex + 1}`}
-      data-font-pair={profile.blueprint.fontPair}
+      data-font-pair={page.dynamicDesign?.fontPair || profile.blueprint.fontPair}
       className={`min-h-screen w-full transition-all duration-300 ${
         isMobile
           ? "mx-auto my-6 min-h-[780px] max-w-[395px] overflow-hidden rounded-[36px] border-[6px] border-slate-800 shadow-[0_28px_90px_rgba(0,0,0,0.58)]"
@@ -102,7 +122,7 @@ export function LiveWebsiteView({
         </div>
       )}
 
-      {renderIndependentTemplate()}
+      {renderWebsite()}
     </div>
   );
 

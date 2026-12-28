@@ -1,5 +1,11 @@
 import { THEME_PALETTES } from "@/data/presets";
 import {
+  buildRevisionDynamicBlock,
+  composeDynamicSectionsForSite,
+  detectCustomPromptIntents,
+  resolveDynamicDesignFromPrompt,
+} from "@/lib/dynamicComposer";
+import {
   enrichItemsWithImages,
   resolveHeroAndBannerImages,
 } from "@/lib/siteImages";
@@ -3012,6 +3018,22 @@ export function runFrontendAgent(
     },
   };
 
+  const customIntents = detectCustomPromptIntents(visualContext);
+  if (customIntents.hasExplicitCustomIntent) {
+    const composed = composeDynamicSectionsForSite(
+      pageData,
+      visualContext,
+      archetypeProfile.appArchetype,
+      enrichedBusinessFlow
+    );
+    pageData.renderMode = "dynamic";
+    pageData.dynamicDesign = composed.design;
+    pageData.sections = composed.sections;
+    pageData.customFeatures = composed.customFeatures;
+  } else {
+    pageData.renderMode = "template";
+  }
+
   return {
     pageData,
     log: {
@@ -3384,6 +3406,11 @@ export function computeRealSiteDiff(
   if ((before.bannerImage || "") !== (after.bannerImage || "") && after.bannerImage) {
     diffs.push("Gambar visual Banner diperbarui");
   }
+  if ((before.sections?.length ?? 0) !== (after.sections?.length ?? 0)) {
+    diffs.push(
+      `Susunan Section Dinamis diperbarui (${after.sections?.length ?? 0} blok)`
+    );
+  }
   if ((before.customHours || "") !== (after.customHours || "") && after.customHours) {
     diffs.push(`Jam Operasional: "${after.customHours}"`);
   }
@@ -3692,6 +3719,10 @@ export function applyRevisionInstruction(
   let nextShowPortalLogin: boolean | undefined = current.showPortalLogin;
   let nextHeroImage: string | undefined = current.heroImage;
   let nextBannerImage: string | undefined = current.bannerImage;
+  let nextRenderMode = current.renderMode;
+  let nextSections = current.sections ? current.sections.map((s) => ({ ...s })) : undefined;
+  let nextDynamicDesign = current.dynamicDesign ? { ...current.dynamicDesign } : undefined;
+  let nextCustomFeatures = current.customFeatures ? [...current.customFeatures] : undefined;
   let nextToneLabel = current.toneLabel;
   let nextPromoBanner = { ...current.promoBanner };
   let nextHero = {
@@ -4807,6 +4838,47 @@ export function applyRevisionInstruction(
         }
       }
     }
+
+    // Dynamic Custom Section Addition (e.g., "tambah kalkulator simulasi", "tambah galeri before-after", "tambah timeline acara", "tambah tabel perbandingan", "tambah peta lokasi")
+    if (/(tambah|tambahkan|munculkan|buatkan|pasang|sisipkan)/i.test(lower)) {
+      const candidateBlock = buildRevisionDynamicBlock(
+        clause,
+        current,
+        layoutToAppArchetype(nextLayoutArchetype),
+        resolveBusinessFlow(current)
+      );
+      if (candidateBlock) {
+        if (!nextSections || nextSections.length === 0) {
+          const baseComposed = composeDynamicSectionsForSite(
+            current,
+            `${current.brandName} ${current.categoryLabel} ${clause}`,
+            layoutToAppArchetype(nextLayoutArchetype),
+            resolveBusinessFlow(current)
+          );
+          nextSections = baseComposed.sections;
+          nextDynamicDesign = baseComposed.design;
+        }
+        const alreadyExists = nextSections.some(
+          (s) => s.type === candidateBlock.type
+        );
+        if (!alreadyExists) {
+          const formIdx = nextSections.findIndex(
+            (s) => s.type === "interactive_order_form"
+          );
+          if (formIdx > 0) {
+            nextSections.splice(formIdx, 0, candidateBlock);
+          } else {
+            nextSections.push(candidateBlock);
+          }
+        }
+        nextRenderMode = "dynamic";
+        nextCustomFeatures = Array.from(
+          new Set([...(nextCustomFeatures ?? []), candidateBlock.title])
+        );
+        scrollTargetId = candidateBlock.id;
+        changes.push(`Menambahkan section dinamis "${candidateBlock.title}"`);
+      }
+    }
   }
 
   // Build candidate immutable state and compute VERIFIED before -> after diff
@@ -4852,6 +4924,21 @@ export function applyRevisionInstruction(
     showPortalLogin: nextShowPortalLogin,
     heroImage: nextHeroImage,
     bannerImage: nextBannerImage,
+    renderMode: nextRenderMode,
+    sections: nextSections,
+    dynamicDesign:
+      nextRenderMode === "dynamic"
+        ? resolveDynamicDesignFromPrompt(
+            {
+              ...current,
+              paletteId: nextPaletteId,
+              customTheme: nextCustomTheme,
+            },
+            instruction,
+            layoutToAppArchetype(nextLayoutArchetype)
+          )
+        : nextDynamicDesign,
+    customFeatures: nextCustomFeatures,
     toneLabel: nextToneLabel,
     promoBanner: nextPromoBanner,
     hero: nextHero,

@@ -270,6 +270,110 @@ export interface SiteBlueprint {
   generatedAt?: string;
 }
 
+export type DynamicBlockType =
+  | "hero_split"
+  | "hero_centered"
+  | "hero_fullbleed"
+  | "stats_ribbon"
+  | "bento_features"
+  | "pricing_table"
+  | "comparison_table"
+  | "timeline_schedule"
+  | "before_after_gallery"
+  | "team_profiles"
+  | "interactive_simulator"
+  | "interactive_order_form"
+  | "status_tracker"
+  | "payment_proof_upload"
+  | "location_map"
+  | "testimonials_grid"
+  | "faq_accordion"
+  | "quote_spotlight"
+  | "cta_banner";
+
+export type DynamicLayoutVariant =
+  | "centered"
+  | "split-left"
+  | "split-right"
+  | "bento"
+  | "masonry"
+  | "cards";
+
+export interface DynamicBlockItem {
+  id?: string;
+  title: string;
+  subtitle?: string;
+  description?: string;
+  price?: number;
+  priceLabel?: string;
+  badge?: string;
+  meta?: string;
+  image?: string;
+  beforeLabel?: string;
+  afterLabel?: string;
+  highlights?: string[];
+}
+
+export interface DynamicSimulatorConfig {
+  mode: "loan_installment" | "roi_savings" | "custom_quote" | "package_budget";
+  unitLabel: string;
+  minValue: number;
+  maxValue: number;
+  stepValue: number;
+  defaultValue: number;
+  baseRate: number;
+  secondaryLabel?: string;
+  secondaryOptions?: Array<{ label: string; multiplier: number }>;
+  resultLabel: string;
+}
+
+export interface DynamicFormConfig {
+  submitLabel: string;
+  orderPrefix: "REG" | "INV" | "BKG" | "ORD" | "KNS" | "FRM";
+  flowType: BusinessFlowType;
+  extraFields?: Array<{
+    key: string;
+    label: string;
+    placeholder: string;
+    type?: "text" | "date" | "select";
+    options?: string[];
+  }>;
+}
+
+export interface DynamicSectionBlock {
+  id: string;
+  type: DynamicBlockType;
+  eyebrow?: string;
+  title: string;
+  subtitle?: string;
+  layout?: DynamicLayoutVariant;
+  columns?: 2 | 3 | 4;
+  accentTone?: "surface" | "subtle" | "brand" | "dark";
+  image?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+  items?: DynamicBlockItem[];
+  simulatorConfig?: DynamicSimulatorConfig;
+  formConfig?: DynamicFormConfig;
+}
+
+export interface DynamicSiteDesign {
+  colorMode: "light" | "warm" | "dark";
+  fontPair: "serif" | "sans" | "grotesk_mono";
+  cornerStyle: "sharp" | "rounded" | "pill";
+  navbarStyle: "minimal" | "centered_links" | "floating_glass" | "institutional";
+  primary: string;
+  secondary: string;
+  accent: string;
+  background: string;
+  surface: string;
+  subtle: string;
+  border: string;
+  headingText: string;
+  bodyText: string;
+  mutedText: string;
+}
+
 export interface LandingPageData {
   brandName: string;
   tagline: string;
@@ -283,6 +387,10 @@ export interface LandingPageData {
   enabledSections?: EnabledSectionKey[];
   enabledFeatures?: EnabledFeaturesRegistry;
   blueprint?: SiteBlueprint;
+  renderMode?: "dynamic" | "template";
+  dynamicDesign?: DynamicSiteDesign;
+  sections?: DynamicSectionBlock[];
+  customFeatures?: string[];
   heroImage?: string;
   bannerImage?: string;
   customTheme?: CustomThemeOverride;

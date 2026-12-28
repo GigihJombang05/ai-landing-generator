@@ -437,6 +437,23 @@ export function LiveSiteExperience() {
               updatedSite.heroImage ?? latestRecord.landingPage.heroImage,
             bannerImage:
               updatedSite.bannerImage ?? latestRecord.landingPage.bannerImage,
+            renderMode:
+              updatedSite.renderMode ?? latestRecord.landingPage.renderMode,
+            sections: updatedSite.sections
+              ? updatedSite.sections.map((s) => ({ ...s }))
+              : latestRecord.landingPage.sections
+                ? latestRecord.landingPage.sections.map((s) => ({ ...s }))
+                : undefined,
+            dynamicDesign: updatedSite.dynamicDesign
+              ? { ...updatedSite.dynamicDesign }
+              : latestRecord.landingPage.dynamicDesign
+                ? { ...latestRecord.landingPage.dynamicDesign }
+                : undefined,
+            customFeatures: updatedSite.customFeatures
+              ? [...updatedSite.customFeatures]
+              : latestRecord.landingPage.customFeatures
+                ? [...latestRecord.landingPage.customFeatures]
+                : undefined,
             promoBanner: { ...updatedSite.promoBanner },
             hero: {
               ...updatedSite.hero,
