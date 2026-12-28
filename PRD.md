@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (EduSmart Academy)
+# PRD.md — Spesifikasi Hasil Akhir Produk (Aksara Digital Corpora)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,24 +8,24 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | EduSmart Academy |
-| **Kategori Industri** | Akademi & Institusi Pendidikan |
-| **Tagline** | Masa Depan Gemilang Dimulai dari Pendaftaran yang Mudah dan Transparan |
-| **Slug URL** | `edusmart-academy` |
+| **Nama Brand / Produk** | Aksara Digital Corpora |
+| **Kategori Industri** | B2B Software & Enterprise Digital Agency |
+| **Tagline** | Transformasi Digital Kelas Enterprise untuk Brand Masa Depan |
+| **Slug URL** | `aksara-digital-corpora` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
 | **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 13.17.47 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=edusmart-academy |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=edusmart-academy&mode=live |
+| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 14.00.50 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=aksara-digital-corpora |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=aksara-digital-corpora&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buatkan portal resmi institusi pendidikan bernama EduSmart Academy dengan layanan pendaftaran online PSB kode REG dan kuota seat otomatis, cek status pendaftar, unggah bukti pembayaran, serta jadwal harian & brosur.
-- **Masalah / Tantangan yang Diselesaikan:** Orang tua calon siswa sering mengalami kesulitan dalam memantau sisa kuota kursi secara real-time, memverifikasi status kelulusan seleksi, dan mengunggah dokumen pendaftaran secara terpusat tanpa harus bolak-balik datang ke sekolah.
-- **Target Pasar Utama:** Orang tua murid milenial dan calon siswa baru dari tingkat SD, SMP, hingga SMA/K yang mencari institusi pendidikan unggulan dengan sistem administrasi yang transparan, modern, dan serba digital.
-- **Tujuan & Konversi Utama:** Formulir pendaftaran online PSB dengan kode unik REG dan kuota seat otomatis, sistem cek status pendaftar, fitur unggah bukti pembayaran, jadwal kegiatan harian, serta unduh brosur informasi sekolah.
+- **Prompt Acuan Klien:** Buat landing page jasa pembuatan website korporat dengan gaya Clean Professional berpalet warna Navy Blue dan Gold. Menampilkan section testimoni klien ternama, badge garansi keamanan, tombol booking konsultasi gratis berkalender, serta alur pemesanan custom order bertahap (multi-step form).
+- **Masalah / Tantangan yang Diselesaikan:** Banyak perusahaan besar kesulitan menemukan partner pengembang web yang mampu menghadirkan standar keamanan enterprise, performa tinggi, dan estetika profesional yang selaras dengan citra brand mereka.
+- **Target Pasar Utama:** Direktur IT, VP Marketing, dan pemilik perusahaan menengah hingga korporasi besar yang membutuhkan transformasi digital dan pembuatan website profesional.
+- **Tujuan & Konversi Utama:** Section testimoni klien ternama, badge garansi keamanan, tombol booking konsultasi gratis berkalender, serta alur pemesanan custom order bertahap (multi-step form).
 
 ---
 
@@ -33,34 +33,34 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 - **Palet Warna:** Ungu Royal Tech (`royal`) — Inovatif, Futuristik & Eksklusif
   - Primary: `#6D28D9` | Secondary: `#8B5CF6` | Accent: `#EC4899`
-- **Gaya Tata Letak & Tone:** `standard` — Profesional, modern, terpercaya, dan informatif
-- **Hero Badge:** Penerimaan Siswa Baru • Tahun Ajaran 2025/2026
-- **Hero Headline:** Wujudkan Masa Depan Gemilang Buah Hati Bersama EduSmart Academy
-- **Hero Subheadline:** Daftar sekolah online dengan sistem kuota seat real-time, transparansi seleksi, dan administrasi serba digital yang mudah.
-- **Metrik Social Proof:** **100%** (Kurikulum Nasional Plus) • **15+** (Ekstrakurikuler Unggulan) • **98%** (Lulusan Masuk PTN Favorit)
-- **CTA WhatsApp Aktif:** `Daftar PSB Online Sekarang` → `https://wa.me/6281234567890?text=Halo%20Admin%20EduSmart%20Academy%2C%20saya%20ingin%20mendaftarkan%20anak%20saya%20untuk%20PSB%20tahun%20ajaran%20ini%20dan%20ingin%20mengetahui%20panduan%20pengisian%20formulir%20dengan%20kode%20REG.`
+- **Gaya Tata Letak & Tone:** `standard` — Profesional, Eksklusif, Otoritatif, dan Visioner
+- **Hero Badge:** Buka Konsultasi Korporat • Slot Q3 Terbatas
+- **Hero Headline:** Transformasi Digital Kelas Enterprise untuk Brand Masa Depan
+- **Hero Subheadline:** Bangun infrastruktur web berperforma tinggi dengan standar keamanan perbankan dan estetika korporat eksklusif bersama Aksara Digital Corpora.
+- **Metrik Social Proof:** **45+** (Klien Korporat & Enterprise) • **99.9%** (Uptime & Performa Server) • **100%** (Standar Keamanan OWASP)
+- **CTA WhatsApp Aktif:** `Jadwalkan Konsultasi Eksklusif` → `https://wa.me/6281234567890?text=Halo%20Tim%20Aksara%20Digital%20Corpora%2C%20saya%20ingin%20menjadwalkan%20konsultasi%20eksklusif%20untuk%20proyek%20transformasi%20digital%20perusahaan%20kami.`
 
 ---
 
-## 4. Alur Bisnis Fungsional Produksi (`package_registration`)
+## 4. Alur Bisnis Fungsional Produksi (`lead_consultation`)
 
-- **Judul Modul:** Pilih Jenjang & Paket Pendaftaran PSB
-- **Deskripsi Modul:** Pilih tingkat pendidikan, cek ketersediaan kuota kursi, dan amankan bangku sekolah pilihan Anda sekarang juga.
-- **Slot Jam Operasional:** `Gelombang 1: 01 - 30 November 2024`, `Gelombang 2: 01 - 31 Desember 2024`, `Gelombang 3: 01 - 31 Januari 2025`
+- **Judul Modul:** Pilih Kategori Solusi & Jadwalkan Konsultasi
+- **Deskripsi Modul:** Tentukan fokus transformasi digital perusahaan Anda dan mulailah langkah awal bersama para ahli kami.
+- **Slot Jam Operasional:** `09:00 WIB - Sesi Pagi Korporat`, `13:00 WIB - Sesi Siang Strategis`, `15:30 WIB - Sesi Sore Eksekutif`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih jenjang sekolah (SD, SMP, atau SMA/K) yang diinginkan
-2. Klik daftar dan lengkapi formulir online untuk mendapatkan kode REG
-3. Lakukan pembayaran biaya pendaftaran & unggah bukti transfer
-4. Pantau status seleksi dan tunggu jadwal tes masuk dari panitia
+1. Pilih paket atau ruang lingkup solusi enterprise yang dibutuhkan
+2. Isi detail perusahaan dan tantangan teknologi yang sedang dihadapi
+3. Pilih jadwal sesi konsultasi eksklusif dengan Principal Engineer
+4. Dapatkan proposal komprehensif dan roadmap proyek perusahaan Anda
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Pendaftaran SD EduSmart Academy** | Tingkat Dasar | Rp 250.000 / pendaftar | Sisa 12 Kursi |
-| 2 | **Pendaftaran SMP EduSmart Academy** | Tingkat Menengah Pertama | Rp 350.000 / pendaftar | Sisa 8 Kursi |
-| 3 | **Pendaftaran SMA/K EduSmart Academy** | Tingkat Menengah Atas/Kejuruan | Rp 500.000 / pendaftar | Sisa 5 Kursi |
+| 1 | **Enterprise Corporate Website** | Web Development | Rp 75.000.000 / proyek | Estimasi 8 - 12 Minggu |
+| 2 | **B2B Portal & System Integration** | Custom Software | Rp 150.000.000 / proyek | Estimasi 12 - 20 Minggu |
+| 3 | **Cybersecurity & Code Audit** | Security Assessment | Rp 45.000.000 / audit | Estimasi 3 - 4 Minggu |
 
 ---
 
@@ -69,19 +69,19 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 ### Section Aktif
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
-3. Modul Alur Bisnis Produksi (#layanan — package_registration)
-4. Tentang Kami / About (#about — Tentang EduSmart Academy)
+3. Modul Alur Bisnis Produksi (#layanan — lead_consultation)
+4. Tentang Kami / About (#about — Tentang Aksara Digital Corpora)
 5. Tantangan & Solusi (#tentang)
 6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
-7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
+7. Testimoni Editorial 5-Bintang (#testimoni — 3 ulasan)
 8. Tanya Jawab / FAQ Accordion (#faq — 4 pertanyaan)
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Kode Unik REG Otomatis** (Real-time Tracking) — Setiap pendaftar mendapatkan nomor registrasi unik untuk melacak seluruh tahapan seleksi secara transparan.
-2. **Cek Status Seleksi Instan** (Akses 24/7) — Orang tua dapat memantau hasil verifikasi berkas dan ujian masuk kapan saja tanpa harus datang ke sekolah.
-3. **Upload Dokumen Terpusat** (Paperless System) — Unggah rapor, akta kelahiran, dan kartu keluarga langsung dari smartphone dengan aman dan praktis.
-4. **Kuota Kursi Terbatas** (Eksklusif & Terjaga) — Sistem otomatis menutup pendaftaran kelas tertentu jika kuota sudah terpenuhi guna menjaga kualitas rasio kelas.
+1. **Keamanan Tingkat Perbankan** (ISO 27001 Ready) — Perlindungan data mutakhir dengan sertifikasi keamanan global dan mitigasi DDoS otomatis.
+2. **Performa Kecepatan Ekstrem** (< 0.8s Load Time) — Optimasi kode dan infrastruktur CDN global untuk load time di bawah satu detik.
+3. **Desain Estetika Eksklusif** (Bespoke Design) — Kombinasi warna Navy Blue dan Gold yang memperkuat citra kemewahan serta profesionalisme.
+4. **Skalabilitas Tanpa Batas** (High Scalability) — Arsitektur modular yang siap diintegrasikan dengan sistem ERP, CRM, dan sistem internal lainnya.
 
 ---
 
