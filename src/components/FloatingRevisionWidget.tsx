@@ -63,11 +63,11 @@ interface FloatingRevisionWidgetProps {
 const BUILD_ROLE_BADGES = ["Coding", "Testing", "Security"] as const;
 
 const FLOATING_QUICK_CHIPS = [
-  "Tambahkan halaman Tentang Kami (About)",
-  "Tambahkan section FAQ (Tanya Jawab)",
-  "Ubah harga paket 1 jadi 60 ribu",
+  "Tambah kalkulator simulasi harga",
+  "Tambah galeri before-after",
   "Ubah tema jadi gelap elegan & tambah promo diskon 25%",
-  "Ganti tombol WA jadi Konsultasi Gratis via WA",
+  "Ubah harga paket 1 jadi 60 ribu",
+  "Tambahkan section FAQ (Tanya Jawab)",
 ];
 
 export function FloatingRevisionWidget({
@@ -129,11 +129,24 @@ export function FloatingRevisionWidget({
 
   return (
     <div className="fixed bottom-4 right-4 z-[60] flex flex-col items-end sm:bottom-6 sm:right-6">
+      {/* Mobile Dim Backdrop when Bottom Sheet is Open */}
+      {isOpen && (
+        <div
+          aria-hidden="true"
+          onClick={() => setIsOpen(false)}
+          className="fixed inset-0 z-[65] bg-black/50 backdrop-blur-xs sm:hidden"
+        />
+      )}
+
       {isOpen && (
         <aside
           aria-label="Build Bot — AI Revisi"
-          className="mb-3 flex h-[min(calc(100dvh-5.5rem),560px)] max-h-[calc(100dvh-5.5rem)] w-[calc(100vw-2rem)] max-w-[400px] flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0b1020]/95 text-slate-100 shadow-[0_20px_70px_rgba(0,0,0,0.65)] backdrop-blur-xl"
+          className="fixed inset-x-0 bottom-0 z-[70] flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-3xl border-t border-white/15 bg-[#0b1020]/98 pb-[env(safe-area-inset-bottom)] text-slate-100 shadow-[0_-16px_60px_rgba(0,0,0,0.7)] backdrop-blur-xl sm:bottom-20 sm:left-auto sm:right-6 sm:top-16 sm:max-h-[calc(100dvh-6rem)] sm:w-[380px] sm:rounded-2xl sm:border sm:pb-0 sm:shadow-[0_20px_70px_rgba(0,0,0,0.65)] lg:w-[420px]"
         >
+          {/* Mobile Bottom-Sheet Drag Pill */}
+          <div className="flex shrink-0 justify-center pt-2 sm:hidden">
+            <span className="h-1 w-10 rounded-full bg-slate-600/80" />
+          </div>
           {/* Header with Coding, Testing, Security Role Badges — Symmetrical to AI Consultant Bot */}
           <div className="shrink-0 border-b border-white/10 bg-[#0e1528]/95 px-4 py-3">
             <div className="flex items-start justify-between gap-2">

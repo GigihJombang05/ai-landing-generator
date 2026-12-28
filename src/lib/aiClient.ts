@@ -1,8 +1,7 @@
 import { THEME_PALETTES } from "@/data/presets";
 import {
   composeDynamicSectionsForSite,
-  detectCustomPromptIntents,
-  resolveDynamicDesignFromPrompt,
+  syncDynamicSectionsWithPage,
 } from "@/lib/dynamicComposer";
 import {
   enrichItemsWithImages,
@@ -1109,7 +1108,7 @@ function mergeSafeLandingPage(
       : {}),
   };
 
-  return {
+  const merged: LandingPageData = {
     ...currentSite,
     brandName: asNonEmptyString(incoming.brandName) || currentSite.brandName,
     tagline: asNonEmptyString(incoming.tagline) || currentSite.tagline,
@@ -1164,18 +1163,9 @@ function mergeSafeLandingPage(
     sections: currentSite.sections
       ? currentSite.sections.map((s) => ({ ...s }))
       : undefined,
-    dynamicDesign:
-      currentSite.renderMode === "dynamic"
-        ? resolveDynamicDesignFromPrompt(
-            {
-              ...currentSite,
-              paletteId: nextPaletteId,
-              customTheme: nextCustomTheme,
-            },
-            currentSite.tagline,
-            nextAppArchetype ?? "agency"
-          )
-        : currentSite.dynamicDesign,
+    dynamicDesign: currentSite.dynamicDesign
+      ? { ...currentSite.dynamicDesign }
+      : undefined,
     customFeatures: currentSite.customFeatures
       ? [...currentSite.customFeatures]
       : undefined,
@@ -1309,6 +1299,21 @@ function mergeSafeLandingPage(
       generatedAt: new Date().toISOString(),
     },
   };
+
+  if (
+    merged.renderMode === "dynamic" ||
+    (Array.isArray(merged.sections) && merged.sections.length > 0)
+  ) {
+    const synced = syncDynamicSectionsWithPage(
+      merged,
+      nextAppArchetype ?? "agency",
+      resolveBusinessFlow(merged)
+    );
+    merged.sections = synced.sections;
+    merged.dynamicDesign = synced.dynamicDesign;
+  }
+
+  return merged;
 }
 
 export async function applyRevisionWithAI(
@@ -1992,21 +1997,16 @@ ${JSON.stringify({
       },
     };
 
-    const aiCustomIntents = detectCustomPromptIntents(
-      `${brief.brandName} ${brief.businessChallenge} ${brief.primaryGoal} ${aiVisualCtx}`
+    const composedAi = composeDynamicSectionsForSite(
+      nextPage,
+      `${brief.brandName} ${brief.businessChallenge} ${brief.primaryGoal}`,
+      resolvedArchetype.appArchetype,
+      enrichedAiFlow
     );
-    if (aiCustomIntents.hasExplicitCustomIntent) {
-      const composed = composeDynamicSectionsForSite(
-        nextPage,
-        `${brief.brandName} ${brief.businessChallenge} ${brief.primaryGoal}`,
-        resolvedArchetype.appArchetype,
-        enrichedAiFlow
-      );
-      nextPage.renderMode = "dynamic";
-      nextPage.dynamicDesign = composed.design;
-      nextPage.sections = composed.sections;
-      nextPage.customFeatures = composed.customFeatures;
-    }
+    nextPage.renderMode = "dynamic";
+    nextPage.dynamicDesign = composedAi.design;
+    nextPage.sections = composedAi.sections;
+    nextPage.customFeatures = composedAi.customFeatures;
 
     const durationMs = Math.max(420, Date.now() - startedAt);
 

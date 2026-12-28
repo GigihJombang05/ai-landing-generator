@@ -14,13 +14,19 @@ import {
   Loader2,
   MapPin,
   MessageCircle,
+  Minus,
   Phone,
+  Plus,
   Quote,
+  ReceiptText,
   Search,
   ShieldCheck,
+  ShoppingBag,
   Sparkles,
   Star,
+  Trash2,
   Upload,
+  X,
 } from "lucide-react";
 import { SmartImage } from "@/components/site-templates/SmartImage";
 import {
@@ -35,7 +41,9 @@ import {
   formatRupiah,
   generateBookingCode,
   generateOrderId,
+  getBookedSlotsAsync,
   getBusinessOrders,
+  getTodayIsoDate,
   saveBusinessOrderAsync,
   searchOrdersAsync,
   syncBusinessOrders,
@@ -159,6 +167,216 @@ export function DynamicBlockRenderer({
   // FAQ Accordion State
   const [openFaqIdx, setOpenFaqIdx] = useState<number>(0);
 
+  // Native Dynamic Storefront Cart State (catalog_cart_section)
+  const [cartSearch, setCartSearch] = useState("");
+  const [cartCategory, setCartCategory] = useState("Semua");
+  const [cartQty, setCartQty] = useState<Record<string, number>>({});
+  const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
+  const [cartFulfillment, setCartFulfillment] = useState<
+    "Ambil di Tempat" | "Kirim / Delivery"
+  >("Ambil di Tempat");
+
+  // Native Dynamic Live Booking Calendar State (booking_calendar_section)
+  const [bookStep, setBookStep] = useState<1 | 2 | 3>(1);
+  const [bookDate, setBookDate] = useState(() => getTodayIsoDate());
+  const [bookSlot, setBookSlot] = useState("");
+  const [takenSlots, setTakenSlots] = useState<string[]>([]);
+  const [slotsLoading, setSlotsLoading] = useState(false);
+
+  const hasBookingBlock = sections.some(
+    (s) => s.type === "booking_calendar_section"
+  );
+  const hasCartBlock = sections.some((s) => s.type === "catalog_cart_section");
+  const primaryActionAnchor = hasCartBlock
+    ? "#katalog-belanja"
+    : hasBookingBlock
+      ? "#booking-jadwal"
+      : "#formulir-aksi";
+
+  useEffect(() => {
+    if (!hasBookingBlock) return;
+    let cancelled = false;
+    setSlotsLoading(true);
+    getBookedSlotsAsync(slug, bookDate, selectedItemTitle)
+      .then((taken) => {
+        if (!cancelled) {
+          setTakenSlots(taken);
+          if (bookSlot && taken.includes(bookSlot)) setBookSlot("");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setSlotsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [hasBookingBlock, slug, bookDate, selectedItemTitle, bookSlot]);
+
+  const updateCartItem = (key: string, delta: number) => {
+    setCartQty((prev) => {
+      const next = Math.max(0, (prev[key] ?? 0) + delta);
+      if (next === 0) {
+        const clone = { ...prev };
+        delete clone[key];
+        return clone;
+      }
+      return { ...prev, [key]: next };
+    });
+  };
+
+  const cartEntries = useMemo(
+    () =>
+      flow.businessFlowItems
+        .filter((it) => (cartQty[it.id] ?? 0) > 0)
+        .map((it) => ({ item: it, qty: cartQty[it.id] })),
+    [flow.businessFlowItems, cartQty]
+  );
+  const cartTotalCount = cartEntries.reduce((s, e) => s + e.qty, 0);
+  const cartSubtotal = cartEntries.reduce(
+    (s, e) => s + e.item.price * e.qty,
+    0
+  );
+
+  const handleCheckoutCart = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (submitting) return;
+    if (cartEntries.length === 0) {
+      setFormError("Keranjang masih kosong. Tambahkan produk terlebih dahulu.");
+      return;
+    }
+    if (!custName.trim() || !custPhone.trim()) {
+      setFormError("Lengkapi nama dan nomor WhatsApp Anda.");
+      return;
+    }
+    if (custPhone.replace(/\D/g, "").length < 9) {
+      setFormError("Nomor WhatsApp minimal 9 digit angka.");
+      return;
+    }
+    setFormError(null);
+    setSubmitting(true);
+    try {
+      const invCode = generateBookingCode("catalog_cart");
+      const nowLabel = new Date().toLocaleString("id-ID", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+      const waText = [
+        `Halo ${page.brandName}, konfirmasi pesanan:`,
+        `• Invoice: ${invCode}`,
+        `• Metode: ${cartFulfillment}`,
+        ...cartEntries.map(
+          (e) =>
+            `- ${e.item.name} (${e.qty}x) = ${formatRupiah(e.item.price * e.qty)}`
+        ),
+        `• Total: ${formatRupiah(cartSubtotal)}`,
+        `• Nama: ${custName.trim()} (${custPhone.trim()})`,
+        custNotes.trim() ? `• Catatan: ${custNotes.trim()}` : "",
+      ]
+        .filter(Boolean)
+        .join("\n");
+      const newOrder: BusinessOrderRecord = {
+        id: generateOrderId(),
+        bookingCode: invCode,
+        flowType: "catalog_cart",
+        customerName: custName.trim(),
+        customerPhone: custPhone.trim(),
+        notes: custNotes.trim() || undefined,
+        fulfillmentMode: cartFulfillment,
+        cartItems: cartEntries.map((e) => ({
+          itemId: e.item.id,
+          name: e.item.name,
+          price: e.item.price,
+          qty: e.qty,
+        })),
+        quantity: cartTotalCount,
+        totalAmount: cartSubtotal,
+        status: "Menunggu Konfirmasi",
+        whatsappUrl: buildWhatsappMessageUrl(page, waText),
+        createdAt: nowLabel,
+        syncedToDb: dbSynced,
+      };
+      const res = await saveBusinessOrderAsync(slug, newOrder);
+      setOrders(res.orders);
+      setDbSynced(res.syncedToDb || dbSynced);
+      setLatestOrder({ ...newOrder, syncedToDb: res.syncedToDb });
+      setCartQty({});
+      setCustNotes("");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleConfirmDynamicBooking = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (submitting) return;
+    if (!bookSlot) {
+      setFormError("Pilih slot jam yang tersedia pada Langkah 2.");
+      setBookStep(2);
+      return;
+    }
+    if (!custName.trim() || !custPhone.trim()) {
+      setFormError("Lengkapi nama dan nomor WhatsApp Anda.");
+      return;
+    }
+    if (custPhone.replace(/\D/g, "").length < 9) {
+      setFormError("Nomor WhatsApp minimal 9 digit angka.");
+      return;
+    }
+    setFormError(null);
+    setSubmitting(true);
+    try {
+      const code = generateBookingCode("booking_schedule");
+      const nowLabel = new Date().toLocaleString("id-ID", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+      const waText = [
+        `Halo ${page.brandName}, konfirmasi booking jadwal:`,
+        `• Kode Booking: ${code}`,
+        `• Layanan: ${selectedItemTitle} (${formatRupiah(selectedItemPrice)})`,
+        `• Tanggal: ${bookDate} • Jam: ${bookSlot}`,
+        `• Nama: ${custName.trim()} (${custPhone.trim()})`,
+        custNotes.trim() ? `• Catatan: ${custNotes.trim()}` : "",
+      ]
+        .filter(Boolean)
+        .join("\n");
+      const newOrder: BusinessOrderRecord = {
+        id: generateOrderId(),
+        bookingCode: code,
+        flowType: "booking_schedule",
+        customerName: custName.trim(),
+        customerPhone: custPhone.trim(),
+        notes: custNotes.trim() || undefined,
+        date: bookDate,
+        itemName: selectedItemTitle,
+        slots: [bookSlot],
+        quantity: 1,
+        totalAmount: selectedItemPrice,
+        status: "Terkonfirmasi",
+        whatsappUrl: buildWhatsappMessageUrl(page, waText),
+        createdAt: nowLabel,
+        syncedToDb: dbSynced,
+      };
+      const res = await saveBusinessOrderAsync(slug, newOrder);
+      setOrders(res.orders);
+      setDbSynced(res.syncedToDb || dbSynced);
+      setTakenSlots((prev) => Array.from(new Set([...prev, bookSlot])));
+      setLatestOrder({ ...newOrder, syncedToDb: res.syncedToDb });
+      setCustName("");
+      setCustPhone("");
+      setCustNotes("");
+      setBookSlot("");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   useEffect(() => {
     setOrders(getBusinessOrders(slug));
     let cancelled = false;
@@ -176,6 +394,8 @@ export function DynamicBlockRenderer({
   const navItems = useMemo(() => {
     const labelMap: Partial<Record<DynamicSectionBlock["type"], string>> = {
       interactive_simulator: "Simulasi",
+      catalog_cart_section: "Katalog",
+      booking_calendar_section: "Booking",
       pricing_table: "Paket & Tarif",
       comparison_table: "Komparasi",
       before_after_gallery: "Galeri",
@@ -394,14 +614,26 @@ export function DynamicBlockRenderer({
               </nav>
             )}
 
-            <a
-              href="#formulir-aksi"
-              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-4 py-2 text-xs font-extrabold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 ${corners.btn}`}
-              style={{ backgroundColor: design.primary }}
-            >
-              <span>{page.ctaText || "Mulai Sekarang"}</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </a>
+            {hasCartBlock ? (
+              <button
+                type="button"
+                onClick={() => setCartDrawerOpen(true)}
+                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-4 py-2 text-xs font-extrabold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 ${corners.btn}`}
+                style={{ backgroundColor: design.primary }}
+              >
+                <ShoppingBag className="h-3.5 w-3.5" />
+                <span>Keranjang ({cartTotalCount})</span>
+              </button>
+            ) : (
+              <a
+                href={primaryActionAnchor}
+                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-4 py-2 text-xs font-extrabold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 ${corners.btn}`}
+                style={{ backgroundColor: design.primary }}
+              >
+                <span>{page.ctaText || "Mulai Sekarang"}</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </a>
+            )}
           </div>
         </header>
       </div>
@@ -462,7 +694,11 @@ export function DynamicBlockRenderer({
                   )}
                   <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
                     <a
-                      href={block.ctaHref || "#formulir-aksi"}
+                      href={
+                        block.ctaHref && block.ctaHref !== "#formulir-aksi"
+                          ? block.ctaHref
+                          : primaryActionAnchor
+                      }
                       className={`inline-flex items-center gap-2 px-7 py-3.5 text-sm font-extrabold text-white shadow-xl transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 ${corners.btn}`}
                       style={{ backgroundColor: design.primary }}
                     >
@@ -540,7 +776,11 @@ export function DynamicBlockRenderer({
                     )}
                     <div className="mt-8 flex flex-wrap gap-3">
                       <a
-                        href={block.ctaHref || "#formulir-aksi"}
+                        href={
+                        block.ctaHref && block.ctaHref !== "#formulir-aksi"
+                          ? block.ctaHref
+                          : primaryActionAnchor
+                      }
                         className={`inline-flex items-center gap-2 px-7 py-3.5 text-sm font-extrabold text-white shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 ${corners.btn}`}
                         style={{ backgroundColor: design.primary }}
                       >
@@ -638,7 +878,11 @@ export function DynamicBlockRenderer({
                   )}
                   <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
                     <a
-                      href={block.ctaHref || "#formulir-aksi"}
+                      href={
+                        block.ctaHref && block.ctaHref !== "#formulir-aksi"
+                          ? block.ctaHref
+                          : primaryActionAnchor
+                      }
                       className={`inline-flex items-center gap-2 px-7 py-3.5 text-sm font-extrabold text-white shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 ${corners.btn}`}
                       style={{ backgroundColor: design.primary }}
                     >
@@ -870,6 +1114,534 @@ export function DynamicBlockRenderer({
                           </button>
                         </div>
                       </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            );
+          }
+
+          // 5B. NATIVE DYNAMIC CATALOG + SLIDE-OVER CART DRAWER (INV-...)
+          if (block.type === "catalog_cart_section") {
+            const catList = [
+              "Semua",
+              ...Array.from(
+                new Set(flow.businessFlowItems.map((i) => i.category))
+              ),
+            ];
+            const visibleProducts = flow.businessFlowItems.filter((item) => {
+              const catMatch =
+                cartCategory === "Semua" || item.category === cartCategory;
+              const q = cartSearch.trim().toLowerCase();
+              const qMatch =
+                !q ||
+                item.name.toLowerCase().includes(q) ||
+                item.description.toLowerCase().includes(q);
+              return catMatch && qMatch;
+            });
+
+            return (
+              <section
+                key={block.id}
+                id={block.id}
+                className="scroll-mt-24 py-16 md:py-24"
+              >
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                  <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+                    <div>
+                      <span
+                        className="font-mono text-[11px] font-extrabold uppercase tracking-widest"
+                        style={{ color: design.primary }}
+                      >
+                        {block.eyebrow || "KATALOG & KERANJANG"}
+                      </span>
+                      <h2
+                        className="mt-1 text-3xl font-extrabold sm:text-4xl"
+                        style={{
+                          color: design.headingText,
+                          fontFamily: fonts.heading,
+                        }}
+                      >
+                        {block.title}
+                      </h2>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <div className="relative">
+                        <Search
+                          className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2"
+                          style={{ color: design.mutedText }}
+                        />
+                        <input
+                          type="text"
+                          value={cartSearch}
+                          onChange={(e) => setCartSearch(e.target.value)}
+                          placeholder="Cari produk/menu..."
+                          className={`border py-2 pl-9 pr-3 text-xs outline-none ${corners.btn}`}
+                          style={{
+                            backgroundColor: design.surface,
+                            borderColor: design.border,
+                            color: design.headingText,
+                          }}
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setCartDrawerOpen(true)}
+                        className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-extrabold text-white shadow ${corners.btn}`}
+                        style={{ backgroundColor: design.primary }}
+                      >
+                        <ShoppingBag className="h-4 w-4" />
+                        <span>
+                          Keranjang ({cartTotalCount})
+                          {cartSubtotal > 0
+                            ? ` • ${formatRupiah(cartSubtotal)}`
+                            : ""}
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 flex gap-2 overflow-x-auto pb-2">
+                    {catList.map((cat) => (
+                      <button
+                        key={`dc-${cat}`}
+                        type="button"
+                        onClick={() => setCartCategory(cat)}
+                        className={`shrink-0 border px-4 py-1.5 text-xs font-bold transition ${corners.badge}`}
+                        style={{
+                          backgroundColor:
+                            cartCategory === cat
+                              ? design.primary
+                              : design.surface,
+                          borderColor:
+                            cartCategory === cat
+                              ? design.primary
+                              : design.border,
+                          color:
+                            cartCategory === cat
+                              ? "#FFFFFF"
+                              : design.headingText,
+                        }}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="mt-7 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                    {visibleProducts.map((item, idx) => {
+                      const q = cartQty[item.id] ?? 0;
+                      return (
+                        <div
+                          key={item.id}
+                          className={`group flex h-full flex-col overflow-hidden border shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg ${corners.card}`}
+                          style={{
+                            backgroundColor: design.surface,
+                            borderColor: design.border,
+                          }}
+                        >
+                          <div className="relative aspect-[4/3] w-full overflow-hidden">
+                            <SmartImage
+                              src={visuals.getItemImage(item, idx)}
+                              backupSrc={visuals.heroImage}
+                              alt={item.name}
+                              fallbackLabel={item.name}
+                              primaryColor={design.primary}
+                              secondaryColor={design.secondary}
+                              loading="lazy"
+                              className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                            />
+                            <span
+                              className={`absolute right-3 bottom-3 bg-white/95 px-2.5 py-1 font-mono text-xs font-extrabold text-slate-900 shadow ${corners.badge}`}
+                            >
+                              {formatRupiah(item.price)}
+                            </span>
+                          </div>
+                          <div className="flex flex-1 flex-col p-4">
+                            <span
+                              className="text-[10px] font-bold uppercase tracking-wider"
+                              style={{ color: design.primary }}
+                            >
+                              {item.category}
+                            </span>
+                            <h3
+                              className="mt-1 text-base font-extrabold"
+                              style={{ color: design.headingText }}
+                            >
+                              {item.name}
+                            </h3>
+                            <p
+                              className="mt-1.5 line-clamp-2 text-xs leading-relaxed"
+                              style={{ color: design.mutedText }}
+                            >
+                              {item.description}
+                            </p>
+                            <div className="mt-auto pt-4">
+                              {q === 0 ? (
+                                <button
+                                  type="button"
+                                  onClick={() => updateCartItem(item.id, 1)}
+                                  className={`inline-flex w-full items-center justify-center gap-1.5 py-2.5 text-xs font-extrabold text-white ${corners.btn}`}
+                                  style={{ backgroundColor: design.primary }}
+                                >
+                                  <Plus className="h-3.5 w-3.5" />
+                                  <span>+ Keranjang</span>
+                                </button>
+                              ) : (
+                                <div
+                                  className={`flex items-center justify-between border p-1 ${corners.btn}`}
+                                  style={{ borderColor: design.primary }}
+                                >
+                                  <button
+                                    type="button"
+                                    onClick={() => updateCartItem(item.id, -1)}
+                                    className="flex h-7 w-7 items-center justify-center rounded-lg hover:bg-black/10"
+                                  >
+                                    <Minus className="h-3.5 w-3.5" />
+                                  </button>
+                                  <span
+                                    className="font-mono text-xs font-extrabold"
+                                    style={{ color: design.primary }}
+                                  >
+                                    {q}x
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => updateCartItem(item.id, 1)}
+                                    className="flex h-7 w-7 items-center justify-center rounded-lg text-white"
+                                    style={{ backgroundColor: design.primary }}
+                                  >
+                                    <Plus className="h-3.5 w-3.5" />
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </section>
+            );
+          }
+
+          // 5C. NATIVE DYNAMIC BOOKING CALENDAR STEPPER (BKG-...)
+          if (block.type === "booking_calendar_section") {
+            const slots =
+              flow.availableSlots && flow.availableSlots.length > 0
+                ? flow.availableSlots
+                : ["09:00", "10:30", "13:00", "15:00", "17:00", "19:30"];
+            return (
+              <section
+                key={block.id}
+                id={block.id}
+                className="scroll-mt-24 py-16 md:py-24"
+              >
+                <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+                  <div
+                    className={`overflow-hidden border shadow-xl ${corners.card}`}
+                    style={{
+                      backgroundColor: design.surface,
+                      borderColor: design.border,
+                    }}
+                  >
+                    <div
+                      className="grid grid-cols-3 border-b text-xs font-bold"
+                      style={{
+                        backgroundColor: design.subtle,
+                        borderColor: design.border,
+                      }}
+                    >
+                      {[
+                        { n: 1 as const, label: "1. Layanan" },
+                        { n: 2 as const, label: "2. Tanggal & Jam" },
+                        { n: 3 as const, label: "3. Konfirmasi" },
+                      ].map((s) => (
+                        <button
+                          key={s.n}
+                          type="button"
+                          onClick={() => setBookStep(s.n)}
+                          className="border-b-2 py-4 transition"
+                          style={{
+                            borderColor:
+                              bookStep === s.n ? design.primary : "transparent",
+                            color:
+                              bookStep >= s.n
+                                ? design.primary
+                                : design.mutedText,
+                          }}
+                        >
+                          {s.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="p-6 sm:p-8">
+                      {latestOrder ? (
+                        <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-6">
+                          <div className="flex items-center gap-2 text-base font-extrabold text-emerald-600 dark:text-emerald-300">
+                            <CheckCircle2 className="h-5 w-5" />
+                            <span>Booking Jadwal Terkonfirmasi!</span>
+                          </div>
+                          <div className="mt-2 font-mono text-lg font-extrabold">
+                            {latestOrder.bookingCode} • {latestOrder.date} (
+                            {latestOrder.slots?.join(", ")})
+                          </div>
+                          <div className="mt-4 flex flex-wrap gap-3">
+                            <a
+                              href={latestOrder.whatsappUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={`inline-flex items-center gap-2 px-5 py-2.5 text-xs font-extrabold text-white ${corners.btn}`}
+                              style={{ backgroundColor: design.primary }}
+                            >
+                              <MessageCircle className="h-4 w-4" />
+                              <span>Kirim E-Ticket ke WhatsApp</span>
+                            </a>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setLatestOrder(null);
+                                setBookStep(1);
+                              }}
+                              className={`border px-4 py-2.5 text-xs font-bold ${corners.btn}`}
+                              style={{ borderColor: design.border }}
+                            >
+                              Booking Lagi
+                            </button>
+                          </div>
+                        </div>
+                      ) : bookStep === 1 ? (
+                        <div>
+                          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            {flow.businessFlowItems.map((it, idx) => {
+                              const active = selectedItemTitle === it.name;
+                              return (
+                                <button
+                                  key={it.id}
+                                  type="button"
+                                  onClick={() => {
+                                    setSelectedItemTitle(it.name);
+                                    setSelectedItemPrice(it.price);
+                                  }}
+                                  className={`flex h-full flex-col overflow-hidden border text-left transition ${corners.card}`}
+                                  style={{
+                                    backgroundColor: active
+                                      ? `${design.primary}12`
+                                      : design.background,
+                                    borderColor: active
+                                      ? design.primary
+                                      : design.border,
+                                  }}
+                                >
+                                  <div className="aspect-[16/9] w-full overflow-hidden">
+                                    <SmartImage
+                                      src={visuals.getItemImage(it, idx)}
+                                      backupSrc={visuals.heroImage}
+                                      alt={it.name}
+                                      fallbackLabel={it.name}
+                                      primaryColor={design.primary}
+                                      secondaryColor={design.secondary}
+                                      loading="lazy"
+                                      className="h-full w-full object-cover"
+                                    />
+                                  </div>
+                                  <div className="flex flex-1 flex-col p-4">
+                                    <div
+                                      className="text-sm font-extrabold"
+                                      style={{ color: design.headingText }}
+                                    >
+                                      {it.name}
+                                    </div>
+                                    <p
+                                      className="mt-1 text-xs"
+                                      style={{ color: design.mutedText }}
+                                    >
+                                      {it.description}
+                                    </p>
+                                    <div className="mt-auto flex items-center justify-between pt-3 text-xs">
+                                      <span>{it.durationOrQuota}</span>
+                                      <span
+                                        className="font-mono font-extrabold"
+                                        style={{ color: design.primary }}
+                                      >
+                                        {formatRupiah(it.price)}
+                                      </span>
+                                    </div>
+                                  </div>
+                                </button>
+                              );
+                            })}
+                          </div>
+                          <div className="mt-6 flex justify-end">
+                            <button
+                              type="button"
+                              onClick={() => setBookStep(2)}
+                              className={`inline-flex items-center gap-2 px-6 py-2.5 text-xs font-extrabold text-white ${corners.btn}`}
+                              style={{ backgroundColor: design.primary }}
+                            >
+                              <span>Pilih Tanggal &amp; Jam</span>
+                              <ArrowRight className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      ) : bookStep === 2 ? (
+                        <div>
+                          <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div className="text-sm font-bold">
+                              Jadwal untuk:{" "}
+                              <span style={{ color: design.primary }}>
+                                {selectedItemTitle}
+                              </span>
+                            </div>
+                            <input
+                              type="date"
+                              value={bookDate}
+                              min={getTodayIsoDate()}
+                              onChange={(e) => setBookDate(e.target.value)}
+                              className={`border px-3 py-2 text-xs font-bold outline-none ${corners.btn}`}
+                              style={{
+                                backgroundColor: design.background,
+                                borderColor: design.border,
+                                color: design.headingText,
+                              }}
+                            />
+                          </div>
+                          {slotsLoading && (
+                            <div className="mt-3 text-xs" style={{ color: design.mutedText }}>
+                              Memeriksa ketersediaan slot live...
+                            </div>
+                          )}
+                          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                            {slots.map((sl) => {
+                              const taken = takenSlots.includes(sl);
+                              const active = bookSlot === sl;
+                              return (
+                                <button
+                                  key={sl}
+                                  type="button"
+                                  disabled={taken}
+                                  onClick={() => setBookSlot(sl)}
+                                  className={`border px-3.5 py-3 text-xs font-bold transition disabled:opacity-40 ${corners.btn}`}
+                                  style={{
+                                    backgroundColor: active
+                                      ? design.primary
+                                      : design.background,
+                                    borderColor: active
+                                      ? design.primary
+                                      : design.border,
+                                    color: active
+                                      ? "#FFFFFF"
+                                      : design.headingText,
+                                  }}
+                                >
+                                  {sl} {taken ? "(Terisi)" : ""}
+                                </button>
+                              );
+                            })}
+                          </div>
+                          <div className="mt-6 flex items-center justify-between">
+                            <button
+                              type="button"
+                              onClick={() => setBookStep(1)}
+                              className={`border px-4 py-2 text-xs font-bold ${corners.btn}`}
+                              style={{ borderColor: design.border }}
+                            >
+                              ← Kembali
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (!bookSlot) {
+                                  setFormError("Pilih slot jam terlebih dahulu.");
+                                  return;
+                                }
+                                setFormError(null);
+                                setBookStep(3);
+                              }}
+                              className={`inline-flex items-center gap-2 px-6 py-2.5 text-xs font-extrabold text-white ${corners.btn}`}
+                              style={{ backgroundColor: design.primary }}
+                            >
+                              <span>Lanjut Data Diri</span>
+                              <ArrowRight className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <form
+                          onSubmit={handleConfirmDynamicBooking}
+                          className="space-y-4"
+                        >
+                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <input
+                              type="text"
+                              value={custName}
+                              onChange={(e) => setCustName(e.target.value)}
+                              placeholder="Nama Lengkap *"
+                              className={`border px-3.5 py-2.5 text-xs outline-none ${corners.btn}`}
+                              style={{
+                                backgroundColor: design.background,
+                                borderColor: design.border,
+                                color: design.headingText,
+                              }}
+                            />
+                            <input
+                              type="tel"
+                              value={custPhone}
+                              onChange={(e) => setCustPhone(e.target.value)}
+                              placeholder="No. WhatsApp (08xx) *"
+                              className={`border px-3.5 py-2.5 text-xs outline-none ${corners.btn}`}
+                              style={{
+                                backgroundColor: design.background,
+                                borderColor: design.border,
+                                color: design.headingText,
+                              }}
+                            />
+                          </div>
+                          <textarea
+                            rows={2}
+                            value={custNotes}
+                            onChange={(e) => setCustNotes(e.target.value)}
+                            placeholder="Catatan kunjungan (opsional)..."
+                            className={`w-full border px-3.5 py-2 text-xs outline-none ${corners.btn}`}
+                            style={{
+                              backgroundColor: design.background,
+                              borderColor: design.border,
+                              color: design.headingText,
+                            }}
+                          />
+                          {formError && (
+                            <div className="text-xs font-semibold text-rose-500">
+                              {formError}
+                            </div>
+                          )}
+                          <div className="flex items-center justify-between">
+                            <button
+                              type="button"
+                              onClick={() => setBookStep(2)}
+                              className={`border px-4 py-2 text-xs font-bold ${corners.btn}`}
+                              style={{ borderColor: design.border }}
+                            >
+                              ← Ubah Jam
+                            </button>
+                            <button
+                              type="submit"
+                              disabled={submitting}
+                              className={`inline-flex items-center gap-2 px-6 py-3 text-xs font-extrabold text-white ${corners.btn}`}
+                              style={{ backgroundColor: design.primary }}
+                            >
+                              {submitting ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                              ) : (
+                                <CheckCircle2 className="h-4 w-4" />
+                              )}
+                              <span>Konfirmasi &amp; Kode BKG-...</span>
+                            </button>
+                          </div>
+                        </form>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -2253,6 +3025,232 @@ export function DynamicBlockRenderer({
           return null;
         })}
       </main>
+
+      {/* Slide-Over Cart Drawer for Dynamic Catalog Sites */}
+      {cartDrawerOpen && (
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-black/55 backdrop-blur-sm"
+          onClick={() => setCartDrawerOpen(false)}
+        >
+          <div
+            className="flex h-full w-full max-w-md flex-col shadow-2xl"
+            style={{
+              backgroundColor: design.surface,
+              color: design.headingText,
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              className="flex items-center justify-between border-b px-5 py-4"
+              style={{ borderColor: design.border }}
+            >
+              <div className="flex items-center gap-2 font-extrabold">
+                <ShoppingBag
+                  className="h-5 w-5"
+                  style={{ color: design.primary }}
+                />
+                <span>Keranjang ({cartTotalCount})</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCartDrawerOpen(false)}
+                className="rounded-lg p-1.5 hover:bg-black/10"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-5">
+              {latestOrder ? (
+                <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-5">
+                  <div className="font-extrabold text-emerald-600 dark:text-emerald-300">
+                    Invoice {latestOrder.bookingCode} Berhasil Dibuat!
+                  </div>
+                  <div className="mt-2 font-mono text-base font-extrabold">
+                    Total: {formatRupiah(latestOrder.totalAmount)}
+                  </div>
+                  <a
+                    href={latestOrder.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`mt-4 inline-flex w-full items-center justify-center gap-2 py-3 text-xs font-extrabold text-white ${corners.btn}`}
+                    style={{ backgroundColor: design.primary }}
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    <span>Kirim Invoice ke WhatsApp</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setLatestOrder(null)}
+                    className="mt-3 w-full text-center text-xs font-bold underline"
+                  >
+                    Buat Pesanan Baru
+                  </button>
+                </div>
+              ) : cartEntries.length === 0 ? (
+                <div
+                  className="rounded-2xl border p-6 text-center text-xs"
+                  style={{
+                    borderColor: design.border,
+                    color: design.mutedText,
+                  }}
+                >
+                  Keranjang masih kosong. Klik tombol <strong>+ Keranjang</strong>{" "}
+                  pada produk.
+                </div>
+              ) : (
+                <form onSubmit={handleCheckoutCart} className="space-y-4">
+                  <div className="space-y-2.5">
+                    {cartEntries.map(({ item, qty }) => (
+                      <div
+                        key={item.id}
+                        className={`flex items-center justify-between gap-2 border p-3 text-xs ${corners.card}`}
+                        style={{
+                          backgroundColor: design.background,
+                          borderColor: design.border,
+                        }}
+                      >
+                        <div className="min-w-0">
+                          <div className="truncate font-bold">{item.name}</div>
+                          <div
+                            className="font-mono"
+                            style={{ color: design.primary }}
+                          >
+                            {formatRupiah(item.price * qty)}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => updateCartItem(item.id, -1)}
+                            className="flex h-6 w-6 items-center justify-center rounded border"
+                            style={{ borderColor: design.border }}
+                          >
+                            <Minus className="h-3 w-3" />
+                          </button>
+                          <span className="w-5 text-center font-mono font-bold">
+                            {qty}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => updateCartItem(item.id, 1)}
+                            className="flex h-6 w-6 items-center justify-center rounded text-white"
+                            style={{ backgroundColor: design.primary }}
+                          >
+                            <Plus className="h-3 w-3" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => updateCartItem(item.id, -qty)}
+                            className="ml-1 text-rose-500"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    {(["Ambil di Tempat", "Kirim / Delivery"] as const).map(
+                      (m) => (
+                        <button
+                          key={m}
+                          type="button"
+                          onClick={() => setCartFulfillment(m)}
+                          className={`border py-2 text-xs font-bold ${corners.btn}`}
+                          style={{
+                            backgroundColor:
+                              cartFulfillment === m
+                                ? design.primary
+                                : design.background,
+                            borderColor:
+                              cartFulfillment === m
+                                ? design.primary
+                                : design.border,
+                            color:
+                              cartFulfillment === m
+                                ? "#FFFFFF"
+                                : design.headingText,
+                          }}
+                        >
+                          {m}
+                        </button>
+                      )
+                    )}
+                  </div>
+
+                  <input
+                    type="text"
+                    value={custName}
+                    onChange={(e) => setCustName(e.target.value)}
+                    placeholder="Nama Pemesan *"
+                    className={`w-full border px-3.5 py-2.5 text-xs outline-none ${corners.btn}`}
+                    style={{
+                      backgroundColor: design.background,
+                      borderColor: design.border,
+                    }}
+                  />
+                  <input
+                    type="tel"
+                    value={custPhone}
+                    onChange={(e) => setCustPhone(e.target.value)}
+                    placeholder="No. WhatsApp (08xx) *"
+                    className={`w-full border px-3.5 py-2.5 text-xs outline-none ${corners.btn}`}
+                    style={{
+                      backgroundColor: design.background,
+                      borderColor: design.border,
+                    }}
+                  />
+                  <textarea
+                    rows={2}
+                    value={custNotes}
+                    onChange={(e) => setCustNotes(e.target.value)}
+                    placeholder="Alamat kirim / catatan pesanan..."
+                    className={`w-full border px-3.5 py-2 text-xs outline-none ${corners.btn}`}
+                    style={{
+                      backgroundColor: design.background,
+                      borderColor: design.border,
+                    }}
+                  />
+
+                  <div
+                    className={`flex items-center justify-between border p-3.5 text-sm font-extrabold ${corners.btn}`}
+                    style={{
+                      backgroundColor: design.background,
+                      borderColor: design.border,
+                    }}
+                  >
+                    <span>Total</span>
+                    <span
+                      className="font-mono"
+                      style={{ color: design.primary }}
+                    >
+                      {formatRupiah(cartSubtotal)}
+                    </span>
+                  </div>
+
+                  {formError && (
+                    <div className="text-xs font-semibold text-rose-500">
+                      {formError}
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className={`inline-flex w-full items-center justify-center gap-2 py-3 text-xs font-extrabold text-white ${corners.btn}`}
+                    style={{ backgroundColor: design.primary }}
+                  >
+                    <ReceiptText className="h-4 w-4" />
+                    <span>Checkout &amp; Terbitkan Invoice INV-...</span>
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Authentic Dynamic Footer */}
       <footer

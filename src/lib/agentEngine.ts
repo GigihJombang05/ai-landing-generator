@@ -2,8 +2,7 @@ import { THEME_PALETTES } from "@/data/presets";
 import {
   buildRevisionDynamicBlock,
   composeDynamicSectionsForSite,
-  detectCustomPromptIntents,
-  resolveDynamicDesignFromPrompt,
+  syncDynamicSectionsWithPage,
 } from "@/lib/dynamicComposer";
 import {
   enrichItemsWithImages,
@@ -3018,21 +3017,18 @@ export function runFrontendAgent(
     },
   };
 
-  const customIntents = detectCustomPromptIntents(visualContext);
-  if (customIntents.hasExplicitCustomIntent) {
-    const composed = composeDynamicSectionsForSite(
-      pageData,
-      visualContext,
-      archetypeProfile.appArchetype,
-      enrichedBusinessFlow
-    );
-    pageData.renderMode = "dynamic";
-    pageData.dynamicDesign = composed.design;
-    pageData.sections = composed.sections;
-    pageData.customFeatures = composed.customFeatures;
-  } else {
-    pageData.renderMode = "template";
-  }
+  // Always compose a bespoke prompt-driven dynamic blueprint & section list;
+  // the 5 fixed templates remain available as optional fallback for legacy records.
+  const composed = composeDynamicSectionsForSite(
+    pageData,
+    visualContext,
+    archetypeProfile.appArchetype,
+    enrichedBusinessFlow
+  );
+  pageData.renderMode = "dynamic";
+  pageData.dynamicDesign = composed.design;
+  pageData.sections = composed.sections;
+  pageData.customFeatures = composed.customFeatures;
 
   return {
     pageData,
@@ -4926,18 +4922,7 @@ export function applyRevisionInstruction(
     bannerImage: nextBannerImage,
     renderMode: nextRenderMode,
     sections: nextSections,
-    dynamicDesign:
-      nextRenderMode === "dynamic"
-        ? resolveDynamicDesignFromPrompt(
-            {
-              ...current,
-              paletteId: nextPaletteId,
-              customTheme: nextCustomTheme,
-            },
-            instruction,
-            layoutToAppArchetype(nextLayoutArchetype)
-          )
-        : nextDynamicDesign,
+    dynamicDesign: nextDynamicDesign,
     customFeatures: nextCustomFeatures,
     toneLabel: nextToneLabel,
     promoBanner: nextPromoBanner,
@@ -4967,6 +4952,21 @@ export function applyRevisionInstruction(
       generatedAt: new Date().toISOString(),
     },
   };
+
+  // Sync all mutated fields (hero, colors, images, items/prices, FAQ, quote, section removals) into dynamic sections
+  if (
+    updated.renderMode === "dynamic" ||
+    (Array.isArray(updated.sections) && updated.sections.length > 0)
+  ) {
+    const syncedDynamic = syncDynamicSectionsWithPage(
+      updated,
+      layoutToAppArchetype(nextLayoutArchetype),
+      resolveBusinessFlow(updated),
+      instruction
+    );
+    updated.sections = syncedDynamic.sections;
+    updated.dynamicDesign = syncedDynamic.dynamicDesign;
+  }
 
   // STRICT ANTI-FAKE VERIFICATION: Never claim success if zero fields actually changed
   const realDiff = computeRealSiteDiff(current, updated);

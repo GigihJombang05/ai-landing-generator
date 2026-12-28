@@ -276,6 +276,8 @@ export type DynamicBlockType =
   | "hero_fullbleed"
   | "stats_ribbon"
   | "bento_features"
+  | "catalog_cart_section"
+  | "booking_calendar_section"
   | "pricing_table"
   | "comparison_table"
   | "timeline_schedule"

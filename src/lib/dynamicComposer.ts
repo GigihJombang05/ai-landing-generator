@@ -462,8 +462,8 @@ export function composeDynamicSectionsForSite(
     });
   }
 
-  // 3. Interactive Simulator (if requested in prompt!)
-  if (intents.simulator) {
+  // 3. Interactive Simulator (ONLY if requested in prompt or estimator flow!)
+  if (intents.simulator || flow.businessFlowType === "custom_order") {
     sections.push({
       id: "simulasi",
       type: "interactive_simulator",
@@ -475,7 +475,7 @@ export function composeDynamicSectionsForSite(
     });
   }
 
-  // 4. Pricing / Service Catalog Table
+  // 4. Primary Business Interactive Module (Strictly matched to prompt — zero leaked unrelated modules!)
   const pricingItems: DynamicBlockItem[] = flow.businessFlowItems.map(
     (item, idx) => ({
       id: item.id,
@@ -490,21 +490,46 @@ export function composeDynamicSectionsForSite(
     })
   );
 
-  sections.push({
-    id: "paket-layanan",
-    type: "pricing_table",
-    eyebrow: "PILIHAN LAYANAN & PAKET",
-    title: flow.businessFlowTitle,
-    subtitle: flow.businessFlowSubtitle,
-    layout:
-      intents.pricing || pricingItems.length >= 4
-        ? "cards"
-        : seed % 2 === 0
-          ? "bento"
-          : "cards",
-    columns: pricingItems.length >= 4 ? 4 : 3,
-    items: pricingItems,
-  });
+  const isStorefrontFlow = flow.businessFlowType === "catalog_cart";
+  const isBookingFlow =
+    flow.businessFlowType === "booking_schedule" ||
+    flow.businessFlowType === "appointment";
+
+  if (isStorefrontFlow) {
+    sections.push({
+      id: "katalog-belanja",
+      type: "catalog_cart_section",
+      eyebrow: "KATALOG & KERANJANG BELANJA",
+      title: flow.businessFlowTitle,
+      subtitle: flow.businessFlowSubtitle,
+      items: pricingItems,
+    });
+  } else if (isBookingFlow) {
+    sections.push({
+      id: "booking-jadwal",
+      type: "booking_calendar_section",
+      eyebrow: "RESERVASI JADWAL REAL-TIME",
+      title: flow.businessFlowTitle,
+      subtitle: flow.businessFlowSubtitle,
+      items: pricingItems,
+    });
+  } else {
+    sections.push({
+      id: "paket-layanan",
+      type: "pricing_table",
+      eyebrow: "PILIHAN LAYANAN & PAKET",
+      title: flow.businessFlowTitle,
+      subtitle: flow.businessFlowSubtitle,
+      layout:
+        intents.pricing || pricingItems.length >= 4
+          ? "cards"
+          : seed % 2 === 0
+            ? "bento"
+            : "cards",
+      columns: pricingItems.length >= 4 ? 4 : 3,
+      items: pricingItems,
+    });
+  }
 
   // 5. Comparison Table (if requested!)
   if (intents.comparison) {
@@ -637,7 +662,7 @@ export function composeDynamicSectionsForSite(
     });
   }
 
-  // 10. Interactive Order / Registration / Custom Form (ALWAYS connected to POST /api/orders!)
+  // 10. Interactive Order / Registration / Custom Form (Skip if storefront cart or booking calendar already handles checkout!)
   const prefixMap: Record<BusinessFlowConfig["businessFlowType"], "REG" | "INV" | "BKG" | "ORD" | "KNS"> = {
     package_registration: "REG",
     catalog_cart: "INV",
@@ -646,30 +671,31 @@ export function composeDynamicSectionsForSite(
     custom_order: "ORD",
     lead_consultation: "KNS",
   };
-  sections.push({
-    id: "formulir-aksi",
-    type: "interactive_order_form",
-    eyebrow: "FORMULIR ONLINE TERINTEGRASI",
-    title:
-      flow.businessFlowType === "package_registration"
-        ? `Formulir Pendaftaran ${page.brandName}`
-        : flow.businessFlowType === "booking_schedule" ||
-            flow.businessFlowType === "appointment"
-          ? `Reservasi Jadwal ${page.brandName}`
-          : `Ajukan Pesanan & Konsultasi ${page.brandName}`,
-    subtitle:
-      "Data Anda otomatis tercatat ke database server dan langsung mendapatkan kode konfirmasi beserta tautan WhatsApp.",
-    items: pricingItems,
-    formConfig: {
-      submitLabel: page.ctaText || "Kirim & Dapatkan Kode Konfirmasi",
-      orderPrefix: prefixMap[flow.businessFlowType] || "KNS",
-      flowType: flow.businessFlowType,
-      extraFields: buildExtraFormFields(promptText, flow),
-    },
-  });
+  if ((!isStorefrontFlow && !isBookingFlow) || intents.customForm) {
+    sections.push({
+      id: "formulir-aksi",
+      type: "interactive_order_form",
+      eyebrow: "FORMULIR ONLINE TERINTEGRASI",
+      title:
+        flow.businessFlowType === "package_registration"
+          ? `Formulir Pendaftaran ${page.brandName}`
+          : flow.businessFlowType === "custom_order"
+            ? `Kirim Spesifikasi Order ${page.brandName}`
+            : `Ajukan Pesanan & Konsultasi ${page.brandName}`,
+      subtitle:
+        "Data Anda otomatis tercatat ke database server dan langsung mendapatkan kode konfirmasi beserta tautan WhatsApp.",
+      items: pricingItems,
+      formConfig: {
+        submitLabel: page.ctaText || "Kirim & Dapatkan Kode Konfirmasi",
+        orderPrefix: prefixMap[flow.businessFlowType] || "KNS",
+        flowType: flow.businessFlowType,
+        extraFields: buildExtraFormFields(promptText, flow),
+      },
+    });
+  }
 
-  // 11. Live Status Tracker (GET /api/orders)
-  if (intents.statusTracker) {
+  // 11. Live Status Tracker (GET /api/orders) — Portal/PSB or explicitly requested
+  if (intents.statusTracker || flow.businessFlowType === "package_registration") {
     sections.push({
       id: "cek-status",
       type: "status_tracker",
@@ -680,8 +706,8 @@ export function composeDynamicSectionsForSite(
     });
   }
 
-  // 12. Payment Proof Upload (POST /api/payment-proofs)
-  if (intents.paymentUpload) {
+  // 12. Payment Proof Upload (POST /api/payment-proofs) — Portal/PSB or explicitly requested
+  if (intents.paymentUpload || flow.businessFlowType === "package_registration") {
     sections.push({
       id: "konfirmasi-bayar",
       type: "payment_proof_upload",
@@ -871,5 +897,223 @@ export function buildRevisionDynamicBlock(
       subtitle: page.customAddress || "Lokasi mudah dijangkau & layanan online.",
     };
   }
+  if (/(keranjang|katalog\s+belanja|toko\s+online)/i.test(lower)) {
+    return {
+      id: `katalog-${Date.now()}`,
+      type: "catalog_cart_section",
+      eyebrow: "KATALOG & KERANJANG",
+      title: flow.businessFlowTitle,
+      subtitle: flow.businessFlowSubtitle,
+      items: flow.businessFlowItems.map((it, idx) => ({
+        id: it.id,
+        title: it.name,
+        subtitle: it.category,
+        description: it.description,
+        price: it.price,
+        priceLabel: it.unitLabel,
+        meta: it.durationOrQuota,
+        image: visuals.getItemImage(it, idx),
+      })),
+    };
+  }
+  if (/(kalender\s+booking|booking\s+jadwal|slot\s+jam)/i.test(lower)) {
+    return {
+      id: `booking-${Date.now()}`,
+      type: "booking_calendar_section",
+      eyebrow: "BOOKING JADWAL",
+      title: flow.businessFlowTitle,
+      subtitle: flow.businessFlowSubtitle,
+      items: flow.businessFlowItems.map((it, idx) => ({
+        id: it.id,
+        title: it.name,
+        subtitle: it.category,
+        description: it.description,
+        price: it.price,
+        priceLabel: it.unitLabel,
+        meta: it.durationOrQuota,
+        image: visuals.getItemImage(it, idx),
+      })),
+    };
+  }
   return null;
+}
+
+export function syncDynamicSectionsWithPage(
+  page: LandingPageData,
+  archetype: AppArchetype,
+  flow: BusinessFlowConfig,
+  revisionInstruction?: string
+): {
+  sections: DynamicSectionBlock[];
+  dynamicDesign: DynamicSiteDesign;
+} {
+  const visuals = resolveSiteVisuals(page, archetype);
+  const existing = page.sections ?? [];
+  const nextDesign = resolveDynamicDesignFromPrompt(
+    page,
+    `${page.brandName} ${page.categoryLabel} ${page.tagline} ${revisionInstruction || ""}`,
+    archetype
+  );
+
+  const syncedItems: DynamicBlockItem[] = flow.businessFlowItems.map(
+    (item, idx) => ({
+      id: item.id,
+      title: item.name,
+      subtitle: item.category,
+      description: item.description,
+      price: item.price,
+      priceLabel: item.unitLabel,
+      badge: item.badge || (idx === 0 ? "Paling Populer" : undefined),
+      meta: item.durationOrQuota,
+      image: visuals.getItemImage(item, idx),
+    })
+  );
+
+  let updatedSections: DynamicSectionBlock[] = existing.map((block) => {
+    if (
+      block.type === "hero_fullbleed" ||
+      block.type === "hero_split" ||
+      block.type === "hero_centered"
+    ) {
+      return {
+        ...block,
+        eyebrow: page.hero.badge,
+        title: page.hero.headline,
+        subtitle: page.hero.subheadline,
+        image: page.heroImage || block.image || visuals.heroImage,
+        ctaLabel: page.ctaText || page.hero.primaryCta || block.ctaLabel,
+      };
+    }
+    if (block.type === "stats_ribbon") {
+      return {
+        ...block,
+        items: page.hero.stats.map((s) => ({
+          title: s.value,
+          subtitle: s.label,
+        })),
+      };
+    }
+    if (
+      block.type === "pricing_table" ||
+      block.type === "catalog_cart_section" ||
+      block.type === "booking_calendar_section"
+    ) {
+      return {
+        ...block,
+        title: flow.businessFlowTitle,
+        subtitle: flow.businessFlowSubtitle,
+        items: syncedItems,
+      };
+    }
+    if (block.type === "bento_features") {
+      return {
+        ...block,
+        title: page.features.sectionTitle,
+        subtitle: page.features.sectionSubtitle,
+        items: page.features.items.slice(0, 4).map((f) => ({
+          id: f.id,
+          title: f.title,
+          description: f.description,
+          badge: f.metric,
+        })),
+      };
+    }
+    if (block.type === "testimonials_grid") {
+      return {
+        ...block,
+        title: page.testimonials.sectionTitle,
+        items: page.testimonials.items.map((t) => ({
+          id: t.id,
+          title: t.name,
+          subtitle: t.role,
+          description: t.quote,
+          meta: `${t.rating}`,
+        })),
+      };
+    }
+    if (block.type === "faq_accordion") {
+      return {
+        ...block,
+        title: page.faqTitle || block.title,
+        items: (page.faqItems ?? []).map((f) => ({
+          id: f.id,
+          title: f.question,
+          description: f.answer,
+        })),
+      };
+    }
+    if (block.type === "quote_spotlight") {
+      return {
+        ...block,
+        title: page.customQuote || block.title,
+        image: page.bannerImage || block.image || visuals.bannerImage,
+      };
+    }
+    if (block.type === "interactive_order_form") {
+      return {
+        ...block,
+        items: syncedItems,
+        formConfig: block.formConfig
+          ? {
+              ...block.formConfig,
+              submitLabel: page.ctaText || block.formConfig.submitLabel,
+            }
+          : block.formConfig,
+      };
+    }
+    return { ...block };
+  });
+
+  // Honor explicit section removal flags from revision
+  if (page.showFaq === false) {
+    updatedSections = updatedSections.filter((s) => s.type !== "faq_accordion");
+  } else if (
+    page.showFaq &&
+    page.faqItems &&
+    page.faqItems.length > 0 &&
+    !updatedSections.some((s) => s.type === "faq_accordion")
+  ) {
+    updatedSections.push({
+      id: "faq",
+      type: "faq_accordion",
+      eyebrow: "TANYA JAWAB",
+      title: page.faqTitle || `Pertanyaan Umum tentang ${page.brandName}`,
+      items: page.faqItems.map((f) => ({
+        id: f.id,
+        title: f.question,
+        description: f.answer,
+      })),
+    });
+  }
+
+  // Handle explicit section delete instructions in dynamic mode (e.g. "hapus galeri", "hilangkan testimoni", "hapus komparasi")
+  if (revisionInstruction && /(hapus|hilangkan|sembunyikan|buang)/i.test(revisionInstruction)) {
+    const low = revisionInstruction.toLowerCase();
+    if (/(testimoni|ulasan)/i.test(low)) {
+      updatedSections = updatedSections.filter((s) => s.type !== "testimonials_grid");
+    }
+    if (/(galeri|before\s*after)/i.test(low)) {
+      updatedSections = updatedSections.filter((s) => s.type !== "before_after_gallery");
+    }
+    if (/(komparasi|perbandingan)/i.test(low)) {
+      updatedSections = updatedSections.filter((s) => s.type !== "comparison_table");
+    }
+    if (/(timeline|rundown|jadwal\s+acara)/i.test(low)) {
+      updatedSections = updatedSections.filter((s) => s.type !== "timeline_schedule");
+    }
+    if (/(simulasi|kalkulator)/i.test(low)) {
+      updatedSections = updatedSections.filter((s) => s.type !== "interactive_simulator");
+    }
+    if (/(tim|pengurus|praktisi)/i.test(low)) {
+      updatedSections = updatedSections.filter((s) => s.type !== "team_profiles");
+    }
+    if (/(lokasi|peta|maps)/i.test(low)) {
+      updatedSections = updatedSections.filter((s) => s.type !== "location_map");
+    }
+  }
+
+  return {
+    sections: updatedSections,
+    dynamicDesign: nextDesign,
+  };
 }
