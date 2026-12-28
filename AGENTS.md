@@ -8,44 +8,44 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 28 Desember 2026 pukul 11.37.21 |
-| **Brand / Produk Klien** | Kopi Senja |
-| **Slug Proyek** | `kopi-senja` |
-| **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
+| **Terakhir Diperbarui** | 28 Desember 2026 pukul 11.43.28 |
+| **Brand / Produk Klien** | Lumina Skill Academy |
+| **Slug Proyek** | `lumina-skill-academy` |
+| **Jenis Alur Bisnis** | Pendaftaran Paket & Kuota Seat (`package_registration`) |
 | **Status Publikasi** | Draft / Preview |
 | **Total Revisi** | 0 revisi |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja&mode=live |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=lumina-skill-academy |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=lumina-skill-academy&mode=live |
 
 ---
 
 ## 2. Prompt Asli Klien
 
-> Buatkan website kafe kopi dan matcha bernama Kopi Senja dengan katalog menu, keranjang belanja, dan checkout pesanan WhatsApp
+> Buatkan website Lumina Skill Academy — Banyak lulusan baru dan karyawan ingin naik level di bidang AI, desain produk, dan digital marketing, namun kesulitan mengikuti materi yang terlalu teoritis tanpa studi kasus nyata dan mentoring.
 
 ---
 
 ## 3. Konteks & Brief Bisnis Terstruktur
 
-- **Nama Brand / Produk:** Kopi Senja
-- **Tantangan Bisnis:** Menurunnya efisiensi pencatatan pesanan manual saat jam sibuk dan pelanggan kesulitan melihat menu terbaru beserta ketersediaannya secara real-time.
-- **Target Pasar:** Anak muda urban, pekerja kantoran, mahasiswa, dan penikmat kopi yang mencari tempat nongkrong atau memesan minuman praktis secara online.
-- **Kebutuhan / Alur Utama:** Katalog menu interaktif (kopi dan matcha), sistem keranjang belanja online, dan fitur checkout pesanan langsung ke WhatsApp.
-- **Nuansa & Warna:** Nuansa hangat dan cozy dengan kombinasi warna hijau matcha natural, cokelat kopi, dan krem.
+- **Nama Brand / Produk:** Lumina Skill Academy
+- **Tantangan Bisnis:** Banyak lulusan baru dan karyawan ingin naik level di bidang AI, desain produk, dan digital marketing, namun kesulitan mengikuti materi yang terlalu teoritis tanpa studi kasus nyata dan mentoring.
+- **Target Pasar:** Fresh graduate, freelancer, dan profesional muda usia 20–34 tahun
+- **Kebutuhan / Alur Utama:** Meningkatkan pendaftaran kelas batch terbaru dan konsultasi kurikulum
+- **Nuansa & Warna:** Ungu Royal Tech — Inovatif, Futuristik & Eksklusif
 
 ---
 
 ## 4. Alur Kerja & Instruksi Teknis 3 AI Agent
 
 ### 1. UI/UX Agent (Arsitek Visual & Copywriting)
-- **Fokus:** Menjaga keselarasan visual brand **Kopi Senja** dengan palet **Hijau Matcha Organik** (`matcha` — Primary `#2F6B4F`, Secondary `#5B8E70`) dan nuansa *Nuansa hangat dan cozy dengan kombinasi warna hijau matcha natural, cokelat kopi, dan krem.*.
-- **Target Audiens:** Anak muda urban, pekerja kantoran, mahasiswa, dan penikmat kopi yang mencari tempat nongkrong atau memesan minuman praktis secara online..
-- **Keputusan Terakhir:** Palet "Hijau Matcha Organik" & arsitektur 8 section dirancang khusus untuk Kopi Senja.
+- **Fokus:** Menjaga keselarasan visual brand **Lumina Skill Academy** dengan palet **Ungu Royal Tech** (`royal` — Primary `#6D28D9`, Secondary `#8B5CF6`) dan nuansa *Ungu Royal Tech — Inovatif, Futuristik & Eksklusif*.
+- **Target Audiens:** Fresh graduate, freelancer, dan profesional muda usia 20–34 tahun.
+- **Keputusan Terakhir:** Palet "Ungu Royal Tech" & arsitektur 8 section dirancang khusus untuk Lumina Skill Academy.
 
 ### 2. Frontend Agent (Komponen Interaktif & Business Flow)
-- **Modul Fungsional Wajib:** Katalog Produk & Keranjang Belanja (`catalog_cart`)
-- **Instruksi Teknis:** Render katalog produk/menu dengan filter kategori & pencarian, keranjang belanja real-time (`+/-`), subtotal otomatis, opsi Ambil/Delivery, dan Invoice (`INV-...`) ke `/api/orders`.
-- **Status Implementasi:** Seluruh komponen responsif & copywriting spesifik berhasil dirakit untuk Kopi Senja.
+- **Modul Fungsional Wajib:** Pendaftaran Paket & Kuota Seat (`package_registration`)
+- **Instruksi Teknis:** Render katalog paket lengkap dengan kuota seat tersisa (berkurang otomatis saat pendaftar baru masuk), kalkulator jumlah peserta, dan nomor registrasi (`REG-...`) ke `/api/orders`.
+- **Status Implementasi:** Seluruh komponen responsif & copywriting spesifik berhasil dirakit untuk Lumina Skill Academy.
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
