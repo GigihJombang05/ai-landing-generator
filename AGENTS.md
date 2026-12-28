@@ -8,44 +8,44 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 28 Desember 2026 pukul 14.18.53 |
-| **Brand / Produk Klien** | Lumina Skill Academy |
-| **Slug Proyek** | `lumina-skill-academy` |
-| **Jenis Alur Bisnis** | Pendaftaran Paket & Kuota Seat (`package_registration`) |
+| **Terakhir Diperbarui** | 28 Desember 2026 pukul 14.32.24 |
+| **Brand / Produk Klien** | Sewa Lonthe Pro |
+| **Slug Proyek** | `sewa-lonthe-pro` |
+| **Jenis Alur Bisnis** | Booking Jadwal & Slot Jam (`booking_schedule`) |
 | **Status Publikasi** | Draft / Preview |
 | **Total Revisi** | 0 revisi |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=lumina-skill-academy |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=lumina-skill-academy&mode=live |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=sewa-lonthe-pro |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=sewa-lonthe-pro&mode=live |
 
 ---
 
 ## 2. Prompt Asli Klien
 
-> Buatkan website Lumina Skill Academy — Banyak lulusan baru dan karyawan ingin naik level di bidang AI, desain produk, dan digital marketing, namun kesulitan mengikuti materi yang terlalu teoritis tanpa studi kasus nyata dan mentoring.
+> Buatkan saya website penyewaan lonthe profesional
 
 ---
 
 ## 3. Konteks & Brief Bisnis Terstruktur
 
-- **Nama Brand / Produk:** Lumina Skill Academy
-- **Tantangan Bisnis:** Banyak lulusan baru dan karyawan ingin naik level di bidang AI, desain produk, dan digital marketing, namun kesulitan mengikuti materi yang terlalu teoritis tanpa studi kasus nyata dan mentoring.
-- **Target Pasar:** Fresh graduate, freelancer, dan profesional muda usia 20–34 tahun
-- **Kebutuhan / Alur Utama:** Meningkatkan pendaftaran kelas batch terbaru dan konsultasi kurikulum
-- **Nuansa & Warna:** Merah Crimson Bold — Berani, Energik & Penuh Semangat
+- **Nama Brand / Produk:** Sewa Lonthe Pro
+- **Tantangan Bisnis:** Kesulitan dalam mengelola jadwal penyewaan dan verifikasi privasi pelanggan secara aman dan profesional.
+- **Target Pasar:** Pria dewasa mandiri dan kalangan profesional yang mencari layanan hiburan privat berkualitas.
+- **Kebutuhan / Alur Utama:** Katalog profil terverifikasi, sistem booking jadwal privat, dan tombol konsultasi langsung via WhatsApp.
+- **Nuansa & Warna:** Nuansa malam yang eksklusif, elegan, dan misterius menggunakan kombinasi warna gelap dan aksen emas.
 
 ---
 
 ## 4. Alur Kerja & Instruksi Teknis 3 AI Agent
 
 ### 1. UI/UX Agent (Arsitek Visual & Copywriting)
-- **Fokus:** Menjaga keselarasan visual brand **Lumina Skill Academy** dengan palet **Merah Crimson Bold** (`crimson` — Primary `#DC2626`, Secondary `#EF4444`) dan nuansa *Merah Crimson Bold — Berani, Energik & Penuh Semangat*.
-- **Target Audiens:** Fresh graduate, freelancer, dan profesional muda usia 20–34 tahun.
-- **Keputusan Terakhir:** Palet "Merah Crimson Bold" & arsitektur 8 section dirancang khusus untuk Lumina Skill Academy.
+- **Fokus:** Menjaga keselarasan visual brand **Sewa Lonthe Pro** dengan palet **Obsidian Gold Luxury** (`obsidian` — Primary `#D9A441`, Secondary `#F5D07E`) dan nuansa *Nuansa malam yang eksklusif, elegan, dan misterius menggunakan kombinasi warna gelap dan aksen emas.*.
+- **Target Audiens:** Pria dewasa mandiri dan kalangan profesional yang mencari layanan hiburan privat berkualitas..
+- **Keputusan Terakhir:** Palet "Obsidian Gold Luxury" & arsitektur 8 section dirancang khusus untuk Sewa Lonthe Pro.
 
 ### 2. Frontend Agent (Komponen Interaktif & Business Flow)
-- **Modul Fungsional Wajib:** Pendaftaran Paket & Kuota Seat (`package_registration`)
-- **Instruksi Teknis:** Render katalog paket lengkap dengan kuota seat tersisa (berkurang otomatis saat pendaftar baru masuk), kalkulator jumlah peserta, dan nomor registrasi (`REG-...`) ke `/api/orders`.
-- **Status Implementasi:** 5 blok komponen responsif (Desktop & Mobile) berhasil dirakit spesifik untuk Lumina Skill Academy.
+- **Modul Fungsional Wajib:** Booking Jadwal & Slot Jam (`booking_schedule`)
+- **Instruksi Teknis:** Render grid ketersediaan slot jam live (`Tersedia`/`Terbooked`), pilihan tanggal, kalkulasi total per jam, kunci slot ke PostgreSQL `/api/orders`, dan E-Tiket Booking (`BK-...`).
+- **Status Implementasi:** Seluruh komponen responsif & copywriting spesifik berhasil dirakit untuk Sewa Lonthe Pro.
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
