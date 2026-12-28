@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 28 Desember 2026 pukul 10.04.43 |
+| **Terakhir Diperbarui** | 28 Desember 2026 pukul 10.06.44 |
 | **Brand / Produk Klien** | PrintLab Modern |
 | **Slug Proyek** | `printlab-modern` |
 | **Jenis Alur Bisnis** | Spesifikasi Custom Order & Estimasi Harga (`custom_order`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 4 revisi |
+| **Total Revisi** | 5 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printlab-modern |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printlab-modern&mode=live |
 
@@ -53,7 +53,15 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (4)
+## 5. Riwayat Revisi Klien Terkini (5)
+
+### Revisi #5 — 10.06 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Tambahkan tombol 'Bayar Sekarang' dengan warna aksen utama berikon kartu/dompet di samping tombol 'Kirim ke WhatsApp' pada setiap kartu pesanan di area daftar pesanan. Ketika diklik, tombol ini harus memicu komponen modal/pop-up pembayaran instan yang menampilkan ringkasan nominal dan opsi metode pembayaran (QRIS & Transfer Bank).
+
+tolong revisi dengan baik dan teliti"
+- **Perubahan Diterapkan:**
+  - Menambahkan integrasi tombol 'Bayar Sekarang' berikon dompet/kartu pada setiap kartu pesanan di area katalog/transaksi.
+  - Mengonfigurasi tombol tersebut untuk memicu modal pop-up pembayaran instan QRIS dan Transfer Bank.
 
 ### Revisi #4 — 10.04 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Pada kartu konfirmasi order di screenshot, ubah tombol oranye 'Kirim Order ke WhatsApp' menjadi 'Bayar Sekarang' dengan warna oranye aksen gradient (sesuai palet sunset). Saat tombol diklik, trigger modal/pop-up interaktif yang menampilkan pilihan metode pembayaran online (QRIS dan Transfer Bank) serta tombol konfirmasi pembayaran."
