@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (Aksara Digital Corpora)
+# PRD.md — Spesifikasi Hasil Akhir Produk (NexaForge Studio)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,59 +8,60 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | Aksara Digital Corpora |
-| **Kategori Industri** | B2B SaaS & Enterprise Software Agency |
-| **Tagline** | Transformasi Digital Kelas Enterprise untuk Korporasi Masa Depan |
-| **Slug URL** | `aksara-digital-corpora` |
+| **Nama Brand / Produk** | NexaForge Studio |
+| **Kategori Industri** | Agensi Software & Pengembangan Digital Kustom |
+| **Tagline** | Membangun Solusi Digital Masa Depan dengan Presisi dan Kecepatan Tinggi |
+| **Slug URL** | `nexaforge-studio` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 1 revisi |
-| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 14.04.28 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=aksara-digital-corpora |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=aksara-digital-corpora&mode=live |
+| **Total Revisi Final** | 0 revisi |
+| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 14.09.48 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=nexaforge-studio |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=nexaforge-studio&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buat website profesional agensi web dengan tema Royal Blue (#1E40AF) dipadu background putih bersih (#F8FAFC) dan abu-abu terang. Gunakan tipografi sans-serif profesional, section social proof berupa logo klien besar yang bergeser otomatis, tabel paket layanan transparan, dan form booking jadwal meeting online yang terintegrasi langsung dengan kalender.
-- **Masalah / Tantangan yang Diselesaikan:** Banyak perusahaan besar kesulitan menemukan partner pengembang web yang mampu menghadirkan standar keamanan enterprise, performa tinggi, dan estetika profesional yang selaras dengan citra brand mereka.
-- **Target Pasar Utama:** Direktur IT, VP Marketing, dan pemilik perusahaan menengah hingga korporasi besar yang membutuhkan transformasi digital dan pembuatan website profesional.
-- **Tujuan & Konversi Utama:** Section social proof logo klien bergeser otomatis, tabel paket layanan transparan, dan form booking jadwal meeting online terintegrasi kalender.
+- **Prompt Acuan Klien:** Buat website agency jasa pembuatan web profesional dengan tema Dark Mode modern (Background abu-abu gelap, aksen Cyan dan Neon Hijau). Fitur utama: Hero section dengan animasi 3D, kalkulator estimasi biaya pembuatan web/app interaktif secara real-time, portofolio grid interaktif dengan filter kategori, serta tombol Call-to-Action 'Jadwalkan Konsultasi Gratis' yang terintegrasi dengan form pemesanan multi-langkah.
+- **Masalah / Tantangan yang Diselesaikan:** Banyak agensi digital gagal menampilkan kredibilitas visual yang kuat dan transparansi harga, membuat calon klien ragu untuk memulai konsultasi.
+- **Target Pasar Utama:** Startup founder, pemilik UMKM berkembang, dan enterprise yang membutuhkan solusi web/app kustom berstandar tinggi.
+- **Tujuan & Konversi Utama:** Kalkulator estimasi biaya real-time, portofolio interaktif dengan filter kategori, hero section futuristik, dan form pemesanan multi-langkah.
 
 ---
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Rose Pearl Aesthetic (`rose`) — Elegan, Lembut & Premium Beauty
-  - Primary: `#BE3E6A` | Secondary: `#E07A9A` | Accent: `#D4A373`
-- **Gaya Tata Letak & Tone:** `standard` — Profesional, otoritatif, inovatif, dan tepercaya
-- **Hero Badge:** Buka Konsultasi • Solusi Software Enterprise
-- **Hero Headline:** Transformasi Digital Kelas Enterprise untuk Korporasi Masa Depan
-- **Hero Subheadline:** Kami membangun arsitektur web berperforma tinggi, aman, dan berstandar korporasi untuk mendongkrak kredibilitas bisnis Anda.
-- **Metrik Social Proof:** **100+** (Proyek Korporasi Selesai) • **99.9%** (Uptime Sistem Enterprise) • **10+ Tahun** (Pengalaman Industri)
-- **CTA WhatsApp Aktif:** `Jadwalkan Konsultasi Eksklusif` → `https://wa.me/6281234567890?text=Halo%20Tim%20Aksara%20Digital%20Corpora%2C%20saya%20ingin%20menjadwalkan%20konsultasi%20proyek%20transformasi%20digital%20untuk%20perusahaan%20saya.`
+- **Palet Warna:** Obsidian Gold Luxury (`obsidian`) — Mewah, Gelap & Eksekutif
+  - Primary: `#D9A441` | Secondary: `#F5D07E` | Accent: `#38BDF8`
+- **Gaya Tata Letak & Tone:** `standard` — Futuristik, tepercaya, transparan, dan profesional
+- **Hero Badge:** Fast Turnaround & Precision Print
+- **Hero Headline:** Desain Tajam, Cetak Presisi & Tepat Waktu di NexaForge Studio
+- **Hero Subheadline:** Solusi satu pintu dari konsep visual hingga cetak siap kirim untuk Startup founder, pemilik UMKM berkembang, dan enterprise yang membutuhkan solusi web/app kustom berstandar tinggi. agar tampil makin profesional bersama NexaForge Studio. Fokus solusi: Kalkulator estimasi biaya real-time, portofolio interaktif dengan filter kategori, hero section futuristik, dan form pemesanan multi-langkah.
+- **Metrik Social Proof:** **24 Jam** (Estimasi Produksi Kilat) • **2.500+** (UMKM & Brand Terbantu) • **99.4%** (Pengiriman Tepat Deadline)
+- **CTA WhatsApp Aktif:** `Minta Penawaran Instan` → `https://wa.me/6281234567890?text=Halo%20NexaForge%20Studio%2C%20saya%20tertarik%20dengan%20kalkulator%20estimasi%20biaya%20real-time%2C%20portofolio%20interaktif%20dengan%20filter%20kategori%2C%20hero%20section%20futuristik%2C%20dan%20form%20pemesanan%20multi-langkah.%20Boleh%20minta%20informasi%20lengkapnya%3F`
 
 ---
 
-## 4. Alur Bisnis Fungsional Produksi (`lead_consultation`)
+## 4. Alur Bisnis Fungsional Produksi (`appointment`)
 
-- **Judul Modul:** Jadwalkan Konsultasi Proyek Anda
-- **Deskripsi Modul:** Pilih layanan konsultasi atau paket enterprise yang sesuai dengan kebutuhan korporasi Anda
-- **Slot Jam Operasional:** `09:00 - 10:00 WIB`, `11:00 - 12:00 WIB`, `13:30 - 14:30 WIB`, `16:00 - 17:00 WIB`
+- **Judul Modul:** Reservasi Treatment & Janji Dokter
+- **Deskripsi Modul:** Pilih perawatan wajah di NexaForge Studio, tentukan tanggal & jam kedatangan, lalu terima tiket reservasi instan.
+- **Slot Jam Operasional:** `09:00`, `10:30`, `13:00`, `14:30`, `16:00`, `18:30`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih jenis layanan atau paket yang diinginkan
-2. Pilih waktu meeting online yang tersedia
-3. Isi detail perusahaan dan kebutuhan proyek
-4. Konfirmasi jadwal meeting via WhatsApp
+1. Pilih Layanan Treatment
+2. Pilih Tanggal & Jam Kunjungan
+3. Isi Data Pasien & Keluhan Kulit
+4. Terima Kartu Reservasi & Konfirmasi WA
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Enterprise Web Development** | Custom Software | Rp 75.000.000 / proyek | Estimasi 3 Bulan |
-| 2 | **Digital Transformation Audit** | Consulting | Rp 15.000.000 / sesi | Durasi 2 Minggu |
-| 3 | **SLA Enterprise Maintenance** | Support 24/7 | Rp 10.000.000 / bulan | Kontrak Tahunan |
+| 1 | **Konsultasi Dokter & Skin Mapping** | Analisis Awal | Gratis / sesi | 30 Menit • Dokter Estetika |
+| 2 | **Hydro Glow Facial Treatment** | Best Seller | Rp 275.000 / sesi | 60 Menit • Tanpa Downtime |
+| 3 | **Acne Calm Laser & Medical Peel** | Solusi Jerawat | Rp 450.000 / sesi | 45 Menit • Medis Steril |
+| 4 | **Glass Skin DNA Salmon Booster** | Premium Care | Rp 690.000 / sesi | 60 Menit • VIP Room |
 
 ---
 
@@ -69,24 +70,25 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 ### Section Aktif
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
-3. Modul Alur Bisnis Produksi (#layanan — lead_consultation)
-4. Tentang Kami / About (#about — Tentang Aksara Digital Corpora)
+3. Modul Alur Bisnis Produksi (#layanan — appointment)
+4. Tentang Kami / About (#about — Tentang NexaForge Studio)
 5. Tantangan & Solusi (#tentang)
-6. Fitur Unggulan Bento Grid (#fitur — 3 kartu)
+6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
 7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
 8. Tanya Jawab / FAQ Accordion (#faq — 4 pertanyaan)
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Keamanan Enterprise** (ISO Compliant) — Perlindungan data end-to-end dengan enkripsi ketat dan standar ISO compliance.
-2. **High Performance** (< 1s Load Time) — Optimalisasi kecepatan load halaman di bawah 1 detik untuk pengalaman maksimal.
-3. **Scalable Architecture** (Multi-Server Ready) — Sistem yang dirancang siap menampung jutaan pengguna tanpa hambatan.
+1. **Kalkulator estimasi biaya real-time** (Prioritas Utama) — Dirancang khusus di NexaForge Studio untuk mendukung kalkulator estimasi biaya real-time secara cepat, rapi, dan nyaman bagi startup founder.
+2. **Portofolio interaktif dengan filter kategori** (Siap Pakai) — Dirancang khusus di NexaForge Studio untuk mendukung portofolio interaktif dengan filter kategori secara cepat, rapi, dan nyaman bagi startup founder.
+3. **Proses Kilat & Revisi Gesit** (Express Service) — Alur kerja ringkas dari brief hingga final artwork agar promo dan acara Anda tidak pernah terlambat.
+4. **Warna Akurat & Bahan Premium** (HD Color Match) — Mesin cetak resolusi tinggi dengan pilihan kertas, stiker, dan kemasan yang kokoh serta rapi.
 
 ---
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[14.04]** "ubah tampilan menjadi warna pink" → Primary Color: #6D28D9 → #E11D48; Accent Color: → #FB7185; Daftar pertanyaan FAQ diperbarui; Daftar Keunggulan / Fitur diperbarui (3 item)
+- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
 
 ---
 
