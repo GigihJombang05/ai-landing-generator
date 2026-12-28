@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (LivingSpace Co-Living)
+# PRD.md — Spesifikasi Hasil Akhir Produk (Living Space Kos)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,24 +8,24 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | LivingSpace Co-Living |
-| **Kategori Industri** | Co-Living & Hunian Eksklusif |
-| **Tagline** | Temukan Hunian Nyaman dan Komunitas Hangatmu di Sini |
-| **Slug URL** | `livingspace-co-living` |
+| **Nama Brand / Produk** | Living Space Kos |
+| **Kategori Industri** | Properti Kos & Hunian Eksklusif |
+| **Tagline** | Temukan Hunian Nyaman dan Strategis Sesuai Gaya Hidup Anda |
+| **Slug URL** | `living-space-kos` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
 | **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 03.58.59 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=livingspace-co-living |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=livingspace-co-living&mode=live |
+| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 09.23.11 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=living-space-kos |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=living-space-kos&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buat website kos dengan konsep hangat dan ramah komunitas menggunakan palet warna terracotta, krem, dan cokelat kayu. Desain beranda menonjolkan suasana kebersamaan dan fasilitas bersama, dilengkapi halaman galeri foto sudut-sudut kos, kalkulator estimasi biaya sewa, serta formulir pendaftaran penghuni baru berbasis langkah demi langkah (step-by-step wizard).
-- **Masalah / Tantangan yang Diselesaikan:** Calon penghuni kesulitan menemukan kos dengan suasana ramah komunitas yang transparan biaya sewa dan fasilitas bersamanya.
-- **Target Pasar Utama:** Mahasiswa dan pekerja muda urban yang mencari hunian nyaman, berfasilitas lengkap, dan menjunjung tinggi interaksi sosial.
-- **Tujuan & Konversi Utama:** Kalkulator estimasi biaya sewa, galeri foto sudut kos, dan formulir pendaftaran penghuni baru step-by-step wizard.
+- **Prompt Acuan Klien:** Buatkan website landing page kos dengan tema Modern Minimalis bernuansa Earthy Warm (krem, putih, aksen kayu). Fitur utama: Banner hero foto kamar terbaik, tombol 'Cek Ketersediaan', filter tipe kamar (AC/Non-AC), daftar fasilitas lengkap dengan ikon, kalkulator estimasi harga bulanan, dan tombol CTA WhatsApp untuk konfirmasi survei langsung.
+- **Masalah / Tantangan yang Diselesaikan:** Calon penyewa sering kesulitan mendapatkan informasi real-time mengenai ketersediaan kamar, rincian fasilitas, dan estimasi biaya sewa bulanan secara transparan.
+- **Target Pasar Utama:** Mahasiswa dan pekerja profesional muda yang mencari hunian kos nyaman dengan fasilitas lengkap di lokasi strategis.
+- **Tujuan & Konversi Utama:** Banner hero foto kamar, filter tipe kamar (AC/Non-AC), daftar fasilitas berikon, kalkulator estimasi harga bulanan, tombol Cek Ketersediaan, dan tombol CTA WhatsApp untuk konfirmasi survei langsung.
 
 ---
 
@@ -33,34 +33,34 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 - **Palet Warna:** Sunset Energetic (`sunset`) — Berani, Kreatif & Dinamis
   - Primary: `#EA580C` | Secondary: `#F59E0B` | Accent: `#0F172A`
-- **Gaya Tata Letak & Tone:** `standard` — Hangat, ramah komunitas, transparan, dan modern urban
-- **Hero Badge:** Open House • Booking Kamar Online
-- **Hero Headline:** Temukan Hunian Nyaman dan Komunitas Hangatmu di Sini
-- **Hero Subheadline:** Kost eksklusif berfasilitas lengkap dengan suasana kekeluargaan untuk mahasiswa dan pekerja muda urban.
-- **Metrik Social Proof:** **98%** (Penghuni Merasa Nyaman) • **24/7** (Keamanan & CCTV) • **100+** (Komunitas Aktif)
-- **CTA WhatsApp Aktif:** `Chat WhatsApp Admin` → `https://wa.me/6281234567890?text=Halo%20Admin%20LivingSpace%20Co-Living%2C%20saya%20tertarik%20untuk%20survey%20dan%20mengetahui%20ketersediaan%20kamar.%20Mohon%20info%20lebih%20lanjut%20ya!`
+- **Gaya Tata Letak & Tone:** `standard` — Ramah, Hangat, Transparan, dan Profesional
+- **Hero Badge:** Buka Setiap Hari • Survei Kamar Langsung
+- **Hero Headline:** Temukan Hunian Nyaman dan Strategis Sesuai Gaya Hidup Anda
+- **Hero Subheadline:** Living Space Kos menyediakan kamar eksklusif berfasilitas lengkap dengan harga transparan untuk mahasiswa dan profesional muda.
+- **Metrik Social Proof:** **100%** (Fasilitas Wi-Fi Cepat) • **24 Jam** (Keamanan & CCTV) • **0 Rupiah** (Biaya Tersembunyi)
+- **CTA WhatsApp Aktif:** `Chat WhatsApp Admin` → `https://wa.me/6281234567890?text=Halo%20Admin%20Living%20Space%20Kos%2C%20saya%20ingin%20menanyakan%20ketersediaan%20kamar%20dan%20menjadwalkan%20survei%20lokasi.`
 
 ---
 
 ## 4. Alur Bisnis Fungsional Produksi (`booking_schedule`)
 
-- **Judul Modul:** Pilih Tipe Kamar & Jadwalkan Survey
-- **Deskripsi Modul:** Pilih hunian impianmu dan tentukan jadwal kunjungan atau langsung amankan kamar pilihanmu.
-- **Slot Jam Operasional:** `09:00 - 10:00 WIB`, `13:00 - 14:00 WIB`, `16:00 - 17:00 WIB`
+- **Judul Modul:** Pilih Tipe Kamar & Jadwalkan Survei
+- **Deskripsi Modul:** Pilih hunian ideal Anda dan konfirmasi ketersediaan kamar secara instan via WhatsApp
+- **Slot Jam Operasional:** `09:00 - 10:00 WIB`, `13:00 - 14:00 WIB`, `16:00 - 17:00 WIB`, `19:00 - 20:00 WIB`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih tipe kamar & fasilitas sesuai kebutuhan
-2. Tentukan tanggal mulai huni atau jadwal survey
-3. Isi data diri singkat pada formulir pendaftaran
-4. Konfirmasi booking langsung via WhatsApp admin
+1. Pilih tipe kamar kos yang sesuai kebutuhan (AC / Non-AC / VIP)
+2. Gunakan kalkulator estimasi untuk melihat rincian biaya sewa
+3. Klik tombol Cek Ketersediaan untuk terhubung ke WhatsApp Admin
+4. Atur jadwal survei langsung ke lokasi bersama pengelola
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Kamar Standard Cozy (Single Bed)** | Private Room | Rp 2.200.000 / bulan | Sisa 2 Kamar |
-| 2 | **Kamar Deluxe Private (Ensuite Bathroom)** | Private Room | Rp 3.100.000 / bulan | Sisa 1 Kamar |
-| 3 | **Kamar Suite Mezzanine (High Ceiling)** | Premium Room | Rp 4.200.000 / bulan | Sisa 3 Kamar |
+| 1 | **Kamar Standar Non-AC** | Ekonomis | Rp 1.200.000 / bulan | Sisa 3 kamar |
+| 2 | **Kamar Deluxe AC** | Favorit | Rp 1.800.000 / bulan | Sisa 2 kamar |
+| 3 | **Kamar VIP Eksklusif** | Premium | Rp 2.500.000 / bulan | Sisa 1 kamar |
 
 ---
 
@@ -70,18 +70,18 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
 3. Modul Alur Bisnis Produksi (#layanan — booking_schedule)
-4. Tentang Kami / About (#about — Tentang LivingSpace Co-Living)
+4. Tentang Kami / About (#about — Tentang Living Space Kos)
 5. Tantangan & Solusi (#tentang)
 6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
-7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
+7. Testimoni Editorial 5-Bintang (#testimoni — 3 ulasan)
 8. Tanya Jawab / FAQ Accordion (#faq — 4 pertanyaan)
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Co-Working & Lounge Nyaman** (High-Speed Wi-Fi) — Ruang komunal luas dengan koneksi internet super cepat untuk WFH dan diskusi santai.
-2. **Keamanan 24 Jam & Kartu Akses** (Akses 24/7) — Sistem keamanan ketat menggunakan smart lock dan pengawasan CCTV di seluruh area publik.
-3. **Dapur & Ruang Makan Bersama** (Fully Equipped) — Dapur bersih fully-equipped yang siap digunakan untuk memasak dan bersosialisasi bersama penghuni lain.
-4. **Layanan Cleaning & Laundry** (Reguler Cleaning) — Kamar dibersihkan secara berkala oleh staf profesional untuk menjaga kenyamanan Anda.
+1. **Keamanan 24 Jam** (Aman & Tenang) — Dilengkapi kamera CCTV di area publik dan penjaga kos yang siaga untuk keamanan Anda.
+2. **Wi-Fi Super Cepat** (Anti Lemot) — Koneksi internet stabil berkecepatan tinggi untuk kuliah online, kerja remote, dan streaming.
+3. **Kebersihan Terjaga** (Bersih & Higienis) — Layanan kebersihan area umum secara rutin demi menjaga kesehatan dan kenyamanan penghuni.
+4. **Akses Fleksibel 24/7** (Bebas Jam Malam) — Kemudahan akses keluar masuk kos bagi penghuni dengan sistem kunci gerbang mandiri yang aman.
 
 ---
 
