@@ -9,12 +9,12 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | Field | Spesifikasi Final |
 | :--- | :--- |
 | **Nama Brand / Produk** | Aksara Digital Corpora |
-| **Kategori Industri** | B2B Software & Enterprise Digital Agency |
-| **Tagline** | Transformasi Digital Kelas Enterprise untuk Brand Masa Depan |
+| **Kategori Industri** | B2B SaaS & Enterprise Software Agency |
+| **Tagline** | Transformasi Digital Kelas Enterprise untuk Korporasi Masa Depan |
 | **Slug URL** | `aksara-digital-corpora` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 1 revisi |
-| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 14.01.35 |
+| **Total Revisi Final** | 0 revisi |
+| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 14.03.52 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=aksara-digital-corpora |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=aksara-digital-corpora&mode=live |
 
@@ -22,45 +22,45 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buat landing page jasa pembuatan website korporat dengan gaya Clean Professional berpalet warna Navy Blue dan Gold. Menampilkan section testimoni klien ternama, badge garansi keamanan, tombol booking konsultasi gratis berkalender, serta alur pemesanan custom order bertahap (multi-step form).
+- **Prompt Acuan Klien:** Buat website profesional agensi web dengan tema Royal Blue (#1E40AF) dipadu background putih bersih (#F8FAFC) dan abu-abu terang. Gunakan tipografi sans-serif profesional, section social proof berupa logo klien besar yang bergeser otomatis, tabel paket layanan transparan, dan form booking jadwal meeting online yang terintegrasi langsung dengan kalender.
 - **Masalah / Tantangan yang Diselesaikan:** Banyak perusahaan besar kesulitan menemukan partner pengembang web yang mampu menghadirkan standar keamanan enterprise, performa tinggi, dan estetika profesional yang selaras dengan citra brand mereka.
 - **Target Pasar Utama:** Direktur IT, VP Marketing, dan pemilik perusahaan menengah hingga korporasi besar yang membutuhkan transformasi digital dan pembuatan website profesional.
-- **Tujuan & Konversi Utama:** Section testimoni klien ternama, badge garansi keamanan, tombol booking konsultasi gratis berkalender, serta alur pemesanan custom order bertahap (multi-step form).
+- **Tujuan & Konversi Utama:** Section social proof logo klien bergeser otomatis, tabel paket layanan transparan, dan form booking jadwal meeting online terintegrasi kalender.
 
 ---
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Biru Ocean Modern (`ocean`) — Bersih, Profesional & Terpercaya
-  - Primary: `#0F62FE` | Secondary: `#0EA5E9` | Accent: `#14B8A6`
-- **Gaya Tata Letak & Tone:** `standard` — Profesional, Eksklusif, Otoritatif, dan Visioner
-- **Hero Badge:** Buka Konsultasi Korporat • Slot Q3 Terbatas
-- **Hero Headline:** Transformasi Digital Kelas Enterprise untuk Brand Masa Depan
-- **Hero Subheadline:** Bangun infrastruktur web berperforma tinggi dengan standar keamanan perbankan dan estetika korporat eksklusif bersama Aksara Digital Corpora.
-- **Metrik Social Proof:** **45+** (Klien Korporat & Enterprise) • **99.9%** (Uptime & Performa Server) • **100%** (Standar Keamanan OWASP)
-- **CTA WhatsApp Aktif:** `Jadwalkan Konsultasi Eksklusif` → `https://wa.me/6281234567890?text=Halo%20Tim%20Aksara%20Digital%20Corpora%2C%20saya%20ingin%20menjadwalkan%20konsultasi%20eksklusif%20untuk%20proyek%20transformasi%20digital%20perusahaan%20kami.`
+- **Palet Warna:** Ungu Royal Tech (`royal`) — Inovatif, Futuristik & Eksklusif
+  - Primary: `#6D28D9` | Secondary: `#8B5CF6` | Accent: `#EC4899`
+- **Gaya Tata Letak & Tone:** `standard` — Profesional, otoritatif, inovatif, dan tepercaya
+- **Hero Badge:** Buka Konsultasi • Solusi Software Enterprise
+- **Hero Headline:** Transformasi Digital Kelas Enterprise untuk Korporasi Masa Depan
+- **Hero Subheadline:** Kami membangun arsitektur web berperforma tinggi, aman, dan berstandar korporasi untuk mendongkrak kredibilitas bisnis Anda.
+- **Metrik Social Proof:** **100+** (Proyek Korporasi Selesai) • **99.9%** (Uptime Sistem Enterprise) • **10+ Tahun** (Pengalaman Industri)
+- **CTA WhatsApp Aktif:** `Jadwalkan Konsultasi Eksklusif` → `https://wa.me/6281234567890?text=Halo%20Tim%20Aksara%20Digital%20Corpora%2C%20saya%20ingin%20menjadwalkan%20konsultasi%20proyek%20transformasi%20digital%20untuk%20perusahaan%20saya.`
 
 ---
 
 ## 4. Alur Bisnis Fungsional Produksi (`lead_consultation`)
 
-- **Judul Modul:** Pilih Kategori Solusi & Jadwalkan Konsultasi
-- **Deskripsi Modul:** Tentukan fokus transformasi digital perusahaan Anda dan mulailah langkah awal bersama para ahli kami.
-- **Slot Jam Operasional:** `09:00 WIB - Sesi Pagi Korporat`, `13:00 WIB - Sesi Siang Strategis`, `15:30 WIB - Sesi Sore Eksekutif`
+- **Judul Modul:** Jadwalkan Konsultasi Proyek Anda
+- **Deskripsi Modul:** Pilih layanan konsultasi atau paket enterprise yang sesuai dengan kebutuhan korporasi Anda
+- **Slot Jam Operasional:** `09:00 - 10:00 WIB`, `11:00 - 12:00 WIB`, `13:30 - 14:30 WIB`, `16:00 - 17:00 WIB`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih paket atau ruang lingkup solusi enterprise yang dibutuhkan
-2. Isi detail perusahaan dan tantangan teknologi yang sedang dihadapi
-3. Pilih jadwal sesi konsultasi eksklusif dengan Principal Engineer
-4. Dapatkan proposal komprehensif dan roadmap proyek perusahaan Anda
+1. Pilih jenis layanan atau paket yang diinginkan
+2. Pilih waktu meeting online yang tersedia
+3. Isi detail perusahaan dan kebutuhan proyek
+4. Konfirmasi jadwal meeting via WhatsApp
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Enterprise Corporate Website** | Web Development | Rp 75.000.000 / proyek | Estimasi 8 - 12 Minggu |
-| 2 | **B2B Portal & System Integration** | Custom Software | Rp 150.000.000 / proyek | Estimasi 12 - 20 Minggu |
-| 3 | **Cybersecurity & Code Audit** | Security Assessment | Rp 45.000.000 / audit | Estimasi 3 - 4 Minggu |
+| 1 | **Enterprise Web Development** | Custom Software | Rp 75.000.000 / proyek | Estimasi 3 Bulan |
+| 2 | **Digital Transformation Audit** | Consulting | Rp 15.000.000 / sesi | Durasi 2 Minggu |
+| 3 | **SLA Enterprise Maintenance** | Support 24/7 | Rp 10.000.000 / bulan | Kontrak Tahunan |
 
 ---
 
@@ -72,22 +72,21 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 3. Modul Alur Bisnis Produksi (#layanan — lead_consultation)
 4. Tentang Kami / About (#about — Tentang Aksara Digital Corpora)
 5. Tantangan & Solusi (#tentang)
-6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
-7. Testimoni Editorial 5-Bintang (#testimoni — 3 ulasan)
+6. Fitur Unggulan Bento Grid (#fitur — 3 kartu)
+7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
 8. Tanya Jawab / FAQ Accordion (#faq — 4 pertanyaan)
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Keamanan Tingkat Perbankan** (ISO 27001 Ready) — Perlindungan data mutakhir dengan sertifikasi keamanan global dan mitigasi DDoS otomatis.
-2. **Performa Kecepatan Ekstrem** (< 0.8s Load Time) — Optimasi kode dan infrastruktur CDN global untuk load time di bawah satu detik.
-3. **Desain Estetika Eksklusif** (Bespoke Design) — Kombinasi warna Navy Blue dan Gold yang memperkuat citra kemewahan serta profesionalisme.
-4. **Skalabilitas Tanpa Batas** (High Scalability) — Arsitektur modular yang siap diintegrasikan dengan sistem ERP, CRM, dan sistem internal lainnya.
+1. **Keamanan Enterprise** (ISO Compliant) — Perlindungan data end-to-end dengan enkripsi ketat dan standar ISO compliance.
+2. **High Performance** (< 1s Load Time) — Optimalisasi kecepatan load halaman di bawah 1 detik untuk pengalaman maksimal.
+3. **Scalable Architecture** (Multi-Server Ready) — Sistem yang dirancang siap menampung jutaan pengguna tanpa hambatan.
 
 ---
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[14.01]** "ganti jadi warna biru" → Primary Color: #6D28D9 → #0284C7; Accent Color: → #38BDF8; Daftar pertanyaan FAQ diperbarui; Daftar Keunggulan / Fitur diperbarui (4 item)
+- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
 
 ---
 
