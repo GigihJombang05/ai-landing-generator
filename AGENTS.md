@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 28 Desember 2026 pukul 10.03.46 |
+| **Terakhir Diperbarui** | 28 Desember 2026 pukul 10.04.43 |
 | **Brand / Produk Klien** | PrintLab Modern |
 | **Slug Proyek** | `printlab-modern` |
 | **Jenis Alur Bisnis** | Spesifikasi Custom Order & Estimasi Harga (`custom_order`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 3 revisi |
+| **Total Revisi** | 4 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printlab-modern |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printlab-modern&mode=live |
 
@@ -53,7 +53,13 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (3)
+## 5. Riwayat Revisi Klien Terkini (4)
+
+### Revisi #4 — 10.04 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Pada kartu konfirmasi order di screenshot, ubah tombol oranye 'Kirim Order ke WhatsApp' menjadi 'Bayar Sekarang' dengan warna oranye aksen gradient (sesuai palet sunset). Saat tombol diklik, trigger modal/pop-up interaktif yang menampilkan pilihan metode pembayaran online (QRIS dan Transfer Bank) serta tombol konfirmasi pembayaran."
+- **Perubahan Diterapkan:**
+  - Mengubah teks tombol konfirmasi order/CTA menjadi 'Bayar Sekarang' dengan gaya gradasi palet sunset.
+  - Mengonfigurasi aksi klik tombol untuk menampilkan modal interaktif pilihan metode pembayaran QRIS dan Transfer Bank.
 
 ### Revisi #3 — 10.03 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Pada kartu konfirmasi order di screenshot, pertahankan tombol 'Kirim Order ke WhatsApp' di sebelah kiri, lalu tambahkan tombol baru berwarna hijau/oranye kontras bertuliskan 'Bayar Sekarang' di sebelahnya. Ketika tombol 'Bayar Sekarang' diklik, tampilkan modal/pop-up pembayaran online yang memuat opsi QRIS dan transfer bank."
