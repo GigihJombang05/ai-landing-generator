@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | F&B & Kafe Artisanal • Hangat, Natural & Artisanal |
 | **Slug URL** | `dapurkilat-pos-kitchen` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 13.36.29 |
+| **Total Revisi Final** | 1 revisi |
+| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 13.50.16 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=dapurkilat-pos-kitchen |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=dapurkilat-pos-kitchen&mode=live |
 
@@ -39,12 +39,12 @@ buatkan websitenya
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Merah Crimson Bold (`crimson`) — Berani, Energik & Penuh Semangat
-  - Primary: `#DC2626` | Secondary: `#EF4444` | Accent: `#F59E0B`
+- **Palet Warna:** Hijau Matcha Organik (`matcha`) — Hangat, Natural & Artisanal
+  - Primary: `#2F6B4F` | Secondary: `#5B8E70` | Accent: `#C89B54`
 - **Gaya Tata Letak & Tone:** `standard` — Hangat, Menggugah & Dekat dengan Pelanggan
-- **Hero Badge:** Freshly Crafted Every Day
+- **Hero Badge:** Emerald Prestige & Trust
 - **Hero Headline:** Nikmati Racikan Terbaik DapurKilat POS & Kitchen Tanpa Antre Panjang
-- **Hero Subheadline:** Diracik khusus untuk Pemilik restoran, kafe, dan bisnis kuliner yang membutuhkan sistem POS kasir cepat dengan integrasi cetak struk dapur dan manajemen rekap finansial. — pesan cepat lewat genggaman, ambil hangat atau santai di tempat favoritmu bersama DapurKilat POS & Kitchen. Fokus solusi: Sistem POS kasir interaktif, pemilihan meja, kalkulator uang tunai/transfer, integrasi cetak printer thermal otomatis terpisah per jenis menu ke dapur, dan dashboard rekapitulasi finansial.
+- **Hero Subheadline:** Diracik khusus untuk Pemilik restoran, kafe, dan bisnis kuliner yang membutuhkan sistem POS kasir cepat dengan integrasi cetak struk dapur dan manajemen rekap finansial. — pesan cepat lewat genggaman, ambil hangat atau santai di tempat favoritmu bersama DapurKilat POS & Kitchen.
 - **Metrik Social Proof:** **4.9/5** (Rating Pelanggan Lokal) • **< 5 Mnt** (Siap Ambil Pre-Order) • **100%** (Bahan Premium Pilihan)
 - **CTA WhatsApp Aktif:** `Coba Demo via WhatsApp` → `https://wa.me/6281234567890?text=Halo%20DapurKilat%20POS%20%26%20Kitchen%2C%20saya%20tertarik%20dengan%20sistem%20pos%20kasir%20interaktif%2C%20pemilihan%20meja%2C%20kalkulator%20uang%20tunai%2Ftransfer%2C%20integrasi%20cetak%20printer%20thermal%20otomatis%20terpisah%20per%20jenis%20menu%20ke%20dapur%2C%20dan%20dashboard%20rekapitulasi%20finansial.%20Boleh%20minta%20informasi%20lengkapnya%3F`
 
@@ -95,7 +95,12 @@ buatkan websitenya
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
+1. **[13.50]** "Terapkan gaya referensi Emerald Prestige & Trust untuk DapurKilat POS & Kitchen: ubah tema warna ke hijau matcha/zamrud dengan aksen emas lembut (mode heritage terang), gunakan hero full-bleed berwibawa dengan tipografi Playfair Serif & Sans yang elegan serta section statistik kepercayaan yang rapi.
+
+Rencana Teknis 3 Lapis:
+- UI/UX: Gaya Emerald Prestige & Trust: Emerald Heritage, komposisi Full-Bleed + Stats, tipografi Playfair Serif + Sans.
+- Frontend: Selaraskan kartu layanan, tombol CTA, dan filter interaktif mengikuti gaya Emerald Prestige & Trust secara responsif.
+- Backend: Simpan pembaruan paletteId (matcha), colorMode (heritage), dan fontPair ke PostgreSQL (POST /api/sites) & sinkronkan AGENTS.md/PRD.md." → Primary Color: #991B1B → #2F6B4F; Accent Color: → #EAB308; Subheadline Hero diperbarui; Badge Hero: "Freshly Crafted Every Day" → "Emerald Prestige & Trust"; Kuota "Cetak Stiker Kemasan Vinyl (per 100 pcs)": - → 12 seat; Kuota "Spanduk / Roll Banner HD": - → 10 seat; Kuota "Standing Pouch / Box Custom (per 250 pcs)": - → 8 seat; Kuota "Seragam / Kaos Sablon Custom (per 12 pcs)": - → 5 seat; Section ditambahkan: Statistik Mengambang; Konten Tentang Kami (About) diperbarui; Daftar pertanyaan FAQ diperbarui; Daftar Keunggulan / Fitur diperbarui (4 item)
 
 ---
 
