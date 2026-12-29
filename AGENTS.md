@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 29 Desember 2026 pukul 23.14.36 |
+| **Terakhir Diperbarui** | 29 Desember 2026 pukul 23.16.50 |
 | **Brand / Produk Klien** | RestoPOS & KDS |
 | **Slug Proyek** | `restopos-kds` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 0 revisi |
+| **Total Revisi** | 1 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -82,10 +82,25 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
-- **Status Penyimpanan:** Metadata SEO tervalidasi, tersimpan di PostgreSQL (terastech_db), dan link Preview + Website Asli aktif.
+- **Status Penyimpanan:** Bridge submitOrderToBackend() (ORD-) & sinkronisasi PostgreSQL + WhatsApp siap.
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (0)
+## 5. Riwayat Revisi Klien Terkini (1)
 
-_Belum ada revisi tambahan dari klien. Website menggunakan hasil generate awal 3 AI Agent._
+### Revisi #1 — 23.16 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Tampilan HTML dan CSS (Tailwind) halaman **RestoPOS & KDS** ini sudah sangat bagus, jangan ubah desainnya.
+
+Masalahnya: seluruh JavaScript saat ini tidak berjalan (jam masih 00:00:00, badge Dapur KDS masih 0, daftar menu kosong, dan tombol tidak merespons).
+
+Tolong perbaiki dengan cara menulis ulang blok `<script>...</script>` secara LENGKAP, RINGKAS, dan BEBAS ERROR sebelum `</body>`:
+1. Pastikan array `menuItems` berisi 10 menu restoran (Lele Goreng Kriuk, Ayam Bakar Madu, Nasi Goreng Spesial, Tahu & Tempe Goreng, Es Teh Manis Jumbo, Es Jeruk Segar, Kopi Susu Gula Aren, Air Mineral, Paket Lele + Es Teh, Paket Ayam + Es Jeruk).
+2. Pastikan array `orders` berisi 3 invoice awal berstatus `Antre` / `Dimasak` agar badge Dapur KDS langsung terisi dan fitur rekap produksi massal (batch cooking) langsung terlihat.
+3. Jalankan `setInterval` untuk jam digital real-time di header (`00:00:00` → jam saat ini).
+4. Deklarasikan semua fungsi di global scope (`window`): `switchTab`, `renderMenu`, `filterCategory`, `addToCart`, `updateQty`, `removeItem`, `clearCart`, `setPaymentMethod`, `setQuickCash`, `calculateChange`, `checkoutOrder`, `closeReceiptModal`, `updateOrderStatus`, `renderKDS`, dan `renderFinancials`.
+5. Pastikan elemen DOM target (`id`) yang dipanggil di JS benar-benar cocok dengan `id` elemen yang ada di HTML di atasnya.
+6. Panggil semua fungsi inisialisasi (`renderMenu()`, `renderKDS()`, `renderFinancials()`, `updateClock()`) di baris terakhir script dan bungkus dengan `try { ... } catch(e) { console.error(e); }` agar aman."
+- **Perubahan Diterapkan:**
+  - Melengkapi seluruh blok JavaScript di global scope
+  - Memperbaiki fungsi render menu, KDS, dan rekap finansial
+  - Mengaktifkan jam real-time dan interaksi kasir
