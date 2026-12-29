@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 02.39.32 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 02.40.45 |
 | **Brand / Produk Klien** | Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang |
 | **Slug Proyek** | `pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta` |
 | **Jenis Alur Bisnis** | Pendaftaran Paket & Kuota Seat (`package_registration`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 3 revisi |
+| **Total Revisi** | 4 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta&mode=live |
 
@@ -82,7 +82,19 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (3)
+## 5. Riwayat Revisi Klien Terkini (4)
+
+### Revisi #4 — 02.40 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Halaman Dedicated Reader & Daftar Isi Kitab Interaktif):
+- Implementasikan Opsi 2 untuk modul Digital Kitab Tambakberas.
+- Buat layout dedicated reader page dengan sidebar daftar isi untuk Buku Panduan, Yasin Tahlil, Diba', dan Manaqib.
+- Terapkan palet matcha, font sans, fitur pencarian teks per bab, serta integrasikan API backend PostgreSQL tabel…
+- UI/UX: Desain halaman terpisah (dedicated page) dengan sidebar daftar isi di sebelah kiri dan area teks bacaan utama di…
+- Frontend: State routing internal untuk perpindahan bab, pencarian teks instan di dalam kitab, serta tombol bookmark halaman…
+- Backend: Struktur tabel relasional di PostgreSQL untuk bab/sub-bab kitab (public.kitab_chapters), endpoint GET…"
+- **Perubahan Diterapkan:**
+  - Implementasi Dedicated Reader Kitab dengan sidebar daftar isi, pencarian teks per bab, bookmark halaman, dan palet matcha font sans
+  - Integrasi PostgreSQL backend sync dan state routing internal kitab
 
 ### Revisi #3 — 02.39 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Fokus Revisi (Grid Katalog Interaktif & Reader Modal Kitab Pesantren):
