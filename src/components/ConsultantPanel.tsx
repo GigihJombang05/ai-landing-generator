@@ -1,15 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
+  ArrowLeft,
   ArrowRight,
   Bot,
   Check,
   FileText,
   KeyRound,
+  LayoutTemplate,
   Loader2,
   MessageSquare,
+  Palette,
   Sparkles,
   User,
   Volume2,
@@ -28,6 +31,11 @@ import {
   type ConsultantDesignOption,
   type ConsultantHistoryMessage,
 } from "@/lib/aiClient";
+import {
+  getDesignReferencesForSite,
+  type DesignReferenceItem,
+  type ReferenceColorFilter,
+} from "@/lib/designReferences";
 import type { LandingPageData } from "@/types/generator";
 
 interface ConsultantChatItem {
@@ -127,6 +135,236 @@ function createInitialConsultantMessage(
   };
 }
 
+function MiniReferencePreview({ item }: { item: DesignReferenceItem }) {
+  const { preview, heroMock } = item;
+
+  return (
+    <div
+      className="relative overflow-hidden rounded-xl border p-2.5"
+      style={{
+        backgroundColor: preview.bg,
+        borderColor: preview.border,
+      }}
+    >
+      {/* Mini Navbar */}
+      <div
+        className="mb-2 flex items-center justify-between rounded-lg border px-2 py-1"
+        style={{
+          backgroundColor: preview.navbar,
+          borderColor: preview.border,
+        }}
+      >
+        <div className="flex items-center gap-1">
+          <span
+            className="h-2 w-2 rounded-full"
+            style={{ backgroundColor: preview.primary }}
+          />
+          <span
+            className="h-1.5 w-8 rounded-full opacity-80"
+            style={{ backgroundColor: preview.text }}
+          />
+        </div>
+        <div className="flex items-center gap-1">
+          <span
+            className="h-1 w-4 rounded-full opacity-40"
+            style={{ backgroundColor: preview.muted }}
+          />
+          <span
+            className="h-1 w-4 rounded-full opacity-40"
+            style={{ backgroundColor: preview.muted }}
+          />
+          <span
+            className="h-2.5 w-7 rounded-full"
+            style={{ backgroundColor: preview.primary }}
+          />
+        </div>
+      </div>
+
+      {/* Mini Hero Layout Composition */}
+      {heroMock === "split" && (
+        <div className="grid grid-cols-12 items-center gap-2 py-1">
+          <div className="col-span-7 space-y-1.5">
+            <span
+              className="block h-1.5 w-10 rounded-full opacity-75"
+              style={{ backgroundColor: preview.accent }}
+            />
+            <span
+              className="block h-2.5 w-full rounded-full"
+              style={{ backgroundColor: preview.text }}
+            />
+            <span
+              className="block h-1.5 w-4/5 rounded-full opacity-55"
+              style={{ backgroundColor: preview.muted }}
+            />
+            <div className="flex gap-1 pt-0.5">
+              <span
+                className="h-3 w-11 rounded-md"
+                style={{ backgroundColor: preview.primary }}
+              />
+              <span
+                className="h-3 w-8 rounded-md border"
+                style={{
+                  borderColor: preview.border,
+                  backgroundColor: preview.surface,
+                }}
+              />
+            </div>
+          </div>
+          <div
+            className="col-span-5 flex h-14 flex-col justify-between rounded-lg border p-1.5"
+            style={{
+              background: `linear-gradient(135deg, ${preview.primary}28, ${preview.accent}24)`,
+              borderColor: preview.border,
+            }}
+          >
+            <span
+              className="ml-auto h-2 w-6 rounded-full"
+              style={{ backgroundColor: preview.accent }}
+            />
+            <span
+              className="h-3 w-full rounded-md"
+              style={{ backgroundColor: preview.surface }}
+            />
+          </div>
+        </div>
+      )}
+
+      {heroMock === "centered" && (
+        <div className="flex flex-col items-center space-y-1.5 py-1.5 text-center">
+          <span
+            className="h-1.5 w-12 rounded-full opacity-80"
+            style={{ backgroundColor: preview.accent }}
+          />
+          <span
+            className="h-2.5 w-4/5 rounded-full"
+            style={{ backgroundColor: preview.text }}
+          />
+          <span
+            className="h-1.5 w-3/5 rounded-full opacity-55"
+            style={{ backgroundColor: preview.muted }}
+          />
+          <div className="flex gap-1 pt-0.5">
+            <span
+              className="h-3 w-12 rounded-full"
+              style={{ backgroundColor: preview.primary }}
+            />
+            <span
+              className="h-3 w-10 rounded-full border"
+              style={{
+                borderColor: preview.border,
+                backgroundColor: preview.surface,
+              }}
+            />
+          </div>
+        </div>
+      )}
+
+      {heroMock === "fullbleed" && (
+        <div
+          className="relative overflow-hidden rounded-lg p-2.5"
+          style={{
+            background: `linear-gradient(135deg, ${preview.primary}, ${preview.text})`,
+          }}
+        >
+          <span
+            className="block h-1.5 w-11 rounded-full"
+            style={{ backgroundColor: preview.accent }}
+          />
+          <span className="mt-1.5 block h-2.5 w-3/4 rounded-full bg-white/95" />
+          <span className="mt-1 block h-1.5 w-1/2 rounded-full bg-white/65" />
+          <div className="mt-2 flex items-center gap-1.5">
+            <span
+              className="h-3 w-11 rounded-md"
+              style={{ backgroundColor: preview.accent }}
+            />
+            <span className="h-3 w-9 rounded-md bg-white/20" />
+          </div>
+        </div>
+      )}
+
+      {heroMock === "bento" && (
+        <div className="grid grid-cols-12 gap-1.5 py-0.5">
+          <div
+            className="col-span-7 space-y-1.5 rounded-lg border p-2"
+            style={{
+              backgroundColor: preview.surface,
+              borderColor: preview.border,
+            }}
+          >
+            <span
+              className="block h-1.5 w-9 rounded-full"
+              style={{ backgroundColor: preview.primary }}
+            />
+            <span
+              className="block h-2.5 w-full rounded-full"
+              style={{ backgroundColor: preview.text }}
+            />
+            <span
+              className="block h-3 w-10 rounded-md"
+              style={{ backgroundColor: preview.primary }}
+            />
+          </div>
+          <div className="col-span-5 grid grid-rows-2 gap-1.5">
+            <div
+              className="rounded-lg border p-1.5"
+              style={{
+                backgroundColor: `${preview.primary}22`,
+                borderColor: preview.border,
+              }}
+            >
+              <span
+                className="block h-2 w-8 rounded-full"
+                style={{ backgroundColor: preview.accent }}
+              />
+            </div>
+            <div
+              className="rounded-lg border p-1.5"
+              style={{
+                backgroundColor: preview.surface,
+                borderColor: preview.border,
+              }}
+            >
+              <span
+                className="block h-2 w-10 rounded-full opacity-70"
+                style={{ backgroundColor: preview.text }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Mini 3-Card Section Grid */}
+      <div className="mt-2 grid grid-cols-3 gap-1.5">
+        {[0, 1, 2].map((idx) => (
+          <div
+            key={`${item.id}-card-${idx}`}
+            className="rounded-md border p-1.5"
+            style={{
+              backgroundColor: preview.surface,
+              borderColor: preview.border,
+            }}
+          >
+            <span
+              className="block h-2 w-2 rounded-xs"
+              style={{
+                backgroundColor: idx === 0 ? preview.primary : preview.accent,
+              }}
+            />
+            <span
+              className="mt-1 block h-1.5 w-full rounded-full opacity-70"
+              style={{ backgroundColor: preview.text }}
+            />
+            <span
+              className="mt-0.5 block h-1 w-2/3 rounded-full opacity-40"
+              style={{ backgroundColor: preview.muted }}
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function ConsultantPanel({
   isOpen,
   contextMode,
@@ -144,12 +382,27 @@ export function ConsultantPanel({
   const [isThinking, setIsThinking] = useState(false);
   const [voiceReplyEnabled, setVoiceReplyEnabled] = useState(true);
   const [localGeminiReady, setLocalGeminiReady] = useState(false);
+  const [activeView, setActiveView] = useState<"chat" | "references">("chat");
+  const [refColorFilter, setRefColorFilter] =
+    useState<ReferenceColorFilter>("all");
   const [savedOptionNotice, setSavedOptionNotice] = useState<{
     label: string;
     title: string;
     prompt: string;
   } | null>(null);
   const [composerDraft, setComposerDraft] = useState("");
+
+  const designReferences = useMemo(
+    () => getDesignReferencesForSite(activePage),
+    [activePage]
+  );
+
+  const filteredReferences = useMemo(() => {
+    if (refColorFilter === "all") return designReferences;
+    return designReferences.filter(
+      (item) => item.colorFilter === refColorFilter
+    );
+  }, [designReferences, refColorFilter]);
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const messagesRef = useRef<ConsultantChatItem[]>(messages);
@@ -261,14 +514,29 @@ export function ConsultantPanel({
 
   const handleCloseSafe = () => {
     if (tts.isSpeaking) tts.stop();
+    setActiveView("chat");
     onClose();
   };
 
   const handleSelectOption = (promptText: string) => {
     if (tts.isSpeaking) tts.stop();
     setSavedOptionNotice(null);
+    setActiveView("chat");
     onApplyRecommendation(promptText);
     onClose();
+  };
+
+  const handleDiscussReference = (item: DesignReferenceItem) => {
+    if (tts.isSpeaking) tts.stop();
+    setActiveView("chat");
+    setSavedOptionNotice({
+      label: "Referensi AI",
+      title: item.name,
+      prompt: item.revisionBrief,
+    });
+    setComposerDraft(
+      `Saya tertarik dengan referensi "${item.name}" (${item.colorModeTag}, ${item.heroStyleTag}, ${item.typographyTag}). Tolong sesuaikan detailnya untuk ${activePage?.brandName || "website saya"}: `
+    );
   };
 
   const handleContinueConsultant = (
@@ -286,6 +554,8 @@ export function ConsultantPanel({
   if (!isOpen) return null;
 
   const isFloating = variant === "floating-left";
+  const showReferenceFeature = contextMode === "revision";
+  const isReferenceView = showReferenceFeature && activeView === "references";
   const surface = isFloating ? "dark" : "auto";
   const effectiveGeminiKey =
     typeof hasGeminiKey === "boolean" ? hasGeminiKey : localGeminiReady;
@@ -294,9 +564,11 @@ export function ConsultantPanel({
 
   const panelContent = (
     <div
-      className={`flex flex-col overflow-hidden rounded-2xl border shadow-2xl ${
+      className={`flex flex-col overflow-hidden rounded-2xl border shadow-2xl transition-[width,max-width] duration-200 ${
         isFloating
-          ? "h-[min(calc(100dvh-5.5rem),560px)] max-h-[calc(100dvh-5.5rem)] w-[calc(100vw-2rem)] max-w-[400px] border-white/10 bg-[#0b1020]/95 text-slate-100 shadow-[0_20px_70px_rgba(0,0,0,0.65)] backdrop-blur-xl"
+          ? isReferenceView
+            ? "h-[min(calc(100dvh-5.5rem),620px)] max-h-[calc(100dvh-5.5rem)] w-[calc(100vw-2rem)] max-w-[660px] border-white/10 bg-[#0b1020]/95 text-slate-100 shadow-[0_20px_70px_rgba(0,0,0,0.65)] backdrop-blur-xl"
+            : "h-[min(calc(100dvh-5.5rem),560px)] max-h-[calc(100dvh-5.5rem)] w-[calc(100vw-2rem)] max-w-[400px] border-white/10 bg-[#0b1020]/95 text-slate-100 shadow-[0_20px_70px_rgba(0,0,0,0.65)] backdrop-blur-xl"
           : "h-[min(calc(100dvh-5.5rem),660px)] max-h-[calc(100dvh-5.5rem)] w-full max-w-2xl border-slate-200/85 bg-white text-slate-900 dark:border-white/10 dark:bg-[#0c1324] dark:text-slate-100"
       }`}
       onClick={(e) => e.stopPropagation()}
@@ -394,41 +666,178 @@ export function ConsultantPanel({
           </div>
         </div>
 
-        {/* Floating AI Status Strip — Matches Build Bot */}
+        {/* Floating AI Status Strip + Cari Referensi dari AI Toolbar Button */}
         {isFloating && (
-          <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/90 px-2.5 py-1.5">
-            {effectiveGeminiKey ? (
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-300">
-                <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
-                <span>AI Aktif (Gemini)</span>
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-300">
-                <span className="h-2 w-2 rounded-full bg-amber-400" />
-                <span>Mode Lokal</span>
-              </span>
-            )}
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/90 px-2.5 py-1.5">
+            <div className="flex items-center gap-2">
+              {effectiveGeminiKey ? (
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-300">
+                  <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
+                  <span>AI Aktif (Gemini)</span>
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-300">
+                  <span className="h-2 w-2 rounded-full bg-amber-400" />
+                  <span>Mode Lokal</span>
+                </span>
+              )}
 
-            {onOpenAiSettings && (
+              {onOpenAiSettings && (
+                <button
+                  type="button"
+                  onClick={onOpenAiSettings}
+                  className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-bold transition ${
+                    effectiveGeminiKey
+                      ? "border border-slate-700 bg-slate-900 text-slate-300 hover:border-cyan-500/50 hover:text-white"
+                      : "border border-amber-400/50 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25"
+                  }`}
+                >
+                  <KeyRound className="h-3 w-3" />
+                  <span>{effectiveGeminiKey ? "Key" : "API Key"}</span>
+                </button>
+              )}
+            </div>
+
+            {showReferenceFeature && (
               <button
                 type="button"
-                onClick={onOpenAiSettings}
-                className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-bold transition ${
-                  effectiveGeminiKey
-                    ? "border border-slate-700 bg-slate-900 text-slate-300 hover:border-cyan-500/50 hover:text-white"
-                    : "border border-amber-400/50 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25"
+                onClick={() =>
+                  setActiveView((prev) =>
+                    prev === "references" ? "chat" : "references"
+                  )
+                }
+                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[10px] font-extrabold transition ${
+                  isReferenceView
+                    ? "border border-slate-700 bg-slate-800 text-slate-100 hover:bg-slate-700"
+                    : "border border-cyan-400/45 bg-gradient-to-r from-cyan-500/20 to-indigo-500/25 text-cyan-200 shadow-xs hover:border-cyan-300 hover:from-cyan-500/30 hover:to-indigo-500/35 hover:text-white"
                 }`}
               >
-                <KeyRound className="h-3 w-3" />
-                <span>{effectiveGeminiKey ? "Kelola Key" : "Atur API Key"}</span>
+                {isReferenceView ? (
+                  <>
+                    <ArrowLeft className="h-3 w-3" />
+                    <span>Kembali ke Chat</span>
+                  </>
+                ) : (
+                  <>
+                    <LayoutTemplate className="h-3 w-3 text-cyan-300" />
+                    <span>Cari Referensi dari AI</span>
+                  </>
+                )}
               </button>
             )}
           </div>
         )}
       </div>
 
-      {/* Scrollable Chat Bubbles Area */}
-      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
+      {/* Mode 1: AI Visual Design References Gallery (/site/) */}
+      {isReferenceView ? (
+        <div className="min-h-0 flex-1 space-y-3.5 overflow-y-auto p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-cyan-500/25 bg-cyan-500/[0.08] px-3 py-2.5">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 text-xs font-extrabold text-white">
+                <Palette className="h-3.5 w-3.5 text-cyan-300" />
+                <span className="truncate">
+                  Referensi Tampilan untuk{" "}
+                  {activePage?.brandName || "Website Anda"}
+                </span>
+              </div>
+              <p className="mt-0.5 text-[11px] text-slate-300">
+                Pilih gaya visual di bawah — instruksi desain akan otomatis
+                terisi siap kirim di panel{" "}
+                <strong className="text-cyan-200">AI Revisi</strong>.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-1">
+              {(
+                [
+                  { id: "all", label: "Semua" },
+                  { id: "light", label: "Terang" },
+                  { id: "dark", label: "Gelap" },
+                  { id: "warm", label: "Hangat" },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setRefColorFilter(tab.id)}
+                  className={`rounded-full px-2.5 py-1 text-[10px] font-bold transition ${
+                    refColorFilter === tab.id
+                      ? "bg-cyan-500 text-slate-950"
+                      : "border border-slate-700 bg-slate-900/90 text-slate-300 hover:border-cyan-400/50 hover:text-white"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {filteredReferences.map((item) => (
+              <article
+                key={item.id}
+                className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-950/85 p-3 transition hover:border-cyan-400/50 hover:bg-slate-900/90"
+              >
+                <div>
+                  <MiniReferencePreview item={item} />
+
+                  <div className="mt-2.5 flex items-start justify-between gap-2">
+                    <h3 className="text-xs font-extrabold text-white">
+                      {item.name}
+                    </h3>
+                    {item.recommended && (
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-cyan-500/20 px-2 py-0.5 text-[9px] font-bold text-cyan-300">
+                        <Sparkles className="h-2.5 w-2.5" />
+                        <span>Cocok</span>
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Short Style Tags: Color Mode | Gaya Hero | Tipografi */}
+                  <div className="mt-1.5 flex flex-wrap gap-1">
+                    <span className="rounded-md border border-slate-700/80 bg-slate-900 px-1.5 py-0.5 text-[9px] font-semibold text-cyan-200">
+                      {item.colorModeTag}
+                    </span>
+                    <span className="rounded-md border border-slate-700/80 bg-slate-900 px-1.5 py-0.5 text-[9px] font-semibold text-indigo-200">
+                      {item.heroStyleTag}
+                    </span>
+                    <span className="rounded-md border border-slate-700/80 bg-slate-900 px-1.5 py-0.5 text-[9px] font-semibold text-slate-300">
+                      {item.typographyTag}
+                    </span>
+                  </div>
+
+                  <p className="mt-2 line-clamp-2 text-[11px] leading-relaxed text-slate-300">
+                    {item.description}
+                  </p>
+                </div>
+
+                <div className="mt-3 flex items-center gap-1.5 pt-1">
+                  <button
+                    type="button"
+                    disabled={isBusyAction}
+                    onClick={() => handleDiscussReference(item)}
+                    className="inline-flex items-center justify-center gap-1 rounded-lg border border-slate-700 bg-transparent px-2.5 py-2 text-[10px] font-bold text-slate-200 transition hover:border-cyan-400/60 hover:bg-cyan-500/10 hover:text-white disabled:opacity-50"
+                  >
+                    <MessageSquare className="h-3 w-3 text-cyan-400" />
+                    <span>Diskusi</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isBusyAction}
+                    onClick={() => handleSelectOption(item.revisionBrief)}
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-cyan-500 to-indigo-600 px-3 py-2 text-[11px] font-bold text-white shadow-xs transition hover:from-cyan-400 hover:to-indigo-500 disabled:opacity-50"
+                  >
+                    <span>Gunakan Referensi Ini</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      ) : (
+        /* Mode 2: Scrollable Chat Bubbles Area */
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
         {messages.map((msg) => {
           const isAssistant = msg.role === "assistant";
           return (
@@ -701,7 +1110,30 @@ export function ConsultantPanel({
 
         {/* Quick Idea Chips when chat is fresh */}
         {messages.length <= 1 && !isThinking && (
-          <div className="space-y-1.5 pt-1">
+          <div className="space-y-2 pt-1">
+            {showReferenceFeature && (
+              <button
+                type="button"
+                onClick={() => setActiveView("references")}
+                className="flex w-full items-center justify-between gap-2 rounded-xl border border-cyan-400/35 bg-gradient-to-r from-cyan-500/15 via-blue-500/15 to-indigo-500/15 px-3 py-2.5 text-left transition hover:border-cyan-300/70 hover:from-cyan-500/25 hover:to-indigo-500/25"
+              >
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-cyan-500/20 text-cyan-300">
+                    <LayoutTemplate className="h-3.5 w-3.5" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="truncate text-[11px] font-extrabold text-white">
+                      Cari Referensi dari AI
+                    </div>
+                    <div className="truncate text-[10px] text-cyan-200/80">
+                      6 gaya layout, warna &amp; tipografi siap pakai
+                    </div>
+                  </div>
+                </div>
+                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-cyan-300" />
+              </button>
+            )}
+
             <div
               className={`text-[10px] font-semibold uppercase tracking-wider ${
                 isFloating
@@ -732,8 +1164,10 @@ export function ConsultantPanel({
 
         <div ref={messagesEndRef} />
       </div>
+      )}
 
       {/* Bottom Capsule Composer: [Upload (.jpg/.png/.pdf)] -> [Mic] -> [Textarea] -> [Send] */}
+      {!isReferenceView && (
       <div
         className={`shrink-0 border-t p-3 ${
           isFloating
@@ -792,6 +1226,7 @@ export function ConsultantPanel({
           }}
         />
       </div>
+      )}
     </div>
   );
 

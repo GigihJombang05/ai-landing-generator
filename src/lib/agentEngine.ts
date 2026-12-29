@@ -4980,6 +4980,8 @@ export function applyRevisionInstruction(
   let nextTagline = current.tagline;
   let nextPaletteId: PaletteId = current.paletteId;
   let nextLayoutStyle = current.layoutStyle ?? "standard";
+  let nextFontPair = current.fontPair;
+  let nextColorMode = current.colorMode;
   let nextLayoutArchetype: LayoutArchetype = initialArchetype.layoutArchetype;
   let nextThemeVariant: ThemeVariant = initialArchetype.themeVariant;
   let nextEnabledSections: EnabledSectionKey[] = [
@@ -6087,6 +6089,74 @@ export function applyRevisionInstruction(
       );
     }
 
+    // Typography, Color Mode & Hero Composition Directives (e.g. from "Cari Referensi dari AI")
+    if (/(playfair|serif\s+editorial|artisan\s+editorial|playfair\s+serif)/i.test(lower)) {
+      nextFontPair = "serif";
+      if (nextDynamicDesign) {
+        nextDynamicDesign = { ...nextDynamicDesign, fontPair: "serif" };
+      }
+      changes.push("Mengubah tipografi menjadi Serif Editorial (Playfair)");
+    } else if (/(space\s+grotesk|bold\s+agency|tipografi\s+bold|industrial\s+space)/i.test(lower)) {
+      nextFontPair = "grotesk";
+      if (nextDynamicDesign) {
+        nextDynamicDesign = { ...nextDynamicDesign, fontPair: "grotesk_mono" };
+      }
+      changes.push("Mengubah tipografi menjadi Space Grotesk Bold");
+    } else if (/(plus\s+jakarta|geometris|geometric|clinical)/i.test(lower)) {
+      nextFontPair = "sans";
+      if (nextDynamicDesign) {
+        nextDynamicDesign = { ...nextDynamicDesign, fontPair: "sans" };
+      }
+      changes.push("Mengubah tipografi menjadi Clean Modern Sans");
+    }
+
+    if (/(mode\s+gelap|dark\s+bold|dark\s+executive)/i.test(lower)) {
+      nextColorMode = "dark";
+      if (nextDynamicDesign) {
+        nextDynamicDesign = { ...nextDynamicDesign, colorMode: "dark" };
+      }
+    } else if (/(mode\s+warm|nuansa\s+krem|warm\s+editorial|mode\s+heritage|emerald\s+prestige)/i.test(lower)) {
+      nextColorMode = "warm";
+      if (nextDynamicDesign) {
+        nextDynamicDesign = { ...nextDynamicDesign, colorMode: "warm" };
+      }
+    } else if (/(mode\s+terang|mode\s+light|light\s+clean)/i.test(lower)) {
+      nextColorMode = "light";
+      if (nextDynamicDesign) {
+        nextDynamicDesign = { ...nextDynamicDesign, colorMode: "light" };
+      }
+    }
+
+    const isHeroBlock = (t: string) =>
+      t === "hero_split" || t === "hero_centered" || t === "hero_fullbleed";
+
+    if (/(hero\s+full[-\s]?bleed|full[-\s]?bleed\s+banner)/i.test(lower)) {
+      if (nextSections) {
+        nextSections = nextSections.map((sec) =>
+          isHeroBlock(sec.type) ? { ...sec, type: "hero_fullbleed" } : sec
+        );
+      }
+      changes.push("Mengubah komposisi Hero menjadi Full-Bleed Banner");
+    } else if (/(hero\s+centered|centered\s+editorial)/i.test(lower)) {
+      if (nextSections) {
+        nextSections = nextSections.map((sec) =>
+          isHeroBlock(sec.type)
+            ? { ...sec, type: "hero_centered", layout: "centered" }
+            : sec
+        );
+      }
+      changes.push("Mengubah komposisi Hero menjadi Centered Editorial");
+    } else if (/(hero\s+split|split\s+hero|2\s+kolom)/i.test(lower)) {
+      if (nextSections) {
+        nextSections = nextSections.map((sec) =>
+          isHeroBlock(sec.type)
+            ? { ...sec, type: "hero_split", layout: "split-left" }
+            : sec
+        );
+      }
+      changes.push("Mengubah komposisi Hero menjadi Split 2 Kolom");
+    }
+
     // Visual Image Revision (URL langsung atau kata kunci foto/gambar)
     if (/(gambar|foto|banner|background|latar|visual|image)/i.test(lower)) {
       const urlMatch = clause.match(/https?:\/\/[^\s"'<>]+/i);
@@ -6168,6 +6238,8 @@ export function applyRevisionInstruction(
     tagline: nextTagline,
     paletteId: nextPaletteId,
     layoutStyle: nextLayoutStyle,
+    fontPair: nextFontPair ?? current.fontPair,
+    colorMode: nextColorMode ?? current.colorMode,
     appArchetype: layoutToAppArchetype(nextLayoutArchetype),
     layoutVariant:
       nextLayoutArchetype !== initialArchetype.layoutArchetype
