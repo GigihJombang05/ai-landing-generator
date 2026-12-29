@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 01.56.19 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 02.00.15 |
 | **Brand / Produk Klien** | RestoPOS & KDS |
 | **Slug Proyek** | `restopos-kds` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 16 revisi |
+| **Total Revisi** | 17 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -77,7 +77,18 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (16)
+## 5. Riwayat Revisi Klien Terkini (17)
+
+### Revisi #17 — 02.00 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Thermal CSS Centered & Strict Single-Page):
+- Revisi layout cetak PDF pada modul RestoPOS agar hasil cetak struk berada tepat di tengah halaman (centered) dengan perataan…
+- UI/UX: Menata layout preview cetak di browser agar membungkus struk dengan wrapper flexbox center, menggunakan margin…
+- Frontend: Menggunakan `@media print { @page { size: 80mm auto; margin: 0; } body { display: flex; justify-content: center;…
+- Backend: Memperbarui endpoint generate PDF di backend untuk mengirim header CSS inline `size: 80mm; margin: 0…
+- Lampiran visual: TerasTech _ AI Landing Page Generator.pdf (44 KB)"
+- **Perubahan Diterapkan:**
+  - Thermal receipt centering & flexbox wrapper fix
+  - Global scope function bindings
 
 ### Revisi #16 — 01.56 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Fokus Revisi (Layout PDF Grid Simetris dengan Header Terpusat):
