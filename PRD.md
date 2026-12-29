@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Membangun Generasi Salaf yang Berilmu, Berakhlak, dan Mandiri |
 | **Slug URL** | `pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 15 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 03.26.52 |
+| **Total Revisi Final** | 14 revisi |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 03.27.47 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta&mode=live |
 
@@ -122,21 +122,17 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[03.26]** "hilangkan Audio Sync Player
-Ready
-
-03:45
-dihalaman Perpustakaan & Kitab" → Menghapus elemen Audio Sync Player beserta fungsi terkait agar halaman Perpustakaan & Kitab bersih tanpa audio player
-2. **[03.26]** "Perbagus tampilan Beranda dan buatkan agar halaman Beranda jadi ramai" → Menambahkan Statistik Counter Interaktif, Section Berita/Pengumuman Pesantren Terbaru, Section Galeri Kegiatan Santri, dan Testimoni Alumni yang membuat Halaman Beranda jauh lebih ramai & hidup.
-3. **[03.24]** "buatkan Scan QRIS Pembayaran Pesantren:
+1. **[03.26]** "Perbagus tampilan Beranda dan buatkan agar halaman Beranda jadi ramai" → Menambahkan Statistik Counter Interaktif, Section Berita/Pengumuman Pesantren Terbaru, Section Galeri Kegiatan Santri, dan Testimoni Alumni yang membuat Halaman Beranda jauh lebih ramai & hidup.
+2. **[03.24]** "buatkan Scan QRIS Pembayaran Pesantren:
 
 QRIS CODE
 Scan via BCA, Mandiri, BSI, BRI, GoPay, OVO, Dana, atau ShopeePay.
 
 di tulisan QRIS CODE itu buatkan gambar QRIS asli tapi bukan QRIS asli pembayaran, jadi cuma gambar qris saja" → Menambahkan gambar QRIS asli (placeholder QR code generator URL) pada detail metode pembayaran QRIS
-4. **[03.22]** "buatkan di halaman Pembayaran Syahriyah ketika memilih metode pembayaran dan mengklik pilihan itu maka tombol tersebut jadi aktif atau berubah warna jadi hijau transaparan" → Menambahkan fungsi interaktif pemilihan metode pembayaran Syahriyah dengan mengubah warna tombol/label menjadi hijau transparan (aktif) secara dinamis menggunakan Vanilla JS & Tailwind CSS
-5. **[03.16]** "di halaman Perpustakaan & Kitab, buatkan isi nya adalah Buku Panduan Santri, Yasin & Tahlil, Manaqib & Diba', Doa Doa & Wirid Sholat, buatkan isinya yang lengkap" → Menambahkan data lengkap Buku Panduan Santri, Yasin & Tahlil, Manaqib & Diba', dan Doa Doa & Wirid Sholat pada koleksi perpustakaan kitab digital; Menyempurnakan inisialisasi aman DOM dan pemanggilan Lucide icons
-6. **[03.14]** "buatkan untuk Pembayaran Online nya bisa transfer bank BRI/BSI (isi dengan no rekening bank tersebut) dan pembayaran QRIS" → Tambah opsi pilihan Bank BRI dan BSI dengan nomor rekening lengkap; Tambah interaksi QRIS pada form pembayaran
+3. **[03.22]** "buatkan di halaman Pembayaran Syahriyah ketika memilih metode pembayaran dan mengklik pilihan itu maka tombol tersebut jadi aktif atau berubah warna jadi hijau transaparan" → Menambahkan fungsi interaktif pemilihan metode pembayaran Syahriyah dengan mengubah warna tombol/label menjadi hijau transparan (aktif) secara dinamis menggunakan Vanilla JS & Tailwind CSS
+4. **[03.16]** "di halaman Perpustakaan & Kitab, buatkan isi nya adalah Buku Panduan Santri, Yasin & Tahlil, Manaqib & Diba', Doa Doa & Wirid Sholat, buatkan isinya yang lengkap" → Menambahkan data lengkap Buku Panduan Santri, Yasin & Tahlil, Manaqib & Diba', dan Doa Doa & Wirid Sholat pada koleksi perpustakaan kitab digital; Menyempurnakan inisialisasi aman DOM dan pemanggilan Lucide icons
+5. **[03.14]** "buatkan untuk Pembayaran Online nya bisa transfer bank BRI/BSI (isi dengan no rekening bank tersebut) dan pembayaran QRIS" → Tambah opsi pilihan Bank BRI dan BSI dengan nomor rekening lengkap; Tambah interaksi QRIS pada form pembayaran
+6. **[03.10]** "hasil isi detail nya yang lengkap mulai dari awal sampai akhir, bukan hanya awal nya saja dan juga tidak di singkat, dan juga buatkan di halaman Pembayaran Syahriyah bisa berbayar online pakai transfer bank ataupun qris" → Menambahkan fitur pembayaran online Bank Transfer & QRIS pada halaman Syahriyah; Menyempurnakan logika render dan interaksi secara lengkap
 
 ---
 
