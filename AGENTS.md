@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 01.07.01 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 01.08.33 |
 | **Brand / Produk Klien** | RestoPOS & KDS |
 | **Slug Proyek** | `restopos-kds` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 4 revisi |
+| **Total Revisi** | 5 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -77,7 +77,20 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (4)
+## 5. Riwayat Revisi Klien Terkini (5)
+
+### Revisi #5 — 01.08 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Geser komponen Keranjang Pesanan ke bawah section Daftar Menu dengan latar belakang #F1F8F5, tambahkan animasi smooth scroll saat item ditambahkan, dan gunakan kode transaksi BKG-POS pada endpoint /api/orders.
+
+Rencana Teknis 3 Lapis:
+- UI/UX: Pindahkan DOM container keranjang (#cart-section) dari sidebar kanan ke bawah grid daftar menu (#menu-grid) dengan padding y-12. Terapkan latar belakang #F1F8F5 (matcha-light) untuk membedakan area checkout.
+- Frontend: Update state management React/Alpine.js untuk trigger event 'add-to-cart' agar melakukan smooth scroll otomatis ke section Keranjang di bawah bagi pengguna mobile.
+- Backend: Simpan payload order ke tabel public.business_orders dengan format kode transaksi BKG-POS-[timestamp] via POST /api/orders dan pastikan PRD.md diperbarui.
+
+Permintaan Asli Klien: saya ingin bagian Keranjang Pesanan letaknya di bawah bagian Daftar Menu"
+- **Perubahan Diterapkan:**
+  - Pindahkan DOM keranjang ke bawah menu grid dengan bg #F1F8F5
+  - Implementasi smooth scroll & endpoint /api/orders dengan format BKG-POS
 
 ### Revisi #4 — 01.07 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "buatkan bagian Keranjang Pesanan letaknya di bawah Daftar Menu"
