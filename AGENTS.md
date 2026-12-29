@@ -8,56 +8,54 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 29 Desember 2026 pukul 10.14.31 |
-| **Brand / Produk Klien** | Jombang Drive Rental |
-| **Slug Proyek** | `jombang-drive-rental` |
-| **Jenis Alur Bisnis** | Booking Jadwal & Slot Jam (`booking_schedule`) |
+| **Terakhir Diperbarui** | 29 Desember 2026 pukul 10.15.48 |
+| **Brand / Produk Klien** | SenyumRapi Dental Care |
+| **Slug Proyek** | `senyumrapi-dental-care` |
+| **Jenis Alur Bisnis** | Reservasi & Janji Temu (`appointment`) |
 | **Status Publikasi** | Draft / Preview |
 | **Total Revisi** | 0 revisi |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=jombang-drive-rental |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=jombang-drive-rental&mode=live |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=senyumrapi-dental-care |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=senyumrapi-dental-care&mode=live |
 
 ---
 
 ## 2. Prompt Asli Klien
 
-> Buatkan website untuk usaha penyewaan sepeda motor dan mobil bernama "Jombang Drive Rental" yang berlokasi di Jombang, Jawa Timur.
-> Tampilan yang diinginkan: bersih, modern, profesional dengan nuansa warna biru navy, putih, dan aksen kuning emas.
+> Buatkan website untuk klinik gigi modern bernama "SenyumRapi Dental Care".
+> Nuansa visual: terang, higienis, ramah, dan menenangkan dengan kombinasi warna putih bersih, hijau mint/teal lembut, dan abu-abu gelap untuk teks.
 > Fitur dan alur bisnis utama:
-> 1. Hero dengan headline "Sewa Motor & Mobil Mudah, Bersih, dan Siap Jalan di Jombang" dan tombol aksi cepat ke katalog armada.
-> 2. Pilihan Armada & Tarif Sewa (dipisah antara kategori Motor Matic dan Mobil):
->    - Honda Vario 160 (Rp 120.000 / 24 jam, lepas kunci)
->    - Yamaha NMAX 155 (Rp 150.000 / 24 jam, lepas kunci)
->    - Honda Scoopy Prestige (Rp 100.000 / 24 jam, lepas kunci)
->    - Toyota Avanza All New (Rp 350.000 / 24 jam, lepas kunci / + sopir)
->    - Toyota Innova Zenix (Rp 650.000 / 24 jam, termasuk sopir)
->    - Toyota Hiace Commuter (Rp 1.200.000 / hari, cocok rombongan)
-> 3. Form pemesanan jadwal sewa interaktif: pilih unit, tanggal mulai, durasi sewa (hari), opsi Lepas Kunci atau Dengan Sopir, lalu langsung bisa konfirmasi via WhatsApp.
-> 4. Section Syarat Sewa (KTP, SIM C/A aktif, jaminan ringan), Keunggulan (antar-jemput stasiun/terminal, unit terawat, helm bersih & jas hujan gratis), serta Cek Status Pesanan.
+> 1. Hero bersih dengan judul "Perawatan Gigi Nyaman & Modern untuk Seluruh Keluarga" dan indikator "Buka Hari Ini: 09.00 - 21.00 WIB".
+> 2. Daftar layanan beserta estimasi durasi dan harga:
+>    - Scaling & Pembersihan Karang Gigi (45 menit - Rp 250.000)
+>    - Tambal Gigi Estetik (45 menit - Rp 300.000)
+>    - Bleaching / Pemutihan Gigi (60 menit - Rp 1.500.000)
+>    - Konsultasi & Pemasangan Behel (60 menit - mulai Rp 4.500.000)
+> 3. Fitur Booking Jadwal 3 langkah: pilih layanan, pilih tanggal & slot jam tersedia, lalu isi nama dan nomor WhatsApp untuk mendapatkan kode booking.
+> 4. Profil singkat tim dokter gigi (3 dokter), testimoni pasien, FAQ singkat, dan lokasi klinik lengkap dengan tombol arah peta.
 
 ---
 
 ## 3. Konteks & Brief Bisnis Terstruktur
 
-- **Nama Brand / Produk:** Jombang Drive Rental
-- **Tantangan Bisnis:** Menyediakan layanan sewa motor dan mobil harian yang tepercaya, bersih, dan mudah diakses bagi pendatang maupun warga lokal di Jombang yang membutuhkan kendaraan siap jalan.
-- **Target Pasar:** Wisatawan, pebisnis, perantau, dan keluarga di Jombang serta sekitarnya yang membutuhkan transportasi fleksibel untuk mobilitas harian maupun perjalanan ke luar kota.
-- **Kebutuhan / Alur Utama:** Katalog armada terpisah (motor dan mobil), form pemesanan interaktif dengan durasi dan opsi sopir/lepas kunci, integrasi konfirmasi WhatsApp, serta informasi syarat sewa dan layanan antar-jemput stasiun.
-- **Nuansa & Warna:** Biru navy profesional, putih bersih, dan aksen kuning emas yang elegan
+- **Nama Brand / Produk:** SenyumRapi Dental Care
+- **Tantangan Bisnis:** Memberikan kemudahan bagi pasien dalam mengakses informasi layanan kesehatan gigi yang transparan, melihat estimasi harga dan durasi, serta melakukan booking jadwal secara online tanpa antre.
+- **Target Pasar:** Keluarga modern, pekerja profesional, dan masyarakat umum yang mengutamakan kesehatan dan estetika gigi dengan pelayanan yang nyaman serta higienis.
+- **Kebutuhan / Alur Utama:** Fitur booking jadwal 3 langkah (pilih layanan, tanggal/slot jam, konfirmasi WhatsApp), katalog layanan lengkap dengan harga dan durasi, profil dokter gigi, testimoni pasien, serta informasi lokasi klinik.
+- **Nuansa & Warna:** Terang, higienis, ramah, dan menenangkan dengan kombinasi putih bersih, hijau mint/teal lembut, dan abu-abu gelap.
 
 ---
 
 ## 4. Alur Kerja & Instruksi Teknis 3 AI Agent
 
 ### 1. UI/UX Agent (Arsitek Visual & Copywriting)
-- **Fokus:** Menjaga keselarasan visual brand **Jombang Drive Rental** dengan palet **Biru Ocean Modern** (`ocean` — Primary `#0F62FE`, Secondary `#0EA5E9`) dan nuansa *Biru navy profesional, putih bersih, dan aksen kuning emas yang elegan*.
-- **Target Audiens:** Wisatawan, pebisnis, perantau, dan keluarga di Jombang serta sekitarnya yang membutuhkan transportasi fleksibel untuk mobilitas harian maupun perjalanan ke luar kota..
-- **Keputusan Terakhir:** Palet "Biru Ocean Modern" & arsitektur 8 section dirancang khusus untuk Jombang Drive Rental.
+- **Fokus:** Menjaga keselarasan visual brand **SenyumRapi Dental Care** dengan palet **Hijau Matcha Organik** (`matcha` — Primary `#2F6B4F`, Secondary `#5B8E70`) dan nuansa *Terang, higienis, ramah, dan menenangkan dengan kombinasi putih bersih, hijau mint/teal lembut, dan abu-abu gelap.*.
+- **Target Audiens:** Keluarga modern, pekerja profesional, dan masyarakat umum yang mengutamakan kesehatan dan estetika gigi dengan pelayanan yang nyaman serta higienis..
+- **Keputusan Terakhir:** Palet "Hijau Matcha Organik" & arsitektur 8 section dirancang khusus untuk SenyumRapi Dental Care.
 
 ### 2. Frontend Agent (Komponen Interaktif & Business Flow)
-- **Modul Fungsional Wajib:** Booking Jadwal & Slot Jam (`booking_schedule`)
-- **Instruksi Teknis:** Render grid ketersediaan slot jam live (`Tersedia`/`Terbooked`), pilihan tanggal, kalkulasi total per jam, kunci slot ke PostgreSQL `/api/orders`, dan E-Tiket Booking (`BK-...`).
-- **Status Implementasi:** Seluruh komponen responsif & copywriting spesifik berhasil dirakit untuk Jombang Drive Rental.
+- **Modul Fungsional Wajib:** Reservasi & Janji Temu (`appointment`)
+- **Instruksi Teknis:** Render pemilihan layanan/treatment, kalender tanggal & slot jam kedatangan, form keluhan/catatan, dan kartu reservasi (`APT-...`) ke `/api/orders`.
+- **Status Implementasi:** Seluruh komponen responsif & copywriting spesifik berhasil dirakit untuk SenyumRapi Dental Care.
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
