@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 02.47.27 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 02.49.17 |
 | **Brand / Produk Klien** | Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang |
 | **Slug Proyek** | `pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta` |
 | **Jenis Alur Bisnis** | Pendaftaran Paket & Kuota Seat (`package_registration`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 7 revisi |
+| **Total Revisi** | 8 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta&mode=live |
 
@@ -82,7 +82,16 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (7)
+## 5. Riwayat Revisi Klien Terkini (8)
+
+### Revisi #8 — 02.49 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "buatkan untuk isi detailnya benar benar isi dari kitab atau buku tersebut, misal nya yasin tahlil ya isi nya benar benar yasin dan tahlil bukan hanya بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ. يسٓ. وَالْقُرْآنِ الْحَكِيمِ. إِنَّكَ لَمِنَ الْمُرْسَلِينَ.
+Terjemah & Penjelasan:
+
+Dengan nama Allah Yang Maha Pengasih lagi Maha Penyayang. Yasin. Demi Al-Qur'an yang penuh hikmah. Sungguh, engkau (Muhammad) benar-benar salah seorang dari rasul-rasul."
+- **Perubahan Diterapkan:**
+  - Memperbarui isi kitab/buku pada digitalLibraryBooks dengan teks lengkap Surat Yasin, Tahlil, dan kitab amalan lainnya beserta terjemahan yang sahih
+  - Menyempurnakan render teks bab dan terjemahan di perpustakaan digital.
 
 ### Revisi #7 — 02.47 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Fokus Revisi (Full-Text Interactive Reader dengan Modal Tabbed Navigation):
