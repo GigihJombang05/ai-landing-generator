@@ -48,9 +48,9 @@ export function HeaderBar({
   const remainingQuota = getRemainingQuota(generateCount);
 
   return (
-    <div className="sticky top-0 z-30 px-3 pt-3 sm:px-6">
-      <header className="mx-auto max-w-6xl rounded-2xl border border-slate-200/80 bg-white/80 shadow-lg shadow-slate-900/[0.04] backdrop-blur-xl transition-colors duration-300 dark:border-white/10 dark:bg-white/[0.03] dark:shadow-[0_12px_40px_rgba(0,0,0,0.45)]">
-        <div className="flex h-14 items-center justify-between gap-3 px-4 sm:px-5">
+    <div className="sticky top-0 z-30 w-full px-4 pt-3 sm:px-6 lg:px-10 xl:px-14">
+      <header className="w-full max-w-none rounded-2xl border border-slate-200/80 bg-white/80 shadow-lg shadow-slate-900/[0.04] backdrop-blur-xl transition-colors duration-300 dark:border-white/10 dark:bg-white/[0.03] dark:shadow-[0_12px_40px_rgba(0,0,0,0.45)]">
+        <div className="flex h-14 items-center justify-between gap-3 px-4 sm:px-6">
           {/* Brand Identity */}
           <div className="flex min-w-0 items-center gap-2.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}

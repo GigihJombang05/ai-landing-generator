@@ -41,6 +41,7 @@ interface ClientChallengePortalProps {
   isAiSpeaking: boolean;
   isSpeechSynthesisSupported: boolean;
   lastSpokenText: string;
+  hideQuickPrompts?: boolean;
   onChangeMode: (mode: InteractionMode) => void;
   onSubmitAssistantMessage: (message: string, mode: InteractionMode) => void;
   onStopAiSpeaking: () => void;
@@ -99,6 +100,65 @@ const BUSINESS_FLOW_QUICK_PROMPTS: Array<{
   },
 ];
 
+export function QuickBusinessFlowStrip({
+  isDisabled,
+  onSelectPrompt,
+}: {
+  isDisabled?: boolean;
+  onSelectPrompt: (prompt: string) => void;
+}) {
+  return (
+    <section className="w-full space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+        <span className="text-xs font-bold tracking-wide text-slate-700 dark:text-slate-200 sm:text-sm">
+          Contoh Alur Bisnis Cepat
+        </span>
+        <span className="text-[11px] text-slate-400 dark:text-slate-500">
+          Klik salah satu kartu untuk isi prompt otomatis
+        </span>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {BUSINESS_FLOW_QUICK_PROMPTS.map((item) => {
+          const Icon = item.icon;
+          return (
+            <button
+              key={item.label}
+              type="button"
+              disabled={isDisabled}
+              onClick={() => onSelectPrompt(item.prompt)}
+              className="group flex h-full items-start gap-3.5 rounded-2xl border border-slate-200/85 bg-white/85 p-4 text-left backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400/60 hover:bg-white hover:shadow-lg hover:shadow-cyan-500/10 disabled:opacity-50 dark:border-white/10 dark:bg-slate-900/55 dark:hover:border-cyan-400/50 dark:hover:bg-slate-900/80"
+            >
+              <div
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 transition-transform duration-200 group-hover:scale-105 ${item.accentClass}`}
+              >
+                <Icon className="h-4 w-4" />
+              </div>
+
+              <div className="flex h-full min-w-0 flex-1 flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate text-[13px] font-bold text-slate-900 transition-colors group-hover:text-cyan-700 dark:text-white dark:group-hover:text-cyan-300">
+                      {item.label}
+                    </span>
+                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-slate-300 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-cyan-400 dark:text-slate-600" />
+                  </div>
+                  <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                    {item.description}
+                  </p>
+                </div>
+                <span className="mt-3 inline-flex w-fit items-center rounded-full border border-slate-200/80 bg-slate-100/80 px-2.5 py-0.5 text-[10px] font-semibold text-slate-600 dark:border-white/10 dark:bg-white/[0.05] dark:text-cyan-300">
+                  {item.flowTag}
+                </span>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 export function ClientChallengePortal({
   brief,
   selectedPresetId,
@@ -109,6 +169,7 @@ export function ClientChallengePortal({
   chatMessages,
   isGenerating,
   isAiSpeaking,
+  hideQuickPrompts = false,
   onChangeMode,
   onSubmitAssistantMessage,
   onStopAiSpeaking,
@@ -188,13 +249,19 @@ export function ClientChallengePortal({
   const remainingQuota = getRemainingQuota(generateCount);
 
   return (
-    <div className="space-y-5">
+    <div className={hideQuickPrompts ? "flex h-full flex-col" : "space-y-5"}>
       {/* Main Command Studio Container — Luminous 1px Gradient Rim + Deep Glass Interior */}
       <section
         ref={promptSectionRef}
-        className="group/command relative rounded-3xl bg-gradient-to-b from-slate-200 via-cyan-400/35 to-slate-200/70 p-[1px] shadow-2xl shadow-slate-900/[0.08] transition-all duration-300 focus-within:from-cyan-400/60 focus-within:via-cyan-400/45 focus-within:to-indigo-500/35 focus-within:shadow-[0_0_55px_rgba(34,211,238,0.18)] dark:from-white/20 dark:via-cyan-400/25 dark:to-white/5 dark:shadow-[0_28px_90px_rgba(0,0,0,0.65)]"
+        className={`group/command relative rounded-3xl bg-gradient-to-b from-slate-200 via-cyan-400/35 to-slate-200/70 p-[1px] shadow-2xl shadow-slate-900/[0.08] transition-all duration-300 focus-within:from-cyan-400/60 focus-within:via-cyan-400/45 focus-within:to-indigo-500/35 focus-within:shadow-[0_0_55px_rgba(34,211,238,0.18)] dark:from-white/20 dark:via-cyan-400/25 dark:to-white/5 dark:shadow-[0_28px_90px_rgba(0,0,0,0.65)] ${
+          hideQuickPrompts ? "flex flex-1 flex-col" : ""
+        }`}
       >
-        <div className="rounded-[23px] bg-white/95 backdrop-blur-2xl dark:bg-[#0b1121]/90">
+        <div
+          className={`rounded-[23px] bg-white/95 backdrop-blur-2xl dark:bg-[#0b1121]/90 ${
+            hideQuickPrompts ? "flex flex-1 flex-col justify-between" : ""
+          }`}
+        >
           {/* Command Box Top Strip */}
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/75 px-4 py-3 dark:border-white/[0.08] sm:px-5">
             <div className="flex flex-wrap items-center gap-2">
@@ -548,55 +615,13 @@ export function ClientChallengePortal({
         </div>
       </section>
 
-      {/* 2x2 Quick Business Flow Template Cards */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between px-1">
-          <span className="text-xs font-semibold tracking-wide text-slate-600 dark:text-slate-300">
-            Contoh Alur Bisnis Cepat
-          </span>
-          <span className="text-[11px] text-slate-400 dark:text-slate-500">
-            Klik untuk isi prompt otomatis
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-          {BUSINESS_FLOW_QUICK_PROMPTS.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.label}
-                type="button"
-                disabled={isUnderstandingBrief}
-                onClick={() => onSubmitAssistantMessage(item.prompt, "chat")}
-                className="group flex h-full items-start gap-3.5 rounded-2xl border border-slate-200/85 bg-white/85 p-4 text-left backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400/60 hover:bg-white hover:shadow-lg hover:shadow-cyan-500/10 disabled:opacity-50 dark:border-white/10 dark:bg-slate-900/55 dark:hover:border-cyan-400/50 dark:hover:bg-slate-900/80"
-              >
-                <div
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 transition-transform duration-200 group-hover:scale-105 ${item.accentClass}`}
-                >
-                  <Icon className="h-4 w-4" />
-                </div>
-
-                <div className="flex h-full min-w-0 flex-1 flex-col justify-between">
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="truncate text-[13px] font-bold text-slate-900 transition-colors group-hover:text-cyan-700 dark:text-white dark:group-hover:text-cyan-300">
-                        {item.label}
-                      </span>
-                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-slate-300 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-cyan-400 dark:text-slate-600" />
-                    </div>
-                    <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
-                      {item.description}
-                    </p>
-                  </div>
-                  <span className="mt-3 inline-flex w-fit items-center rounded-full border border-slate-200/80 bg-slate-100/80 px-2.5 py-0.5 text-[10px] font-semibold text-slate-600 dark:border-white/10 dark:bg-white/[0.05] dark:text-cyan-300">
-                    {item.flowTag}
-                  </span>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      {/* Quick Business Flow Template Cards (shown inline unless rendered full-width by parent) */}
+      {!hideQuickPrompts && (
+        <QuickBusinessFlowStrip
+          isDisabled={isUnderstandingBrief}
+          onSelectPrompt={(prompt) => onSubmitAssistantMessage(prompt, "chat")}
+        />
+      )}
 
       <ConsultantPanel
         isOpen={isConsultantOpen}

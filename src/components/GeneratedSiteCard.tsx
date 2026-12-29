@@ -774,7 +774,7 @@ export function GeneratedSiteCard({
               otomatis di sini.
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3 xl:grid-cols-4">
               {savedSites.map((site) => {
                 const isSelected = activeSite?.slug === site.slug;
                 const isPublishedSite = Boolean(site.publishedAt);

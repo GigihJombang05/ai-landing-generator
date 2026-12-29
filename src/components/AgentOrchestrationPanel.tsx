@@ -19,6 +19,7 @@ interface AgentOrchestrationPanelProps {
   logs: AgentLogEntry[];
   isGenerating: boolean;
   pipelineError?: string | null;
+  layout?: "horizontal" | "sidebar";
   onRetry?: () => void;
 }
 
@@ -47,9 +48,11 @@ export function AgentOrchestrationPanel({
   logs,
   isGenerating,
   pipelineError = null,
+  layout = "horizontal",
   onRetry,
 }: AgentOrchestrationPanelProps) {
   const [showLogs, setShowLogs] = useState(false);
+  const isSidebar = layout === "sidebar";
 
   const completedCount = logs.filter((l) => l.status === "completed").length;
   const runningIndex = logs.findIndex((l) => l.status === "running");
@@ -67,7 +70,11 @@ export function AgentOrchestrationPanel({
   const isExpanded = isGenerating || hasError || showLogs;
 
   return (
-    <section className="overflow-hidden rounded-3xl border border-slate-200/85 bg-white/90 shadow-lg shadow-slate-900/[0.04] backdrop-blur-2xl transition-colors duration-300 dark:border-white/10 dark:bg-[#0b1121]/85 dark:shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
+    <section
+      className={`overflow-hidden rounded-3xl border border-slate-200/85 bg-white/90 shadow-lg shadow-slate-900/[0.04] backdrop-blur-2xl transition-colors duration-300 dark:border-white/10 dark:bg-[#0b1121]/85 dark:shadow-[0_20px_60px_rgba(0,0,0,0.45)] ${
+        isSidebar ? "flex h-full flex-col" : ""
+      }`}
+    >
       {/* Slim Animated Progress Rail */}
       <div className="h-1 w-full overflow-hidden bg-slate-100 dark:bg-white/[0.06]">
         <div
@@ -80,7 +87,9 @@ export function AgentOrchestrationPanel({
         />
       </div>
 
-      <div className="p-4 sm:p-5">
+      <div
+        className={`p-4 sm:p-5 ${isSidebar ? "flex flex-1 flex-col justify-between" : ""}`}
+      >
         {/* Header Bar */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
@@ -128,7 +137,11 @@ export function AgentOrchestrationPanel({
         </div>
 
         {/* 3-Agent Real-Time Collaboration Strip */}
-        <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
+        <div
+          className={`mt-4 grid grid-cols-1 gap-3 ${
+            isSidebar ? "md:grid-cols-3 lg:grid-cols-1" : "md:grid-cols-3"
+          }`}
+        >
           {logs.map((agent, index) => {
             const meta = AGENT_META[agent.id];
             const Icon = meta.icon;
@@ -206,7 +219,7 @@ export function AgentOrchestrationPanel({
                 </div>
 
                 {/* Subtle Connector Indicator on Desktop */}
-                {index < logs.length - 1 && (
+                {index < logs.length - 1 && !isSidebar && (
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute -right-2.5 top-1/2 z-10 hidden h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-400 shadow-2xs dark:border-white/15 dark:bg-[#0b1020] dark:text-slate-500 md:flex"
@@ -241,7 +254,11 @@ export function AgentOrchestrationPanel({
 
         {/* Expandable Agent Detail Logs */}
         {isExpanded && (
-          <div className="mt-3.5 grid grid-cols-1 gap-2.5 border-t border-slate-200/70 pt-3.5 dark:border-white/[0.08] md:grid-cols-3">
+          <div
+            className={`mt-3.5 grid grid-cols-1 gap-2.5 border-t border-slate-200/70 pt-3.5 dark:border-white/[0.08] ${
+              isSidebar ? "max-h-56 overflow-y-auto pr-1" : "md:grid-cols-3"
+            }`}
+          >
             {logs.map((agent) => (
               <div
                 key={`detail-${agent.id}`}

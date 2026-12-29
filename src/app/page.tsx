@@ -4,7 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Layers, Sparkles } from "lucide-react";
 import { AgentOrchestrationPanel } from "@/components/AgentOrchestrationPanel";
 import { AiSettingsModal } from "@/components/AiSettingsModal";
-import { ClientChallengePortal } from "@/components/ClientChallengePortal";
+import {
+  ClientChallengePortal,
+  QuickBusinessFlowStrip,
+} from "@/components/ClientChallengePortal";
 import { GeneratedSiteCard } from "@/components/GeneratedSiteCard";
 import { HeaderBar } from "@/components/HeaderBar";
 import { PublishModal } from "@/components/PublishModal";
@@ -851,7 +854,21 @@ export default function HomePage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col overflow-x-clip">
+    <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden">
+      {/* Full-Bleed Edge-to-Edge Architectural Dot/Grid & Layered Ambient Aurora Backdrop */}
+      <div
+        aria-hidden="true"
+        className="bg-hero-grid pointer-events-none absolute inset-x-0 top-0 -z-10 h-[640px] w-full"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-4 -z-10 h-80 w-full max-w-[1400px] -translate-x-1/2 rounded-full bg-gradient-to-r from-cyan-500/20 via-blue-500/15 to-indigo-500/20 blur-[120px]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-64 -z-10 h-64 w-full max-w-[1100px] -translate-x-1/2 rounded-full bg-cyan-400/10 blur-[100px]"
+      />
+
       <HeaderBar
         theme={theme}
         generateCount={generateCount}
@@ -869,7 +886,7 @@ export default function HomePage() {
       />
 
       {/* Mobile View Switcher (< lg) */}
-      <div className="sticky top-16 z-20 border-b border-slate-200/75 bg-white/85 px-4 py-2 backdrop-blur-md transition-colors duration-300 dark:border-white/10 dark:bg-[#0b1020]/85 lg:hidden">
+      <div className="sticky top-16 z-20 w-full border-b border-slate-200/75 bg-white/85 px-4 py-2 backdrop-blur-md transition-colors duration-300 dark:border-white/10 dark:bg-[#0b1020]/85 lg:hidden">
         <div className="mx-auto grid max-w-md grid-cols-2 gap-1 rounded-xl border border-slate-200/80 bg-slate-100/90 p-1 dark:border-white/10 dark:bg-white/[0.04]">
           <button
             type="button"
@@ -901,26 +918,12 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* Main Centered AI Website Studio (High-Craft Cinematic Dark Mode) */}
-      <main className="relative mx-auto w-full max-w-6xl flex-1 px-4 pb-24 pt-10 sm:px-6 sm:pt-16 lg:px-8">
-        {/* Subtle Architectural Dot/Grid & Layered Ambient Aurora Backdrop */}
-        <div
-          aria-hidden="true"
-          className="bg-hero-grid pointer-events-none absolute inset-x-0 -top-6 -z-10 h-[560px]"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-2 -z-10 h-72 w-[min(94vw,860px)] -translate-x-1/2 rounded-full bg-gradient-to-r from-cyan-500/20 via-blue-500/15 to-indigo-500/20 blur-[110px]"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-56 -z-10 h-56 w-[min(80vw,640px)] -translate-x-1/2 rounded-full bg-cyan-400/10 blur-[90px]"
-        />
-
-        {/* Hero Section — Centered Focal Point */}
-        <section className="mx-auto max-w-4xl text-center">
+      {/* Main Full-Width AI Website Studio */}
+      <main className="relative w-full max-w-none flex-1 px-4 pb-24 pt-8 sm:px-6 sm:pt-12 lg:px-10 xl:px-14">
+        {/* Hero Section — Full-Width Spacious Focal Point */}
+        <section className="mx-auto w-full max-w-5xl text-center">
           {/* 3 AI Agent Live Status Badge */}
-          <div className="mb-6 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-slate-200/85 bg-white/85 px-4 py-1.5 text-[11px] font-semibold text-slate-700 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200">
+          <div className="mb-5 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-slate-200/85 bg-white/85 px-4 py-1.5 text-[11px] font-semibold text-slate-700 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200">
             <span className="inline-flex items-center gap-1.5">
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
@@ -955,61 +958,85 @@ export default function HomePage() {
             </span>
           </div>
 
-          <h1 className="mx-auto max-w-4xl text-4xl font-bold leading-[1.1] tracking-tight text-slate-900 dark:text-white sm:text-5xl lg:text-6xl">
+          <h1 className="mx-auto max-w-5xl text-3xl font-bold leading-[1.1] tracking-tight text-slate-900 dark:text-white sm:text-5xl lg:text-6xl">
             Bangun Website Bisnis Siap Pakai dalam Hitungan Detik bersama{" "}
             <span className="bg-gradient-to-r from-blue-600 via-cyan-600 to-indigo-600 bg-clip-text text-transparent dark:from-white dark:via-cyan-100 dark:to-cyan-400">
               AI Website Builder TerasTech
             </span>
           </h1>
 
-          <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">
+          <p className="mx-auto mt-4 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">
             Deskripsikan bisnis Anda lewat teks atau suara — tiga AI Agent kami
             langsung merancang desain eksklusif, section dinamis, dan fitur
             transaksi aktif yang siap live.
           </p>
         </section>
 
-        {/* Focal Point: Command Bar Prompt Studio + 2x2 Quick Business Flow Cards */}
+        {/* Widescreen 2-Column Studio: Left = Prompt & Brief Command Bar | Right = 3 AI Agent Pipeline */}
+        <div className="mt-9 grid w-full grid-cols-1 items-stretch gap-6 sm:mt-11 lg:grid-cols-12 xl:gap-8">
+          <div
+            className={`lg:col-span-8 ${
+              mobileTab === "portal" ? "block" : "hidden lg:block"
+            }`}
+          >
+            <ClientChallengePortal
+              brief={brief}
+              selectedPresetId={selectedPresetId}
+              resetSignal={resetSignal}
+              generateCount={generateCount}
+              hasGeminiKey={hasGeminiKey}
+              isUnderstandingBrief={isUnderstandingBrief}
+              interactionMode={interactionMode}
+              chatMessages={chatMessages}
+              isGenerating={isGenerating}
+              isAiSpeaking={tts.isSpeaking}
+              isSpeechSynthesisSupported={tts.isSupported}
+              lastSpokenText={tts.lastSpokenText}
+              hideQuickPrompts
+              onChangeMode={setInteractionMode}
+              onSubmitAssistantMessage={handleSubmitAssistantMessage}
+              onStopAiSpeaking={tts.stop}
+              onChangeBrief={handleChangeBrief}
+              onSelectPreset={handleSelectPreset}
+              onGenerate={handleGenerate}
+            />
+          </div>
+
+          <div
+            className={`lg:col-span-4 ${
+              mobileTab === "status" ? "block" : "hidden lg:block"
+            }`}
+          >
+            <AgentOrchestrationPanel
+              logs={agentLogs}
+              isGenerating={isGenerating}
+              pipelineError={pipelineError}
+              layout="sidebar"
+              onRetry={handleGenerate}
+            />
+          </div>
+        </div>
+
+        {/* Full-Width 4-Column Quick Business Flow Cards */}
         <div
-          className={`mx-auto mt-10 max-w-4xl sm:mt-12 ${
+          className={`mt-8 w-full sm:mt-10 ${
             mobileTab === "portal" ? "block" : "hidden lg:block"
           }`}
         >
-          <ClientChallengePortal
-            brief={brief}
-            selectedPresetId={selectedPresetId}
-            resetSignal={resetSignal}
-            generateCount={generateCount}
-            hasGeminiKey={hasGeminiKey}
-            isUnderstandingBrief={isUnderstandingBrief}
-            interactionMode={interactionMode}
-            chatMessages={chatMessages}
-            isGenerating={isGenerating}
-            isAiSpeaking={tts.isSpeaking}
-            isSpeechSynthesisSupported={tts.isSupported}
-            lastSpokenText={tts.lastSpokenText}
-            onChangeMode={setInteractionMode}
-            onSubmitAssistantMessage={handleSubmitAssistantMessage}
-            onStopAiSpeaking={tts.stop}
-            onChangeBrief={handleChangeBrief}
-            onSelectPreset={handleSelectPreset}
-            onGenerate={handleGenerate}
+          <QuickBusinessFlowStrip
+            isDisabled={isUnderstandingBrief}
+            onSelectPrompt={(prompt) =>
+              handleSubmitAssistantMessage(prompt, "chat")
+            }
           />
         </div>
 
-        {/* 3 AI Agent Collaboration Strip + Preview & Riwayat Workspace */}
+        {/* Full-Width Preview & Riwayat Workspace */}
         <div
-          className={`mt-10 space-y-10 sm:mt-14 ${
+          className={`mt-10 w-full sm:mt-14 ${
             mobileTab === "status" ? "block" : "hidden lg:block"
           }`}
         >
-          <AgentOrchestrationPanel
-            logs={agentLogs}
-            isGenerating={isGenerating}
-            pipelineError={pipelineError}
-            onRetry={handleGenerate}
-          />
-
           <GeneratedSiteCard
             activeSite={activeSite}
             savedSites={savedSites}
@@ -1030,14 +1057,17 @@ export default function HomePage() {
         </div>
       </main>
 
-      <footer className="border-t border-slate-200/80 bg-white/70 px-4 py-5 text-center text-xs text-slate-500 backdrop-blur-md transition-colors duration-300 dark:border-white/10 dark:bg-[#0b1020]/75 dark:text-slate-400">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-2 gap-y-1">
+      <footer className="w-full border-t border-slate-200/80 bg-white/70 px-4 py-5 text-xs text-slate-500 backdrop-blur-md transition-colors duration-300 dark:border-white/10 dark:bg-[#0b1020]/75 dark:text-slate-400 sm:px-6 lg:px-10 xl:px-14">
+        <div className="flex w-full max-w-none flex-wrap items-center justify-center gap-x-4 gap-y-1 sm:justify-between">
           <span>
             &copy; 2026{" "}
             <strong className="font-bold text-slate-900 dark:text-white">
               Teras<span className="text-cyan-500 dark:text-cyan-400">Tech</span>
             </strong>{" "}
             — AI Business Website Generator
+          </span>
+          <span className="hidden text-[11px] text-slate-400 dark:text-slate-500 sm:inline">
+            Multi-Agent Studio &bull; PostgreSQL Live Sync
           </span>
         </div>
       </footer>
