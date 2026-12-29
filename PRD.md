@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (TransitGo Rental)
+# PRD.md — Spesifikasi Hasil Akhir Produk (Nismara Living)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,60 +8,59 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | TransitGo Rental |
-| **Kategori Industri** | Sewa Kendaraan & Transportasi |
-| **Tagline** | Sewa Motor & Mobil Cepat, Transparan, Siap Jalan Kapan Saja |
-| **Slug URL** | `transitgo-rental` |
+| **Nama Brand / Produk** | Nismara Living |
+| **Kategori Industri** | Properti & Hunian Kos Eksklusif |
+| **Tagline** | Temukan Hunian Nyaman Serasa di Rumah Sendiri |
+| **Slug URL** | `nismara-living` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
 | **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 09.39.16 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=transitgo-rental |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=transitgo-rental&mode=live |
+| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 09.48.19 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=nismara-living |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=nismara-living&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buatkan saya website penyewaan atau rental sepeda motor dan mobil
-- **Masalah / Tantangan yang Diselesaikan:** Kesulitan calon pelanggan dalam memesan kendaraan secara cepat, transparan, dan mengecek ketersediaan unit motor serta mobil secara real-time.
-- **Target Pasar Utama:** Wisatawan domestik maupun mancanegara, pebisnis yang butuh kendaraan harian, serta mahasiswa di area perkotaan atau destinasi wisata.
-- **Tujuan & Konversi Utama:** Katalog unit kendaraan (motor & mobil) lengkap dengan harga per hari, fitur filter jenis kendaraan, kalkulator durasi sewa, serta tombol pemesanan instan via WhatsApp.
+- **Prompt Acuan Klien:** Buatkan saya website Kos
+- **Masalah / Tantangan yang Diselesaikan:** Kesulitan memasarkan kamar kosong secara online dan minimnya informasi transparan bagi calon penyewa terkait fasilitas, harga sewa, serta ketersediaan kamar secara real-time.
+- **Target Pasar Utama:** Mahasiswa rantau, pekerja profesional muda, dan pasangan pasutri baru yang mencari hunian kos eksklusif dan strategis.
+- **Tujuan & Konversi Utama:** Katalog foto kamar 360/galeri, informasi fasilitas lengkap, cek ketersediaan kamar real-time, dan tombol booking/survei langsung via WhatsApp.
 
 ---
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Biru Ocean Modern (`ocean`) — Bersih, Profesional & Terpercaya
-  - Primary: `#0F62FE` | Secondary: `#0EA5E9` | Accent: `#14B8A6`
-- **Gaya Tata Letak & Tone:** `standard` — Profesional, energik, transparan, dan siap jalan
-- **Hero Badge:** Buka Setiap Hari • Sewa Instan Tanpa Ribet
-- **Hero Headline:** Sewa Motor & Mobil Cepat, Transparan, Siap Jalan Kapan Saja
-- **Hero Subheadline:** Nikmati kebebasan mobilitas di kota Anda dengan armada motor dan mobil terawat, harga transparan, serta proses booking kilat via WhatsApp.
-- **Metrik Social Proof:** **250+** (Unit Siap Jalan) • **15 Menit** (Proses Verifikasi) • **4.9/5** (Rating Pelanggan)
-- **CTA WhatsApp Aktif:** `Booking Kendaraan Sekarang` → `https://wa.me/6281234567890?text=Halo%20TransitGo%20Rental%2C%20saya%20ingin%20memesan%20kendaraan%20untuk%20tanggal%20%5Bmasukkan%20tanggal%5D%20dengan%20durasi%20%5Bmasukkan%20jumlah%20hari%5D.%20Mohon%20info%20ketersediaan%20unitnya.`
+- **Palet Warna:** Sunset Energetic (`sunset`) — Berani, Kreatif & Dinamis
+  - Primary: `#EA580C` | Secondary: `#F59E0B` | Accent: `#0F172A`
+- **Gaya Tata Letak & Tone:** `standard` — Hangat, ramah, transparan, dan meyakinkan
+- **Hero Badge:** Buka Setiap Hari • Survey & Booking Instan
+- **Hero Headline:** Temukan Hunian Nyaman Serasa di Rumah Sendiri Bersama Nismara Living
+- **Hero Subheadline:** Kost eksklusif dan strategis untuk mahasiswa, pekerja profesional muda, serta pasangan baru dengan fasilitas lengkap dan transparan.
+- **Metrik Social Proof:** **100%** (Fasilitas Terawat) • **24/7** (Keamanan & CCTV) • **5 Menit** (Ke Area Perkantoran & Kampus)
+- **CTA WhatsApp Aktif:** `Chat WhatsApp Admin` → `https://wa.me/6281234567890?text=Halo%20Admin%20Nismara%20Living%2C%20saya%20ingin%20menanyakan%20ketersediaan%20kamar%20dan%20menjadwalkan%20survey%20lokasi.`
 
 ---
 
 ## 4. Alur Bisnis Fungsional Produksi (`booking_schedule`)
 
-- **Judul Modul:** Katalog & Pilihan Unit Kendaraan
-- **Deskripsi Modul:** Pilih jenis kendaraan impian Anda, tentukan durasi sewa, dan booking instan
-- **Slot Jam Operasional:** `08:00 - Pengambilan Pagi`, `12:00 - Pengambilan Siang`, `15:00 - Pengambilan Sore`, `19:00 - Pengambilan Malam`
+- **Judul Modul:** Pilih Kamar & Jadwalkan Survey
+- **Deskripsi Modul:** Pilih tipe kamar impian Anda, cek ketersediaan real-time, lalu book langsung via WhatsApp.
+- **Slot Jam Operasional:** `09:00 - 11:00 WIB`, `13:00 - 15:00 WIB`, `16:00 - 18:00 WIB`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih kategori motor atau mobil sesuai kebutuhan perjalanan
-2. Tentukan tanggal mulai dan durasi sewa harian
-3. Klik tombol booking untuk terhubung otomatis ke WhatsApp admin
-4. Lakukan verifikasi data singkat dan kendaraan siap diantar
+1. Pilih tipe kamar eksklusif yang Anda inginkan
+2. Cek detail fasilitas dan sisa kuota kamar
+3. Tentukan jadwal survey atau langsung booking
+4. Konfirmasi pemesanan cepat via WhatsApp
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Honda Beat Street / Scoopy** | Motor Matic | Rp 75.000 / hari | Termasuk 2 Helm SNI & Jas Hujan |
-| 2 | **Yamaha NMAX 155cc** | Motor Premium | Rp 125.000 / hari | Bagasi Luas & Nyaman Touring |
-| 3 | **Toyota Avanza / Daihatsu Xenia** | Mobil Keluarga | Rp 350.000 / hari | Kapasitas 7 Penumpang AC Dingin |
-| 4 | **Honda Brio RS / Jazz** | Mobil City Car | Rp 325.000 / hari | Transmisi Matic / Manual |
+| 1 | **Kamar Standard Deluxe (Single)** | Kosan Eksklusif | Rp 1.750.000 / bulan | Sisa 3 Kamar |
+| 2 | **Kamar Superior King (Luas)** | Kosan Eksklusif | Rp 2.500.000 / bulan | Sisa 2 Kamar |
+| 3 | **Kamar Suite Pasutri (Couple Room)** | Kosan Pasutri | Rp 3.200.000 / bulan | Sisa 1 Kamar |
 
 ---
 
@@ -71,7 +70,7 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
 3. Modul Alur Bisnis Produksi (#layanan — booking_schedule)
-4. Tentang Kami / About (#about — Tentang TransitGo Rental)
+4. Tentang Kami / About (#about — Tentang Nismara Living)
 5. Tantangan & Solusi (#tentang)
 6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
 7. Testimoni Editorial 5-Bintang (#testimoni — 3 ulasan)
@@ -79,10 +78,10 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Booking Super Cepat** (15 Menit Saja) — Pesan kendaraan pilihan Anda dalam hitungan menit langsung dari smartphone Anda.
-2. **Unit Terawat & Asuransi** (100% Prima) — Semua motor dan mobil dalam kondisi prima, bebas kendala, dan siap perjalanan jauh.
-3. **Antar Jemput 24 Jam** (Layanan 24/7) — Layanan pengantaran kendaraan langsung ke hotel, stasiun, bandara, atau rumah Anda.
-4. **Tanpa Biaya Tersembunyi** (Transparan) — Harga sewa yang tertera adalah transparan tanpa ada pungutan biaya misterius di akhir.
+1. **Keamanan 24 Jam** (Aman & Tenang) — Dilengkapi sistem keamanan CCTV dan akses gerbang satu pintu untuk ketenangan Anda.
+2. **Wi-Fi Super Cepat** (Anti Lemot) — Koneksi internet fiber optic unlimited untuk mendukung produktivitas kerja dan kuliah.
+3. **Kamar Fully Furnished** (Siap Huni) — Kasur premium, AC, lemari pakaian, meja kerja, dan kamar mandi dalam yang bersih.
+4. **Dapur Bersama & Lounge** (Nyaman & Luas) — Area komunal yang hangat dan bersih untuk bersantai atau memasak hidangan favorit.
 
 ---
 
