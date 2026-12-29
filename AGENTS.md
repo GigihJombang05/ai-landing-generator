@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 29 Desember 2026 pukul 10.07.11 |
+| **Terakhir Diperbarui** | 29 Desember 2026 pukul 10.09.58 |
 | **Brand / Produk Klien** | Kopi Nalar |
 | **Slug Proyek** | `kopi-nalar` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Published (Siap Live) |
-| **Total Revisi** | 3 revisi |
+| **Total Revisi** | 4 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-nalar |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-nalar&mode=live |
 
@@ -84,7 +84,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (3)
+## 5. Riwayat Revisi Klien Terkini (4)
+
+### Revisi #4 — 10.09 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Ganti alur setelah checkout dengan menampilkan step-by-step payment gateway interface bernuansa warna matcha, tambahkan tab pilihan metode pembayaran (BCA, QRIS, GoPay, OVO), tampilkan nomor rekening/virtual account dengan tombol 'Salin' (copy-to-clipboard), serta sediakan form upload bukti transfer langsung di bawah instruksi pembayaran."
+- **Perubahan Diterapkan:**
+  - Section ditambahkan: Modul Transaksi / Pendaftaran
 
 ### Revisi #3 — 10.07 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Ganti warna aksen latar belakang tombol dan border menjadi hijau matcha gelap (#2C5E3B); ubah layout kartu produk katalog menjadi 3 kolom dengan efek hover zoom; perbesar ukuran font judul hero menjadi 42px dengan tebal bold; tambahkan section galeri foto co-working space di atas footer."
