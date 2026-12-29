@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 03.16.57 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 03.20.30 |
 | **Brand / Produk Klien** | Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang |
 | **Slug Proyek** | `pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta` |
 | **Jenis Alur Bisnis** | Pendaftaran Paket & Kuota Seat (`package_registration`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 11 revisi |
+| **Total Revisi** | 12 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta&mode=live |
 
@@ -82,7 +82,18 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (11)
+## 5. Riwayat Revisi Klien Terkini (12)
+
+### Revisi #12 — 03.20 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "hilangkan Audio Sync Player
+Ready
+
+03:45
+dan buatkan di halaman Pembayaran Syahriyah ketika memilih metode pembayaran atau mengklik tombol Transfer BRI/Transfer BSI/QRIS All Pay, maka tombol yang diklik/dipilih itu jadi aktif atau berubah warna nya"
+- **Perubahan Diterapkan:**
+  - Menghilangkan Audio Sync Player dan timer 03:45
+  - Menambahkan fitur tombol metode pembayaran aktif/berubah warna ketika dipilih (Transfer BRI, Transfer BSI, QRIS All Pay)
+  - Memastikan semua fungsi terdaftar di global scope
 
 ### Revisi #11 — 03.16 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "di halaman Perpustakaan & Kitab, buatkan isi nya adalah Buku Panduan Santri, Yasin & Tahlil, Manaqib & Diba', Doa Doa & Wirid Sholat, buatkan isinya yang lengkap"
