@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 02.54.06 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 02.56.46 |
 | **Brand / Produk Klien** | Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang |
 | **Slug Proyek** | `pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta` |
 | **Jenis Alur Bisnis** | Pendaftaran Paket & Kuota Seat (`package_registration`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 5 revisi |
+| **Total Revisi** | 6 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta&mode=live |
 
@@ -82,7 +82,21 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (5)
+## 5. Riwayat Revisi Klien Terkini (6)
+
+### Revisi #6 — 02.56 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Full-Text Render dengan Multi-Bab & Bookmark State):
+- Update website Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang.
+- Pada section Digital Reader, pastikan isi kitab 'Yasin & Tahlil Lengkap' merender seluruh teks Arab dari ayat 1 sampai 83 beserta…
+- Tambahkan state penyimpanan teks lengkap di PostgreSQL dan tombol pengatur ukuran teks interaktif (A-, Normal, A+) pada…
+- UI/UX: Memperluas area baca teks Arab (font size 24px, line-height 2.5), tombol kontrol font ukuran (A-, Normal, A+),…
+- Frontend: Mengimplementasikan komponen scrollable container dengan state localstorage untuk 'Bookmark Bab' dan dynamic text…
+- Backend: Menyimpan seluruh teks kitab/buku ke tabel PostgreSQL public.digital_books dengan format JSONB…
+Lampiran visual: Screenshot 2026-12…"
+- **Perubahan Diterapkan:**
+  - Full-text render Yasin ayat 1-83
+  - PostgreSQL digital_books JSONB schema & Bookmark localstorage state
+  - Font size controls (A-, Normal, A+) dengan area baca optimal
 
 ### Revisi #5 — 02.44 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Fokus Revisi (Full-Text Interactive Reader dengan Modal Tabbed Navigation):
