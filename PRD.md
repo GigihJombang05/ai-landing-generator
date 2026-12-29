@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Sistem Kasir POS & Kitchen Display Terintegrasi untuk Kuliner Modern |
 | **Slug URL** | `restopos-kds` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 3 revisi |
-| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 23.36.07 |
+| **Total Revisi Final** | 4 revisi |
+| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 23.38.50 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -116,7 +116,17 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[23.36]** "Update modal 'Transaksi Berhasil!' pada komponen checkout. Pada tombol 'Cetak' (bg matcha), tambahkan fungsi ganda: 1. Eksekusi window.print() dengan CSS media print untuk format struk thermal 58mm. 2. Otomatis buat Blob download file teks dengan nama 'Struk-INV-6938.txt' agar masuk ke folder download perangkat user.
+1. **[23.38]** "Modifikasi tombol 'Cetak' di komponen pop-up sukses transaksi agar menggunakan async function: proses download file struk dijalankan terlebih dahulu menggunakan Blob URL, lalu setelah file terunduh, fungsi window.print() otomatis dipanggil untuk mencetak struk fisik.
+
+Rencana Teknis 3 Lapis:
+- UI/UX: Menambahkan teks tooltip kecil 'Mencetak & Menyimpan...' di bawah tombol cetak untuk memberikan feedback visual instan kepada kasir.
+- Frontend: Menggunakan asynchronous JavaScript function pada event onClick tombol 'Cetak' yang mengeksekusi fetch data struk ke state lokal, mendownload file PDF/TXT via html2canvas atau Blob, lalu memicu window.print().
+- Backend: Menambahkan endpoint log unduhan /api/payment-proofs atau sinkronisasi data transaksi pada tabel public.business_orders untuk mencatat timestamp cetak dan unduh.
+
+Permintaan Asli Klien: buatkan di tombol Cetak bisa langsung mencetak Struck | Terkait Opsi 1 (Direct Print via Browser window.print()), saya ingin mematangkan detail berikut: untuk hasil cetak nya buatkan agar benar benar tercetak dan masuk ke file download | Terkait Opsi 2 (Dedicated Action Buttons (Print & Download File Terpisah)), saya ingin mematangkan detail berikut: langsung di tombol Cetak saja langsung ek download
+
+Lampiran Visual Referensi: Screenshot 2026-12-29 232653.png (100 KB)" → Modifikasi tombol 'Cetak' menjadi asynchronous function; Penambahan tooltip teks visual 'Mencetak & Menyimpan...'; Otomatis unduh Blob file struk dan eksekusi window.print() secara simultan
+2. **[23.36]** "Update modal 'Transaksi Berhasil!' pada komponen checkout. Pada tombol 'Cetak' (bg matcha), tambahkan fungsi ganda: 1. Eksekusi window.print() dengan CSS media print untuk format struk thermal 58mm. 2. Otomatis buat Blob download file teks dengan nama 'Struk-INV-6938.txt' agar masuk ke folder download perangkat user.
 
 Rencana Teknis 3 Lapis:
 - UI/UX: Menambahkan indikator visual loading/toast sukses kecil bertuliskan 'Struk berhasil dicetak & file diunduh' pada area modal sukses.
@@ -126,7 +136,7 @@ Rencana Teknis 3 Lapis:
 Permintaan Asli Klien: buatkan di tombol Cetak bisa langsung mencetak Struck | Terkait Opsi 1 (Direct Print via Browser window.print()), saya ingin mematangkan detail berikut: untuk hasil cetak nya buatkan agar benar benar tercetak dan masuk ke file download
 
 Lampiran Visual Referensi: Screenshot 2026-12-29 232653.png (100 KB)" → Menambahkan fungsi ganda pada tombol Cetak (window.print() + otomatis buat Blob download file teks struk 'Struk-INV-6938.txt'); Menambahkan indikator visual toast sukses 'Struk berhasil dicetak & file diunduh'; Mengintegrasikan pencatatan log print_status = 'printed_and_downloaded' ke endpoint /api/orders
-2. **[23.32]** "Update modal 'Transaksi Berhasil!' pada komponen Checkout. Tambahkan event onClick pada tombol 'Cetak' yang menjalankan window.print(). Tambahkan styling CSS @media print khusus untuk area preview struk berformat monospace agar hanya area struk saja yang tercetak oleh printer thermal.
+3. **[23.32]** "Update modal 'Transaksi Berhasil!' pada komponen Checkout. Tambahkan event onClick pada tombol 'Cetak' yang menjalankan window.print(). Tambahkan styling CSS @media print khusus untuk area preview struk berformat monospace agar hanya area struk saja yang tercetak oleh printer thermal.
 
 Rencana Teknis 3 Lapis:
 - UI/UX: Membuat CSS @media print yang menyembunyikan semua elemen background, modal wrapper, dan tombol, hanya menyisakan kotak preview struk berukuran 58mm/80mm.
@@ -136,7 +146,7 @@ Rencana Teknis 3 Lapis:
 Permintaan Asli Klien: buatkan di tombol Cetak bisa langsung mencetak Struck
 
 Lampiran Visual Referensi: Screenshot 2026-12-29 232653.png (100 KB)" → Menambahkan handler window.print() dan animasi spinner pada tombol Cetak modal sukses; Menambahkan CSS @media print khusus untuk area struk thermal berukuran 58mm/80mm monospace; Menambahkan pencatatan print_status = 'printed' ke tabel public.business_orders via POST /api/orders
-3. **[23.29]** "Implementasikan Web Bluetooth API pada tombol 'Cetak' di modal 'Transaksi Berhasil!'. Tambahkan indikator status printer thermal di UI modal, dan pastikan data struk terformat ESC/POS dikirim langsung ke printer saat tombol ditekan tanpa dialog browser.
+4. **[23.29]** "Implementasikan Web Bluetooth API pada tombol 'Cetak' di modal 'Transaksi Berhasil!'. Tambahkan indikator status printer thermal di UI modal, dan pastikan data struk terformat ESC/POS dikirim langsung ke printer saat tombol ditekan tanpa dialog browser.
 
 Rencana Teknis 3 Lapis:
 - UI/UX: Menambahkan indikator status koneksi printer (ikon bluetooth hijau/merah) di sebelah tombol 'Cetak' pada modal sukses transaksi.
