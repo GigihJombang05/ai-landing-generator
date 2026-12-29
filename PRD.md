@@ -9,12 +9,12 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | Field | Spesifikasi Final |
 | :--- | :--- |
 | **Nama Brand / Produk** | CetakKilat Studio |
-| **Kategori Industri** | Percetakan & Manufaktur Kemasan |
-| **Tagline** | Cetak Kebutuhan Bisnis Tanpa Ribet, Hitung & Pesan Detik Ini |
+| **Kategori Industri** | Percetakan & Manufaktur |
+| **Tagline** | Cetak Kilat, Transparan, Tanpa Ribet |
 | **Slug URL** | `cetakkilat-studio` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
 | **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 10.44.43 |
+| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 11.07.26 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=cetakkilat-studio |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=cetakkilat-studio&mode=live |
 
@@ -31,9 +31,9 @@ Fitur dan alur bisnis utama:
 2. Kalkulator harga real-time untuk produk custom: pilih jenis produk (Spanduk/Banner, Stiker Vinyl/Chromo, Brosur A5, Box Kemasan/Packaging, Kartu Nama), pilih ukuran/bahan, masukkan jumlah cetak (qty), pilih finishing (Laminasi Doff/Glossy/Potong Die-Cut), lalu tampilkan estimasi total harga otomatis.
 3. Form kirim order dengan kolom link file desain (Google Drive/Canva) dan tombol lanjut konfirmasi ke WhatsApp.
 4. Galeri hasil produksi/portofolio, tabel perbandingan bahan cetak, dan alur pemesanan 4 langkah (Hitung Harga → Kirim File → Proses Cetak → Ambil/Kirim).
-- **Masalah / Tantangan yang Diselesaikan:** Banyak pelanggan UMKM dan korporat kesulitan mendapatkan estimasi harga percetakan secara transparan tanpa harus menunggu admin membalas chat secara manual.
-- **Target Pasar Utama:** Pelaku UMKM, pemilik brand kuliner, panitia event, dan korporat yang membutuhkan layanan cetak kemasan dan atribut promosi cepat.
-- **Tujuan & Konversi Utama:** Kalkulator estimasi harga real-time berbasis produk dan spesifikasi, form upload link file desain, serta tombol pemesanan langsung terintegrasi WhatsApp.
+- **Masalah / Tantangan yang Diselesaikan:** Banyak pelanggan UMKM dan korporat kesulitan mendapatkan estimasi harga percetakan secara transparan dan cepat tanpa harus bolak-balik chat WhatsApp.
+- **Target Pasar Utama:** Pelaku UMKM, pemilik bisnis F&B yang butuh kemasan/packaging, event organizer, serta korporat yang membutuhkan cetak cepat dan berkualitas.
+- **Tujuan & Konversi Utama:** Kalkulator estimasi harga real-time berbasis produk, ukuran, dan finishing, integrasi upload link file (Google Drive/Canva), serta tombol checkout langsung ke WhatsApp.
 
 ---
 
@@ -41,35 +41,35 @@ Fitur dan alur bisnis utama:
 
 - **Palet Warna:** Biru Ocean Modern (`ocean`) — Bersih, Profesional & Terpercaya
   - Primary: `#0F62FE` | Secondary: `#0EA5E9` | Accent: `#14B8A6`
-- **Gaya Tata Letak & Tone:** `standard` — Profesional, efisien, transparan, dan sigap
-- **Hero Badge:** Buka Hari Ini • Konsultasi Dokter Estetika Instan
-- **Hero Headline:** Klinik Kecantikan & Kesehatan Kulit Terpercaya untuk Anda
-- **Hero Subheadline:** Dapatkan kulit sehat, cerah, dan awet muda dengan perawatan medis profesional langsung dari dokter spesialis berpengalaman.
-- **Metrik Social Proof:** **15+ Tahun** (Pengalaman Estetika) • **10.000+** (Pasien Puas) • **100%** (Ditangani Dokter Ahli)
-- **CTA WhatsApp Aktif:** `Chat WhatsApp Konsultasi` → `https://wa.me/6281234567890?text=Halo%20GlowAesthetic%20Clinic%2C%20saya%20ingin%20berkonsultasi%20mengenai%20layanan%20perawatan%20kulit%20dan%20membuat%20janji%20temu%20(appointment).%20Mohon%20informasinya.`
+- **Gaya Tata Letak & Tone:** `standard` — Industrial bersih, tajam, dan profesional dengan panggilan aksi yang kuat
+- **Hero Badge:** Buka Hari Ini • Kalkulator Harga Instan
+- **Hero Headline:** Solusi Percetakan & Kemasan Custom Cepat, Transparan, dan Tanpa Ribet
+- **Hero Subheadline:** Hitung estimasi harga cetak secara real-time, upload file desain Anda, dan pesan langsung ke WhatsApp untuk UMKM serta korporat.
+- **Metrik Social Proof:** **100%** (Transparan & Tanpa Biaya Tersembunyi) • **24 Jam** (Respon Cepat & Konsultasi Desain) • **5.000+** (UMKM & Korporat Telah Dilayani)
+- **CTA WhatsApp Aktif:** `Chat WhatsApp Admin` → `https://wa.me/6281234567890?text=Halo%20CetakKilat%20Studio%2C%20saya%20ingin%20konsultasi%20dan%20memesan%20produk%20percetakan%2Fkemasan%20custom.%20Mohon%20info%20lebih%20lanjut.`
 
 ---
 
-## 4. Alur Bisnis Fungsional Produksi (`appointment`)
+## 4. Alur Bisnis Fungsional Produksi (`custom_order`)
 
-- **Judul Modul:** Pilih Layanan & Jadwal Konsultasi Dokter
-- **Deskripsi Modul:** Tentukan perawatan kecantikan yang Anda inginkan dan jadwalkan kedatangan Anda dengan mudah.
-- **Slot Jam Operasional:** `09:00 - 10:30 WIB`, `10:30 - 12:00 WIB`, `13:00 - 14:30 WIB`, `14:30 - 16:00 WIB`, `16:30 - 18:00 WIB`, `18:30 - 20:00 WIB`
+- **Judul Modul:** Kalkulator & Katalog Produk Custom
+- **Deskripsi Modul:** Pilih produk percetakan atau kemasan sesuai kebutuhan bisnis Anda dan hitung estimasinya secara instan.
+- **Slot Jam Operasional:** `Senin - Jumat: 08:30 - 18:00 WIB`, `Sabtu: 09:00 - 15:00 WIB`, `Minggu / Hari Libur: Tutup (Chat tetap dilayani)`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih jenis treatment atau konsultasi dokter yang diinginkan
-2. Tentukan tanggal dan jam kedatangan yang tersedia
-3. Isi data diri singkat untuk konfirmasi reservasi
-4. Kirim konfirmasi otomatis via WhatsApp dan dapatkan nomor antrean prioritas
+1. Pilih produk kemasan atau cetakan yang Anda inginkan
+2. Tentukan spesifikasi ukuran, bahan, dan finishing
+3. Masukkan link file desain (Google Drive/Canva) & hitung total
+4. Klik tombol checkout untuk mengirim pesanan langsung ke WhatsApp
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Konsultasi Dokter & Skin Analysis** | Konsultasi Medis | Rp 150.000 / sesi | Durasi 45 Menit |
-| 2 | **Medical Facial Deep Cleansing** | Perawatan Wajah | Rp 350.000 / sesi | Durasi 60 Menit |
-| 3 | **Acne Care Laser Treatment** | Perawatan Khusus Jerawat | Rp 750.000 / sesi | Durasi 75 Menit |
-| 4 | **Anti-Aging Glow Rejuvenation** | Perawatan Peremajaan | Rp 1.200.000 / sesi | Durasi 90 Menit |
+| 1 | **Box Kemasan Produk / Packaging Custom** | Kemasan UMKM & F&B | Rp 1.500 / pcs | Min. Order 500 pcs |
+| 2 | **Cup Sablon Plastik / Paper Cup F&B** | Kemasan Minuman | Rp 650 / pcs | Min. Order 1000 pcs |
+| 3 | **Cetak Banner / Spanduk Fleksi Outdoor** | Media Promosi & Event | Rp 25.000 / meter | Pengerjaan 1 Hari |
+| 4 | **Brosur / Flyer Full Color A4** | Corporate & Marketing | Rp 500 / lbr | Min. Order 500 lbr |
 
 ---
 
@@ -78,8 +78,8 @@ Fitur dan alur bisnis utama:
 ### Section Aktif
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
-3. Modul Alur Bisnis Produksi (#layanan — appointment)
-4. Tentang Kami / About (#about — Tentang GlowAesthetic Clinic)
+3. Modul Alur Bisnis Produksi (#layanan — custom_order)
+4. Tentang Kami / About (#about — Tentang CetakKilat Studio)
 5. Tantangan & Solusi (#tentang)
 6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
 7. Testimoni Editorial 5-Bintang (#testimoni — 3 ulasan)
@@ -87,10 +87,10 @@ Fitur dan alur bisnis utama:
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Dokter Spesialis Tersertifikasi** (100% Dokter Ahli) — Ditangani langsung oleh dokter estetika dan dermatologis profesional yang berpengalaman di bidangnya.
-2. **Alat Medis Higienis & Steril** (Teknologi Modern) — Menggunakan teknologi laser dan perawatan kulit terkini yang terjamin kebersihan dan sterilisasinya.
-3. **Formula Khusus & Personal** (Hasil Maksimal) — Setiap pasien mendapatkan resep dan formula perawatan yang disesuaikan secara personal (personalized care).
-4. **Booking Appointment Mudah** (Tanpa Antre) — Atur jadwal kedatangan Anda secara online kapan saja tanpa perlu khawatir antrean menumpuk.
+1. **Kalkulator Harga Real-Time** (Hitung Cepat) — Dapatkan estimasi biaya cetak secara instan berdasarkan pilihan bahan, ukuran, dan finishing.
+2. **Kualitas Premium & Presisi** (Hasil Sempurna) — Didukung mesin cetak modern dan bahan berkualitas tinggi untuk hasil warna tajam dan tahan lama.
+3. **Proses Kilat & Tepat Waktu** (Tepat Waktu) — Pengerjaan efisien untuk mengejar deadline event, launching produk, atau kebutuhan restock harian.
+4. **Integrasi File Mudah** (Praktis & Mudah) — Cukup kirimkan link file Google Drive atau Canva Anda langsung melalui sistem pesanan kami.
 
 ---
 
