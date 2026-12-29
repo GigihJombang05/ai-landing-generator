@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 02.03.52 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 02.07.10 |
 | **Brand / Produk Klien** | RestoPOS & KDS |
 | **Slug Proyek** | `restopos-kds` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 19 revisi |
+| **Total Revisi** | 20 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -77,7 +77,22 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (19)
+## 5. Riwayat Revisi Klien Terkini (20)
+
+### Revisi #20 — 02.07 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Perbaikan Native HTML Canvas API):
+- Perbaiki modul cetak struk pada RestoPOS & KDS.
+- Hapus penggunaan library html2canvas yang error, ganti dengan murni HTML5 Canvas 2D Context rendering berukuran 80mm (lebar…
+- Pastikan tombol 'Cetak Struk 80mm' memicu unduhan file gambar struk dengan nama file 'struk-[no_transaksi].png'.
+- UI/UX: Mempercantik preview modal struk dengan border radius halus, background putih bersih, dan tombol 'Cetak Struk…
+- Frontend: Menulis ulang fungsi render menggunakan tag <canvas> HTML5 murni: menggambar teks, garis putus-putus, dan total…
+- Backend: Menyimpan log status cetak struk dengan kode prefix ORD- ke tabel public.business_orders dengan payload…
+- Lampiran visual: Screenshot 2026-12-30 020548.png (133 KB)"
+- **Perubahan Diterapkan:**
+  - Penghapusan html2canvas
+  - Implementasi HTML5 Canvas 2D API 80mm
+  - Penambahan unduhan struk otomatis
+  - Perbaikan UI/UX Modal Struk & Backend Log
 
 ### Revisi #19 — 02.03 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Fokus Revisi (Modul HTML2Canvas Export Struk Tengah):
