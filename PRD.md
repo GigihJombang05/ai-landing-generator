@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Sistem Kasir POS & Kitchen Display Terintegrasi untuk Kuliner Modern |
 | **Slug URL** | `restopos-kds` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 1 revisi |
-| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 23.29.27 |
+| **Total Revisi Final** | 2 revisi |
+| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 23.32.19 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -116,7 +116,17 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[23.29]** "Implementasikan Web Bluetooth API pada tombol 'Cetak' di modal 'Transaksi Berhasil!'. Tambahkan indikator status printer thermal di UI modal, dan pastikan data struk terformat ESC/POS dikirim langsung ke printer saat tombol ditekan tanpa dialog browser.
+1. **[23.32]** "Update modal 'Transaksi Berhasil!' pada komponen Checkout. Tambahkan event onClick pada tombol 'Cetak' yang menjalankan window.print(). Tambahkan styling CSS @media print khusus untuk area preview struk berformat monospace agar hanya area struk saja yang tercetak oleh printer thermal.
+
+Rencana Teknis 3 Lapis:
+- UI/UX: Membuat CSS @media print yang menyembunyikan semua elemen background, modal wrapper, dan tombol, hanya menyisakan kotak preview struk berukuran 58mm/80mm.
+- Frontend: Menambahkan event handler onClick pada tombol 'Cetak' yang mengeksekusi window.print() dengan animasi loading spinner singkat saat proses pencetakan dipicu.
+- Backend: Mencatat status cetak struk ke dalam tabel public.business_orders dengan kolom print_status = 'printed' melalui endpoint POST /api/orders.
+
+Permintaan Asli Klien: buatkan di tombol Cetak bisa langsung mencetak Struck
+
+Lampiran Visual Referensi: Screenshot 2026-12-29 232653.png (100 KB)" → Menambahkan handler window.print() dan animasi spinner pada tombol Cetak modal sukses; Menambahkan CSS @media print khusus untuk area struk thermal berukuran 58mm/80mm monospace; Menambahkan pencatatan print_status = 'printed' ke tabel public.business_orders via POST /api/orders
+2. **[23.29]** "Implementasikan Web Bluetooth API pada tombol 'Cetak' di modal 'Transaksi Berhasil!'. Tambahkan indikator status printer thermal di UI modal, dan pastikan data struk terformat ESC/POS dikirim langsung ke printer saat tombol ditekan tanpa dialog browser.
 
 Rencana Teknis 3 Lapis:
 - UI/UX: Menambahkan indikator status koneksi printer (ikon bluetooth hijau/merah) di sebelah tombol 'Cetak' pada modal sukses transaksi.
