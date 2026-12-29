@@ -8,10 +8,10 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 29 Desember 2026 pukul 10.16.54 |
+| **Terakhir Diperbarui** | 29 Desember 2026 pukul 10.18.48 |
 | **Brand / Produk Klien** | Ruang Seduh Kopi |
 | **Slug Proyek** | `ruang-seduh-kopi` |
-| **Jenis Alur Bisnis** | Reservasi & Janji Temu (`appointment`) |
+| **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
 | **Total Revisi** | 0 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=ruang-seduh-kopi |
@@ -35,9 +35,9 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 ## 3. Konteks & Brief Bisnis Terstruktur
 
 - **Nama Brand / Produk:** Ruang Seduh Kopi
-- **Tantangan Bisnis:** Menjangkau pelanggan lokal lebih luas secara digital, mempermudah pemesanan menu kopi dan makanan secara online, serta memperkenalkan suasana workspace yang nyaman kepada pengunjung.
-- **Target Pasar:** Anak muda, pekerja kreatif, mahasiswa, dan penikmat kopi yang mencari tempat nongkrong estetik atau workspace nyaman dengan layanan pesan-antar praktis.
-- **Kebutuhan / Alur Utama:** Katalog menu interaktif dengan filter kategori, keranjang belanja (cart drawer) dengan opsi Ambil di Tempat atau Delivery serta catatan gula/es, integrasi checkout WhatsApp, serta informasi fasilitas workspace dan jam operasional.
+- **Tantangan Bisnis:** Menjangkau pelanggan lokal lebih luas secara digital dan memfasilitasi pemesanan menu serta reservasi meja secara online dengan praktis.
+- **Target Pasar:** Anak muda, pekerja kreatif, dan mahasiswa urban yang mencari kafe estetik untuk bekerja atau bersantai.
+- **Kebutuhan / Alur Utama:** Navbar minimalis, hero split layout, katalog menu interaktif dengan filter, keranjang belanja (cart drawer), opsi Ambil di Tempat/Delivery, kalkulasi harga, dan integrasi WhatsApp.
 - **Nuansa & Warna:** Hangat, editorial, estetik dengan palet krem hangat, cokelat kopi tua, dan aksen hijau matcha.
 
 ---
@@ -46,12 +46,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ### 1. UI/UX Agent (Arsitek Visual & Copywriting)
 - **Fokus:** Menjaga keselarasan visual brand **Ruang Seduh Kopi** dengan palet **Hijau Matcha Organik** (`matcha` — Primary `#2F6B4F`, Secondary `#5B8E70`) dan nuansa *Hangat, editorial, estetik dengan palet krem hangat, cokelat kopi tua, dan aksen hijau matcha.*.
-- **Target Audiens:** Anak muda, pekerja kreatif, mahasiswa, dan penikmat kopi yang mencari tempat nongkrong estetik atau workspace nyaman dengan layanan pesan-antar praktis..
+- **Target Audiens:** Anak muda, pekerja kreatif, dan mahasiswa urban yang mencari kafe estetik untuk bekerja atau bersantai..
 - **Keputusan Terakhir:** Palet "Hijau Matcha Organik" & arsitektur 8 section dirancang khusus untuk Ruang Seduh Kopi.
 
 ### 2. Frontend Agent (Komponen Interaktif & Business Flow)
-- **Modul Fungsional Wajib:** Reservasi & Janji Temu (`appointment`)
-- **Instruksi Teknis:** Render pemilihan layanan/treatment, kalender tanggal & slot jam kedatangan, form keluhan/catatan, dan kartu reservasi (`APT-...`) ke `/api/orders`.
+- **Modul Fungsional Wajib:** Katalog Produk & Keranjang Belanja (`catalog_cart`)
+- **Instruksi Teknis:** Render katalog produk/menu dengan filter kategori & pencarian, keranjang belanja real-time (`+/-`), subtotal otomatis, opsi Ambil/Delivery, dan Invoice (`INV-...`) ke `/api/orders`.
 - **Status Implementasi:** Seluruh komponen responsif & copywriting spesifik berhasil dirakit untuk Ruang Seduh Kopi.
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
