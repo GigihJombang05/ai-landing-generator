@@ -9,12 +9,12 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | Field | Spesifikasi Final |
 | :--- | :--- |
 | **Nama Brand / Produk** | CetakKilat Studio |
-| **Kategori Industri** | Percetakan Digital & Kemasan Custom |
-| **Tagline** | Cetak Kilat, Kualitas Hebat, Bisnis Melesat |
+| **Kategori Industri** | Percetakan & Manufaktur |
+| **Tagline** | Cetak Kilat, Transparan, Tanpa Tunggu Lama |
 | **Slug URL** | `cetakkilat-studio` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
 | **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 11.14.39 |
+| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 11.24.39 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=cetakkilat-studio |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=cetakkilat-studio&mode=live |
 
@@ -31,9 +31,9 @@ Fitur dan alur bisnis utama:
 2. Kalkulator harga real-time untuk produk custom: pilih jenis produk (Spanduk/Banner, Stiker Vinyl/Chromo, Brosur A5, Box Kemasan/Packaging, Kartu Nama), pilih ukuran/bahan, masukkan jumlah cetak (qty), pilih finishing (Laminasi Doff/Glossy/Potong Die-Cut), lalu tampilkan estimasi total harga otomatis.
 3. Form kirim order dengan kolom link file desain (Google Drive/Canva) dan tombol lanjut konfirmasi ke WhatsApp.
 4. Galeri hasil produksi/portofolio, tabel perbandingan bahan cetak, dan alur pemesanan 4 langkah (Hitung Harga → Kirim File → Proses Cetak → Ambil/Kirim).
-- **Masalah / Tantangan yang Diselesaikan:** Banyak pelanggan percetakan digital kesulitan mendapatkan transparansi harga secara cepat dan sering bingung menentukan spesifikasi bahan serta finishing kemasan yang tepat.
-- **Target Pasar Utama:** Pelaku UMKM, pemilik brand kuliner/retail yang butuh kemasan custom, panitia event, serta korporat yang membutuhkan layanan cetak cepat dan berkualitas.
-- **Tujuan & Konversi Utama:** Kalkulator estimasi harga cetak real-time interaktif, upload link file desain Google Drive/Canva, integrasi tombol konfirmasi order ke WhatsApp, galeri portofolio, dan tabel perbandingan bahan.
+- **Masalah / Tantangan yang Diselesaikan:** Banyak pelanggan UMKM yang kesulitan mendapatkan estimasi harga cetak secara transparan dan cepat tanpa harus menunggu admin membalas chat satu per satu.
+- **Target Pasar Utama:** Pelaku UMKM, pemilik online shop, event organizer, dan korporat yang membutuhkan layanan cetak digital serta kemasan custom dengan cepat.
+- **Tujuan & Konversi Utama:** Kalkulator estimasi harga real-time berbasis produk dan spesifikasi, form upload link file desain, tabel perbandingan bahan, serta integrasi tombol order langsung ke WhatsApp.
 
 ---
 
@@ -41,35 +41,35 @@ Fitur dan alur bisnis utama:
 
 - **Palet Warna:** Biru Ocean Modern (`ocean`) — Bersih, Profesional & Terpercaya
   - Primary: `#0F62FE` | Secondary: `#0EA5E9` | Accent: `#14B8A6`
-- **Gaya Tata Letak & Tone:** `standard` — Profesional, Cepat, Transparan, & Solutif
-- **Hero Badge:** Buka Hari Ini • Kalkulator & Pesan Instan
-- **Hero Headline:** Cetak Kilat, Kualitas Hebat, Bisnis Melesat
-- **Hero Subheadline:** Solusi percetakan digital dan kemasan custom terpercaya untuk UMKM, brand kuliner, dan kebutuhan korporat dengan estimasi harga transparan.
-- **Metrik Social Proof:** **100%** (Transparansi Harga) • **24 Jam** (Proses Kilat Tersedia) • **5.000+** (UMKM & Brand Dilayani)
-- **CTA WhatsApp Aktif:** `Chat WhatsApp Admin` → `https://wa.me/6281234567890?text=Halo%20CetakKilat%20Studio%2C%20saya%20ingin%20konsultasi%20dan%20memesan%20produk%20percetakan%2Fkemasan%20custom.%20Mohon%20info%20lebih%20lanjut.`
+- **Gaya Tata Letak & Tone:** `standard` — Industrial bersih, modern, tajam, dan efisien
+- **Hero Badge:** Buka Hari Ini • Cetak & Kemasan Custom
+- **Hero Headline:** Solusi Cetak Digital & Kemasan Custom Kilat Transparan
+- **Hero Subheadline:** Hitung estimasi harga instan, upload file desain Anda, dan wujudkan branding produk terbaik bersama CetakKilat Studio.
+- **Metrik Social Proof:** **500+** (UMKM & Korporat Dilayani) • **1 Hari** (Pengerjaan Kilat Tersedia) • **100%** (Transparansi Harga Bahan)
+- **CTA WhatsApp Aktif:** `Pesan Via WhatsApp Sekarang` → `https://wa.me/6281234567890?text=Halo%20CetakKilat%20Studio%2C%20saya%20ingin%20konsultasi%20dan%20memesan%20produk%20cetak%2Fkemasan%20custom%20sesuai%20spesifikasi%20kebutuhan%20bisnis%20saya.`
 
 ---
 
 ## 4. Alur Bisnis Fungsional Produksi (`custom_order`)
 
-- **Judul Modul:** Kalkulator & Katalog Produk Custom
-- **Deskripsi Modul:** Pilih produk, tentukan spesifikasi bahan, hitung estimasi harga, dan pesan langsung via WhatsApp
-- **Slot Jam Operasional:** `Senin - Jumat: 08:00 - 20:00 WIB`, `Sabtu: 09:00 - 17:00 WIB`, `Minggu: Layanan Chat Bot / Konsultasi Online`
+- **Judul Modul:** Kalkulator & Katalog Produk Cetak Custom
+- **Deskripsi Modul:** Pilih produk, tentukan spesifikasi bahan, upload desain, dan langsung pesan via WhatsApp.
+- **Slot Jam Operasional:** `Senin - Jumat: 08:00 - 20:00 WIB`, `Sabtu: 09:00 - 17:00 WIB`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih jenis produk cetak atau kemasan custom yang Anda butuhkan
-2. Tentukan ukuran, jenis bahan, dan opsi finishing tambahan
-3. Gunakan kalkulator estimasi harga atau konsultasikan spesifikasi
-4. Kirim file desain dan konfirmasi pesanan melalui WhatsApp
+1. Pilih produk cetak atau kemasan custom yang Anda butuhkan
+2. Tentukan spesifikasi ukuran, jenis bahan, dan jumlah kuantiti
+3. Upload link file desain Anda pada form yang disediakan
+4. Klik tombol order untuk terhubung langsung dengan admin WhatsApp
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Box Kemasan Makanan (Food Pail / Box Burger)** | Kemasan Custom | Rp 750 / pcs (Min. 500 pcs) | Estimasi 3-4 Hari Kerja |
-| 2 | **Paper Bag / Tas Kertas Usaha** | Kemasan & Merchandise | Rp 2.500 / pcs (Min. 200 pcs) | Estimasi 4-5 Hari Kerja |
-| 3 | **Stiker Label Produk (Vinyl / Chromo)** | Percetakan Digital | Rp 15.000 / lembar A3+ (Kiss Cut) | Pengerjaan 1 Hari Kilat |
-| 4 | **Buku Menu / Katalog Produk Binder** | Corporate & Kuliner | Rp 35.000 / buku | Estimasi 3 Hari Kerja |
+| 1 | **Box Kemasan Produk Custom (Duplex/Kraft)** | Kemasan & Packaging | Rp 1.500 / pcs | Min. Order 500 pcs |
+| 2 | **Cetak Brosur / Flyer A4 Art Paper** | Promosi & Marketing | Rp 750 / lbr | Min. Order 200 lbr |
+| 3 | **Stiker Label Vinyl / Bontax Kiss Cut** | Label & Sticker | Rp 12.500 / lembar A3+ | Min. Order 10 lembar |
+| 4 | **ID Card & Lanyard Printing Custom** | Corporate & Event | Rp 25.000 / set | Min. Order 10 set |
 
 ---
 
@@ -81,16 +81,15 @@ Fitur dan alur bisnis utama:
 3. Modul Alur Bisnis Produksi (#layanan — custom_order)
 4. Tentang Kami / About (#about — Tentang CetakKilat Studio)
 5. Tantangan & Solusi (#tentang)
-6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
-7. Testimoni Editorial 5-Bintang (#testimoni — 3 ulasan)
+6. Fitur Unggulan Bento Grid (#fitur — 3 kartu)
+7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
 8. Tanya Jawab / FAQ Accordion (#faq — 4 pertanyaan)
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Pengerjaan Super Kilat** (Tepat Waktu) — Layanan cetak ekspres untuk kebutuhan mendesak tanpa menurunkan kualitas hasil cetakan.
-2. **Bahan Premium & Food Grade** (Kualitas Terbaik) — Pilihan bahan kertas dan kemasan aman untuk makanan, tahan minyak, serta kokoh untuk retail.
-3. **Cek Harga Real-Time** (Transparan) — Gunakan kalkulator interaktif kami untuk menghitung total biaya sesuai ukuran dan kuantitas.
-4. **Hasil Cetak Tajam** (Warna Tajam) — Didukung mesin digital printing dan offset modern beresolusi tinggi untuk warna akurat.
+1. **Estimasi Harga Instan** (Real-Time 24/7) — Hitung biaya cetak secara mandiri dan transparan detik ini juga tanpa menunggu lama.
+2. **Bahan Premium & Food Grade** (Terbaik di Kelasnya) — Pilihan kertas art carton, kraft, hingga box corrugated berkualitas tinggi dan aman untuk makanan.
+3. **Pengerjaan Tepat Waktu** (Garansi On-Time) — Mesin cetak digital dan offset berkecepatan tinggi memastikan deadline event atau toko terpenuhi.
 
 ---
 
