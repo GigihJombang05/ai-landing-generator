@@ -8,44 +8,44 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 29 Desember 2026 pukul 09.33.05 |
-| **Brand / Produk Klien** | TransRoda Nusantara |
-| **Slug Proyek** | `transroda-nusantara` |
-| **Jenis Alur Bisnis** | Pendaftaran Paket & Kuota Seat (`package_registration`) |
+| **Terakhir Diperbarui** | 29 Desember 2026 pukul 09.39.15 |
+| **Brand / Produk Klien** | TransitGo Rental |
+| **Slug Proyek** | `transitgo-rental` |
+| **Jenis Alur Bisnis** | Booking Jadwal & Slot Jam (`booking_schedule`) |
 | **Status Publikasi** | Draft / Preview |
 | **Total Revisi** | 0 revisi |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=transroda-nusantara |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=transroda-nusantara&mode=live |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=transitgo-rental |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=transitgo-rental&mode=live |
 
 ---
 
 ## 2. Prompt Asli Klien
 
-> buatkan saya website penyewaan atau rental sepeda motor dan mobil
+> Buatkan saya website penyewaan atau rental sepeda motor dan mobil
 
 ---
 
 ## 3. Konteks & Brief Bisnis Terstruktur
 
-- **Nama Brand / Produk:** TransRoda Nusantara
-- **Tantangan Bisnis:** Kesulitan wisatawan dan masyarakat perkotaan dalam memesan kendaraan sewa (mobil dan motor) yang terpercaya, transparan, dan siap pakai secara online tanpa proses yang rumit.
-- **Target Pasar:** Wisatawan domestik maupun mancanegara, pebisnis luar kota, serta mahasiswa yang membutuhkan transportasi harian atau mingguan yang fleksibel dan terjangkau.
-- **Kebutuhan / Alur Utama:** Katalog unit mobil dan motor real-time, filter berdasarkan kapasitas & harga, kalkulator durasi sewa, formulir pemesanan instan terintegrasi WhatsApp, dan sistem konfirmasi ketersediaan jadwal.
-- **Nuansa & Warna:** Dinamis, modern, dan tepercaya dengan kombinasi warna biru laut dan abu-abu metalik
+- **Nama Brand / Produk:** TransitGo Rental
+- **Tantangan Bisnis:** Kesulitan calon pelanggan dalam memesan kendaraan secara cepat, transparan, dan mengecek ketersediaan unit motor serta mobil secara real-time.
+- **Target Pasar:** Wisatawan domestik maupun mancanegara, pebisnis yang butuh kendaraan harian, serta mahasiswa di area perkotaan atau destinasi wisata.
+- **Kebutuhan / Alur Utama:** Katalog unit kendaraan (motor & mobil) lengkap dengan harga per hari, fitur filter jenis kendaraan, kalkulator durasi sewa, serta tombol pemesanan instan via WhatsApp.
+- **Nuansa & Warna:** Nuansa biru energik dan dinamis yang memberikan kesan terpercaya, profesional, dan siap jalan.
 
 ---
 
 ## 4. Alur Kerja & Instruksi Teknis 3 AI Agent
 
 ### 1. UI/UX Agent (Arsitek Visual & Copywriting)
-- **Fokus:** Menjaga keselarasan visual brand **TransRoda Nusantara** dengan palet **Biru Ocean Modern** (`ocean` — Primary `#0F62FE`, Secondary `#0EA5E9`) dan nuansa *Dinamis, modern, dan tepercaya dengan kombinasi warna biru laut dan abu-abu metalik*.
-- **Target Audiens:** Wisatawan domestik maupun mancanegara, pebisnis luar kota, serta mahasiswa yang membutuhkan transportasi harian atau mingguan yang fleksibel dan terjangkau..
-- **Keputusan Terakhir:** Palet "Biru Ocean Modern" & arsitektur 8 section dirancang khusus untuk TransRoda Nusantara.
+- **Fokus:** Menjaga keselarasan visual brand **TransitGo Rental** dengan palet **Biru Ocean Modern** (`ocean` — Primary `#0F62FE`, Secondary `#0EA5E9`) dan nuansa *Nuansa biru energik dan dinamis yang memberikan kesan terpercaya, profesional, dan siap jalan.*.
+- **Target Audiens:** Wisatawan domestik maupun mancanegara, pebisnis yang butuh kendaraan harian, serta mahasiswa di area perkotaan atau destinasi wisata..
+- **Keputusan Terakhir:** Palet "Biru Ocean Modern" & arsitektur 8 section dirancang khusus untuk TransitGo Rental.
 
 ### 2. Frontend Agent (Komponen Interaktif & Business Flow)
-- **Modul Fungsional Wajib:** Pendaftaran Paket & Kuota Seat (`package_registration`)
-- **Instruksi Teknis:** Render katalog paket lengkap dengan kuota seat tersisa (berkurang otomatis saat pendaftar baru masuk), kalkulator jumlah peserta, dan nomor registrasi (`REG-...`) ke `/api/orders`.
-- **Status Implementasi:** 5 blok komponen responsif (Desktop & Mobile) berhasil dirakit spesifik untuk TransRoda Nusantara.
+- **Modul Fungsional Wajib:** Booking Jadwal & Slot Jam (`booking_schedule`)
+- **Instruksi Teknis:** Render grid ketersediaan slot jam live (`Tersedia`/`Terbooked`), pilihan tanggal, kalkulasi total per jam, kunci slot ke PostgreSQL `/api/orders`, dan E-Tiket Booking (`BK-...`).
+- **Status Implementasi:** Seluruh komponen responsif & copywriting spesifik berhasil dirakit untuk TransitGo Rental.
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
