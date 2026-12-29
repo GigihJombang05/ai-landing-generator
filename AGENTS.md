@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 29 Desember 2026 pukul 12.42.52 |
+| **Terakhir Diperbarui** | 29 Desember 2026 pukul 12.44.32 |
 | **Brand / Produk Klien** | KasirKilat Pro |
 | **Slug Proyek** | `kasirkilat-pro` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 1 revisi |
+| **Total Revisi** | 2 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kasirkilat-pro |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kasirkilat-pro&mode=live |
 
@@ -53,7 +53,14 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (1)
+## 5. Riwayat Revisi Klien Terkini (2)
+
+### Revisi #2 — 12.44 (Mode Chat • Mode Lokal)
+- **Instruksi Klien:** "Tambahkan promo diskon 20%, tampilkan section FAQ, tampilkan section Tentang Kami, dan ganti tombol WA jadi Pesan & Konsultasi via WA"
+- **Perubahan Diterapkan:**
+  - Banner Promo aktif: "DISKON 20% — Penawaran Terbatas: Dapatkan diskon 20% khusus pemesanan di KasirKilat Pro minggu ini!"
+  - Tombol CTA: "Coba Demo via WhatsApp" → "Pesan & Konsultasi via WA"
+  - Konten Tentang Kami (About) diperbarui
 
 ### Revisi #1 — 12.42 (Mode Chat • Mode Lokal)
 - **Instruksi Klien:** "Tambahkan paket bundling best seller hemat di katalog menu/produk dan tambahkan promo gratis ongkir"
