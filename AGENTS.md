@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 01.10.33 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 01.12.14 |
 | **Brand / Produk Klien** | RestoPOS & KDS |
 | **Slug Proyek** | `restopos-kds` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 6 revisi |
+| **Total Revisi** | 7 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -77,7 +77,13 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (6)
+## 5. Riwayat Revisi Klien Terkini (7)
+
+### Revisi #7 — 01.12 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "maksudnya di tombol Daftar Menu hanya menampilkan Daftar daftar Menu nya saja, dan untuk bagian Keranjang Pesanan ada di dalaman halaman tombol Keranjang"
+- **Perubahan Diterapkan:**
+  - Memisahkan Daftar Menu dan Keranjang Pesanan dengan tombol tab navigasi sub-menu POS yang interaktif dan responsif
+  - Memperbarui inisialisasi aplikasi agar tab default Daftar Menu tampil dengan benar
 
 ### Revisi #6 — 01.10 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "perkecil tampilan Keranjang Pesanan, dan buatkan halaman terpisah antara Daftar Menu dan Keranjang Pesanan, ada tombol Daftar Menu yang menampilkan menu menu nya, dan ada tombol Keranjang yang menampilkan keranjang pesanan"
