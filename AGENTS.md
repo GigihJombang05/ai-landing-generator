@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 02.50.28 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 02.52.34 |
 | **Brand / Produk Klien** | Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang |
 | **Slug Proyek** | `pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta` |
 | **Jenis Alur Bisnis** | Pendaftaran Paket & Kuota Seat (`package_registration`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 9 revisi |
+| **Total Revisi** | 10 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta&mode=live |
 
@@ -82,7 +82,19 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (9)
+## 5. Riwayat Revisi Klien Terkini (10)
+
+### Revisi #10 — 02.52 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Full-Text Database & Tabbed Reader Modal Interaktif):
+- Implementasikan full-text content pembukuan santri pada modul reader: 1) Buat tabel PostgreSQL public.santri_books dengan data…
+- Buat UI/UX reader modal interaktif dengan sidebar daftar isi, pencarian teks live, switch mode baca gelap, dan font Arab besar…
+- Hubungkan frontend React dengan endpoint GET /api/books dan pastikan teks termuat 100% tanpa potongan.
+- UI/UX: Layout modal reader lebar (max-w-4xl) dengan sidebar daftar isi dan area baca teks Arab berukuran besar…
+- Frontend: Komponen React KitabReaderModal.tsx yang memuat state pagination/infinite scroll teks lengkap (Yasin ayat 1-83,…
+- Backend: Tambah tabel public.santri_books di PostgreSQL dengan kolom (id UUID, category VARCHAR, title VARCHAR,…"
+- **Perubahan Diterapkan:**
+  - Tambah tabel public.santri_books full-text content di backend sync
+  - Sempurnakan UI/UX reader modal interaktif lebar (max-w-4xl) dengan sidebar daftar isi, pencarian teks live, switch mode font Arab besar
 
 ### Revisi #9 — 02.50 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Fokus Revisi (Full-Text Interactive Reader dengan Modal Tabbed Navigation):
