@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Sinkronisasi Sempurna Kasir dan Dapur untuk Restoran Modern |
 | **Slug URL** | `restopos-kds` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 11 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 01.30.45 |
+| **Total Revisi Final** | 12 revisi |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 01.46.21 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -117,15 +117,21 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[01.30]** "Fokus Revisi (Minimalist Receipt Modal (Cetak & Tutup Saja)):
+1. **[01.46]** "Perbaiki hanya modal **Struk Transaksi Sukses** dan fungsi cetak di `<script>` (jangan ubah bagian katalog menu & KDS):
+1. Pastikan di bagian bawah modal struk **hanya ada 2 tombol**: **Cetak Struk** dan **Tutup**.
+2. Ubah fungsi tombol **Cetak Struk** agar menggunakan **HTML5 `<canvas>`** (tanpa library eksternal) untuk:
+   - Menggambar ulang seluruh isi struk saat ini (nama toko, alamat, No. Transaksi, waktu, meja, kasir, daftar item + qty + harga, subtotal, pajak, TOTAL, metode bayar, dan footer) menjadi gambar `.png` yang tajam dan rapi.
+   - Otomatis **mengunduh file gambar tersebut** (`struk-${orderId}.png`) ke folder Downloads / File Manager laptop maupun HP.
+   - Sekaligus memicu `window.print()` jika browser mengizinkannya." → Menyederhanakan tombol modal struk menjadi 2 (Cetak Struk & Tutup); Menambahkan fungsi Cetak Struk berbasis HTML5 canvas untuk export PNG otomatis dan window.print
+2. **[01.30]** "Fokus Revisi (Minimalist Receipt Modal (Cetak & Tutup Saja)):
 - Revisi komponen modal sukses checkout pada RestoPOS & KDS: hapus seluruh tombol navigasi dan sisakan persis dua tombol aksi di…
 - Tombol "Cetak Struk" harus memicu fungsi JavaScript window.print() dengan layout cetak kertas thermal yang bersih seperti…
 - UI/UX: Ubah modal sukses transaksi ber-palet matcha (`bg-emerald-50`, border `border-emerald-200`). Hilangkan tombol…
 - Frontend: Buat komponen React `ReceiptModal.tsx` yang menerima state pesanan dari keranjang. Tambahkan event handler…
 - Backend: Simpan data transaksi ke tabel PostgreSQL `public.business_orders` menggunakan format kode unik…
 - Lampiran visual: Screenshot 2026-12-30 012255.png (102 KB)" → Minimalist Receipt Modal matcha styling (bg-emerald-50, border-emerald-200); Removed extra nav buttons from receipt modal leaving exactly two buttons: Cetak Struk and Tutup; Clean thermal layout printing & PostgreSQL business_orders persistence hook
-2. **[01.20]** "buatkan agar Cetak Struk nya benar benar bisa di cetak dan di  unduh di perangkat yang membuka atau mengakses website tersebut, terserah unduh otomatis atau unduh manual yang penting terunduh" → Menambahkan fungsi unduh struk via Blob text/HTML dan meningkatkan fungsi Cetak & Unduh Struk
-3. **[01.16]** "Ubah fungsionalitas tombol pada modal Preview Struk Thermal agar mengekspor struk menjadi file PDF menggunakan library jsPDF/html2pdf, simpan status order ke public.business_orders melalui POST /api/orders, dan tampilkan notifikasi unduh sukses.
+3. **[01.20]** "buatkan agar Cetak Struk nya benar benar bisa di cetak dan di  unduh di perangkat yang membuka atau mengakses website tersebut, terserah unduh otomatis atau unduh manual yang penting terunduh" → Menambahkan fungsi unduh struk via Blob text/HTML dan meningkatkan fungsi Cetak & Unduh Struk
+4. **[01.16]** "Ubah fungsionalitas tombol pada modal Preview Struk Thermal agar mengekspor struk menjadi file PDF menggunakan library jsPDF/html2pdf, simpan status order ke public.business_orders melalui POST /api/orders, dan tampilkan notifikasi unduh sukses.
 
 Rencana Teknis 3 Lapis:
 - UI/UX: Menambahkan ikon unduh dan teks 'Simpan PDF' berdampingan dengan tombol cetak di modal, memberikan opsi ganda bagi kasir.
@@ -135,7 +141,7 @@ Rencana Teknis 3 Lapis:
 Permintaan Asli Klien: saya ingin bagian Keranjang Pesanan letaknya di bawah bagian Daftar Menu | perkecil tampilan Keranjang Pesanan, dan buatkan halaman terpisah antara Daftar Menu dan Keranjang Pesanan, ada tombol Daftar Menu yang menampilkan menu menu nya, dan ada tombol Keranjang yang menampilkan keranjang pesanan | di bagian ini untuk Cetak Struk nya masih belum berfungsi dan belum bisa mencetak struk
 
 Lampiran Visual Referensi: Screenshot 2026-12-30 011509.png (115 KB)" → Gagal merevisi customHtml via gemini-3.5-flash-lite: Server Gemini API sedang sibuk sementara (Gemini API (gemini-3.5-flash-lite) HTTP 503 — This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.). Sistem sudah mencoba retry otomatis.. Silakan coba kirim ulang.
-4. **[01.13]** "Ubah struktur website RestoPOS & KDS menjadi halaman terpisah antara Katalog Menu dan Keranjang Pesanan. Buat tombol navigasi khusus ('Daftar Menu' dan 'Keranjang' dengan badge counter). Perkecil ukuran tampilan komponen Keranjang Pesanan menjadi ringkas dan letakkan pada view terpisah. Gunakan tema matcha (#2E5A44), font sans, dan pastikan alur checkout 'Jadwalkan Survei Lokasi' terhubung ke public.business_orders dengan kode ORD-.
+5. **[01.13]** "Ubah struktur website RestoPOS & KDS menjadi halaman terpisah antara Katalog Menu dan Keranjang Pesanan. Buat tombol navigasi khusus ('Daftar Menu' dan 'Keranjang' dengan badge counter). Perkecil ukuran tampilan komponen Keranjang Pesanan menjadi ringkas dan letakkan pada view terpisah. Gunakan tema matcha (#2E5A44), font sans, dan pastikan alur checkout 'Jadwalkan Survei Lokasi' terhubung ke public.business_orders dengan kode ORD-.
 
 Rencana Teknis 3 Lapis:
 - UI/UX: Membuat 2 view terpisah ('view-menu' dan 'view-cart'). Di view-menu, tampilkan 4 paket RestoPOS & KDS dengan layout grid 2 kolom di HP. Tambahkan bottom navigation bar sticky dengan tombol 'Daftar Menu' dan badge counter 'Keranjang Pesanan' yang diperkecil (compact summary card). Palet warna matcha (#2E5A44).
@@ -143,8 +149,7 @@ Rencana Teknis 3 Lapis:
 - Backend: Payload POST /api/sites diperbarui dengan struktur navigasi SPA multi-view. Transaksi checkout mengirim data order ke public.business_orders dengan kode prefiks ORD- dan payload JSON item keranjang yang divalidasi sebelum disimpan ke PostgreSQL.
 
 Permintaan Asli Klien: saya ingin bagian Keranjang Pesanan letaknya di bawah bagian Daftar Menu | perkecil tampilan Keranjang Pesanan, dan buatkan halaman terpisah antara Daftar Menu dan Keranjang Pesanan, ada tombol Daftar Menu yang menampilkan menu menu nya, dan ada tombol Keranjang yang menampilkan keranjang pesanan" → Ubah struktur SPA menjadi halaman terpisah antara Katalog Menu dan Keranjang Pesanan; Tambah tombol navigasi khusus 'Daftar Menu' dan 'Keranjang' dengan badge counter; Terapkan palet warna matcha (#2E5A44) dan perkecil komponen Keranjang Pesanan, serta hubungkan aksi 'Jadwalkan Survei Lokasi' ke public.business_orders dengan prefiks ORD-
-5. **[01.12]** "maksudnya di tombol Daftar Menu hanya menampilkan Daftar daftar Menu nya saja, dan untuk bagian Keranjang Pesanan ada di dalaman halaman tombol Keranjang" → Memisahkan Daftar Menu dan Keranjang Pesanan dengan tombol tab navigasi sub-menu POS yang interaktif dan responsif; Memperbarui inisialisasi aplikasi agar tab default Daftar Menu tampil dengan benar
-6. **[01.10]** "perkecil tampilan Keranjang Pesanan, dan buatkan halaman terpisah antara Daftar Menu dan Keranjang Pesanan, ada tombol Daftar Menu yang menampilkan menu menu nya, dan ada tombol Keranjang yang menampilkan keranjang pesanan" → Pisahkan halaman Daftar Menu dan Keranjang Pesanan di tab POS; Perkecil tampilan dan rapikan layout Keranjang Pesanan
+6. **[01.12]** "maksudnya di tombol Daftar Menu hanya menampilkan Daftar daftar Menu nya saja, dan untuk bagian Keranjang Pesanan ada di dalaman halaman tombol Keranjang" → Memisahkan Daftar Menu dan Keranjang Pesanan dengan tombol tab navigasi sub-menu POS yang interaktif dan responsif; Memperbarui inisialisasi aplikasi agar tab default Daftar Menu tampil dengan benar
 
 ---
 
