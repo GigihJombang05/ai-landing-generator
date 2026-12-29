@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Sinkronisasi Kasir dan Dapur Restoran Secara Real-Time |
 | **Slug URL** | `restopos-kds` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 4 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 00.21.59 |
+| **Total Revisi Final** | 5 revisi |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 00.38.14 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -117,10 +117,11 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[00.21]** "perkecil tampilan Keranjang Pesanan dan buatkan tombol Tambah di setiap menu jadi bukan mengklik menu nya lalu masuk ke keranjang tapi mengklik tombol tambah" → Perkecil keranjang pesanan dan buat tombol Tambah eksklusif pada setiap menu katalog; Hapus aksi klik kartu menu masuk keranjang langsung agar lebih presisi; Sempurnakan tata letak UI POS dengan grid responsif
-2. **[00.19]** "buatkan bagian Keranjang Pesanan berada di bawah daftar menu jadi tampilan nya tidak terpotong" → Ubah struktur layout POS menjadi satu kolom vertikal di mana bagian Keranjang Pesanan berada di bawah daftar menu agar tidak terpotong
-3. **[00.17]** "perbagus tampilan di setiap halaman Kasir POS, Dapur KDS, Rekap Finansial" → Redesain Tampilan Kasir POS, Dapur KDS, dan Rekap Finansial dengan estetika modern, kartu interaktif yang diperhalus, badge status dinamis, dan tipografi Plus Jakarta Sans & Inter yang elegan.
-4. **[00.15]** "buatkan kosong atau belum ada pesanan atau apalah itu di halaman Dapur KDS dan Rekap Finansial apabila belum ada pesanan dan riwayat pesanan" → Ubah data awal pesanan (orders) menjadi kosong ([]) agar halaman Dapur KDS dan Rekap Finansial menampilkan state kosong (belum ada pesanan / riwayat) saat aplikasi pertama kali dimuat.; Tambahkan tampilan state kosong yang rapi, profesional, dan informatif menggunakan ikon dan teks panduan pada grid KDS, rangkuman batch produksi, tabel riwayat transaksi finansial, serta rekap metode pembayaran.
+1. **[00.38]** "di bagian Preview Struk Pesanan tombol Cetak tidak berfungsi, buatkan agar tombol tersebut bisa berfungsi dan hasil cetak nya langsung terunduh di semua perangkat (laptop, hp, dll), yang ketika di cetak ada loading langsung terunduh, kalau di laptop terlihat di pojok kanan atas icon unduh" → Memperbaiki fungsi Cetak struk dengan simulasi loading dan auto-download file struk berbasis Blob di semua perangkat; Menjamin fungsi global terdaftar rapi tanpa error
+2. **[00.21]** "perkecil tampilan Keranjang Pesanan dan buatkan tombol Tambah di setiap menu jadi bukan mengklik menu nya lalu masuk ke keranjang tapi mengklik tombol tambah" → Perkecil keranjang pesanan dan buat tombol Tambah eksklusif pada setiap menu katalog; Hapus aksi klik kartu menu masuk keranjang langsung agar lebih presisi; Sempurnakan tata letak UI POS dengan grid responsif
+3. **[00.19]** "buatkan bagian Keranjang Pesanan berada di bawah daftar menu jadi tampilan nya tidak terpotong" → Ubah struktur layout POS menjadi satu kolom vertikal di mana bagian Keranjang Pesanan berada di bawah daftar menu agar tidak terpotong
+4. **[00.17]** "perbagus tampilan di setiap halaman Kasir POS, Dapur KDS, Rekap Finansial" → Redesain Tampilan Kasir POS, Dapur KDS, dan Rekap Finansial dengan estetika modern, kartu interaktif yang diperhalus, badge status dinamis, dan tipografi Plus Jakarta Sans & Inter yang elegan.
+5. **[00.15]** "buatkan kosong atau belum ada pesanan atau apalah itu di halaman Dapur KDS dan Rekap Finansial apabila belum ada pesanan dan riwayat pesanan" → Ubah data awal pesanan (orders) menjadi kosong ([]) agar halaman Dapur KDS dan Rekap Finansial menampilkan state kosong (belum ada pesanan / riwayat) saat aplikasi pertama kali dimuat.; Tambahkan tampilan state kosong yang rapi, profesional, dan informatif menggunakan ikon dan teks panduan pada grid KDS, rangkuman batch produksi, tabel riwayat transaksi finansial, serta rekap metode pembayaran.
 
 ---
 
