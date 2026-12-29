@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 29 Desember 2026 pukul 12.07.46 |
+| **Terakhir Diperbarui** | 29 Desember 2026 pukul 12.08.23 |
 | **Brand / Produk Klien** | Kopi Nalar |
 | **Slug Proyek** | `kopi-nalar` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Published (Siap Live) |
-| **Total Revisi** | 6 revisi |
+| **Total Revisi** | 7 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-nalar |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-nalar&mode=live |
 
@@ -69,7 +69,7 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 ## 4. Alur Kerja & Instruksi Teknis 3 AI Agent
 
 ### 1. UI/UX Agent (Arsitek Visual & Copywriting)
-- **Fokus:** Menjaga keselarasan visual brand **Kopi Nalar** dengan palet **Obsidian Gold Luxury** (`obsidian` — Primary `#D9A441`, Secondary `#F5D07E`) dan nuansa *Ungu Royal Tech — Inovatif, Futuristik & Eksklusif*.
+- **Fokus:** Menjaga keselarasan visual brand **Kopi Nalar** dengan palet **Hijau Matcha Organik** (`matcha` — Primary `#2F6B4F`, Secondary `#5B8E70`) dan nuansa *Ungu Royal Tech — Inovatif, Futuristik & Eksklusif*.
 - **Target Audiens:** Mahasiswa, pelajar, pekerja remote, freelancer, dan komunitas lokal di Jombang.
 - **Keputusan Terakhir:** Palet "Ungu Royal Tech" & arsitektur 8 section dirancang khusus untuk Kopi Nalar.
 
@@ -84,7 +84,23 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (6)
+## 5. Riwayat Revisi Klien Terkini (7)
+
+### Revisi #7 — 12.08 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Terapkan gaya referensi Emerald Prestige & Trust untuk Kopi Nalar: ubah tema warna ke hijau matcha/zamrud dengan aksen emas lembut (mode heritage terang), gunakan hero full-bleed berwibawa dengan tipografi Playfair Serif & Sans yang elegan serta section statistik kepercayaan yang rapi."
+- **Perubahan Diterapkan:**
+  - Primary Color: #0F172A → #2F6B4F
+  - Accent Color: → #D4AF37
+  - Mode Tema: Gelap → Terang
+  - Gaya Tata Letak: bold → standard
+  - Subheadline Hero diperbarui
+  - Badge Hero: "Dark Bold Agency Edition • Co-Working & Cafe Jombang" → "Emerald Prestige & Trust Edition • Co-Working & Cafe Jombang"
+  - Kutipan Hero diperbarui: "Elegansi Hijau Zamrud, Produktivitas dan Kopi Terbaik Tanpa Batas."
+  - Banner Promo aktif: "EMERALD HERITAGE PROMO — Promo Spesial Emerald: Diskon 20% untuk semua menu Signature Coffee & Matcha Latte dengan nuansa heritage."
+  - Pesan otomatis WhatsApp diperbarui
+  - Konten Tentang Kami (About) diperbarui
+  - Daftar pertanyaan FAQ diperbarui
+  - Daftar Keunggulan / Fitur diperbarui (4 item)
 
 ### Revisi #6 — 12.07 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Terapkan gaya referensi Dark Bold Agency untuk Kopi Nalar: ubah tema ke mode gelap obsidian elegan dengan aksen cyan/emas yang menonjol, gunakan tipografi bold Space Grotesk, komposisi hero menonjol (bold) dengan kartu kontras tinggi dan ritme section agresif untuk konversi."
