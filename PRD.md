@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Revolusi Operasional Restoran: Kasir Cepat, Dapur Terkoordinasi, Keuangan Presisi. |
 | **Slug URL** | `restopos-kds-pro` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 2 revisi |
-| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 22.49.41 |
+| **Total Revisi Final** | 3 revisi |
+| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 22.50.35 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds-pro |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds-pro&mode=live |
 
@@ -110,7 +110,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[22.49]** "Terjadi error di Console browser:
+1. **[22.50]** "kembalikan semula" → Mengembalikan kode HTML ke versi lengkap sebelumnya yang terpotong; Memperbaiki penutupan tag HTML dan integrasi fungsi backend; Menjaga seluruh fitur POS, KDS, dan Rekap Finansial tetap hidup
+2. **[22.49]** "Terjadi error di Console browser:
 `Uncaught ReferenceError: clearCart is not defined at HTMLButtonElement.onclick`
 
 Selain itu, area daftar menu layanan di bawah kotak pencarian & filter (Semua, Makanan, Minuman, Paket) juga masih kosong.
@@ -125,7 +126,7 @@ Tolong perbaiki `customHtml` ini secara menyeluruh:
    - `window.checkoutOrder()` (cetak thermal + kirim invoice ke Dashboard Dapur/KDS & Rekap Finansial)
 3. Isi array `menuItems` minimal 8-12 menu restoran lengkap (Lele Goreng Kriuk, Ayam Bakar, Nasi Goreng, Tahu/Tempe Goreng, Es Teh Manis Jumbo, Es Jeruk, Kopi Susu, Paket Lele + Es Teh, dll.) lengkap dengan harga dan kategori.
 4. Panggil `renderMenu('Semua', '')` di bagian akhir script agar daftar menu langsung muncul saat iframe terbuka." → Memperbaiki fungsi global clearCart, renderMenu, addToCart, updateQty, setQuickCash, dan checkoutOrder; Mengisi 12 menu restoran lengkap dengan kategori; Menjamin script tertutup rapat tanpa error console
-2. **[22.47]** "Area daftar menu layanan di bawah kotak pencarian dan filter kategori (Semua, Makanan, Minuman, Paket) saat ini masih kosong/tidak tampil.
+3. **[22.47]** "Area daftar menu layanan di bawah kotak pencarian dan filter kategori (Semua, Makanan, Minuman, Paket) saat ini masih kosong/tidak tampil.
 
 Tolong perbaiki dengan langkah berikut:
 1. Pastikan terdapat data array menu restoran lengkap (minimal 8-12 item) yang mencakup kategori Makanan (contoh: Lele Goreng Krispi, Ayam Bakar, Nasi Goreng, Tahu/Tempe Goreng), Minuman (contoh: Es Teh Manis, Es Jeruk, Kopi Susu), dan Paket (contoh: Paket Lele + Es Teh).
