@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Membangun Generasi Salaf yang Berilmu, Berakhlak, dan Mandiri |
 | **Slug URL** | `pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 12 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 03.22.59 |
+| **Total Revisi Final** | 13 revisi |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 03.24.32 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta&mode=live |
 
@@ -122,18 +122,17 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[03.22]** "buatkan di halaman Pembayaran Syahriyah ketika memilih metode pembayaran dan mengklik pilihan itu maka tombol tersebut jadi aktif atau berubah warna jadi hijau transaparan" → Menambahkan fungsi interaktif pemilihan metode pembayaran Syahriyah dengan mengubah warna tombol/label menjadi hijau transparan (aktif) secara dinamis menggunakan Vanilla JS & Tailwind CSS
-2. **[03.16]** "di halaman Perpustakaan & Kitab, buatkan isi nya adalah Buku Panduan Santri, Yasin & Tahlil, Manaqib & Diba', Doa Doa & Wirid Sholat, buatkan isinya yang lengkap" → Menambahkan data lengkap Buku Panduan Santri, Yasin & Tahlil, Manaqib & Diba', dan Doa Doa & Wirid Sholat pada koleksi perpustakaan kitab digital; Menyempurnakan inisialisasi aman DOM dan pemanggilan Lucide icons
-3. **[03.14]** "buatkan untuk Pembayaran Online nya bisa transfer bank BRI/BSI (isi dengan no rekening bank tersebut) dan pembayaran QRIS" → Tambah opsi pilihan Bank BRI dan BSI dengan nomor rekening lengkap; Tambah interaksi QRIS pada form pembayaran
-4. **[03.10]** "hasil isi detail nya yang lengkap mulai dari awal sampai akhir, bukan hanya awal nya saja dan juga tidak di singkat, dan juga buatkan di halaman Pembayaran Syahriyah bisa berbayar online pakai transfer bank ataupun qris" → Menambahkan fitur pembayaran online Bank Transfer & QRIS pada halaman Syahriyah; Menyempurnakan logika render dan interaksi secara lengkap
-5. **[03.08]** "buatkan agar isi detail dari setiap buku atau kitab benar benar isi detail lengkapnya bukan hanya awal nya saja, masak AI bisa kamu tidak bisa" → Menyediakan isi lengkap teks kitab tanpa potongan; Menambahkan data detail ayat & pasal komprehensif pada semua koleksi kitab
-6. **[02.57]** "Fokus Revisi (Tabbed Chapters Reader dengan Pencarian Teks & Audio Sync):
-- Perbarui website Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang pada modul Digital Reader.
-- Sediakan isi teks lengkap Yasin dan Tahlil tanpa potongan, lengkapi dengan search bar di sidebar kiri untuk mencari teks/ayat di…
-- UI/UX: Mendesain ulang sidebar kiri dengan card bab yang dapat dilipat (accordion) dan search bar real-time di atas…
-- Frontend: Menambahkan fitur live-search filtering pada teks kitab yang sedang dibaca dan modal pop-up indeks halaman untuk…
-- Backend: Mengoptimalkan query PostgreSQL dengan full-text search indexing pada kolom isi kitab di tabel…
-- Lampiran visual: Screenshot 2026-12-30 025440.png (115 KB)" → Integrasi Digital Reader dengan Tabbed Chapters Reader, live-search sidebar real-time, audio sync player, modul Yasin & Tahlil lengkap, serta modal indeks halaman
+1. **[03.24]** "buatkan Scan QRIS Pembayaran Pesantren:
+
+QRIS CODE
+Scan via BCA, Mandiri, BSI, BRI, GoPay, OVO, Dana, atau ShopeePay.
+
+di tulisan QRIS CODE itu buatkan gambar QRIS asli tapi bukan QRIS asli pembayaran, jadi cuma gambar qris saja" → Menambahkan gambar QRIS asli (placeholder QR code generator URL) pada detail metode pembayaran QRIS
+2. **[03.22]** "buatkan di halaman Pembayaran Syahriyah ketika memilih metode pembayaran dan mengklik pilihan itu maka tombol tersebut jadi aktif atau berubah warna jadi hijau transaparan" → Menambahkan fungsi interaktif pemilihan metode pembayaran Syahriyah dengan mengubah warna tombol/label menjadi hijau transparan (aktif) secara dinamis menggunakan Vanilla JS & Tailwind CSS
+3. **[03.16]** "di halaman Perpustakaan & Kitab, buatkan isi nya adalah Buku Panduan Santri, Yasin & Tahlil, Manaqib & Diba', Doa Doa & Wirid Sholat, buatkan isinya yang lengkap" → Menambahkan data lengkap Buku Panduan Santri, Yasin & Tahlil, Manaqib & Diba', dan Doa Doa & Wirid Sholat pada koleksi perpustakaan kitab digital; Menyempurnakan inisialisasi aman DOM dan pemanggilan Lucide icons
+4. **[03.14]** "buatkan untuk Pembayaran Online nya bisa transfer bank BRI/BSI (isi dengan no rekening bank tersebut) dan pembayaran QRIS" → Tambah opsi pilihan Bank BRI dan BSI dengan nomor rekening lengkap; Tambah interaksi QRIS pada form pembayaran
+5. **[03.10]** "hasil isi detail nya yang lengkap mulai dari awal sampai akhir, bukan hanya awal nya saja dan juga tidak di singkat, dan juga buatkan di halaman Pembayaran Syahriyah bisa berbayar online pakai transfer bank ataupun qris" → Menambahkan fitur pembayaran online Bank Transfer & QRIS pada halaman Syahriyah; Menyempurnakan logika render dan interaksi secara lengkap
+6. **[03.08]** "buatkan agar isi detail dari setiap buku atau kitab benar benar isi detail lengkapnya bukan hanya awal nya saja, masak AI bisa kamu tidak bisa" → Menyediakan isi lengkap teks kitab tanpa potongan; Menambahkan data detail ayat & pasal komprehensif pada semua koleksi kitab
 
 ---
 
