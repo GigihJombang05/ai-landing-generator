@@ -25,6 +25,7 @@ import {
 } from "@/components/FloatingRevisionWidget";
 import { LiveWebsiteView } from "@/components/LiveWebsiteView";
 import { PublishModal } from "@/components/PublishModal";
+import { SiteLoadingScreen } from "@/components/SiteLoadingScreen";
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
 import { resolveBusinessFlow } from "@/lib/agentEngine";
 import {
@@ -928,19 +929,7 @@ export function LiveSiteExperience() {
   );
 
   if (!isLoaded) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-950 p-6 text-slate-200">
-        <div className="flex items-center gap-3 rounded-2xl border border-slate-800 bg-slate-900/90 px-5 py-4 text-sm font-semibold">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={`${(process.env.NEXT_PUBLIC_BASE_PATH || "/ai-landing-generator").replace(/\/+$/, "")}/logo-terastech.png`}
-            alt="TerasTech Software House"
-            className="h-7 w-auto animate-pulse rounded-md object-contain"
-          />
-          <span>Memuat website hasil generate...</span>
-        </div>
-      </div>
-    );
+    return <SiteLoadingScreen slug={slugParam} isLiveMode={isLiveMode} />;
   }
 
   if (!siteRecord) {
