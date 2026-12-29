@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 02.53.15 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 02.53.17 |
 | **Brand / Produk Klien** | Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang |
 | **Slug Proyek** | `pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta` |
 | **Jenis Alur Bisnis** | Pendaftaran Paket & Kuota Seat (`package_registration`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 9 revisi |
+| **Total Revisi** | 8 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta&mode=live |
 
@@ -82,19 +82,7 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (9)
-
-### Revisi #9 — 02.50 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
-- **Instruksi Klien:** "Fokus Revisi (Full-Text Interactive Reader dengan Modal Tabbed Navigation):
-- Update website Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang: Tambahkan data isi detail lengkap untuk…
-- Buat modal reader interaktif yang memuat teks lengkap Arab dan terjemahan, dilengkapi fitur font-size adjustment, pencarian…
-- UI/UX: Layout grid 4 kolom untuk direktori kitab di halaman utama dengan badge kategori. Modal reader menggunakan desain…
-- Frontend: Implementasi state untuk activeBookId, currentChapter, searchFilter teks kitab, dan local storage untuk menyimpan…
-- Backend: Penyimpanan data teks kitab lengkap di PostgreSQL tabel public.book_chapters (id, book_id,…
-
-buatkan untuk isi detailnya benar benar isi dari kitab atau buku tersebut, misal nya yasin tahlil ya isi nya benar benar yasin dan tahlil bukan hanya بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ. يسٓ. وَالْقُرْآنِ الْحَكِيمِ. إِنَّكَ لَمِنَ الْمُرْسَلِينَ. Terjemah & Penjelasan: Dengan nama Allah Yang Maha Pengasih lagi Maha Penyayang. Yasin. Demi Al-Qur'an yang penuh hikmah. Sungguh, engkau (Muhammad) benar-benar salah seorang dari rasul-rasul."
-- **Perubahan Diterapkan:**
-  - Optimasi SCRIPT_ONLY untuk pembaharuan isi kitab utuh, modal reader tabbed interaktif lengkap, font-size, pencarian teks, dan PostgreSQL sync book_chapters
+## 5. Riwayat Revisi Klien Terkini (8)
 
 ### Revisi #8 — 02.49 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "buatkan untuk isi detailnya benar benar isi dari kitab atau buku tersebut, misal nya yasin tahlil ya isi nya benar benar yasin dan tahlil bukan hanya بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ. يسٓ. وَالْقُرْآنِ الْحَكِيمِ. إِنَّكَ لَمِنَ الْمُرْسَلِينَ.
