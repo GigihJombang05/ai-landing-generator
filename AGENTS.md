@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 02.53.46 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 02.54.06 |
 | **Brand / Produk Klien** | Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang |
 | **Slug Proyek** | `pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta` |
 | **Jenis Alur Bisnis** | Pendaftaran Paket & Kuota Seat (`package_registration`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 6 revisi |
+| **Total Revisi** | 5 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta&mode=live |
 
@@ -82,17 +82,7 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (6)
-
-### Revisi #6 — 02.45 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
-- **Instruksi Klien:** "Fokus Revisi (Document Viewer & E-Reader Flipbook Terintegrasi):
-- Ganti tampilan pembukuan santri di website Pesantren Tambakberas menjadi format Digital Bookshelf dengan animasi flipbook…
-- Setiap item (Buku Panduan, Yasin Tahlil, Diba', Manaqib) harus memuat file PDF viewer terintegrasi di dalam modal, dilengkapi…
-- UI/UX: Desain perpustakaan digital bergaya rak buku (bookshelf UI) dengan palet matcha primer (#2C5E3B), shadow lembut,…
-- Frontend: Integrasi library React PDF/Flipbook viewer pada modal interaktif, tombol zoom in/out, dan navigasi halaman…
-- Backend: Pembaruan skema PostgreSQL public.digital_library dengan kolom file_url (PDF asset), page_count, dan…"
-- **Perubahan Diterapkan:**
-  - Integrasi Flipbook E-Reader & PDF Viewer digital bookshelf bergaya matcha primer (#2C5E3B) dengan zoom, page navigation, dan skema backend digital_library.
+## 5. Riwayat Revisi Klien Terkini (5)
 
 ### Revisi #5 — 02.44 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Fokus Revisi (Full-Text Interactive Reader dengan Modal Tabbed Navigation):
