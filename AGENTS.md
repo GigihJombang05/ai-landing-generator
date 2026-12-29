@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 01.12.14 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 01.13.21 |
 | **Brand / Produk Klien** | RestoPOS & KDS |
 | **Slug Proyek** | `restopos-kds` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 7 revisi |
+| **Total Revisi** | 8 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -77,7 +77,21 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (7)
+## 5. Riwayat Revisi Klien Terkini (8)
+
+### Revisi #8 — 01.13 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Ubah struktur website RestoPOS & KDS menjadi halaman terpisah antara Katalog Menu dan Keranjang Pesanan. Buat tombol navigasi khusus ('Daftar Menu' dan 'Keranjang' dengan badge counter). Perkecil ukuran tampilan komponen Keranjang Pesanan menjadi ringkas dan letakkan pada view terpisah. Gunakan tema matcha (#2E5A44), font sans, dan pastikan alur checkout 'Jadwalkan Survei Lokasi' terhubung ke public.business_orders dengan kode ORD-.
+
+Rencana Teknis 3 Lapis:
+- UI/UX: Membuat 2 view terpisah ('view-menu' dan 'view-cart'). Di view-menu, tampilkan 4 paket RestoPOS & KDS dengan layout grid 2 kolom di HP. Tambahkan bottom navigation bar sticky dengan tombol 'Daftar Menu' dan badge counter 'Keranjang Pesanan' yang diperkecil (compact summary card). Palet warna matcha (#2E5A44).
+- Frontend: Implementasi state routing lokal (activeTab: 'menu' | 'cart'). Ketika item dipilih dari katalog, update state array cart di React, tampilkan badge angka pada tombol Keranjang di bottom bar. Halaman keranjang menampilkan ringkasan item dengan tombol quantity (+/-) yang diperkecil dan tombol aksi 'Jadwalkan Survei Lokasi'.
+- Backend: Payload POST /api/sites diperbarui dengan struktur navigasi SPA multi-view. Transaksi checkout mengirim data order ke public.business_orders dengan kode prefiks ORD- dan payload JSON item keranjang yang divalidasi sebelum disimpan ke PostgreSQL.
+
+Permintaan Asli Klien: saya ingin bagian Keranjang Pesanan letaknya di bawah bagian Daftar Menu | perkecil tampilan Keranjang Pesanan, dan buatkan halaman terpisah antara Daftar Menu dan Keranjang Pesanan, ada tombol Daftar Menu yang menampilkan menu menu nya, dan ada tombol Keranjang yang menampilkan keranjang pesanan"
+- **Perubahan Diterapkan:**
+  - Ubah struktur SPA menjadi halaman terpisah antara Katalog Menu dan Keranjang Pesanan
+  - Tambah tombol navigasi khusus 'Daftar Menu' dan 'Keranjang' dengan badge counter
+  - Terapkan palet warna matcha (#2E5A44) dan perkecil komponen Keranjang Pesanan, serta hubungkan aksi 'Jadwalkan Survei Lokasi' ke public.business_orders dengan prefiks ORD-
 
 ### Revisi #7 — 01.12 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "maksudnya di tombol Daftar Menu hanya menampilkan Daftar daftar Menu nya saja, dan untuk bagian Keranjang Pesanan ada di dalaman halaman tombol Keranjang"
