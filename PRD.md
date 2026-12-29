@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Aplikasi Bisnis & Sistem Kasir • Elegan, Lembut & Premium Beauty |
 | **Slug URL** | `kasirkilat-pro` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 12.36.46 |
+| **Total Revisi Final** | 1 revisi |
+| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 12.42.54 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kasirkilat-pro |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kasirkilat-pro&mode=live |
 
@@ -61,21 +61,23 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | 2 | **Paket Pro + Kontrol Stok Gudang** | Multi-Kasir | Rp 349.000 / bulan | Hingga 5 Kasir • Stok Real-Time |
 | 3 | **Printer Struk Thermal Bluetooth 58mm** | Perangkat Kasir | Rp 385.000 / unit | Garansi 1 Tahun • Bonus 5 Roll Kertas |
 | 4 | **Setup Awal & Training Kasir** | Layanan Pendampingan | Rp 450.000 / sesi | Input Data Awal + Panduan Tim |
+| 5 | **Bundling Best Seller Hemat Di Katalog Menu/produk** | Baru Ditambahkan | Rp 199.000 / bulan | Tersedia Hari Ini |
 
 ---
 
 ## 5. Kebutuhan Fitur Final & Struktur Section
 
 ### Section Aktif
-1. Sticky Glassmorphism Navbar & Smooth Navigation
-2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
-3. Modul Alur Bisnis Produksi (#layanan — catalog_cart)
-4. Tentang Kami / About (#about — Tentang KasirKilat Pro)
-5. Tantangan & Solusi (#tentang)
-6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
-7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
-8. Tanya Jawab / FAQ Accordion (#faq — 4 pertanyaan)
-9. Closing CTA Gradient (#cta) & Footer Klien Bersih
+1. Promo Banner (GRATIS ONGKIR: Promo Spesial KasirKilat Pro: Nikmati Gratis Ongkir tanpa minimal order khusus minggu ini!)
+2. Sticky Glassmorphism Navbar & Smooth Navigation
+3. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
+4. Modul Alur Bisnis Produksi (#layanan — catalog_cart)
+5. Tentang Kami / About (#about — Tentang KasirKilat Pro)
+6. Tantangan & Solusi (#tentang)
+7. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
+8. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
+9. Tanya Jawab / FAQ Accordion (#faq — 4 pertanyaan)
+10. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
 1. **Kasir Cepat & Cetak Struk Instan** (3 Detik/Transaksi) — Antarmuka kasir ringan untuk melayani banyak transaksi harian tanpa antrean panjang.
@@ -87,7 +89,7 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
+1. **[12.42]** "Tambahkan paket bundling best seller hemat di katalog menu/produk dan tambahkan promo gratis ongkir" → Banner Promo aktif: "GRATIS ONGKIR — Promo Spesial KasirKilat Pro: Nikmati Gratis Ongkir tanpa minimal order khusus minggu ini!"; 1 item/paket baru ditambahkan (Bundling Best Seller Hemat Di Katalog Menu/produk)
 
 ---
 
