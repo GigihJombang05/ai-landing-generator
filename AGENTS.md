@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 03.14.42 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 03.16.57 |
 | **Brand / Produk Klien** | Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang |
 | **Slug Proyek** | `pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta` |
 | **Jenis Alur Bisnis** | Pendaftaran Paket & Kuota Seat (`package_registration`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 10 revisi |
+| **Total Revisi** | 11 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta&mode=live |
 
@@ -82,7 +82,13 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (10)
+## 5. Riwayat Revisi Klien Terkini (11)
+
+### Revisi #11 — 03.16 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "di halaman Perpustakaan & Kitab, buatkan isi nya adalah Buku Panduan Santri, Yasin & Tahlil, Manaqib & Diba', Doa Doa & Wirid Sholat, buatkan isinya yang lengkap"
+- **Perubahan Diterapkan:**
+  - Menambahkan data lengkap Buku Panduan Santri, Yasin & Tahlil, Manaqib & Diba', dan Doa Doa & Wirid Sholat pada koleksi perpustakaan kitab digital
+  - Menyempurnakan inisialisasi aman DOM dan pemanggilan Lucide icons
 
 ### Revisi #10 — 03.14 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "buatkan untuk Pembayaran Online nya bisa transfer bank BRI/BSI (isi dengan no rekening bank tersebut) dan pembayaran QRIS"
