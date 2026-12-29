@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 02.56.46 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 02.57.38 |
 | **Brand / Produk Klien** | Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang |
 | **Slug Proyek** | `pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta` |
 | **Jenis Alur Bisnis** | Pendaftaran Paket & Kuota Seat (`package_registration`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 6 revisi |
+| **Total Revisi** | 7 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta&mode=live |
 
@@ -82,7 +82,18 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (6)
+## 5. Riwayat Revisi Klien Terkini (7)
+
+### Revisi #7 — 02.57 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Tabbed Chapters Reader dengan Pencarian Teks & Audio Sync):
+- Perbarui website Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang pada modul Digital Reader.
+- Sediakan isi teks lengkap Yasin dan Tahlil tanpa potongan, lengkapi dengan search bar di sidebar kiri untuk mencari teks/ayat di…
+- UI/UX: Mendesain ulang sidebar kiri dengan card bab yang dapat dilipat (accordion) dan search bar real-time di atas…
+- Frontend: Menambahkan fitur live-search filtering pada teks kitab yang sedang dibaca dan modal pop-up indeks halaman untuk…
+- Backend: Mengoptimalkan query PostgreSQL dengan full-text search indexing pada kolom isi kitab di tabel…
+- Lampiran visual: Screenshot 2026-12-30 025440.png (115 KB)"
+- **Perubahan Diterapkan:**
+  - Integrasi Digital Reader dengan Tabbed Chapters Reader, live-search sidebar real-time, audio sync player, modul Yasin & Tahlil lengkap, serta modal indeks halaman
 
 ### Revisi #6 — 02.56 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Fokus Revisi (Full-Text Render dengan Multi-Bab & Bookmark State):
