@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Membangun Generasi Salaf yang Berilmu, Berakhlak, dan Mandiri |
 | **Slug URL** | `pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 02.24.58 |
+| **Total Revisi Final** | 1 revisi |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 02.26.55 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta&mode=live |
 
@@ -122,7 +122,12 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
+1. **[02.26]** "Fokus Revisi (Tabel Interaktif Kitab Amalan dengan Sistem Filter Kategori):
+- Ubah tampilan halaman Kitab & Panduan Perpustakaan menjadi tabel interaktif lengkap dengan fitur pencarian dan filter kategori…
+- Pastikan tidak ada data 'undefined' pada kolom judul dan penulis, serta aktifkan tombol 'Pinjam Buku' yang terintegrasi dengan…
+- UI/UX: Menggunakan layout tabel responsif (Desktop) yang bertransisi menjadi card list (Mobile), dilengkapi bar…
+- Frontend: Membangun fungsi search filter interaktif berbasis state lokal untuk menyaring judul kitab dan penulis, serta…
+- Backend: Menyesuaikan query data kitab di PostgreSQL dengan parameter pencarian dinamis, serta integrasi…" → Mengubah Kitab & Panduan menjadi tabel interaktif responsif dengan pencarian judul/penulis, filter kategori real-time, dan tombol Pinjam Buku terintegrasi; Memastikan inisialisasi DOM aman tanpa undefined data serta pemanggilan global handler lengkap
 
 ---
 
