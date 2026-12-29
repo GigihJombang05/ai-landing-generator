@@ -8,10 +8,10 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 29 Desember 2026 pukul 10.44.41 |
+| **Terakhir Diperbarui** | 29 Desember 2026 pukul 11.07.24 |
 | **Brand / Produk Klien** | CetakKilat Studio |
 | **Slug Proyek** | `cetakkilat-studio` |
-| **Jenis Alur Bisnis** | Reservasi & Janji Temu (`appointment`) |
+| **Jenis Alur Bisnis** | Spesifikasi Custom Order & Estimasi Harga (`custom_order`) |
 | **Status Publikasi** | Draft / Preview |
 | **Total Revisi** | 0 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=cetakkilat-studio |
@@ -34,23 +34,23 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 ## 3. Konteks & Brief Bisnis Terstruktur
 
 - **Nama Brand / Produk:** CetakKilat Studio
-- **Tantangan Bisnis:** Banyak pelanggan UMKM dan korporat kesulitan mendapatkan estimasi harga percetakan secara transparan tanpa harus menunggu admin membalas chat secara manual.
-- **Target Pasar:** Pelaku UMKM, pemilik brand kuliner, panitia event, dan korporat yang membutuhkan layanan cetak kemasan dan atribut promosi cepat.
-- **Kebutuhan / Alur Utama:** Kalkulator estimasi harga real-time berbasis produk dan spesifikasi, form upload link file desain, serta tombol pemesanan langsung terintegrasi WhatsApp.
-- **Nuansa & Warna:** Putih bersih, biru tua profesional, dengan aksen oranye hangat yang modern dan industrial
+- **Tantangan Bisnis:** Banyak pelanggan UMKM dan korporat kesulitan mendapatkan estimasi harga percetakan secara transparan dan cepat tanpa harus bolak-balik chat WhatsApp.
+- **Target Pasar:** Pelaku UMKM, pemilik bisnis F&B yang butuh kemasan/packaging, event organizer, serta korporat yang membutuhkan cetak cepat dan berkualitas.
+- **Kebutuhan / Alur Utama:** Kalkulator estimasi harga real-time berbasis produk, ukuran, dan finishing, integrasi upload link file (Google Drive/Canva), serta tombol checkout langsung ke WhatsApp.
+- **Nuansa & Warna:** Industrial bersih, tajam, dan modern dengan dominasi warna putih, biru tua, serta aksen oranye hangat.
 
 ---
 
 ## 4. Alur Kerja & Instruksi Teknis 3 AI Agent
 
 ### 1. UI/UX Agent (Arsitek Visual & Copywriting)
-- **Fokus:** Menjaga keselarasan visual brand **CetakKilat Studio** dengan palet **Biru Ocean Modern** (`ocean` — Primary `#0F62FE`, Secondary `#0EA5E9`) dan nuansa *Putih bersih, biru tua profesional, dengan aksen oranye hangat yang modern dan industrial*.
-- **Target Audiens:** Pelaku UMKM, pemilik brand kuliner, panitia event, dan korporat yang membutuhkan layanan cetak kemasan dan atribut promosi cepat..
-- **Keputusan Terakhir:** Palet "Biru Ocean Modern" & arsitektur 9 section dirancang khusus untuk CetakKilat Studio.
+- **Fokus:** Menjaga keselarasan visual brand **CetakKilat Studio** dengan palet **Biru Ocean Modern** (`ocean` — Primary `#0F62FE`, Secondary `#0EA5E9`) dan nuansa *Industrial bersih, tajam, dan modern dengan dominasi warna putih, biru tua, serta aksen oranye hangat.*.
+- **Target Audiens:** Pelaku UMKM, pemilik bisnis F&B yang butuh kemasan/packaging, event organizer, serta korporat yang membutuhkan cetak cepat dan berkualitas..
+- **Keputusan Terakhir:** Palet "Sunset Energetic" & arsitektur 8 section dirancang khusus untuk CetakKilat Studio.
 
 ### 2. Frontend Agent (Komponen Interaktif & Business Flow)
-- **Modul Fungsional Wajib:** Reservasi & Janji Temu (`appointment`)
-- **Instruksi Teknis:** Render pemilihan layanan/treatment, kalender tanggal & slot jam kedatangan, form keluhan/catatan, dan kartu reservasi (`APT-...`) ke `/api/orders`.
+- **Modul Fungsional Wajib:** Spesifikasi Custom Order & Estimasi Harga (`custom_order`)
+- **Instruksi Teknis:** Render form spesifikasi produksi (Ukuran, Bahan/Finishing, Jumlah/Qty + diskon grosir otomatis, Target Selesai), kalkulator estimasi harga real-time, dan konfirmasi order (`ORD-...`) ke `/api/orders`.
 - **Status Implementasi:** Seluruh komponen responsif & copywriting spesifik berhasil dirakit untuk CetakKilat Studio.
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
