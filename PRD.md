@@ -9,12 +9,12 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | Field | Spesifikasi Final |
 | :--- | :--- |
 | **Nama Brand / Produk** | CetakKilat Studio |
-| **Kategori Industri** | Percetakan & Manufaktur Digital |
+| **Kategori Industri** | Percetakan & Manufaktur Kemasan |
 | **Tagline** | Cetak Kebutuhan Bisnis Tanpa Ribet, Hitung & Pesan Detik Ini |
 | **Slug URL** | `cetakkilat-studio` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
 | **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 10.43.52 |
+| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 10.44.43 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=cetakkilat-studio |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=cetakkilat-studio&mode=live |
 
@@ -31,45 +31,45 @@ Fitur dan alur bisnis utama:
 2. Kalkulator harga real-time untuk produk custom: pilih jenis produk (Spanduk/Banner, Stiker Vinyl/Chromo, Brosur A5, Box Kemasan/Packaging, Kartu Nama), pilih ukuran/bahan, masukkan jumlah cetak (qty), pilih finishing (Laminasi Doff/Glossy/Potong Die-Cut), lalu tampilkan estimasi total harga otomatis.
 3. Form kirim order dengan kolom link file desain (Google Drive/Canva) dan tombol lanjut konfirmasi ke WhatsApp.
 4. Galeri hasil produksi/portofolio, tabel perbandingan bahan cetak, dan alur pemesanan 4 langkah (Hitung Harga → Kirim File → Proses Cetak → Ambil/Kirim).
-- **Masalah / Tantangan yang Diselesaikan:** Banyak pelanggan UMKM dan korporat kesulitan mendapatkan estimasi harga cetak secara transparan dan cepat tanpa harus menunggu admin membalas chat secara manual.
-- **Target Pasar Utama:** Pelaku UMKM, pemilik brand kuliner/retail yang membutuhkan packaging, event organizer, dan masyarakat umum yang memerlukan layanan cetak digital kilat.
-- **Tujuan & Konversi Utama:** Kalkulator estimasi harga real-time berbasis produk, ukuran, bahan & finishing, integrasi upload link file desain (Google Drive/Canva), serta tombol pemesanan instan via WhatsApp.
+- **Masalah / Tantangan yang Diselesaikan:** Banyak pelanggan UMKM dan korporat kesulitan mendapatkan estimasi harga percetakan secara transparan tanpa harus menunggu admin membalas chat secara manual.
+- **Target Pasar Utama:** Pelaku UMKM, pemilik brand kuliner, panitia event, dan korporat yang membutuhkan layanan cetak kemasan dan atribut promosi cepat.
+- **Tujuan & Konversi Utama:** Kalkulator estimasi harga real-time berbasis produk dan spesifikasi, form upload link file desain, serta tombol pemesanan langsung terintegrasi WhatsApp.
 
 ---
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Sunset Energetic (`sunset`) — Berani, Kreatif & Dinamis
-  - Primary: `#EA580C` | Secondary: `#F59E0B` | Accent: `#0F172A`
-- **Gaya Tata Letak & Tone:** `standard` — Profesional, Cepat, Transparan, & Solutif
-- **Hero Badge:** Klinik Kecantikan & Kesehatan Terpercaya • Buka Setiap Hari
-- **Hero Headline:** Wujudkan Kulit Sehat & Glowing Impian Anda Bersama Ahli Estetika Medis
-- **Hero Subheadline:** Nikmati perawatan wajah dan tubuh modern dengan teknologi mutakhir dan ditangani langsung oleh dokter estetik berpengalaman.
-- **Metrik Social Proof:** **15.000+** (Pasien Puas) • **100%** (Ditangani Dokter) • **4.9/5** (Rating Kepuasan)
-- **CTA WhatsApp Aktif:** `Konsultasi & Reservasi WhatsApp` → `https://wa.me/6281234567890?text=Halo%20GlowAura%20Skin%20Clinic%2C%20saya%20ingin%20konsultasi%20dan%20membuat%20jadwal%20appointment%20perawatan.`
+- **Palet Warna:** Biru Ocean Modern (`ocean`) — Bersih, Profesional & Terpercaya
+  - Primary: `#0F62FE` | Secondary: `#0EA5E9` | Accent: `#14B8A6`
+- **Gaya Tata Letak & Tone:** `standard` — Profesional, efisien, transparan, dan sigap
+- **Hero Badge:** Buka Hari Ini • Konsultasi Dokter Estetika Instan
+- **Hero Headline:** Klinik Kecantikan & Kesehatan Kulit Terpercaya untuk Anda
+- **Hero Subheadline:** Dapatkan kulit sehat, cerah, dan awet muda dengan perawatan medis profesional langsung dari dokter spesialis berpengalaman.
+- **Metrik Social Proof:** **15+ Tahun** (Pengalaman Estetika) • **10.000+** (Pasien Puas) • **100%** (Ditangani Dokter Ahli)
+- **CTA WhatsApp Aktif:** `Chat WhatsApp Konsultasi` → `https://wa.me/6281234567890?text=Halo%20GlowAesthetic%20Clinic%2C%20saya%20ingin%20berkonsultasi%20mengenai%20layanan%20perawatan%20kulit%20dan%20membuat%20janji%20temu%20(appointment).%20Mohon%20informasinya.`
 
 ---
 
 ## 4. Alur Bisnis Fungsional Produksi (`appointment`)
 
-- **Judul Modul:** Pilih Layanan & Jadwal Konsultasi Anda
-- **Deskripsi Modul:** Pilih treatment kecantikan yang Anda inginkan, tentukan jadwal kedatangan, dan amankan slot Anda sekarang.
-- **Slot Jam Operasional:** `09:00 - 10:00 WIB`, `10:30 - 11:30 WIB`, `13:00 - 14:00 WIB`, `14:30 - 15:30 WIB`, `16:00 - 17:00 WIB`, `18:30 - 19:30 WIB`
+- **Judul Modul:** Pilih Layanan & Jadwal Konsultasi Dokter
+- **Deskripsi Modul:** Tentukan perawatan kecantikan yang Anda inginkan dan jadwalkan kedatangan Anda dengan mudah.
+- **Slot Jam Operasional:** `09:00 - 10:30 WIB`, `10:30 - 12:00 WIB`, `13:00 - 14:30 WIB`, `14:30 - 16:00 WIB`, `16:30 - 18:00 WIB`, `18:30 - 20:00 WIB`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih jenis treatment atau paket konsultasi yang diinginkan
-2. Tentukan jam kedatangan yang tersedia pada hari ini atau esok
-3. Klik tombol booking dan isi data diri singkat
-4. Konfirmasi otomatis via WhatsApp bersama admin klinik
+1. Pilih jenis treatment atau konsultasi dokter yang diinginkan
+2. Tentukan tanggal dan jam kedatangan yang tersedia
+3. Isi data diri singkat untuk konfirmasi reservasi
+4. Kirim konfirmasi otomatis via WhatsApp dan dapatkan nomor antrean prioritas
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Konsultasi Dokter + Skin Analysis** | Konsultasi | Rp 100.000 / sesi | 30 Menit |
-| 2 | **Medical Facial Deep Cleansing** | Facial & Perawatan | Rp 250.000 / sesi | 60 Menit |
-| 3 | **Acne Laser Removal Treatment** | Laser & Acne | Rp 650.000 / sesi | 45 Menit |
-| 4 | **Glow Rejuvenation Infusion (Whitening)** | Infus & Anti-Aging | Rp 500.000 / sesi | 45 Menit |
+| 1 | **Konsultasi Dokter & Skin Analysis** | Konsultasi Medis | Rp 150.000 / sesi | Durasi 45 Menit |
+| 2 | **Medical Facial Deep Cleansing** | Perawatan Wajah | Rp 350.000 / sesi | Durasi 60 Menit |
+| 3 | **Acne Care Laser Treatment** | Perawatan Khusus Jerawat | Rp 750.000 / sesi | Durasi 75 Menit |
+| 4 | **Anti-Aging Glow Rejuvenation** | Perawatan Peremajaan | Rp 1.200.000 / sesi | Durasi 90 Menit |
 
 ---
 
@@ -79,7 +79,7 @@ Fitur dan alur bisnis utama:
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
 3. Modul Alur Bisnis Produksi (#layanan — appointment)
-4. Tentang Kami / About (#about — Tentang GlowAura Skin Clinic)
+4. Tentang Kami / About (#about — Tentang GlowAesthetic Clinic)
 5. Tantangan & Solusi (#tentang)
 6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
 7. Testimoni Editorial 5-Bintang (#testimoni — 3 ulasan)
@@ -87,10 +87,10 @@ Fitur dan alur bisnis utama:
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Dokter Bersertifikasi Resmi** (100% Medis) — Seluruh tindakan medis dan estetika dilakukan langsung oleh dokter ahli yang berpengalaman di bidangnya.
-2. **Teknologi Laser Terkini** (Advanced Tech) — Menggunakan alat medis berteknologi modern untuk hasil maksimal minim downtime dan bebas nyeri.
-3. **Produk Skincare Aman BPOM** (Aman & Halal) — Formula skincare klinik teruji klinis, aman untuk ibu hamil, menyusui, dan berbagai jenis kulit sensitif.
-4. **Booking Jadwal Fleksibel** (Tanpa Antre) — Atur jadwal kedatangan Anda dengan mudah melalui sistem reservasi online kami yang cepat.
+1. **Dokter Spesialis Tersertifikasi** (100% Dokter Ahli) — Ditangani langsung oleh dokter estetika dan dermatologis profesional yang berpengalaman di bidangnya.
+2. **Alat Medis Higienis & Steril** (Teknologi Modern) — Menggunakan teknologi laser dan perawatan kulit terkini yang terjamin kebersihan dan sterilisasinya.
+3. **Formula Khusus & Personal** (Hasil Maksimal) — Setiap pasien mendapatkan resep dan formula perawatan yang disesuaikan secara personal (personalized care).
+4. **Booking Appointment Mudah** (Tanpa Antre) — Atur jadwal kedatangan Anda secara online kapan saja tanpa perlu khawatir antrean menumpuk.
 
 ---
 
