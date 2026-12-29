@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (SenyumRapi Dental Care)
+# PRD.md — Spesifikasi Hasil Akhir Produk (Ruang Seduh Kopi)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,36 +8,33 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | SenyumRapi Dental Care |
-| **Kategori Industri** | Klinik Gigi & Estetika Medis |
-| **Tagline** | Senyum Sehat dan Percaya Diri Dimulai dari Sini |
-| **Slug URL** | `senyumrapi-dental-care` |
+| **Nama Brand / Produk** | Ruang Seduh Kopi |
+| **Kategori Industri** | Coffee Shop & Artisanal Workspace |
+| **Tagline** | Tempat Kopi Nyaman & Ruang Kreatif untuk Ide-Ide Brilianmu |
+| **Slug URL** | `ruang-seduh-kopi` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
 | **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 10.15.53 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=senyumrapi-dental-care |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=senyumrapi-dental-care&mode=live |
+| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 10.16.56 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=ruang-seduh-kopi |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=ruang-seduh-kopi&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buatkan website untuk klinik gigi modern bernama "SenyumRapi Dental Care".
+- **Prompt Acuan Klien:** Buatkan website toko online dan profil untuk kafe lokal modern bernama "Ruang Seduh Kopi".
 
-Nuansa visual: terang, higienis, ramah, dan menenangkan dengan kombinasi warna putih bersih, hijau mint/teal lembut, dan abu-abu gelap untuk teks.
+Nuansa visual: hangat, editorial, estetik dengan palet krem hangat, cokelat kopi tua, dan aksen hijau matcha.
 
 Fitur dan alur bisnis utama:
-1. Hero bersih dengan judul "Perawatan Gigi Nyaman & Modern untuk Seluruh Keluarga" dan indikator "Buka Hari Ini: 09.00 - 21.00 WIB".
-2. Daftar layanan beserta estimasi durasi dan harga:
-   - Scaling & Pembersihan Karang Gigi (45 menit - Rp 250.000)
-   - Tambal Gigi Estetik (45 menit - Rp 300.000)
-   - Bleaching / Pemutihan Gigi (60 menit - Rp 1.500.000)
-   - Konsultasi & Pemasangan Behel (60 menit - mulai Rp 4.500.000)
-3. Fitur Booking Jadwal 3 langkah: pilih layanan, pilih tanggal & slot jam tersedia, lalu isi nama dan nomor WhatsApp untuk mendapatkan kode booking.
-4. Profil singkat tim dokter gigi (3 dokter), testimoni pasien, FAQ singkat, dan lokasi klinik lengkap dengan tombol arah peta.
-- **Masalah / Tantangan yang Diselesaikan:** Memberikan kemudahan bagi pasien dalam mengakses informasi layanan kesehatan gigi yang transparan, melihat estimasi harga dan durasi, serta melakukan booking jadwal secara online tanpa antre.
-- **Target Pasar Utama:** Keluarga modern, pekerja profesional, dan masyarakat umum yang mengutamakan kesehatan dan estetika gigi dengan pelayanan yang nyaman serta higienis.
-- **Tujuan & Konversi Utama:** Fitur booking jadwal 3 langkah (pilih layanan, tanggal/slot jam, konfirmasi WhatsApp), katalog layanan lengkap dengan harga dan durasi, profil dokter gigi, testimoni pasien, serta informasi lokasi klinik.
+1. Navbar minimalis dilengkapi kolom pencarian menu dan ikon keranjang belanja dengan badge jumlah item.
+2. Hero split layout: teks promosi hangat di kiri dan visual kopi susu signature di kanan.
+3. Katalog menu dengan filter kategori (Semua, Kopi, Non-Kopi, Pastry & Makanan) berisi minimal 8 item seperti Kopi Susu Gula Aren, Americano Dingin, Matcha Latte, Cokelat Klasik, Butter Croissant, dan Rice Bowl Ayam Sambal Matah.
+4. Setiap kartu menu punya foto relevan, deskripsi singkat, harga, dan tombol "+ Keranjang" yang langsung membuka slide-over Cart Drawer dengan pilihan Ambil di Tempat atau Delivery, catatan gula/es, dan checkout Invoice + WhatsApp.
+5. Informasi jam operasional, fasilitas workspace (WiFi kencang, colokan tiap meja, ruang diskusi), dan alamat lokasi.
+- **Masalah / Tantangan yang Diselesaikan:** Menjangkau pelanggan lokal lebih luas secara digital, mempermudah pemesanan menu kopi dan makanan secara online, serta memperkenalkan suasana workspace yang nyaman kepada pengunjung.
+- **Target Pasar Utama:** Anak muda, pekerja kreatif, mahasiswa, dan penikmat kopi yang mencari tempat nongkrong estetik atau workspace nyaman dengan layanan pesan-antar praktis.
+- **Tujuan & Konversi Utama:** Katalog menu interaktif dengan filter kategori, keranjang belanja (cart drawer) dengan opsi Ambil di Tempat atau Delivery serta catatan gula/es, integrasi checkout WhatsApp, serta informasi fasilitas workspace dan jam operasional.
 
 ---
 
@@ -45,37 +42,35 @@ Fitur dan alur bisnis utama:
 
 - **Palet Warna:** Hijau Matcha Organik (`matcha`) — Hangat, Natural & Artisanal
   - Primary: `#2F6B4F` | Secondary: `#5B8E70` | Accent: `#C89B54`
-- **Gaya Tata Letak & Tone:** `standard` — Profesional, higienis, ramah, dan menenangkan
-- **Hero Badge:** Buka Hari Ini • Booking Jadwal Tanpa Antre
-- **Hero Headline:** Senyum Sehat dan Percaya Diri Dimulai dari Sini
-- **Hero Subheadline:** Klinik gigi modern dengan peralatan steril higienis, dokter spesialis berpengalaman, dan layanan perawatan gigi tanpa rasa sakit.
-- **Metrik Social Proof:** **15+** (Tahun Pengalaman) • **10.000+** (Pasien Senyum Puas) • **100%** (Steril & Higienis)
-- **CTA WhatsApp Aktif:** `Booking Jadwal via WhatsApp` → `https://wa.me/6281234567890?text=Halo%20SenyumRapi%20Dental%20Care%2C%20saya%20ingin%20melakukan%20booking%20jadwal%20konsultasi%2Fperawatan%20gigi.`
+- **Gaya Tata Letak & Tone:** `standard` — Hangat, santai, ramah, dan estetik ala kafe modern
+- **Hero Badge:** Buka Setiap Hari • Spesialis Kopi & Perawatan Estetika
+- **Hero Headline:** Klinik Kesehatan & Kecantikan Kulit Terbaik untuk Wajah Glowing Alami
+- **Hero Subheadline:** Dapatkan perawatan kulit menyeluruh dan konsultasi dokter estetika profesional di klinik kesehatan kulit terpercaya dengan teknologi modern.
+- **Metrik Social Proof:** **10.000+** (Pasien Puas) • **15+** (Dokter Spesialis) • **99%** (Ulasan Positif)
+- **CTA WhatsApp Aktif:** `Reservasi Jadwal Konsultasi` → `https://wa.me/6281234567890?text=Halo%20Ruang%20Seduh%20Kopi%20(Klinik%20Kesehatan%20%26%20Kecantikan)%2C%20saya%20ingin%20melakukan%20reservasi%20jadwal%20konsultasi%20dan%20perawatan%20kulit.`
 
 ---
 
 ## 4. Alur Bisnis Fungsional Produksi (`appointment`)
 
-- **Judul Modul:** Pilih Layanan & Jadwal Kunjungan Anda
-- **Deskripsi Modul:** Pilih tindakan perawatan gigi, tentukan jadwal kunjungan bersama dokter gigi berpengalaman tanpa antre.
-- **Slot Jam Operasional:** `09:00 - 10:00 WIB`, `11:00 - 12:00 WIB`, `13:00 - 14:00 WIB`, `15:00 - 16:00 WIB`, `17:00 - 18:00 WIB`, `19:00 - 20:00 WIB`
+- **Judul Modul:** Pilih Layanan & Jadwal Kunjungan Klinik
+- **Deskripsi Modul:** Pilih treatment kecantikan atau kesehatan kulit Anda, lalu tentukan jam kedatangan untuk konsultasi.
+- **Slot Jam Operasional:** `09:00 - 10:00 WIB`, `10:30 - 11:30 WIB`, `13:00 - 14:00 WIB`, `15:00 - 16:00 WIB`, `17:00 - 18:00 WIB`, `19:00 - 20:00 WIB`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih jenis layanan perawatan gigi yang Anda butuhkan
-2. Tentukan tanggal dan slot jam kedatangan yang tersedia
-3. Klik tombol booking untuk konfirmasi instan via WhatsApp
-4. Datang ke klinik sesuai jadwal tanpa perlu antre lama
+1. Pilih jenis treatment atau paket konsultasi yang diinginkan.
+2. Tentukan tanggal dan slot jam kedatangan yang tersedia.
+3. Isi data diri singkat untuk konfirmasi reservasi.
+4. Kirim konfirmasi via WhatsApp dan dapatkan nomor antrean prioritas.
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Pembersihan Karang Gigi (Scaling)** | Perawatan Preventif | Rp 250.000 / sesi | Durasi: 45 Menit |
-| 2 | **Pemasangan Behel / Orthodontic** | Estetika Gigi | Rp 4.500.000 / paket awal | Durasi: 60 Menit |
-| 3 | **Pemutihan Gigi (Teeth Bleaching)** | Estetika Gigi | Rp 1.800.000 / sesi | Durasi: 60 Menit |
-| 4 | **Penambalan Gigi Estetik (Composite Filling)** | Konservasi Gigi | Rp 350.000 / gigi | Durasi: 45 Menit |
-| 5 | **Pencabutan Gigi (Tooth Extraction)** | Bedah Minor | Rp 300.000 / gigi | Durasi: 30 Menit |
-| 6 | **Konsultasi Dokter Gigi Umum & Spesialis** | Konsultasi | Rp 100.000 / sesi | Durasi: 30 Menit |
+| 1 | **Konsultasi Dokter & Facial Acne Care** | Perawatan Jerawat | Rp 150.000 / sesi | 60 Menit |
+| 2 | **Glass Skin Glowing Treatment** | Kecantikan Wajah | Rp 350.000 / sesi | 75 Menit |
+| 3 | **Anti-Aging Rejuvenation Laser** | Perawatan Usia Lanjut | Rp 600.000 / sesi | 90 Menit |
+| 4 | **Medical Grade Whitening Infusion** | Kesehatan & Imun | Rp 450.000 / sesi | 45 Menit |
 
 ---
 
@@ -85,18 +80,18 @@ Fitur dan alur bisnis utama:
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
 3. Modul Alur Bisnis Produksi (#layanan — appointment)
-4. Tentang Kami / About (#about — Tentang SenyumRapi Dental Care)
+4. Tentang Kami / About (#about — Tentang Ruang Seduh Kopi)
 5. Tantangan & Solusi (#tentang)
 6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
-7. Testimoni Editorial 5-Bintang (#testimoni — 3 ulasan)
+7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
 8. Tanya Jawab / FAQ Accordion (#faq — 4 pertanyaan)
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Sterilisasi Medis Ketat** (Standar Medis) — Protokol higienis berstandar internasional untuk menjamin keamanan setiap pasien.
-2. **Dokter Spesialis Ramah** (Dokter Profesional) — Ditangani langsung oleh dokter gigi berpengalaman yang sabar dan komunikatif.
-3. **Booking Tanpa Antre** (Hemat Waktu) — Pilih jadwal kunjungan Anda dengan mudah melalui sistem online instan.
-4. **Peralatan Canggih** (Teknologi Modern) — Teknologi dental terkini untuk hasil perawatan yang akurat dan estetik maksimal.
+1. **Dokter Bersertifikasi** (100% Tersertifikasi) — Ditangani langsung oleh dokter estetika dan tenaga medis tersertifikasi resmi.
+2. **Teknologi Modern** (High Tech) — Peralatan medis dan perawatan kulit mutakhir untuk hasil yang optimal dan minim downtime.
+3. **Produk Aman BPOM** (Aman & Halal) — Seluruh produk perawatan teruji klinis, aman, halal, dan terdaftar BPOM.
+4. **Booking Tanpa Antre** (Praktis & Cepat) — Atur jadwal kedatangan Anda dengan mudah secara online melalui sistem appointment kami.
 
 ---
 
