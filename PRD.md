@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (Ruang Seduh Kopi)
+# PRD.md — Spesifikasi Hasil Akhir Produk (CetakKilat Studio)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,70 +8,68 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | Ruang Seduh Kopi |
-| **Kategori Industri** | F&B / Kafe / Kopi Artisanal |
-| **Tagline** | Temukan Kenyamanan dan Cita Rasa Kopi Terbaik di Setiap Seduhan |
-| **Slug URL** | `ruang-seduh-kopi` |
+| **Nama Brand / Produk** | CetakKilat Studio |
+| **Kategori Industri** | Percetakan & Kemasan Digital |
+| **Tagline** | Cetak Kilat, Kualitas Hebat, Harga Tanpa Tebak-tebakan |
+| **Slug URL** | `cetakkilat-studio` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
 | **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 10.18.50 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=ruang-seduh-kopi |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=ruang-seduh-kopi&mode=live |
+| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 10.34.24 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=cetakkilat-studio |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=cetakkilat-studio&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buatkan website toko online dan profil untuk kafe lokal modern bernama "Ruang Seduh Kopi".
+- **Prompt Acuan Klien:** Buatkan website untuk usaha percetakan digital dan cetak kemasan bernama "CetakKilat Studio".
 
-Nuansa visual: hangat, editorial, estetik dengan palet krem hangat, cokelat kopi tua, dan aksen hijau matcha.
+Nuansa visual: tajam, modern, industrial bersih dengan warna putih, biru tua, dan aksen oranye hangat.
 
 Fitur dan alur bisnis utama:
-1. Navbar minimalis dilengkapi kolom pencarian menu dan ikon keranjang belanja dengan badge jumlah item.
-2. Hero split layout: teks promosi hangat di kiri dan visual kopi susu signature di kanan.
-3. Katalog menu dengan filter kategori (Semua, Kopi, Non-Kopi, Pastry & Makanan) berisi minimal 8 item seperti Kopi Susu Gula Aren, Americano Dingin, Matcha Latte, Cokelat Klasik, Butter Croissant, dan Rice Bowl Ayam Sambal Matah.
-4. Setiap kartu menu punya foto relevan, deskripsi singkat, harga, dan tombol "+ Keranjang" yang langsung membuka slide-over Cart Drawer dengan pilihan Ambil di Tempat atau Delivery, catatan gula/es, dan checkout Invoice + WhatsApp.
-5. Informasi jam operasional, fasilitas workspace (WiFi kencang, colokan tiap meja, ruang diskusi), dan alamat lokasi.
-- **Masalah / Tantangan yang Diselesaikan:** Menjangkau pelanggan lokal lebih luas secara digital dan memfasilitasi pemesanan menu serta reservasi meja secara online dengan praktis.
-- **Target Pasar Utama:** Anak muda, pekerja kreatif, dan mahasiswa urban yang mencari kafe estetik untuk bekerja atau bersantai.
-- **Tujuan & Konversi Utama:** Navbar minimalis, hero split layout, katalog menu interaktif dengan filter, keranjang belanja (cart drawer), opsi Ambil di Tempat/Delivery, kalkulasi harga, dan integrasi WhatsApp.
+1. Hero yang langsung menonjolkan keunggulan "Cetak Cepat, Warna Tajam, Harga Transparan" beserta panel Kalkulator Estimasi Harga interaktif.
+2. Kalkulator harga real-time untuk produk custom: pilih jenis produk (Spanduk/Banner, Stiker Vinyl/Chromo, Brosur A5, Box Kemasan/Packaging, Kartu Nama), pilih ukuran/bahan, masukkan jumlah cetak (qty), pilih finishing (Laminasi Doff/Glossy/Potong Die-Cut), lalu tampilkan estimasi total harga otomatis.
+3. Form kirim order dengan kolom link file desain (Google Drive/Canva) dan tombol lanjut konfirmasi ke WhatsApp.
+4. Galeri hasil produksi/portofolio, tabel perbandingan bahan cetak, dan alur pemesanan 4 langkah (Hitung Harga → Kirim File → Proses Cetak → Ambil/Kirim).
+- **Masalah / Tantangan yang Diselesaikan:** Kesulitan pelanggan dalam mendapatkan estimasi harga cetak digital dan kemasan secara instan dan transparan tanpa harus menunggu admin membalas chat satu per satu.
+- **Target Pasar Utama:** Pelaku UMKM, pemilik brand lokal, event organizer, dan pebisnis kuliner yang membutuhkan jasa cetak kemasan dan promosi kilat berkualitas.
+- **Tujuan & Konversi Utama:** Kalkulator estimasi harga interaktif real-time, form upload link file desain, tabel perbandingan bahan, dan integrasi tombol checkout langsung ke WhatsApp.
 
 ---
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Hijau Matcha Organik (`matcha`) — Hangat, Natural & Artisanal
-  - Primary: `#2F6B4F` | Secondary: `#5B8E70` | Accent: `#C89B54`
-- **Gaya Tata Letak & Tone:** `standard` — Hangat, santai, estetik, dan ramah anak muda
-- **Hero Badge:** Buka Hari Ini • Pesan Menu & Reservasi Meja
-- **Hero Headline:** Temukan Kenyamanan dan Cita Rasa Kopi Terbaik di Setiap Seduhan
-- **Hero Subheadline:** Ruang Seduh Kopi menghadirkan biji kopi pilihan nusantara dan suasana estetik untuk menemani waktu kerja maupun santai Anda.
-- **Metrik Social Proof:** **15+** (Varian Kopi Signature) • **4.9** (Rating Kepuasan Pelanggan) • **100%** (Biji Kopi Lokal Pilihan)
-- **CTA WhatsApp Aktif:** `Pesan Menu Sekarang` → `https://wa.me/6281234567890?text=Halo%20Ruang%20Seduh%20Kopi%2C%20saya%20ingin%20memesan%20menu%20%2F%20reservasi%20meja%20untuk%20kunjungan%20hari%20ini.%20Mohon%20info%20ketersediaannya%20ya!`
+- **Palet Warna:** Sunset Energetic (`sunset`) — Berani, Kreatif & Dinamis
+  - Primary: `#EA580C` | Secondary: `#F59E0B` | Accent: `#0F172A`
+- **Gaya Tata Letak & Tone:** `standard` — Profesional, Cepat, Transparan, Solutif
+- **Hero Badge:** Klinik Kecantikan & Kesehatan Terpercaya • Buka Setiap Hari
+- **Hero Headline:** Wujudkan Kulit Sehat dan Glowing Impian Anda Bersama Ahlinya
+- **Hero Subheadline:** Dapatkan perawatan estetika dan medis terbaik dengan teknologi modern langsung dari dokter spesialis berpengalaman.
+- **Metrik Social Proof:** **15+** (Dokter & Tenaga Medis) • **10rb+** (Pasien Puas & Setia) • **100%** (Aman & Tersertifikasi BPOM)
+- **CTA WhatsApp Aktif:** `Konsultasi & Booking Dokter` → `https://wa.me/6281234567890?text=Halo%20Admin%2C%20saya%20ingin%20melakukan%20konsultasi%20dan%20booking%20jadwal%20treatment%20di%20klinik.`
 
 ---
 
-## 4. Alur Bisnis Fungsional Produksi (`catalog_cart`)
+## 4. Alur Bisnis Fungsional Produksi (`appointment`)
 
-- **Judul Modul:** Katalog Menu & Reservasi Meja
-- **Deskripsi Modul:** Pilih menu favorit atau meja kesayangan Anda, masukkan ke keranjang, dan kirim pesanan secara instan.
-- **Slot Jam Operasional:** `08:00 - 10:00 (Pagi Produktif)`, `13:00 - 15:00 (Siang Santai)`, `16:00 - 18:00 (Sore Senja)`, `19:00 - 21:00 (Malam Kreatif)`
+- **Judul Modul:** Pilih Layanan & Jadwal Kunjungan
+- **Deskripsi Modul:** Tentukan treatment pilihan Anda dan amankan jadwal konsultasi tanpa antre.
+- **Slot Jam Operasional:** `09:00 - 10:30 WIB`, `11:00 - 12:30 WIB`, `13:30 - 15:00 WIB`, `15:30 - 17:00 WIB`, `18:30 - 20:00 WIB`
 
 ### Langkah Alur Transaksi End-to-End
-1. Jelajahi menu kopi, non-kopi, pastry, atau pilih reservasi meja.
-2. Masukkan menu pilihan ke dalam keranjang belanja digital.
-3. Tentukan metode (Ambil di Tempat / Delivery / Dine-in).
-4. Kirim pesanan via WhatsApp untuk konfirmasi instan dari barista.
+1. Pilih jenis treatment atau konsultasi dokter yang diinginkan
+2. Tentukan jam operasional atau slot waktu kunjungan
+3. Isi data diri singkat untuk konfirmasi reservasi
+4. Kirim detail booking via WhatsApp dan dapatkan nomor antrean prioritas
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Kopi Susu Gula Aren Signature** | Kopi Susu | Rp 28.000 / cup | Ready Stock |
-| 2 | **Matcha Latte Premium** | Non-Kopi | Rp 32.000 / cup | Ready Stock |
-| 3 | **Manual Brew V60** | Black Coffee | Rp 30.000 / cup | Custom Bean |
-| 4 | **Butter Croissant** | Pastry | Rp 25.000 / pcs | Fresh Baked |
-| 5 | **Reservasi Meja Indoor (2 Orang)** | Reservasi Meja | Gratis / sesi 2 jam | Sisa 4 Meja |
+| 1 | **Konsultasi Dokter Estetika + Analisis Kulit** | Konsultasi | Rp 100.000 / sesi | Durasi 30 Menit |
+| 2 | **Signature Facial & Deep Cleansing** | Perawatan Wajah | Rp 250.000 / sesi | Durasi 60 Menit |
+| 3 | **Acne Care Laser Treatment** | Perawatan Khusus | Rp 450.000 / sesi | Durasi 75 Menit |
+| 4 | **Whitening Infusion / Suntik Glow** | Body Care | Rp 350.000 / sesi | Durasi 45 Menit |
 
 ---
 
@@ -80,8 +78,8 @@ Fitur dan alur bisnis utama:
 ### Section Aktif
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
-3. Modul Alur Bisnis Produksi (#layanan — catalog_cart)
-4. Tentang Kami / About (#about — Tentang Ruang Seduh Kopi)
+3. Modul Alur Bisnis Produksi (#layanan — appointment)
+4. Tentang Kami / About (#about — Tentang Klinik Kesehatan & Kecantikan)
 5. Tantangan & Solusi (#tentang)
 6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
 7. Testimoni Editorial 5-Bintang (#testimoni — 3 ulasan)
@@ -89,10 +87,10 @@ Fitur dan alur bisnis utama:
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Suasana Estetik & Nyaman** (Instagrammable Spot) — Interior hangat bergaya editorial dengan pencahayaan natural yang sempurna untuk bersantai atau bekerja.
-2. **Wi-Fi Cepat & Stabil** (Free High-Speed Wi-Fi) — Koneksi internet berkecepatan tinggi untuk mendukung remote working, kuliah online, atau meeting.
-3. **Biji Kopi Artisanal** (Specialty Coffee) — Diseduh langsung oleh barista profesional menggunakan biji kopi lokal pilihan berkualitas tinggi.
-4. **Pesan & Ambil Praktis** (Zero Waiting Time) — Pesan lewat website, pilih waktu pengambilan, dan menu Anda siap tanpa harus mengantre lama.
+1. **Dokter Spesialis Tersertifikasi** (Aman & Profesional) — Ditangani langsung oleh dokter estetika dan tenaga medis berpengalaman di bidangnya.
+2. **Teknologi Modern Terkini** (Hasil Cepat) — Menggunakan mesin dan peralatan medis canggih untuk hasil treatment yang maksimal.
+3. **Produk Klinis Berkualitas** (Tanpa Efek Samping) — Seluruh produk perawatan teruji klinis, BPOM, dan disesuaikan dengan kebutuhan kulit.
+4. **Booking Tanpa Antre** (Praktis & Efisien) — Pesan jadwal kedatangan Anda secara online dengan mudah dan nikmati prioritas layanan.
 
 ---
 
