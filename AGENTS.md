@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 03.22.57 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 03.24.29 |
 | **Brand / Produk Klien** | Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang |
 | **Slug Proyek** | `pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta` |
 | **Jenis Alur Bisnis** | Pendaftaran Paket & Kuota Seat (`package_registration`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 12 revisi |
+| **Total Revisi** | 13 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta&mode=live |
 
@@ -82,7 +82,17 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (12)
+## 5. Riwayat Revisi Klien Terkini (13)
+
+### Revisi #13 — 03.24 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "buatkan Scan QRIS Pembayaran Pesantren:
+
+QRIS CODE
+Scan via BCA, Mandiri, BSI, BRI, GoPay, OVO, Dana, atau ShopeePay.
+
+di tulisan QRIS CODE itu buatkan gambar QRIS asli tapi bukan QRIS asli pembayaran, jadi cuma gambar qris saja"
+- **Perubahan Diterapkan:**
+  - Menambahkan gambar QRIS asli (placeholder QR code generator URL) pada detail metode pembayaran QRIS
 
 ### Revisi #12 — 03.22 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "buatkan di halaman Pembayaran Syahriyah ketika memilih metode pembayaran dan mengklik pilihan itu maka tombol tersebut jadi aktif atau berubah warna jadi hijau transaparan"
