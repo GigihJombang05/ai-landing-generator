@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (Nismara Living)
+# PRD.md — Spesifikasi Hasil Akhir Produk (Kopi Nalar)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,59 +8,74 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | Nismara Living |
-| **Kategori Industri** | Properti & Hunian Kos Eksklusif |
-| **Tagline** | Temukan Hunian Nyaman Serasa di Rumah Sendiri |
-| **Slug URL** | `nismara-living` |
+| **Nama Brand / Produk** | Kopi Nalar |
+| **Kategori Industri** | F&B / Kafe / Co-working Space |
+| **Tagline** | Ruang Nyaman untuk Meracik Ide dan Menikmati Kopi Terbaik di Jombang |
+| **Slug URL** | `kopi-nalar` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
 | **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 09.48.19 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=nismara-living |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=nismara-living&mode=live |
+| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 09.58.29 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-nalar |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-nalar&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buatkan saya website Kos
-- **Masalah / Tantangan yang Diselesaikan:** Kesulitan memasarkan kamar kosong secara online dan minimnya informasi transparan bagi calon penyewa terkait fasilitas, harga sewa, serta ketersediaan kamar secara real-time.
-- **Target Pasar Utama:** Mahasiswa rantau, pekerja profesional muda, dan pasangan pasutri baru yang mencari hunian kos eksklusif dan strategis.
-- **Tujuan & Konversi Utama:** Katalog foto kamar 360/galeri, informasi fasilitas lengkap, cek ketersediaan kamar real-time, dan tombol booking/survei langsung via WhatsApp.
+- **Prompt Acuan Klien:** "Saya mau buka kedai kopi bernama Kopi Nalar di kota Jombang. Konsepnya adalah coffee shop sekaligus co-working space kecil yang nyaman buat mahasiswa nugas, freelancer kerja, atau komunitas berdiskusi.
+
+Saya ingin website dengan suasana hangat, minimalis, dan estetik menggunakan palet warna krem, cokelat kopi, dan sentuhan hijau tua.
+
+Bagian yang harus ada:
+
+Hero Section: Foto suasana kedai kopi yang cozy dengan kalimat 'Tempat Terbaik untuk Kopi, Karya, dan Cerita'.
+
+Tentang Kami: Cerita singkat bahwa kami menyajikan biji kopi lokal pilihan dengan fasilitas Wi-Fi kencang dan stopkontak di setiap meja.
+
+Daftar Menu Favorit: Terbagi menjadi kategori Coffee, Non-Coffee, dan Camilan/Makanan Ringan beserta harga.
+
+Fasilitas & Suasana: Informasi jam buka, kapasitas meja untuk rapat kecil, dan ruang outdoor.
+
+Reservasi Meja: Form sederhana untuk memesan tempat (nama, jumlah orang, tanggal, dan jam kedatangan) beserta peta/alamat lokasi kedai."
+- **Masalah / Tantangan yang Diselesaikan:** Menarik mahasiswa, freelancer, dan komunitas di Jombang untuk mengetahui fasilitas co-working space dan menu kedai kopi yang nyaman.
+- **Target Pasar Utama:** Mahasiswa, freelancer, pekerja remote, dan komunitas lokal di Jombang yang membutuhkan tempat kerja dan diskusi yang nyaman.
+- **Tujuan & Konversi Utama:** Hero section estetik, cerita tentang kafe & fasilitas Wi-Fi, katalog menu favorit (coffee, non-coffee, camilan) dengan harga, informasi fasilitas & jam buka, serta form reservasi meja sederhana.
 
 ---
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Sunset Energetic (`sunset`) — Berani, Kreatif & Dinamis
-  - Primary: `#EA580C` | Secondary: `#F59E0B` | Accent: `#0F172A`
-- **Gaya Tata Letak & Tone:** `standard` — Hangat, ramah, transparan, dan meyakinkan
-- **Hero Badge:** Buka Setiap Hari • Survey & Booking Instan
-- **Hero Headline:** Temukan Hunian Nyaman Serasa di Rumah Sendiri Bersama Nismara Living
-- **Hero Subheadline:** Kost eksklusif dan strategis untuk mahasiswa, pekerja profesional muda, serta pasangan baru dengan fasilitas lengkap dan transparan.
-- **Metrik Social Proof:** **100%** (Fasilitas Terawat) • **24/7** (Keamanan & CCTV) • **5 Menit** (Ke Area Perkantoran & Kampus)
-- **CTA WhatsApp Aktif:** `Chat WhatsApp Admin` → `https://wa.me/6281234567890?text=Halo%20Admin%20Nismara%20Living%2C%20saya%20ingin%20menanyakan%20ketersediaan%20kamar%20dan%20menjadwalkan%20survey%20lokasi.`
+- **Palet Warna:** Hijau Matcha Organik (`matcha`) — Hangat, Natural & Artisanal
+  - Primary: `#2F6B4F` | Secondary: `#5B8E70` | Accent: `#C89B54`
+- **Gaya Tata Letak & Tone:** `standard` — Hangat, santai, ramah komunitas, dan produktif
+- **Hero Badge:** Buka Hari Ini • Co-working & Kedai Kopi
+- **Hero Headline:** Ruang Nyaman untuk Meracik Ide dan Menikmati Kopi Terbaik di Jombang
+- **Hero Subheadline:** Destinasi favorit mahasiswa, freelancer, dan komunitas untuk bekerja, berdiskusi, dan menikmati sajian kopi premium dengan suasana hangat.
+- **Metrik Social Proof:** **100+** (Kapasitas Tempat Duduk) • **50 Mbps** (Kecepatan Wi-Fi Cepat) • **4.9** (Rating Kepuasan Pengunjung)
+- **CTA WhatsApp Aktif:** `Reservasi Meja via WhatsApp` → `https://wa.me/6281234567890?text=Halo%20Kopi%20Nalar%2C%20saya%20ingin%20melakukan%20reservasi%20meja%20untuk%20ngopi%20dan%20bekerja.%20Mohon%20info%20ketersediaannya.`
 
 ---
 
-## 4. Alur Bisnis Fungsional Produksi (`booking_schedule`)
+## 4. Alur Bisnis Fungsional Produksi (`catalog_cart`)
 
-- **Judul Modul:** Pilih Kamar & Jadwalkan Survey
-- **Deskripsi Modul:** Pilih tipe kamar impian Anda, cek ketersediaan real-time, lalu book langsung via WhatsApp.
-- **Slot Jam Operasional:** `09:00 - 11:00 WIB`, `13:00 - 15:00 WIB`, `16:00 - 18:00 WIB`
+- **Judul Modul:** Menu Favorit & Paket Co-working
+- **Deskripsi Modul:** Pilih minuman, camilan, atau paket meja kerja favoritmu untuk menemani aktivitasmu hari ini.
+- **Slot Jam Operasional:** `09:00 - 12:00 (Sesi Pagi)`, `13:00 - 16:00 (Sesi Siang)`, `16:00 - 19:00 (Sesi Sore)`, `19:00 - 22:00 (Sesi Malam)`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih tipe kamar eksklusif yang Anda inginkan
-2. Cek detail fasilitas dan sisa kuota kamar
-3. Tentukan jadwal survey atau langsung booking
-4. Konfirmasi pemesanan cepat via WhatsApp
+1. Pilih menu kopi, non-kopi, camilan, atau paket meja
+2. Tentukan jumlah pesanan atau durasi penggunaan
+3. Klik tombol pesan untuk konfirmasi otomatis ke WhatsApp
+4. Nikmati pesananmu dan suasana nyaman di Kopi Nalar
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Kamar Standard Deluxe (Single)** | Kosan Eksklusif | Rp 1.750.000 / bulan | Sisa 3 Kamar |
-| 2 | **Kamar Superior King (Luas)** | Kosan Eksklusif | Rp 2.500.000 / bulan | Sisa 2 Kamar |
-| 3 | **Kamar Suite Pasutri (Couple Room)** | Kosan Pasutri | Rp 3.200.000 / bulan | Sisa 1 Kamar |
+| 1 | **Kopi Susu Nalar Signature** | Coffee | Rp 22.000 / cup | Ready Stock |
+| 2 | **Matcha Latte Creamy** | Non-Coffee | Rp 25.000 / cup | Ready Stock |
+| 3 | **Platter Snack Jombang** | Camilan | Rp 30.000 / porsi | Ready Stock |
+| 4 | **Paket WFH & Skripsi (Meja + Kopsus)** | Co-working | Rp 45.000 / paket | Sesi 3 Jam |
 
 ---
 
@@ -69,8 +84,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 ### Section Aktif
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
-3. Modul Alur Bisnis Produksi (#layanan — booking_schedule)
-4. Tentang Kami / About (#about — Tentang Nismara Living)
+3. Modul Alur Bisnis Produksi (#layanan — catalog_cart)
+4. Tentang Kami / About (#about — Tentang Kopi Nalar)
 5. Tantangan & Solusi (#tentang)
 6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
 7. Testimoni Editorial 5-Bintang (#testimoni — 3 ulasan)
@@ -78,10 +93,10 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Keamanan 24 Jam** (Aman & Tenang) — Dilengkapi sistem keamanan CCTV dan akses gerbang satu pintu untuk ketenangan Anda.
-2. **Wi-Fi Super Cepat** (Anti Lemot) — Koneksi internet fiber optic unlimited untuk mendukung produktivitas kerja dan kuliah.
-3. **Kamar Fully Furnished** (Siap Huni) — Kasur premium, AC, lemari pakaian, meja kerja, dan kamar mandi dalam yang bersih.
-4. **Dapur Bersama & Lounge** (Nyaman & Luas) — Area komunal yang hangat dan bersih untuk bersantai atau memasak hidangan favorit.
+1. **Wi-Fi Super Cepat** (Anti Lemot) — Koneksi internet stabil 50 Mbps yang siap mendukung meeting online dan deadline tugasmu.
+2. **Suasana Hangat & Estetik** (Instagramable) — Interior minimalis berpadu warna krem dan hijau tua yang menenangkan pikiran.
+3. **Colokan di Setiap Meja** (Aman & Praktis) — Tidak perlu berebut stopkontak, setiap kursi dilengkapi akses daya listrik yang memadai.
+4. **Buka Sampai Larut** (Jam Fleksibel) — Tempat ideal bagi mahasiswa dan freelancer yang produktif hingga malam hari.
 
 ---
 
