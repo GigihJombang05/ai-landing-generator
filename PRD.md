@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Aplikasi Bisnis & Sistem Kasir • Elegan, Lembut & Premium Beauty |
 | **Slug URL** | `kasirkilat-pro` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 1 revisi |
-| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 12.42.54 |
+| **Total Revisi Final** | 2 revisi |
+| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 12.44.34 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kasirkilat-pro |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kasirkilat-pro&mode=live |
 
@@ -38,7 +38,7 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 - **Hero Headline:** Kelola Kasir, Stok & Laporan Harian Lebih Akurat dengan KasirKilat Pro
 - **Hero Subheadline:** Dirancang khusus bagi Memisah dan mereka eee 10 itu sebenarnya agar pencatatan transaksi lebih cepat, stok anti-selisih, dan laporan keuangan selalu rapi di KasirKilat Pro. Fokus solusi: Juga tombol uang gunanya dia berapa Apakah uang pas kemudian uang Rp10.
 - **Metrik Social Proof:** **99.8%** (Akurasi Pencatatan Stok) • **3 Detik** (Proses Cetak Struk) • **Otomatis** (Rekap Laporan Harian)
-- **CTA WhatsApp Aktif:** `Coba Demo via WhatsApp` → `https://wa.me/6281234567890?text=Halo%20KasirKilat%20Pro%2C%20saya%20tertarik%20dengan%20juga%20tombol%20uang%20gunanya%20dia%20berapa%20apakah%20uang%20pas%20kemudian%20uang%20rp10.%20Boleh%20minta%20informasi%20lengkapnya%3F`
+- **CTA WhatsApp Aktif:** `Pesan & Konsultasi via WA` → `https://wa.me/6281234567890?text=Halo%20KasirKilat%20Pro%2C%20saya%20tertarik%20dengan%20juga%20tombol%20uang%20gunanya%20dia%20berapa%20apakah%20uang%20pas%20kemudian%20uang%20rp10.%20Boleh%20minta%20informasi%20lengkapnya%3F`
 
 ---
 
@@ -68,7 +68,7 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 ## 5. Kebutuhan Fitur Final & Struktur Section
 
 ### Section Aktif
-1. Promo Banner (GRATIS ONGKIR: Promo Spesial KasirKilat Pro: Nikmati Gratis Ongkir tanpa minimal order khusus minggu ini!)
+1. Promo Banner (DISKON 20%: Penawaran Terbatas: Dapatkan diskon 20% khusus pemesanan di KasirKilat Pro minggu ini!)
 2. Sticky Glassmorphism Navbar & Smooth Navigation
 3. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
 4. Modul Alur Bisnis Produksi (#layanan — catalog_cart)
@@ -89,7 +89,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[12.42]** "Tambahkan paket bundling best seller hemat di katalog menu/produk dan tambahkan promo gratis ongkir" → Banner Promo aktif: "GRATIS ONGKIR — Promo Spesial KasirKilat Pro: Nikmati Gratis Ongkir tanpa minimal order khusus minggu ini!"; 1 item/paket baru ditambahkan (Bundling Best Seller Hemat Di Katalog Menu/produk)
+1. **[12.44]** "Tambahkan promo diskon 20%, tampilkan section FAQ, tampilkan section Tentang Kami, dan ganti tombol WA jadi Pesan & Konsultasi via WA" → Banner Promo aktif: "DISKON 20% — Penawaran Terbatas: Dapatkan diskon 20% khusus pemesanan di KasirKilat Pro minggu ini!"; Tombol CTA: "Coba Demo via WhatsApp" → "Pesan & Konsultasi via WA"; Konten Tentang Kami (About) diperbarui
+2. **[12.42]** "Tambahkan paket bundling best seller hemat di katalog menu/produk dan tambahkan promo gratis ongkir" → Banner Promo aktif: "GRATIS ONGKIR — Promo Spesial KasirKilat Pro: Nikmati Gratis Ongkir tanpa minimal order khusus minggu ini!"; 1 item/paket baru ditambahkan (Bundling Best Seller Hemat Di Katalog Menu/produk)
 
 ---
 
