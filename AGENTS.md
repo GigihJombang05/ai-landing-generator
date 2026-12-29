@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 02.24.56 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 02.26.52 |
 | **Brand / Produk Klien** | Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang |
 | **Slug Proyek** | `pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta` |
 | **Jenis Alur Bisnis** | Pendaftaran Paket & Kuota Seat (`package_registration`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 0 revisi |
+| **Total Revisi** | 1 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta&mode=live |
 
@@ -78,10 +78,19 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
-- **Status Penyimpanan:** Metadata SEO tervalidasi, tersimpan di PostgreSQL (terastech_db), dan link Preview + Website Asli aktif.
+- **Status Penyimpanan:** Bridge submitOrderToBackend() (REG-) & sinkronisasi PostgreSQL + WhatsApp siap.
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (0)
+## 5. Riwayat Revisi Klien Terkini (1)
 
-_Belum ada revisi tambahan dari klien. Website menggunakan hasil generate awal 3 AI Agent._
+### Revisi #1 — 02.26 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Tabel Interaktif Kitab Amalan dengan Sistem Filter Kategori):
+- Ubah tampilan halaman Kitab & Panduan Perpustakaan menjadi tabel interaktif lengkap dengan fitur pencarian dan filter kategori…
+- Pastikan tidak ada data 'undefined' pada kolom judul dan penulis, serta aktifkan tombol 'Pinjam Buku' yang terintegrasi dengan…
+- UI/UX: Menggunakan layout tabel responsif (Desktop) yang bertransisi menjadi card list (Mobile), dilengkapi bar…
+- Frontend: Membangun fungsi search filter interaktif berbasis state lokal untuk menyaring judul kitab dan penulis, serta…
+- Backend: Menyesuaikan query data kitab di PostgreSQL dengan parameter pencarian dinamis, serta integrasi…"
+- **Perubahan Diterapkan:**
+  - Mengubah Kitab & Panduan menjadi tabel interaktif responsif dengan pencarian judul/penulis, filter kategori real-time, dan tombol Pinjam Buku terintegrasi
+  - Memastikan inisialisasi DOM aman tanpa undefined data serta pemanggilan global handler lengkap
