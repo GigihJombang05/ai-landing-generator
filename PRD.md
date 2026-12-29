@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang)
+# PRD.md — Spesifikasi Hasil Akhir Produk (RestoPOS & KDS)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,59 +8,53 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang |
-| **Kategori Industri** | Pendidikan Pesantren & Administrasi Santri |
-| **Tagline** | Membangun Generasi Salaf yang Berilmu, Berakhlak, dan Mandiri |
-| **Slug URL** | `pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta` |
-| **Status Publikasi** | Published (03.39) |
-| **Total Revisi Final** | 13 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 03.39.44 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta&mode=live |
+| **Nama Brand / Produk** | RestoPOS & KDS |
+| **Kategori Industri** | Sistem Kasir & Dapur Restoran |
+| **Tagline** | Sinkronisasi Sempurna Kasir dan Dapur untuk Restoran Modern |
+| **Slug URL** | `restopos-kds` |
+| **Status Publikasi** | Published (03.40) |
+| **Total Revisi Final** | 22 revisi |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 03.40.08 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buatkan website resmi Single Page **Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Barat, Jombang** dalam 1 file HTML5 + Tailwind CSS CDN + Lucide Icons CDN + Vanilla JS yang **ringkas, bersih, dan bebas komentar panjang** agar kode selesai penuh sampai `</script></body></html>`.
+- **Prompt Acuan Klien:** Buatkan aplikasi web Single Page **RestoPOS & KDS** (Kasir Restoran, Dapur KDS, dan Rekap Finansial) dalam 1 file HTML5 menggunakan Tailwind CSS CDN, Lucide Icons CDN, dan Vanilla JavaScript. Tulis kode yang ringkas, rapi, dan tanpa komentar panjang agar tuntas hingga `</script></body></html>`.
 
-### Desain & Navigasi:
-- Gaya modern Islami yang elegan, sejuk, dan terpercaya. Font `Plus Jakarta Sans`, warna utama hijau zamrud/emerald gelap (`#065F46`) dipadu aksen emas lembut (`#D97706`) dan latar krem/putih bersih (`#F8FAFC`).
-- Header sticky: logo/ikon pesantren + nama **PP. As-Salafiyyah Asy-Syafi'iyyah**, navigasi tab (**Beranda**, **Pendaftaran Online**, **Pembayaran Syahriyah**, **Perpustakaan & Kitab Santri**), responsif untuk desktop & HP.
+### Desain & Navigasi
+- Gaya SaaS modern dan bersih dengan font `Plus Jakarta Sans`, warna utama emerald (`#059669`), serta latar slate terang (`#F8FAFC`).
+- Header sticky berisi logo **RestoPOS & KDS**, 3 tab navigasi (**Kasir POS**, **Dapur KDS** dengan badge jumlah invoice aktif, dan **Rekap Finansial**), serta jam digital real-time.
+- Responsif penuh untuk layar desktop kasir maupun smartphone.
 
-### 1. Tab Beranda (Profil Resmi):
-- Hero section berwibawa dengan nama lengkap **Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Barat, Jombang**, tagline singkat, dan tombol cepat menuju **Daftar Santri Baru** & **Bayar Syahriyah**.
-- Ringkasan program unggulan (Pendidikan Salafiyah, Tahfidz/Al-Qur'an, Pengajian Kitab Kuning, Pembinaan Akhlak), jadwal kegiatan harian santri, dan informasi kontak/alamat lengkap di Tambakberas Barat, Jombang.
+### 1. Modul Kasir POS (FOH)
+- Layout 2 kolom: katalog menu di kiri, keranjang sticky di kanan.
+- Tampilkan 10 menu dalam kategori `Makanan`, `Minuman`, dan `Paket`: Lele Goreng Kriuk, Ayam Bakar Madu, Nasi Goreng Spesial, Tahu & Tempe Goreng, Es Teh Manis Jumbo, Es Jeruk Segar, Kopi Susu Gula Aren, Air Mineral, Paket Lele + Es Teh, dan Paket Ayam + Es Jeruk.
+- Sediakan pencarian real-time dan filter kategori (**Semua**, **Makanan**, **Minuman**, **Paket**).
+- Keranjang mendukung multi-menu, kontrol qty (`-`/`+`), hapus item, catatan singkat per item, tombol **Reset**, serta perhitungan otomatis **Subtotal**, **Pajak Resto (10%)**, dan **Total Bayar**.
+- Sediakan pilihan **Nomor Meja** (Meja 01–12 / Takeaway) dan metode bayar (**Tunai**, **Transfer**, **QRIS**).
+- Khusus **Tunai**, tampilkan tombol nominal cepat (**Uang Pas**, **10rb**, **20rb**, **50rb**, **100rb**), input nominal manual, dan perhitungan **kembalian otomatis**.
+- Saat **Selesai & Cetak Struk** diklik, buat nomor invoice unik (`INV-XXXX`), tampilkan modal **preview struk thermal 58mm/80mm** dengan tombol `window.print()`, lalu otomatis masukkan transaksi ke **Dapur KDS** dan **Rekap Finansial**.
 
-### 2. Tab Pendaftaran Santri Baru Online (PSB):
-- Menggantikan proses manual (tidak perlu datang bertemu pengurus dulu untuk mendaftar).
-- Formulir pendaftaran lengkap: Nama Lengkap, NIK/NISN, Tempat/Tanggal Lahir, Jenis Kelamin, Nama Orang Tua/Wali, No. WhatsApp Wali, Alamat Asal, Pilihan Program/Jenjang (Takhosus Kitab, Tahfidz, Santri Mukim/Kalong).
-- Saat disubmit: otomatis menghasilkan **Nomor Pendaftaran / Registrasi unik (`PSB-XXXX`)**, menampilkan **kartu bukti pendaftaran siap cetak/unduh gambar** (via HTML5 `<canvas>` ke `.png`), dan langsung memasukkan data pendaftar ke tabel **Daftar Calon Santri** di bawahnya (status: *Menunggu Verifikasi*).
+### 2. Modul Dapur KDS (Batch Cooking)
+- **Rekap Produksi Massal Otomatis:** jumlahkan otomatis seluruh item dari semua invoice berstatus `Antre` dan `Dimasak` (contoh: *"Lele Goreng Kriuk: 17 porsi perlu dimasak"*).
+- **Antrean Per Invoice/Meja:** tampilkan kartu tiap invoice berisi nomor meja, waktu masuk, daftar menu beserta catatan, dan tombol ubah status (**Antre → Dimasak → Siap Antar → Selesai**). Saat status berubah menjadi `Siap Antar` atau `Selesai`, angka pada Rekap Produksi otomatis berkurang.
+- Sertakan 3 invoice contoh awal berstatus `Antre` atau `Dimasak` agar fitur agregasi langsung terlihat saat halaman dibuka.
 
-### 3. Tab Pembayaran Online (Syahriyah & Administrasi):
-- Memudahkan wali santri membayar tanpa harus bertemu langsung dengan pengurus/pemilik pondok.
-- Pilih/cari nama santri atau masukkan **No. Induk / PSB**, pilih jenis pembayaran (**Syahriyah Bulanan, Uang Pangkal/Daftar Ulang, Seragam & Kitab, Infaq Pembangunan**), nominal otomatis terisi.
-- Pilih metode pembayaran: **Transfer Bank (BRI/BSI/Mandiri dengan tombol Salin No. Rekening)** atau **QRIS (tampilkan preview QR code rapi)**.
-- Upload/centang konfirmasi pembayaran → otomatis menghasilkan **Kwitansi / Struk Digital** yang bisa diunduh sebagai gambar `.png` (`canvas`) dan langsung masuk ke tabel **Riwayat Pembayaran** (status: *Lunas / Terverifikasi*).
+### 3. Modul Rekap Finansial
+- Kartu ringkasan otomatis: **Total Omzet**, **Total Transaksi**, dan **Menu Terlaris**.
+- Rincian pemasukan berdasarkan metode pembayaran (**Tunai**, **Transfer**, **QRIS**).
+- Tabel riwayat invoice lengkap yang responsif (`overflow-x-auto`).
 
-### 4. Tab Perpustakaan & Pembukuan Santri (Kitab & Amalan):
-- Katalog digital buku panduan dan amalan santri yang bisa dicari & difilter (**Semua, Panduan Pondok, Dzikir & Doa, Kitab Amalan**):
-  1. **Buku Panduan Santri Baru & Tata Tertib**
-  2. **Surat Yasin & Tahlil Lengkap**
-  3. **Maulid Ad-Diba'i (Diba')**
-  4. **Manaqib Syekh Abdul Qadir Al-Jailani**
-  5. **Ratibul Haddad & Wirid Harian**
-  6. **Doa-doa Harian & Sholawat Pilihan**
-- Setiap item memiliki tombol **Baca / Preview** yang membuka modal bacaan/ringkasan doa & tata tertib dengan nyaman (ukuran teks bisa diperbesar/diperkecil).
-
-### Aturan Teknis Wajib:
-- Tulis HTML, CSS, dan JS secara ringkas dan efisien tanpa komentar panjang atau spasi berlebih agar tidak terpotong batas token.
-- Gunakan data contoh awal (3 santri terdaftar, 3 riwayat pembayaran, dan 6 buku/kitab panduan) agar seluruh fitur langsung hidup saat dibuka.
-- Deklarasikan semua fungsi (`switchTab`, `submitRegistration`, `downloadCardPng`, `selectPaymentType`, `copyAccount`, `submitPayment`, `filterBooks`, `openBookModal`, `closeBookModal`, `changeFontSize`) secara global (`window.*`).
-- Panggil fungsi inisialisasi (`renderRegistrations()`, `renderPayments()`, `renderBooks()`, `lucide.createIcons()`) langsung di akhir `<script>` dengan penutup lengkap `</script></body></html>`.
-- **Masalah / Tantangan yang Diselesaikan:** Proses pendaftaran santri baru dan pembayaran syahriyah bulanan masih dilakukan secara manual, sehingga membutuhkan sistem digital terpadu untuk administrasi wali santri.
-- **Target Pasar Utama:** Wali santri, calon santri baru, serta pengurus administrasi Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang
-- **Tujuan & Konversi Utama:** Formulir pendaftaran online dengan cetak bukti PSB, sistem pembayaran syahriyah & administrasi digital, serta katalog kitab dan panduan santri
+### Aturan Teknis Wajib
+- Tulis HTML, CSS, dan JS secara efisien tanpa komentar panjang atau baris kosong berlebih.
+- Deklarasikan seluruh fungsi secara global (`window.*`): `switchTab`, `renderMenu`, `filterCategory`, `addToCart`, `updateQty`, `removeItem`, `clearCart`, `setPaymentMethod`, `setQuickCash`, `calculateChange`, `checkoutOrder`, `closeReceiptModal`, `updateOrderStatus`, `renderKDS`, dan `renderFinancials`.
+- Jalankan inisialisasi (`renderMenu()`, `renderKDS()`, `renderFinancials()`, `updateClock()`, `lucide.createIcons()`) langsung di akhir `<script>` dan tutup dengan `</script></body></html>`.
+- **Masalah / Tantangan yang Diselesaikan:** Restoran sering mengalami kesulitan dalam sinkronisasi pesanan antara kasir (FOH) dan dapur (BOH), menyebabkan antrean lama dan kesalahan pencatatan.
+- **Target Pasar Utama:** Pemilik restoran, kafe, rumah makan, dan kasir profesional yang membutuhkan sistem POS dan KDS terintegrasi.
+- **Tujuan & Konversi Utama:** Kasir POS multi-kategori, Dapur KDS rekap produksi massal, cetak struk thermal, dan rekap finansial otomatis.
 
 ---
 
@@ -68,34 +62,35 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 - **Palet Warna:** Hijau Matcha Organik (`matcha`) — Hangat, Natural & Artisanal
   - Primary: `#2F6B4F` | Secondary: `#5B8E70` | Accent: `#C89B54`
-- **Gaya Tata Letak & Tone:** `standard` — Berwibawa, Islami, Terpercaya, Ramah Wali Santri
-- **Hero Badge:** Penerimaan Santri Baru & Administrasi Digital
-- **Hero Headline:** Pusat Layanan Digital Pesantren As-Salafiyyah Tambakberas Jombang
-- **Hero Subheadline:** Mudahkan pendaftaran santri baru, pembayaran syahriyah, dan akses perpustakaan kitab dalam satu platform terpadu.
-- **Metrik Social Proof:** **1.250+** (Santri Aktif Mukim) • **2026/2027** (Tahun Ajaran PSB) • **24/7** (Layanan Portal Digital)
-- **CTA WhatsApp Aktif:** `Daftar Santri Baru` → `https://wa.me/6281234567890?text=Halo%20Pondok%20Pesantren%20As-Salafiyyah%20Asy-Syafi'iyyah%20Tambakberas%20Jombang%2C%20saya%20tertarik%20dengan%20formulir%20pendaftaran%20online%20dengan%20cetak%20bukti%20psb%2C%20sistem%20pembayaran%20syahriyah%20%26%20administrasi%20digital%2C%20serta%20katalog%20kitab%20dan%20panduan%20santri.%20Boleh%20minta%20informasi%20lengkapnya%3F`
+- **Gaya Tata Letak & Tone:** `standard` — Profesional, Cepat, Efisien
+- **Hero Badge:** Solusi Restoran All-in-One
+- **Hero Headline:** Sinkronisasi Kasir FOH dan Dapur KDS Tanpa Hambatan
+- **Hero Subheadline:** Kelola pesanan dari meja hingga dapur secara real-time dengan rekap finansial otomatis dan cetak struk instan.
+- **Metrik Social Proof:** **4.9/5** (Rating Pelanggan Lokal) • **< 5 Mnt** (Siap Ambil Pre-Order) • **100%** (Bahan Premium Pilihan)
+- **CTA WhatsApp Aktif:** `Buka Kasir POS` → `https://wa.me/6281234567890?text=Halo%20RestoPOS%20%26%20KDS%2C%20saya%20tertarik%20dengan%20kasir%20pos%20multi-kategori%2C%20dapur%20kds%20rekap%20produksi%20massal%2C%20cetak%20struk%20thermal%2C%20dan%20rekap%20finansial%20otomatis.%20Boleh%20minta%20informasi%20lengkapnya%3F`
 
 ---
 
-## 4. Alur Bisnis Fungsional Produksi (`package_registration`)
+## 4. Alur Bisnis Fungsional Produksi (`catalog_cart`)
 
-- **Judul Modul:** Pendaftaran Santri Baru (PSB) & Program Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang
-- **Deskripsi Modul:** Pilih program pendidikan pondok, cek kuota kamar & asrama tersisa secara real-time, lalu dapatkan nomor registrasi santri otomatis.
+- **Judul Modul:** Jadwalkan Survei Lokasi & Cek Tipe Unit
+- **Deskripsi Modul:** Pilih tipe unit di RestoPOS & KDS dan atur jadwal kunjungan langsung bersama konsultan resmi kami.
+- **Slot Jam Operasional:** `09:00`, `11:00`, `13:30`, `15:00`, `16:30`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih Program Pendidikan & Gelombang PSB
-2. Cek Kuota Seat Asrama Tersisa
-3. Isi Data Calon Santri & Wali Santri
-4. Terima Kode REG-... & Unggah Bukti Pembayaran
+1. Pilih Tipe Unit / Cluster
+2. Pilih Tanggal & Jam Survei
+3. Isi Nama & Nomor WhatsApp
+4. Terima Konfirmasi Jadwal Survei
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Buku Panduan Santri Baru & Tata Tertib** | Panduan Pondok | Rp 25.000 / Buku | Tersedia |
-| 2 | **Surat Yasin & Tahlil Lengkap** | Dzikir & Doa | Rp 15.000 / Buku | Tersedia |
-| 3 | **Maulid Ad-Diba'i (Diba')** | Kitab Amalan | Rp 20.000 / Buku | Tersedia |
-| 4 | **Ratibul Haddad & Wirid Harian** | Dzikir & Doa | Rp 18.000 / Buku | Tersedia |
+| 1 | **Lele Goreng Kriuk** | Makanan | Rp 22.000 / porsi | Tersedia |
+| 2 | **Ayam Bakar Madu** | Makanan | Rp 30.000 / porsi | Tersedia |
+| 3 | **Es Teh Manis Jumbo** | Minuman | Rp 5.000 / gelas | Tersedia |
+| 4 | **Paket Lele + Es Teh** | Paket | Rp 25.000 / paket | Tersedia |
 
 ---
 
@@ -104,8 +99,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 ### Section Aktif
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
-3. Modul Alur Bisnis Produksi (#layanan — package_registration)
-4. Tentang Kami / About (#about — Tentang Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang)
+3. Modul Alur Bisnis Produksi (#layanan — catalog_cart)
+4. Tentang Kami / About (#about — Tentang RestoPOS & KDS)
 5. Tantangan & Solusi (#tentang)
 6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
 7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
@@ -113,26 +108,51 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Formulir pendaftaran online dengan cetak bukti PSB** (Prioritas Utama) — Dirancang khusus di Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang untuk mendukung formulir pendaftaran online dengan cetak bukti psb secara cepat, rapi, dan nyaman bagi wali santri.
-2. **Sistem pembayaran syahriyah & administrasi digital** (Siap Pakai) — Dirancang khusus di Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang untuk mendukung sistem pembayaran syahriyah & administrasi digital secara cepat, rapi, dan nyaman bagi wali santri.
-3. **Kajian Kitab Kuning & Kurikulum Salafiyah** (Sanad Keilmuan) — Pembelajaran mendalam kitab turats (Fiqh, Nahwu Shorof, Tauhid, dan Akhlak) melalui metode sorogan, bandongan, dan bahtsul masail.
-4. **Pembinaan Akhlak & Lingkungan Asrama Aman** (Asrama Terpadu) — Pendampingan 24 jam oleh asatidz dan pengurus asrama dalam lingkungan religius yang disiplin, bersih, dan kondusif.
+1. **Kasir POS multi-kategori** (Prioritas Utama) — Dirancang khusus di RestoPOS & KDS untuk mendukung kasir pos multi-kategori secara cepat, rapi, dan nyaman bagi pemilik restoran.
+2. **Dapur KDS rekap produksi massal** (Siap Pakai) — Dirancang khusus di RestoPOS & KDS untuk mendukung dapur kds rekap produksi massal secara cepat, rapi, dan nyaman bagi pemilik restoran.
+3. **Signature Artisanal Recipe** (Fresh Brewed) — Menggunakan bahan pilihan yang diseduh fresh per pesanan untuk menjaga aroma dan tekstur terbaik.
+4. **Express Pre-Order Tanpa Antre** (Hemat 15 Menit) — Pesan sebelum berangkat dan langsung ambil di kasir tanpa perlu menunggu lama di jam sibuk.
 
 ---
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[03.24]** "buatkan Scan QRIS Pembayaran Pesantren:
-
-QRIS CODE
-Scan via BCA, Mandiri, BSI, BRI, GoPay, OVO, Dana, atau ShopeePay.
-
-di tulisan QRIS CODE itu buatkan gambar QRIS asli tapi bukan QRIS asli pembayaran, jadi cuma gambar qris saja" → Menambahkan gambar QRIS asli (placeholder QR code generator URL) pada detail metode pembayaran QRIS
-2. **[03.22]** "buatkan di halaman Pembayaran Syahriyah ketika memilih metode pembayaran dan mengklik pilihan itu maka tombol tersebut jadi aktif atau berubah warna jadi hijau transaparan" → Menambahkan fungsi interaktif pemilihan metode pembayaran Syahriyah dengan mengubah warna tombol/label menjadi hijau transparan (aktif) secara dinamis menggunakan Vanilla JS & Tailwind CSS
-3. **[03.16]** "di halaman Perpustakaan & Kitab, buatkan isi nya adalah Buku Panduan Santri, Yasin & Tahlil, Manaqib & Diba', Doa Doa & Wirid Sholat, buatkan isinya yang lengkap" → Menambahkan data lengkap Buku Panduan Santri, Yasin & Tahlil, Manaqib & Diba', dan Doa Doa & Wirid Sholat pada koleksi perpustakaan kitab digital; Menyempurnakan inisialisasi aman DOM dan pemanggilan Lucide icons
-4. **[03.14]** "buatkan untuk Pembayaran Online nya bisa transfer bank BRI/BSI (isi dengan no rekening bank tersebut) dan pembayaran QRIS" → Tambah opsi pilihan Bank BRI dan BSI dengan nomor rekening lengkap; Tambah interaksi QRIS pada form pembayaran
-5. **[03.10]** "hasil isi detail nya yang lengkap mulai dari awal sampai akhir, bukan hanya awal nya saja dan juga tidak di singkat, dan juga buatkan di halaman Pembayaran Syahriyah bisa berbayar online pakai transfer bank ataupun qris" → Menambahkan fitur pembayaran online Bank Transfer & QRIS pada halaman Syahriyah; Menyempurnakan logika render dan interaksi secara lengkap
-6. **[03.08]** "buatkan agar isi detail dari setiap buku atau kitab benar benar isi detail lengkapnya bukan hanya awal nya saja, masak AI bisa kamu tidak bisa" → Menyediakan isi lengkap teks kitab tanpa potongan; Menambahkan data detail ayat & pasal komprehensif pada semua koleksi kitab
+1. **[02.16]** "sudah bisa semua, sekarang perbagus tampilan perhalaman yaitu Kasir POS, Dapus KDS, dan Rekap Finansial" → Menyempurnakan Tampilan Kasir POS, Dapur KDS, dan Rekap Finansial dengan desain UI modern, kartu interaktif, badge dinamis, dan layout grid yang responsif dan elegan.
+2. **[02.13]** "Fokus Revisi (Aesthetic Thermal Card & Direct Share):
+- Ganti modal struk menjadi pop-up kartu digital bergaya modern dengan efek backdrop blur dan bayangan card yang mendalam.
+- Hilangkan label ukuran 80mm.
+- Sediakan tombol aksi 'Unduh Gambar' beresolusi tinggi dan tombol 'Bagikan' dengan optimasi fungsi render canvas agar gambar…
+- UI/UX: Desain popup menggunakan gaya kartu struk digital (digital receipt card) dengan latar belakang blur transparan…
+- Frontend: Menambahkan state toggle untuk format tampilan struk serta integrasi library canvas dengan penanganan error CORS…
+- Backend: Menambahkan endpoint log ekspor gambar /api/receipt-logs untuk merekam frekuensi unduh struk oleh kasir…
+- Lampiran visual: Screenshot 2026-12-30 021209.png (211 KB)" → Desain ulang modal struk menjadi pop-up kartu digital modern dengan efek backdrop blur dan bayangan card mendalam; Menghilangkan label ukuran 80mm dan mengganti teks tombol menjadi Unduh Gambar & Bagikan; Menambahkan fitur direct share dan backend endpoint /api/receipt-logs untuk pencatatan ekspor
+3. **[02.07]** "Fokus Revisi (Perbaikan Native HTML Canvas API):
+- Perbaiki modul cetak struk pada RestoPOS & KDS.
+- Hapus penggunaan library html2canvas yang error, ganti dengan murni HTML5 Canvas 2D Context rendering berukuran 80mm (lebar…
+- Pastikan tombol 'Cetak Struk 80mm' memicu unduhan file gambar struk dengan nama file 'struk-[no_transaksi].png'.
+- UI/UX: Mempercantik preview modal struk dengan border radius halus, background putih bersih, dan tombol 'Cetak Struk…
+- Frontend: Menulis ulang fungsi render menggunakan tag <canvas> HTML5 murni: menggambar teks, garis putus-putus, dan total…
+- Backend: Menyimpan log status cetak struk dengan kode prefix ORD- ke tabel public.business_orders dengan payload…
+- Lampiran visual: Screenshot 2026-12-30 020548.png (133 KB)" → Penghapusan html2canvas; Implementasi HTML5 Canvas 2D API 80mm; Penambahan unduhan struk otomatis; Perbaikan UI/UX Modal Struk & Backend Log
+4. **[02.03]** "Fokus Revisi (Modul HTML2Canvas Export Struk Tengah):
+- Hapus fitur cetak PDF pada modul keranjang RestoPOS, ganti dengan tombol 'Cetak Gambar' menggunakan HTML2Canvas.
+- Buat tampilan struk di dalam canvas berukuran tetap 1 halaman dengan perataan teks rata tengah halaman dan justify untuk item…
+- UI/UX: Mengganti tombol PDF di area action cart/checkout dengan tombol 'Cetak Gambar' (ikon kamera/gambar). Tampilan…
+- Frontend: Integrasi library html2canvas pada komponen struk. Menambahkan state loading saat gambar dirender, tombol…
+- Backend: Menyesuaikan payload API public.business_orders dengan kode transaksi ORD- untuk mencatat log cetak…
+- Lampiran visual: TerasTech _ AI Landing Page Generator.pdf (44 KB)" → Integrasi html2canvas untuk export struk cetak gambar 80mm; Penyesuaian payload API public.business_orders dengan kode transaksi ORD- dan status log
+5. **[02.01]** "Fokus Revisi (A4/Letter Centered Receipt Box with Scale-to-Fit):
+- Revisi tampilan cetak PDF menggunakan kontainer terpusat dengan transform translate agar struk tercetak di tengah halaman kertas…
+- UI/UX: Membuat preview dokumen A4/Letter di layar dengan kartu struk fisik di tengah layar berlatar belakang kontras,…
+- Frontend: Mengimplementasikan script JS window.print() yang memanggil stylesheet khusus `@media print { body * {…
+- Backend: Menyesuaikan payload API `/api/payment-proofs` dan `/api/orders` agar merender data order ke dalam…
+- Lampiran visual: TerasTech _ AI Landing Page Generator.pdf (44 KB)" → Implementasi cetak struk A4/Letter berpusat dengan transform scale-to-fit & update payload backend /api/payment-proofs dan /api/orders; Perbaikan styling CSS media print dan preview dokumen struk terpusat
+6. **[02.00]** "Fokus Revisi (Thermal CSS Centered & Strict Single-Page):
+- Revisi layout cetak PDF pada modul RestoPOS agar hasil cetak struk berada tepat di tengah halaman (centered) dengan perataan…
+- UI/UX: Menata layout preview cetak di browser agar membungkus struk dengan wrapper flexbox center, menggunakan margin…
+- Frontend: Menggunakan `@media print { @page { size: 80mm auto; margin: 0; } body { display: flex; justify-content: center;…
+- Backend: Memperbarui endpoint generate PDF di backend untuk mengirim header CSS inline `size: 80mm; margin: 0…
+- Lampiran visual: TerasTech _ AI Landing Page Generator.pdf (44 KB)" → Thermal receipt centering & flexbox wrapper fix; Global scope function bindings
 
 ---
 
@@ -140,10 +160,10 @@ di tulisan QRIS CODE itu buatkan gambar QRIS asli tapi bukan QRIS asli pembayara
 
 - **Engine Arsitektur AI:** Gemini AI (`gemini-3.5-flash-lite`) • Visual Tone: **emerald prestige**
 - **Spesifikasi Backend Website (`backendSpec`):**
-  - **Entity Type:** `registration`
-  - **Prefix Kode Transaksi:** `REG-`
+  - **Entity Type:** `order`
+  - **Prefix Kode Transaksi:** `ORD-`
   - **API Endpoint Transaksi:** `https://terastech-api.vercel.app/api/orders`
-  - **Field Form Dinamis:** Nama Lengkap Calon Santri (`nama_lengkap`, `text`, wajib), NISN / NIK (`nisn`, `text`, wajib), Pilihan Jenjang / Program (`jenjang`, `select`, wajib), Nama Orang Tua / Wali (`nama_wali`, `text`, wajib)
+  - **Field Form Dinamis:** Nomor Meja (`table_number`, `select`, wajib), Metode Pembayaran (`payment_method`, `select`, wajib)
 - **Frontend:** Next.js App Router + TypeScript + Tailwind CSS (Static Export: `output: 'export'`, `basePath: '/ai-landing-generator'`).
 - **Backend REST API:** `NEXT_PUBLIC_API_URL` (lokal `http://localhost:4000` atau production Vercel) terhubung ke PostgreSQL (`terastech_db`).
 - **Endpoint Aktif:**
