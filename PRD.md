@@ -9,12 +9,12 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | Field | Spesifikasi Final |
 | :--- | :--- |
 | **Nama Brand / Produk** | Kopi Nalar |
-| **Kategori Industri** | Kedai Kopi & Ruang Kerja Produktif |
-| **Tagline** | Ruang Nyaman untuk Meracik Ide dan Menikmati Secangkir Kopi Terbaik di Jombang |
+| **Kategori Industri** | Kafe & Co-working Space |
+| **Tagline** | Ruang Nyaman untuk Ide Cemerlang dan Kopi Terbaik di Jombang |
 | **Slug URL** | `kopi-nalar` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
 | **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 10.00.58 |
+| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 10.02.32 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-nalar |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-nalar&mode=live |
 
@@ -86,36 +86,39 @@ Ringkas dan bersih berwarna cokelat espresso gelap (#3E2723) dengan teks krem, m
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Hijau Matcha Organik (`matcha`) — Hangat, Natural & Artisanal
-  - Primary: `#2F6B4F` | Secondary: `#5B8E70` | Accent: `#C89B54`
-- **Gaya Tata Letak & Tone:** `standard` — Santai, hangat, ramah komunitas, dan inspiratif
-- **Hero Badge:** Freshly Crafted Every Day
-- **Hero Headline:** Nikmati Racikan Terbaik Kopi Nalar Tanpa Antre Panjang
-- **Hero Subheadline:** Diracik khusus untuk Mahasiswa, pelajar, pekerja remote, freelancer, dan komunitas lokal di Jombang — pesan cepat lewat genggaman, ambil hangat atau santai di tempat favoritmu bersama Kopi Nalar. Fokus solusi: Katalog menu interaktif, informasi fasilitas, dan formulir reservasi meja online.
-- **Metrik Social Proof:** **4.9/5** (Rating Pelanggan Lokal) • **< 5 Mnt** (Siap Ambil Pre-Order) • **100%** (Bahan Premium Pilihan)
-- **CTA WhatsApp Aktif:** `Booking Jadwal via WhatsApp` → `https://wa.me/6281234567890?text=Halo%20Kopi%20Nalar%2C%20saya%20tertarik%20dengan%20katalog%20menu%20interaktif%2C%20informasi%20fasilitas%2C%20dan%20formulir%20reservasi%20meja%20online.%20Boleh%20minta%20informasi%20lengkapnya%3F`
+- **Palet Warna:** Ungu Royal Tech (`royal`) — Inovatif, Futuristik & Eksklusif
+  - Primary: `#6D28D9` | Secondary: `#8B5CF6` | Accent: `#EC4899`
+- **Gaya Tata Letak & Tone:** `standard` — Santai, Inovatif, Produktif & Bersahabat
+- **Hero Badge:** Buka Hari Ini • Co-Working & Cafe Jombang
+- **Hero Headline:** Ruang Nyaman untuk Ide Cemerlang dan Kopi Terbaik di Jombang
+- **Hero Subheadline:** Nikmati racikan Kopi Susu Nalar dan suasana tenang yang dirancang khusus untuk menemani produktivitas mahasiswa serta pekerja remote.
+- **Metrik Social Proof:** **100%** (Wi-Fi Super Cepat) • **15+** (Pilihan Kopi Signature) • **4.9** (Rating Kepuasan Pelanggan)
+- **CTA WhatsApp Aktif:** `Reservasi Meja & Pesan Menu` → `https://wa.me/6281234567890?text=Halo%20Admin%20Kopi%20Nalar%2C%20saya%20ingin%20melakukan%20reservasi%20meja%20dan%20pesan%20menu%20untuk%20kedatangan%20hari%20ini.`
 
 ---
 
 ## 4. Alur Bisnis Fungsional Produksi (`catalog_cart`)
 
-- **Judul Modul:** Pemesanan Menu & Keranjang Kopi Nalar
-- **Deskripsi Modul:** Pilih menu favoritmu, atur jumlah di keranjang, dan kirim pesanan pre-order cepat langsung ke WhatsApp kasir.
+- **Judul Modul:** Menu & Katalog Kopi Nalar
+- **Deskripsi Modul:** Pilih menu favorit Anda atau reservasi meja langsung untuk menikmati suasana Kopi Nalar.
+- **Slot Jam Operasional:** `Shift Pagi: 10:00 - 14:00`, `Shift Sore: 14:00 - 18:00`, `Shift Malam: 18:00 - 24:00`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih Menu Favorit
-2. Atur Jumlah di Keranjang
-3. Isi Nama & Catatan Pesanan
-4. Checkout & Kirim ke WhatsApp
+1. Pilih kategori menu (Kopi, Non-Kopi, Makanan, atau Snack)
+2. Tentukan jumlah pesanan atau pilih meja yang diinginkan
+3. Kirim pesanan atau reservasi melalui WhatsApp
+4. Konfirmasi pesanan dan nikmati waktu produktif Anda di Kopi Nalar
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Ceremonial Matcha Latte** | Signature Drink | Rp 28.000 / cup | Siap 4 Menit • Hot / Iced |
-| 2 | **Es Kopi Susu Gula Aren** | Coffee Signature | Rp 24.000 / cup | Siap 3 Menit • Arabika House Blend |
-| 3 | **Butter Croissant Hangat** | Artisan Pastry | Rp 22.000 / pcs | Fresh Baked • Renyah Berlapis |
-| 4 | **Paket Bundling Ngopi Berdua** | Paket Hemat | Rp 46.000 / paket | 2 Minuman Signature • Hemat 12% |
+| 1 | **Kopi Susu Nalar** | Signature Coffee | Rp 22.000 / cup | Ready Stock |
+| 2 | **Manual Brew V60** | Filter Coffee | Rp 25.000 / cup | Ready Stock |
+| 3 | **Matcha Latte** | Non-Coffee | Rp 24.000 / cup | Ready Stock |
+| 4 | **Croissant Butter** | Pastry & Snack | Rp 18.000 / pcs | Fresh Baked |
+| 5 | **Nasi Goreng Nalar** | Main Course | Rp 28.000 / porsi | Fresh Made |
+| 6 | **Meja Co-Working (Indoor AC)** | Reservasi Meja | Gratis / sesi | Maksimal 4 Jam |
 
 ---
 
@@ -128,15 +131,15 @@ Ringkas dan bersih berwarna cokelat espresso gelap (#3E2723) dengan teks krem, m
 4. Tentang Kami / About (#about — Tentang Kopi Nalar)
 5. Tantangan & Solusi (#tentang)
 6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
-7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
+7. Testimoni Editorial 5-Bintang (#testimoni — 3 ulasan)
 8. Tanya Jawab / FAQ Accordion (#faq — 4 pertanyaan)
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Katalog menu interaktif** (Prioritas Utama) — Dirancang khusus di Kopi Nalar untuk mendukung katalog menu interaktif secara cepat, rapi, dan nyaman bagi mahasiswa.
-2. **Informasi fasilitas** (Siap Pakai) — Dirancang khusus di Kopi Nalar untuk mendukung informasi fasilitas secara cepat, rapi, dan nyaman bagi mahasiswa.
-3. **Signature Artisanal Recipe** (Fresh Brewed) — Menggunakan bahan pilihan yang diseduh fresh per pesanan untuk menjaga aroma dan tekstur terbaik.
-4. **Express Pre-Order Tanpa Antre** (Hemat 15 Menit) — Pesan sebelum berangkat dan langsung ambil di kasir tanpa perlu menunggu lama di jam sibuk.
+1. **High-Speed Wi-Fi** (Anti Lag) — Koneksi internet dedicated berkecepatan tinggi yang menjamin kelancaran meeting online dan upload file besar.
+2. **Power Outlet Melimpah** (Setiap Meja) — Setiap meja dilengkapi dengan stopkontak mudah dijangkau agar laptop dan gadget Anda tetap menyala.
+3. **Menu Kopi & Snack Premium** (Rasa Juara) — Berbagai varian espresso-based, manual brew, dan camilan lezat untuk menemani energi kerja Anda seharian.
+4. **Jam Operasional Panjang** (10.00 - 24.00) — Buka dari pagi hingga tengah malam untuk mendukung deadline tugas dan proyek mendesak Anda.
 
 ---
 
