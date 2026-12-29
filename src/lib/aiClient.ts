@@ -1525,6 +1525,11 @@ export function prepareIframeHtml(
     if (!targetEl) return;
     var rawHref = (targetEl.getAttribute('href') || '').trim();
 
+    // 0. Izinkan unduhan file (<a download>, blob:, data:) langsung masuk ke folder Downloads / File Manager
+    if (targetEl.hasAttribute('download') || /^(blob:|data:)/i.test(rawHref)) {
+      return;
+    }
+
     // 1. Semua link anchor (#...) atau link kosong/root -> smooth scroll di dalam iframe, JANGAN pernah reload /site/
     if (!rawHref || rawHref.startsWith('#') || rawHref === '/' || rawHref === './') {
       e.preventDefault();
@@ -1570,6 +1575,126 @@ export function prepareIframeHtml(
       e.preventDefault();
     }
   });
+
+  // Helper global download gambar struk (.png) otomatis ke File Manager / folder Downloads (laptop & HP)
+  if (typeof window.downloadReceiptImage !== 'function') {
+    window.downloadReceiptImage = function (source, filename) {
+      try {
+        var safeName = (filename && String(filename).trim()) ? String(filename).trim() : ('struk-' + Date.now() + '.png');
+        if (!/\.png$/i.test(safeName)) safeName += '.png';
+
+        var lines = [];
+        if (typeof source === 'string') {
+          var elById = document.getElementById(source) || document.querySelector(source);
+          var rawText = elById ? (elById.innerText || elById.textContent || '') : source;
+          lines = rawText.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+        } else if (source && typeof source === 'object' && source.nodeType === 1) {
+          lines = (source.innerText || source.textContent || '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+        } else if (Array.isArray(source)) {
+          lines = source.map(function (l) { return String(l || '').trim(); }).filter(Boolean);
+        }
+
+        if (lines.length === 0) {
+          lines = [document.title || 'Struk Transaksi', 'Terima kasih atas pesanan Anda.'];
+        }
+
+        var width = 520;
+        var padX = 32;
+        var padY = 36;
+        var lineH = 26;
+        var wrapped = [];
+        var measureCanvas = document.createElement('canvas');
+        var mCtx = measureCanvas.getContext('2d');
+        if (mCtx) {
+          mCtx.font = '500 15px monospace';
+          lines.forEach(function (line) {
+            if (line.length <= 42) {
+              wrapped.push(line);
+              return;
+            }
+            var words = line.split(/\s+/);
+            var cur = '';
+            words.forEach(function (w) {
+              var next = cur ? (cur + ' ' + w) : w;
+              if (mCtx.measureText(next).width > width - padX * 2 && cur) {
+                wrapped.push(cur);
+                cur = w;
+              } else {
+                cur = next;
+              }
+            });
+            if (cur) wrapped.push(cur);
+          });
+        } else {
+          wrapped = lines;
+        }
+
+        var height = Math.max(240, padY * 2 + 48 + wrapped.length * lineH + 36);
+        var canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        var ctx = canvas.getContext('2d');
+        if (!ctx) return false;
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(10, 10, width - 20, height - 20);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '700 20px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(document.title || 'Struk Transaksi', width / 2, padY + 12);
+
+        ctx.strokeStyle = '#94a3b8';
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(padX, padY + 28);
+        ctx.lineTo(width - padX, padY + 28);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#1e293b';
+        ctx.font = '500 15px monospace';
+        wrapped.forEach(function (txt, idx) {
+          ctx.fillText(txt, padX, padY + 58 + idx * lineH);
+        });
+
+        var triggerDownload = function (href) {
+          var link = document.createElement('a');
+          link.href = href;
+          link.download = safeName;
+          link.style.display = 'none';
+          document.body.appendChild(link);
+          link.click();
+          setTimeout(function () {
+            if (link.parentNode) link.parentNode.removeChild(link);
+            if (href.indexOf('blob:') === 0) {
+              try { URL.revokeObjectURL(href); } catch (e) {}
+            }
+          }, 1500);
+        };
+
+        if (canvas.toBlob) {
+          canvas.toBlob(function (blob) {
+            if (blob) {
+              triggerDownload(URL.createObjectURL(blob));
+            } else {
+              triggerDownload(canvas.toDataURL('image/png'));
+            }
+          }, 'image/png');
+        } else {
+          triggerDownload(canvas.toDataURL('image/png'));
+        }
+        return true;
+      } catch (err) {
+        console.warn('[TerasTech] downloadReceiptImage error:', err);
+        return false;
+      }
+    };
+  }
 
   function ensureLucideIcons() {
     try {

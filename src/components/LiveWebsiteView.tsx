@@ -321,7 +321,7 @@ export function LiveWebsiteView({
             key={page.customAppUpdatedAt || page.seo?.slug || "custom-app"}
             srcDoc={preparedIframeHtml}
             title={page.brandName}
-            sandbox="allow-scripts allow-forms allow-popups allow-same-origin"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-downloads allow-popups"
             className={`w-full border-0 bg-white ${iframeHeightClass}`}
           />
         </div>
