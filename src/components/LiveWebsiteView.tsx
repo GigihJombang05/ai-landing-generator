@@ -94,14 +94,17 @@ export function LiveWebsiteView({
   const hasExplicitCustomFeatures =
     Array.isArray(page.customFeatures) && page.customFeatures.length >= 3;
 
-  // Route custom/hybrid or unique unmatched businesses (domainCategory === "umum_jasa")
-  // to DynamicSectionRenderer; route matched 5 business-flow projects to their dedicated independent template.
+  // Route Gemini 3-Agent dynamically architected sites, custom/hybrid sites, or unique businesses
+  // directly to DynamicSectionRenderer so custom Design System, sections[], interactiveModules, & backendSpec render faithfully!
+  const isAiDynamicArchitected =
+    page.aiArchitect?.generatedBy === "gemini" && hasDynamicSections;
   const useDynamicEngine =
-    page.renderMode === "dynamic" &&
-    hasDynamicSections &&
-    (hasCustomComposedBlock ||
-      hasExplicitCustomFeatures ||
-      page.domainCategory === "umum_jasa");
+    isAiDynamicArchitected ||
+    (page.renderMode === "dynamic" &&
+      hasDynamicSections &&
+      (hasCustomComposedBlock ||
+        hasExplicitCustomFeatures ||
+        page.domainCategory === "umum_jasa"));
 
   const templateProps: SiteTemplateProps = {
     page,

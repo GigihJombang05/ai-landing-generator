@@ -21,17 +21,28 @@ import {
   processAssistantBriefMessage,
   resolveBusinessFlow,
   resolveSiteArchetypeProfile,
+  runBackendAgent,
   runFrontendAgent,
   runUiUxAgent,
   type UiUxBlueprint,
 } from "@/lib/agentEngine";
 import type {
   AgentLogEntry,
+  AiArchitectBundle,
+  BackendCodePrefix,
+  BackendEntityType,
+  BackendFormFieldSpec,
+  BackendSpec,
   BusinessFlowConfig,
   BusinessFlowItem,
   BusinessFlowType,
   ClientBrief,
   CustomThemeOverride,
+  DynamicBlockItem,
+  DynamicBlockType,
+  DynamicLayoutVariant,
+  DynamicSectionBlock,
+  DynamicSiteDesign,
   EnabledSectionKey,
   FeatureIconKey,
   LandingFaqItem,
@@ -1330,6 +1341,15 @@ function mergeSafeLandingPage(
       : undefined,
     customFeatures: currentSite.customFeatures
       ? [...currentSite.customFeatures]
+      : undefined,
+    backendSpec: currentSite.backendSpec
+      ? {
+          ...currentSite.backendSpec,
+          formFields: currentSite.backendSpec.formFields.map((f) => ({ ...f })),
+        }
+      : undefined,
+    aiArchitect: currentSite.aiArchitect
+      ? { ...currentSite.aiArchitect }
       : undefined,
     toneLabel: asNonEmptyString(incoming.toneLabel) || currentSite.toneLabel,
     promoBanner: {
@@ -3100,4 +3120,1361 @@ Keluarkan HANYA 1 objek JSON valid:
     console.warn(`[TerasTech AI Consultant] Error -> Fallback Lokal:`, errNotice);
     return buildLocalConsultantFallback(input, errNotice);
   }
+}
+
+// ============================================================================
+// REAL 3-AGENT STRUCTURED JSON PIPELINE (UI/UX + FRONTEND + BACKEND)
+// Powered by gemini-3.8-flash (2 efficient structured JSON calls, 60s timeout)
+// ============================================================================
+
+const ORDERS_API_ENDPOINT = `${(
+  process.env.NEXT_PUBLIC_API_URL || "https://terastech-api.vercel.app"
+).replace(/\/+$/, "")}/api/orders`;
+
+const VALID_DYNAMIC_BLOCK_TYPES = new Set<DynamicBlockType>([
+  "hero_split",
+  "hero_centered",
+  "hero_fullbleed",
+  "stats_ribbon",
+  "bento_features",
+  "catalog_cart_section",
+  "booking_calendar_section",
+  "pricing_table",
+  "comparison_table",
+  "timeline_schedule",
+  "before_after_gallery",
+  "team_profiles",
+  "interactive_simulator",
+  "interactive_order_form",
+  "status_tracker",
+  "payment_proof_upload",
+  "location_map",
+  "testimonials_grid",
+  "faq_accordion",
+  "quote_spotlight",
+  "cta_banner",
+]);
+
+const VALID_ENTITY_TYPES = new Set<BackendEntityType>([
+  "order",
+  "booking",
+  "registration",
+  "inquiry",
+  "custom_quote",
+]);
+
+const VALID_CODE_PREFIXES = new Set<BackendCodePrefix>([
+  "ORD-",
+  "BKG-",
+  "REG-",
+  "INQ-",
+  "CQT-",
+]);
+
+const VALID_FIELD_TYPES = new Set<BackendFormFieldSpec["type"]>([
+  "text",
+  "tel",
+  "email",
+  "number",
+  "date",
+  "select",
+  "textarea",
+]);
+
+function isHexColor(val: unknown): val is string {
+  return (
+    typeof val === "string" &&
+    /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(val.trim())
+  );
+}
+
+function buildDefaultBackendSpec(
+  brandName: string,
+  flowType: BusinessFlowType
+): BackendSpec {
+  switch (flowType) {
+    case "booking_schedule":
+    case "appointment":
+      return {
+        entityType: "booking",
+        codePrefix: "BKG-",
+        apiEndpoint: ORDERS_API_ENDPOINT,
+        formFields: [
+          {
+            name: "tanggal_booking",
+            label: "Tanggal Kunjungan / Sewa",
+            type: "date",
+            required: true,
+            placeholder: "Pilih tanggal",
+          },
+          {
+            name: "jam_pilihan",
+            label: "Jam Pilihan",
+            type: "select",
+            required: true,
+            options: ["09:00 - 10:00", "13:00 - 14:00", "16:00 - 17:00", "19:00 - 20:00"],
+          },
+          {
+            name: "jumlah_unit",
+            label: "Jumlah Orang / Unit",
+            type: "number",
+            required: false,
+            placeholder: "Contoh: 1",
+          },
+        ],
+        whatsappTemplate: `Halo ${brandName}, konfirmasi booking jadwal:\n• Kode Booking: {{code}}\n• Layanan: {{item}} ({{total}})\n• Nama: {{customerName}} ({{customerPhone}})\n{{details}}`,
+        summaryNote: "Terhubung ke POST /api/orders dengan prefix kode BKG-.",
+      };
+    case "catalog_cart":
+      return {
+        entityType: "order",
+        codePrefix: "ORD-",
+        apiEndpoint: ORDERS_API_ENDPOINT,
+        formFields: [
+          {
+            name: "metode_pengiriman",
+            label: "Metode Penerimaan",
+            type: "select",
+            required: true,
+            options: ["Ambil di Tempat", "Kirim / Delivery Instan", "Kurir Reguler"],
+          },
+          {
+            name: "alamat_pengiriman",
+            label: "Alamat Pengiriman",
+            type: "text",
+            required: false,
+            placeholder: "Alamat lengkap jika delivery",
+          },
+        ],
+        whatsappTemplate: `Halo ${brandName}, saya melakukan pemesanan:\n• Kode Order: {{code}}\n• Pesanan: {{item}} ({{total}})\n• Pemesan: {{customerName}} ({{customerPhone}})\n{{details}}`,
+        summaryNote: "Terhubung ke POST /api/orders dengan prefix kode ORD-.",
+      };
+    case "package_registration":
+      return {
+        entityType: "registration",
+        codePrefix: "REG-",
+        apiEndpoint: ORDERS_API_ENDPOINT,
+        formFields: [
+          {
+            name: "jumlah_peserta",
+            label: "Jumlah Peserta / Jamaah",
+            type: "number",
+            required: true,
+            placeholder: "Contoh: 1",
+          },
+          {
+            name: "periode_pilihan",
+            label: "Periode / Jadwal Pilihan",
+            type: "text",
+            required: true,
+            placeholder: "Contoh: Batch Gelombang 1",
+          },
+        ],
+        whatsappTemplate: `Halo ${brandName}, pendaftaran program baru:\n• Kode Registrasi: {{code}}\n• Program: {{item}} ({{total}})\n• Pendaftar: {{customerName}} ({{customerPhone}})\n{{details}}`,
+        summaryNote: "Terhubung ke POST /api/orders dengan prefix kode REG-.",
+      };
+    case "custom_order":
+      return {
+        entityType: "custom_quote",
+        codePrefix: "CQT-",
+        apiEndpoint: ORDERS_API_ENDPOINT,
+        formFields: [
+          {
+            name: "spesifikasi_ukuran",
+            label: "Ukuran / Dimensi & Bahan",
+            type: "text",
+            required: true,
+            placeholder: "Contoh: 20x15cm, Ivory 310gsm",
+          },
+          {
+            name: "jumlah_order",
+            label: "Jumlah / Qty",
+            type: "number",
+            required: true,
+            placeholder: "Contoh: 500",
+          },
+          {
+            name: "target_deadline",
+            label: "Target Deadline",
+            type: "date",
+            required: false,
+            placeholder: "Tanggal selesai yang diharapkan",
+          },
+        ],
+        whatsappTemplate: `Halo ${brandName}, permintaan custom order:\n• Kode Estimasi: {{code}}\n• Produk: {{item}} ({{total}})\n• Pemesan: {{customerName}} ({{customerPhone}})\n{{details}}`,
+        summaryNote: "Terhubung ke POST /api/orders dengan prefix kode CQT-.",
+      };
+    default:
+      return {
+        entityType: "inquiry",
+        codePrefix: "INQ-",
+        apiEndpoint: ORDERS_API_ENDPOINT,
+        formFields: [
+          {
+            name: "nama_perusahaan",
+            label: "Nama Perusahaan / Instansi",
+            type: "text",
+            required: true,
+            placeholder: "Nama perusahaan atau usaha Anda",
+          },
+          {
+            name: "estimasi_budget",
+            label: "Estimasi Anggaran",
+            type: "select",
+            required: true,
+            options: ["< Rp 10 Juta", "Rp 10 - 30 Juta", "Rp 30 - 75 Juta", "> Rp 75 Juta"],
+          },
+        ],
+        whatsappTemplate: `Halo ${brandName}, pengajuan konsultasi/penawaran:\n• Kode Inquiry: {{code}}\n• Layanan: {{item}}\n• Kontak: {{customerName}} ({{customerPhone}})\n{{details}}`,
+        summaryNote: "Terhubung ke POST /api/orders dengan prefix kode INQ-.",
+      };
+  }
+}
+
+interface Stage1UiUxArchitectJson {
+  brandName?: string;
+  categoryLabel?: string;
+  toneLabel?: string;
+  tagline?: string;
+  businessFlowType?: string;
+  visualTone?: string;
+  designSystem?: {
+    paletteId?: string;
+    colorMode?: "light" | "warm" | "dark";
+    primary?: string;
+    secondary?: string;
+    accent?: string;
+    background?: string;
+    surface?: string;
+    subtle?: string;
+    border?: string;
+    headingText?: string;
+    bodyText?: string;
+    mutedText?: string;
+    fontPair?: "serif" | "sans" | "grotesk_mono";
+    cornerStyle?: "sharp" | "rounded" | "pill";
+    navbarStyle?: "minimal" | "centered_links" | "floating_glass" | "institutional";
+  };
+  sectionPlan?: string[];
+  imageQueries?: {
+    hero?: string;
+    banner?: string;
+    items?: string[];
+  };
+  uxNotes?: string[];
+}
+
+interface Stage2FrontendBackendJson {
+  frontend?: GeminiFrontendJson & {
+    sections?: Array<{
+      id?: string;
+      type?: string;
+      eyebrow?: string;
+      title?: string;
+      subtitle?: string;
+      layout?: string;
+      columns?: number;
+      accentTone?: string;
+      ctaLabel?: string;
+      ctaHref?: string;
+      items?: Array<{
+        id?: string;
+        title?: string;
+        subtitle?: string;
+        description?: string;
+        price?: number;
+        priceLabel?: string;
+        badge?: string;
+        meta?: string;
+        imageQuery?: string;
+        beforeLabel?: string;
+        afterLabel?: string;
+        highlights?: string[];
+      }>;
+      simulatorConfig?: {
+        mode?: "loan_installment" | "roi_savings" | "custom_quote" | "package_budget";
+        unitLabel?: string;
+        min?: number;
+        max?: number;
+        step?: number;
+        defaultValue?: number;
+        baseRate?: number;
+        secondaryLabel?: string;
+        secondaryOptions?: Array<{ label?: string; multiplier?: number }>;
+        resultLabel?: string;
+      };
+    }>;
+  };
+  backendSpec?: {
+    entityType?: string;
+    codePrefix?: string;
+    formFields?: Array<{
+      name?: string;
+      label?: string;
+      type?: string;
+      required?: boolean;
+      placeholder?: string;
+      options?: string[];
+    }>;
+    apiEndpoint?: string;
+    whatsappTemplate?: string;
+    summaryNote?: string;
+  };
+}
+
+export interface ThreeAgentGenerationCallbacks {
+  onStageProgress?: (
+    stage: "uiux" | "frontend" | "backend",
+    message: string,
+    completedLogs?: Partial<Record<"uiux" | "frontend" | "backend", AgentLogEntry>>
+  ) => void;
+}
+
+export interface ThreeAgentGenerationResult {
+  pageData: LandingPageData;
+  uiuxLog: AgentLogEntry;
+  frontendLog: AgentLogEntry;
+  backendLog: AgentLogEntry;
+  usedGemini: boolean;
+}
+
+export async function runThreeAgentGenerationWithAI(
+  brief: ClientBrief,
+  options?: {
+    rawUserPrompt?: string;
+    attachment?: ConsultantAttachmentMeta;
+    technicalPlan?: ConsultantTechnicalPlan;
+    callbacks?: ThreeAgentGenerationCallbacks;
+  }
+): Promise<ThreeAgentGenerationResult> {
+  const apiKey = getGeminiApiKey();
+  const callbacks = options?.callbacks;
+  const fullContextText = [
+    brief.brandName,
+    brief.businessChallenge,
+    brief.targetAudience,
+    brief.primaryGoal,
+    brief.colorMood,
+    options?.rawUserPrompt || "",
+    options?.technicalPlan?.uiux || "",
+    options?.technicalPlan?.frontend || "",
+    options?.technicalPlan?.backend || "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  const intentResult = classifyIntentWithScore(fullContextText);
+  const promptCustomTheme = extractCustomThemeFromPrompt(fullContextText);
+
+  // ===== MODE LOKAL (Hanya jika API Key memang belum diisi oleh user) =====
+  if (!apiKey) {
+    callbacks?.onStageProgress?.(
+      "uiux",
+      "Agent UI/UX (Mode Lokal) sedang merancang design system & layout..."
+    );
+    const localUx = runUiUxAgent(brief);
+    callbacks?.onStageProgress?.(
+      "frontend",
+      "Agent Frontend (Mode Lokal) sedang menyusun konten & komponen interaktif...",
+      { uiux: localUx.log }
+    );
+    const localFe = runFrontendAgent(brief, localUx);
+    callbacks?.onStageProgress?.(
+      "backend",
+      "Agent Backend (Mode Lokal) sedang menyiapkan skema form, API & penyimpanan...",
+      { uiux: localUx.log, frontend: localFe.log }
+    );
+    const localBe = runBackendAgent(brief, localFe.pageData);
+    const resolvedFlow = resolveBusinessFlow(localBe.pageData);
+    const defaultBackendSpec = buildDefaultBackendSpec(
+      localBe.pageData.brandName,
+      resolvedFlow.businessFlowType
+    );
+    const pageWithSpec: LandingPageData = {
+      ...localBe.pageData,
+      backendSpec: defaultBackendSpec,
+      aiArchitect: {
+        generatedBy: "local",
+        modelId: "local-engine",
+        visualTone: localUx.toneLabel,
+        imageQueries: {},
+        uiUxSummary: localUx.log.details,
+        frontendSummary: localFe.log.details,
+        backendSummary: [
+          `Entity: ${defaultBackendSpec.entityType} (${defaultBackendSpec.codePrefix})`,
+          `API: ${defaultBackendSpec.apiEndpoint}`,
+          `${defaultBackendSpec.formFields.length} field form dinamis terkonfigurasi`,
+        ],
+        generatedAt: new Date().toISOString(),
+      },
+    };
+    return {
+      pageData: pageWithSpec,
+      uiuxLog: localUx.log,
+      frontendLog: localFe.log,
+      backendLog: {
+        ...localBe.log,
+        summary: `Skema ${defaultBackendSpec.entityType} (${defaultBackendSpec.codePrefix}) & endpoint API siap (Mode Lokal).`,
+        details: [
+          `Entity: ${defaultBackendSpec.entityType} • Prefix: ${defaultBackendSpec.codePrefix}`,
+          `Endpoint: ${defaultBackendSpec.apiEndpoint}`,
+          `Form dinamis: ${defaultBackendSpec.formFields.map((f) => f.label).join(", ")}`,
+        ],
+      },
+      usedGemini: false,
+    };
+  }
+
+  // ===== REAL GEMINI 3.8 FLASH 3-AGENT PIPELINE (ZERO SILENT FALLBACK!) =====
+  const consultantContextBlock = options?.technicalPlan
+    ? `\nRENCANA TEKNIS 3 LAPIS DARI AI CONSULTANT (WAJIB DIIKUTI):\n- UI/UX: ${options.technicalPlan.uiux}\n- Frontend: ${options.technicalPlan.frontend}\n- Backend: ${options.technicalPlan.backend}\n`
+    : "";
+
+  const attachmentHint = options?.attachment
+    ? `\nLampiran Visual Referensi Klien: ${options.attachment.name} (${options.attachment.sizeKb} KB). Wajib analisis nuansa warna, kontras, dan layout gambar terlampir!\n`
+    : "";
+
+  // ----- CALL 1: AGENT 1 — UI/UX ARCHITECT -----
+  const stage1Started = Date.now();
+  callbacks?.onStageProgress?.(
+    "uiux",
+    `Agent UI/UX (${GEMINI_MODEL_ID}) sedang merancang design system & layout...`
+  );
+
+  const stage1SystemPrompt = `Kamu adalah Agent 1 — Principal UI/UX Architect dari TerasTech.
+Tugasmu: merancang Design System unik, urutan section dinamis, dan strategi gambar bahasa Inggris yang 100% spesifik untuk bisnis klien — BUKAN template generik!
+DOMAIN TERDETEKSI: "${intentResult.domainCategory}" (${intentResult.domainLabel}).
+
+PILIHAN TIPE SECTION VALID (sectionPlan):
+- Hero (wajib di index 0, pilih 1): "hero_split" | "hero_centered" | "hero_fullbleed"
+- Konten & Interaktif (pilih 5–8 section paling relevan, jangan seragam!):
+  "stats_ribbon", "bento_features", "catalog_cart_section", "booking_calendar_section", "interactive_simulator", "pricing_table", "comparison_table", "timeline_schedule", "before_after_gallery", "team_profiles", "location_map", "testimonials_grid", "faq_accordion", "quote_spotlight", "interactive_order_form", "status_tracker", "payment_proof_upload", "cta_banner"
+ATURAN WAJIB:
+1. Jika klien minta kalkulator/simulasi/percetakan custom: wajib sertakan "interactive_simulator" dan "interactive_order_form".
+2. Jika klien minta kafe/resto/toko/katalog/keranjang: wajib sertakan "catalog_cart_section".
+3. Jika klien minta booking lapangan/klinik/rental/jadwal: wajib sertakan "booking_calendar_section" atau "interactive_order_form".
+4. Jika klien minta pendaftaran/pesantren/umroh/kursus: wajib sertakan "pricing_table", "timeline_schedule", "interactive_order_form", dan "status_tracker".
+5. Seluruh warna hex (primary, secondary, accent, background, surface, subtle, border, headingText, bodyText, mutedText) WAJIB memiliki kontras baca tinggi (WCAG AA)!
+6. Keluarkan HANYA 1 objek JSON valid:
+{
+  "brandName": "string",
+  "categoryLabel": "string kategori spesifik",
+  "toneLabel": "string karakter komunikasi",
+  "tagline": "string tagline tajam",
+  "businessFlowType": "booking_schedule | catalog_cart | package_registration | appointment | custom_order | lead_consultation",
+  "visualTone": "contoh: sharp industrial | warm editorial | dark bold | clean corporate | emerald prestige",
+  "designSystem": {
+    "paletteId": "matcha | ocean | royal | sunset | rose | crimson | obsidian | monochrome",
+    "colorMode": "light | warm | dark",
+    "primary": "#hex",
+    "secondary": "#hex",
+    "accent": "#hex",
+    "background": "#hex",
+    "surface": "#hex",
+    "subtle": "#hex",
+    "border": "#hex",
+    "headingText": "#hex",
+    "bodyText": "#hex",
+    "mutedText": "#hex",
+    "fontPair": "serif | sans | grotesk_mono",
+    "cornerStyle": "sharp | rounded | pill",
+    "navbarStyle": "minimal | centered_links | floating_glass | institutional"
+  },
+  "sectionPlan": ["hero_split", "stats_ribbon", "... 5-8 section relevan ...", "cta_banner"],
+  "imageQueries": {
+    "hero": "english photography query describing the exact business hero visual",
+    "banner": "english photography query for mid-page banner",
+    "items": ["english query item 1", "english query item 2", "english query item 3", "english query item 4"]
+  },
+  "uxNotes": ["3 keputusan desain UI/UX konkret dalam Bahasa Indonesia"]
+}`;
+
+  const stage1UserPrompt = `Brief Klien:
+${JSON.stringify({
+  brandName: brief.brandName,
+  businessChallenge: brief.businessChallenge,
+  targetAudience: brief.targetAudience,
+  primaryGoal: brief.primaryGoal,
+  requestedColorMood: brief.colorMood || undefined,
+  rawUserPrompt: options?.rawUserPrompt || undefined,
+})}${consultantContextBlock}${attachmentHint}`;
+
+  let stage1: Stage1UiUxArchitectJson;
+  try {
+    stage1 = await callGeminiJson<Stage1UiUxArchitectJson>(
+      stage1SystemPrompt,
+      stage1UserPrompt,
+      apiKey,
+      options?.attachment
+    );
+  } catch (error) {
+    throw new Error(`Agent UI/UX (${GEMINI_MODEL_ID}) gagal: ${formatGeminiError(error)}`);
+  }
+
+  const resolvedPaletteId = resolveValidPalette(
+    stage1.designSystem?.paletteId,
+    `${brief.colorMood} ${stage1.visualTone || ""} ${fullContextText}`,
+    promptCustomTheme.paletteHint ??
+      detectPaletteFromText(fullContextText, brief.paletteId)
+  );
+  const basePalette = THEME_PALETTES[resolvedPaletteId];
+  const rawColorMode = stage1.designSystem?.colorMode;
+  const resolvedColorMode: "light" | "warm" | "dark" =
+    rawColorMode === "dark" || rawColorMode === "warm" || rawColorMode === "light"
+      ? rawColorMode
+      : basePalette.isDark
+        ? "dark"
+        : "light";
+  const resolvedFontPair: "serif" | "sans" | "grotesk_mono" =
+    stage1.designSystem?.fontPair === "serif" ||
+    stage1.designSystem?.fontPair === "grotesk_mono" ||
+    stage1.designSystem?.fontPair === "sans"
+      ? stage1.designSystem.fontPair
+      : "sans";
+  const resolvedCornerStyle: "sharp" | "rounded" | "pill" =
+    stage1.designSystem?.cornerStyle === "sharp" ||
+    stage1.designSystem?.cornerStyle === "pill" ||
+    stage1.designSystem?.cornerStyle === "rounded"
+      ? stage1.designSystem.cornerStyle
+      : "rounded";
+  const resolvedNavbarStyle: DynamicSiteDesign["navbarStyle"] =
+    stage1.designSystem?.navbarStyle === "minimal" ||
+    stage1.designSystem?.navbarStyle === "centered_links" ||
+    stage1.designSystem?.navbarStyle === "floating_glass" ||
+    stage1.designSystem?.navbarStyle === "institutional"
+      ? stage1.designSystem.navbarStyle
+      : "floating_glass";
+
+  const dynamicDesign: DynamicSiteDesign = {
+    colorMode: resolvedColorMode,
+    fontPair: resolvedFontPair,
+    cornerStyle: resolvedCornerStyle,
+    navbarStyle: resolvedNavbarStyle,
+    primary:
+      promptCustomTheme.customTheme?.primary ||
+      (isHexColor(stage1.designSystem?.primary)
+        ? stage1.designSystem!.primary.trim()
+        : basePalette.primary),
+    secondary:
+      promptCustomTheme.customTheme?.secondary ||
+      (isHexColor(stage1.designSystem?.secondary)
+        ? stage1.designSystem!.secondary.trim()
+        : basePalette.secondary),
+    accent:
+      promptCustomTheme.customTheme?.accent ||
+      (isHexColor(stage1.designSystem?.accent)
+        ? stage1.designSystem!.accent.trim()
+        : basePalette.accent),
+    background: isHexColor(stage1.designSystem?.background)
+      ? stage1.designSystem!.background.trim()
+      : resolvedColorMode === "dark"
+        ? "#090d16"
+        : resolvedColorMode === "warm"
+          ? "#fffaf5"
+          : basePalette.pageBg,
+    surface: isHexColor(stage1.designSystem?.surface)
+      ? stage1.designSystem!.surface.trim()
+      : resolvedColorMode === "dark"
+        ? "#111827"
+        : basePalette.surfaceBg,
+    subtle: isHexColor(stage1.designSystem?.subtle)
+      ? stage1.designSystem!.subtle.trim()
+      : resolvedColorMode === "dark"
+        ? "#162033"
+        : basePalette.subtleBg,
+    border: isHexColor(stage1.designSystem?.border)
+      ? stage1.designSystem!.border.trim()
+      : resolvedColorMode === "dark"
+        ? "#1f2937"
+        : basePalette.borderColor,
+    headingText: isHexColor(stage1.designSystem?.headingText)
+      ? stage1.designSystem!.headingText.trim()
+      : resolvedColorMode === "dark"
+        ? "#f8fafc"
+        : basePalette.headingText,
+    bodyText: isHexColor(stage1.designSystem?.bodyText)
+      ? stage1.designSystem!.bodyText.trim()
+      : resolvedColorMode === "dark"
+        ? "#e2e8f0"
+        : basePalette.bodyText,
+    mutedText: isHexColor(stage1.designSystem?.mutedText)
+      ? stage1.designSystem!.mutedText.trim()
+      : resolvedColorMode === "dark"
+        ? "#94a3b8"
+        : basePalette.mutedText,
+  };
+
+  const sanitizedPlan: DynamicBlockType[] = Array.isArray(stage1.sectionPlan)
+    ? stage1.sectionPlan.filter((s): s is DynamicBlockType =>
+        VALID_DYNAMIC_BLOCK_TYPES.has(s as DynamicBlockType)
+      )
+    : [];
+  const hasHeroInPlan = sanitizedPlan.some(
+    (t) => t === "hero_split" || t === "hero_centered" || t === "hero_fullbleed"
+  );
+  if (!hasHeroInPlan) {
+    sanitizedPlan.unshift("hero_split");
+  }
+  if (!sanitizedPlan.includes("cta_banner")) {
+    sanitizedPlan.push("cta_banner");
+  }
+
+  const aiBrandName =
+    asNonEmptyString(stage1.brandName) ||
+    asNonEmptyString(brief.brandName) ||
+    "Brand Klien";
+  const aiCategoryLabel =
+    asNonEmptyString(stage1.categoryLabel) || intentResult.domainLabel;
+  const aiToneLabel =
+    asNonEmptyString(stage1.toneLabel) || "Modern, Tajam & Profesional";
+  const aiVisualTone =
+    asNonEmptyString(stage1.visualTone) || `${resolvedColorMode} ${resolvedFontPair}`;
+  const aiTagline =
+    asNonEmptyString(stage1.tagline) || `${aiCategoryLabel} • ${aiVisualTone}`;
+  const rawFlowCandidate = stage1.businessFlowType as BusinessFlowType;
+  const resolvedFlowType: BusinessFlowType =
+    intentResult.topScore >= 6 && !intentResult.forceDynamicRenderer
+      ? intentResult.businessFlowType
+      : VALID_BUSINESS_FLOW_TYPES.has(rawFlowCandidate)
+        ? rawFlowCandidate
+        : intentResult.businessFlowType;
+
+  const uiuxNotes =
+    Array.isArray(stage1.uxNotes) && stage1.uxNotes.length > 0
+      ? stage1.uxNotes
+          .filter((n): n is string => typeof n === "string" && n.trim().length > 0)
+          .slice(0, 3)
+      : [
+          `Visual Tone: ${aiVisualTone} (${dynamicDesign.primary} / ${resolvedFontPair})`,
+          `Arsitektur ${sanitizedPlan.length} section dinamis: ${sanitizedPlan.slice(0, 5).join(" → ")}`,
+          `Strategi gambar bahasa Inggris disiapkan untuk hero & item layanan`,
+        ];
+
+  const uiuxLog: AgentLogEntry = {
+    id: "uiux",
+    name: "UI/UX Agent",
+    role: "Design System, Layout & Strategi Visual",
+    status: "completed",
+    engineLabel: "Gemini AI",
+    summary: `Design system "${aiVisualTone}" (${dynamicDesign.primary}) & ${sanitizedPlan.length} section dinamis dirancang oleh ${GEMINI_MODEL_ID}.`,
+    details: uiuxNotes,
+    durationMs: Math.max(400, Date.now() - stage1Started),
+  };
+
+  // ----- CALL 2: AGENT 2 (FRONTEND ENGINEER) + AGENT 3 (BACKEND ARCHITECT) -----
+  const stage2Started = Date.now();
+  callbacks?.onStageProgress?.(
+    "frontend",
+    `Agent Frontend (${GEMINI_MODEL_ID}) sedang menyusun konten & komponen interaktif...`,
+    { uiux: uiuxLog }
+  );
+
+  const stage2SystemPrompt = `Kamu adalah gabungan Agent 2 (Principal Frontend Engineer) dan Agent 3 (Principal Backend Architect) dari TerasTech.
+Berdasarkan Design System & sectionPlan dari Agent UI/UX, susun konten copywriting asli 100% Bahasa Indonesia yang tajam, komponen interaktif nyata, DAN spesifikasi backendSpec (skema form, prefix kode transaksi, API endpoint, & template WhatsApp).
+
+ATURAN WAJIB:
+1. Seluruh nama layanan/produk, harga Rupiah realistis, spesifikasi, testimoni, dan FAQ WAJIB 100% relevan dengan domain "${intentResult.domainCategory}" (${aiCategoryLabel}) & prompt klien — DILARANG ADA sisa teks domain lain atau placeholder!
+2. Pada "frontend.sections", hasilkan data lengkap untuk SETIAP tipe di sectionPlan: ${JSON.stringify(sanitizedPlan)}.
+   - Untuk "interactive_simulator": wajib isi "simulatorConfig" (mode, unitLabel, min, max, step, defaultValue, baseRate, secondaryLabel, secondaryOptions[{label, multiplier}], resultLabel) sesuai bisnis klien!
+   - Untuk "pricing_table", "comparison_table", "bento_features", "timeline_schedule", "team_profiles", "before_after_gallery": isi array "items" (3-6 item konkret dengan title, subtitle, description, price/priceLabel, badge, meta, imageQuery bahasa Inggris, highlights[]).
+   - Untuk "interactive_order_form": wajib cocok dengan "backendSpec.formFields".
+3. Pada "backendSpec":
+   - "entityType": salah satu dari "order" | "booking" | "registration" | "inquiry" | "custom_quote"
+   - "codePrefix": salah satu dari "ORD-" | "BKG-" | "REG-" | "INQ-" | "CQT-"
+   - "formFields": 2–5 field spesifik bisnis (name snake_case, label Indonesia, type: "text"|"tel"|"email"|"number"|"date"|"select"|"textarea", required boolean, placeholder, options[] bila select) — JANGAN mengulang field "nama" dan "whatsapp" karena sudah otomatis ada di atas form!
+   - "apiEndpoint": "${ORDERS_API_ENDPOINT}"
+   - "whatsappTemplate": template pesan WhatsApp otomatis yang WAJIB memuat {{code}}, {{customerName}}, {{customerPhone}}, {{item}}, {{total}}, dan {{details}}.
+
+Keluarkan HANYA 1 objek JSON valid:
+{
+  "frontend": {
+    "hero": {
+      "badge": "string",
+      "headline": "headline tajam 7-12 kata",
+      "subheadline": "1-2 kalimat manfaat konkret",
+      "primaryCta": "teks tombol aksi utama",
+      "secondaryCta": "teks tombol sekunder",
+      "stats": [{ "value": "string", "label": "string" }, { "value": "string", "label": "string" }, { "value": "string", "label": "string" }]
+    },
+    "challengeSolution": {
+      "sectionTitle": "string",
+      "challenges": ["3 kendala nyata"],
+      "solutions": ["3 solusi konkret"]
+    },
+    "features": {
+      "sectionTitle": "string",
+      "sectionSubtitle": "string",
+      "items": [{ "icon": "sparkles|zap|shield|heart|award|clock|check|trending", "title": "string", "description": "string", "metric": "string" }]
+    },
+    "testimonials": {
+      "sectionTitle": "string",
+      "items": [{ "name": "Nama Indonesia", "role": "Peran, Kota", "quote": "testimoni spesifik", "rating": 5 }]
+    },
+    "cta": {
+      "headline": "string",
+      "subheadline": "string",
+      "buttonText": "string",
+      "guaranteeText": "string"
+    },
+    "ctaWhatsappMessage": "string",
+    "aboutTitle": "Tentang ${aiBrandName}",
+    "aboutDescription": "2-3 kalimat kredibel",
+    "aboutHighlights": ["3 poin keunggulan"],
+    "faqTitle": "Pertanyaan Umum",
+    "faqItems": [{ "id": "faq-1", "question": "string", "answer": "string" }],
+    "businessFlow": {
+      "businessFlowType": "${resolvedFlowType}",
+      "businessFlowTitle": "string",
+      "businessFlowSubtitle": "string",
+      "businessFlowSteps": ["4 langkah alur transaksi"],
+      "availableSlots": ["09:00 - 10:00", "11:00 - 12:00", "14:00 - 15:00", "16:00 - 17:00"],
+      "businessFlowItems": [
+        { "id": "item-1", "name": "string", "category": "string", "price": 75000, "unitLabel": "/ item", "durationOrQuota": "string", "quotaRemaining": 12, "description": "string", "badge": "Best Seller", "imageQuery": "english photo query" }
+      ]
+    },
+    "sections": [
+      {
+        "id": "section-id",
+        "type": "salah satu tipe dari sectionPlan",
+        "eyebrow": "LABEL KECIL",
+        "title": "Judul Section",
+        "subtitle": "Subjudul section",
+        "layout": "split-left | centered | bento | cards",
+        "columns": 3,
+        "ctaLabel": "string opsional",
+        "items": [],
+        "simulatorConfig": null
+      }
+    ]
+  },
+  "backendSpec": {
+    "entityType": "order | booking | registration | inquiry | custom_quote",
+    "codePrefix": "ORD- | BKG- | REG- | INQ- | CQT-",
+    "formFields": [
+      { "name": "field_key", "label": "Label Field", "type": "text | number | date | select | textarea", "required": true, "placeholder": "Contoh...", "options": [] }
+    ],
+    "apiEndpoint": "${ORDERS_API_ENDPOINT}",
+    "whatsappTemplate": "Halo ${aiBrandName}, konfirmasi {{code}} atas nama {{customerName}} ({{customerPhone}}) untuk {{item}} ({{total}}):\n{{details}}",
+    "summaryNote": "Ringkasan singkat integrasi PostgreSQL & WhatsApp"
+  }
+}`;
+
+  const stage2UserPrompt = `Blueprint UI/UX dari Agent 1:
+${JSON.stringify({
+  brandName: aiBrandName,
+  categoryLabel: aiCategoryLabel,
+  toneLabel: aiToneLabel,
+  visualTone: aiVisualTone,
+  tagline: aiTagline,
+  businessFlowType: resolvedFlowType,
+  sectionPlan: sanitizedPlan,
+  imageQueries: stage1.imageQueries,
+})}
+
+Brief Klien Asli:
+${JSON.stringify({
+  ...brief,
+  rawUserPrompt: options?.rawUserPrompt || undefined,
+})}${consultantContextBlock}${attachmentHint}`;
+
+  let stage2: Stage2FrontendBackendJson;
+  try {
+    stage2 = await callGeminiJson<Stage2FrontendBackendJson>(
+      stage2SystemPrompt,
+      stage2UserPrompt,
+      apiKey,
+      options?.attachment
+    );
+  } catch (error) {
+    throw new Error(
+      `Agent Frontend/Backend (${GEMINI_MODEL_ID}) gagal: ${formatGeminiError(error)}`
+    );
+  }
+
+  const stage2Duration = Math.max(450, Date.now() - stage2Started);
+
+  // Build local structural baseline ONLY for safe fallback defaults on omitted nested subfields
+  const localUxForBaseline = runUiUxAgent({
+    ...brief,
+    brandName: aiBrandName,
+    paletteId: resolvedPaletteId,
+  });
+  const basePage = runFrontendAgent(
+    { ...brief, brandName: aiBrandName, paletteId: resolvedPaletteId },
+    {
+      ...localUxForBaseline,
+      paletteId: resolvedPaletteId,
+      categoryLabel: aiCategoryLabel,
+      toneLabel: aiToneLabel,
+      tagline: aiTagline,
+    }
+  ).pageData;
+
+  const fe = stage2.frontend ?? {};
+  const fallbackSpec = buildDefaultBackendSpec(aiBrandName, resolvedFlowType);
+  const rawSpec = stage2.backendSpec;
+
+  const parsedFormFields: BackendFormFieldSpec[] =
+    Array.isArray(rawSpec?.formFields) && rawSpec!.formFields.length > 0
+      ? rawSpec!.formFields
+          .filter(
+            (f) =>
+              f &&
+              typeof f.name === "string" &&
+              f.name.trim().length > 0 &&
+              typeof f.label === "string" &&
+              f.label.trim().length > 0 &&
+              !/^(nama|name|customer_?name|whatsapp|phone|no_?hp|no_?wa|telepon)$/i.test(
+                f.name.trim()
+              )
+          )
+          .slice(0, 6)
+          .map((f): BackendFormFieldSpec => {
+            const candidateType = f.type as BackendFormFieldSpec["type"];
+            const fieldType = VALID_FIELD_TYPES.has(candidateType)
+              ? candidateType
+              : "text";
+            const optionsList = Array.isArray(f.options)
+              ? f.options.filter(
+                  (o): o is string => typeof o === "string" && o.trim().length > 0
+                )
+              : undefined;
+            return {
+              name: f.name!.trim().replace(/\s+/g, "_").toLowerCase(),
+              label: f.label!.trim(),
+              type:
+                fieldType === "select" && (!optionsList || optionsList.length === 0)
+                  ? "text"
+                  : fieldType,
+              required: Boolean(f.required),
+              placeholder: asNonEmptyString(f.placeholder) || f.label!.trim(),
+              options: optionsList && optionsList.length > 0 ? optionsList : undefined,
+            };
+          })
+      : fallbackSpec.formFields;
+
+  const resolvedEntityType: BackendEntityType =
+    rawSpec?.entityType &&
+    VALID_ENTITY_TYPES.has(rawSpec.entityType as BackendEntityType)
+      ? (rawSpec.entityType as BackendEntityType)
+      : fallbackSpec.entityType;
+
+  const resolvedCodePrefix: BackendCodePrefix =
+    rawSpec?.codePrefix &&
+    VALID_CODE_PREFIXES.has(rawSpec.codePrefix as BackendCodePrefix)
+      ? (rawSpec.codePrefix as BackendCodePrefix)
+      : fallbackSpec.codePrefix;
+
+  const backendSpec: BackendSpec = {
+    entityType: resolvedEntityType,
+    codePrefix: resolvedCodePrefix,
+    formFields:
+      parsedFormFields.length > 0 ? parsedFormFields : fallbackSpec.formFields,
+    apiEndpoint: ORDERS_API_ENDPOINT,
+    whatsappTemplate:
+      asNonEmptyString(rawSpec?.whatsappTemplate) ||
+      fallbackSpec.whatsappTemplate,
+    summaryNote:
+      asNonEmptyString(rawSpec?.summaryNote) ||
+      `Skema ${resolvedEntityType} (${resolvedCodePrefix}) terhubung ke PostgreSQL (${ORDERS_API_ENDPOINT}).`,
+  };
+
+  const resolvedFlowBase = sanitizeBusinessFlow(
+    fe.businessFlow,
+    resolveBusinessFlow(basePage)
+  );
+  const resolvedFlow: BusinessFlowConfig = {
+    ...resolvedFlowBase,
+    businessFlowType: resolvedFlowType,
+  };
+
+  const resolvedArchetype = resolveSiteArchetypeProfile({
+    brandName: aiBrandName,
+    categoryLabel: aiCategoryLabel,
+    tagline: aiTagline,
+    paletteId: resolvedPaletteId,
+    businessFlow: resolvedFlow,
+    hero: basePage.hero,
+  });
+
+  // Combine Agent 1's English imageQueries with domain context so SmartImage picks laser-accurate photos!
+  const heroQueryHint = [
+    stage1.imageQueries?.hero || "",
+    aiBrandName,
+    aiCategoryLabel,
+    brief.businessChallenge,
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const projectSeed = `${basePage.seo.slug || aiBrandName}:${aiBrandName.toLowerCase()}`;
+  const resolvedImgs = resolveHeroAndBannerImages(
+    heroQueryHint,
+    resolvedArchetype.appArchetype,
+    intentResult.domainCategory,
+    projectSeed
+  );
+
+  const enrichedItems = enrichItemsWithImages(
+    resolvedFlow.businessFlowItems.map((it, idx) => ({
+      ...it,
+      imageQuery:
+        it.imageQuery || stage1.imageQueries?.items?.[idx] || undefined,
+    })),
+    resolvedArchetype.appArchetype,
+    heroQueryHint,
+    intentResult.domainCategory,
+    projectSeed,
+    [resolvedImgs.heroImage, resolvedImgs.bannerImage]
+  );
+
+  const enrichedFlow: BusinessFlowConfig = {
+    ...resolvedFlow,
+    businessFlowItems: enrichedItems,
+  };
+
+  const ctaText =
+    asNonEmptyString(fe.hero?.primaryCta) ||
+    asNonEmptyString(fe.cta?.buttonText) ||
+    basePage.ctaText;
+
+  const validStats =
+    Array.isArray(fe.hero?.stats) && fe.hero!.stats.length >= 2
+      ? fe.hero!.stats
+          .filter((s) => asNonEmptyString(s?.value) && asNonEmptyString(s?.label))
+          .slice(0, 3)
+          .map((s) => ({
+            value: (s.value || "").trim(),
+            label: (s.label || "").trim(),
+          }))
+      : basePage.hero.stats;
+
+  const candidatePage: LandingPageData = {
+    ...basePage,
+    brandName: aiBrandName,
+    categoryLabel: aiCategoryLabel,
+    toneLabel: aiToneLabel,
+    tagline: aiTagline,
+    paletteId: resolvedPaletteId,
+    colorMode: resolvedColorMode,
+    fontPair:
+      resolvedFontPair === "grotesk_mono" ? "grotesk" : resolvedFontPair,
+    customTheme: {
+      primary: dynamicDesign.primary,
+      secondary: dynamicDesign.secondary,
+      accent: dynamicDesign.accent,
+      pageBg: dynamicDesign.background,
+      surfaceBg: dynamicDesign.surface,
+      headingText: dynamicDesign.headingText,
+      isDark: resolvedColorMode === "dark",
+    },
+    appArchetype: resolvedArchetype.appArchetype,
+    domainCategory: intentResult.domainCategory,
+    layoutVariant: `${resolvedArchetype.appArchetype}_${aiVisualTone.replace(/\s+/g, "_").toLowerCase()}`,
+    layoutArchetype: resolvedArchetype.layoutArchetype,
+    themeVariant: resolvedArchetype.themeVariant,
+    enabledSections: resolvedArchetype.enabledSections,
+    enabledFeatures: resolvedArchetype.enabledFeatures,
+    blueprint: resolvedArchetype.blueprint,
+    heroImage: resolvedImgs.heroImage,
+    bannerImage: resolvedImgs.bannerImage,
+    showAbout: true,
+    showFaq: true,
+    hero: {
+      badge: asNonEmptyString(fe.hero?.badge) || basePage.hero.badge,
+      headline: asNonEmptyString(fe.hero?.headline) || basePage.hero.headline,
+      subheadline:
+        asNonEmptyString(fe.hero?.subheadline) || basePage.hero.subheadline,
+      primaryCta: ctaText,
+      secondaryCta:
+        asNonEmptyString(fe.hero?.secondaryCta) || basePage.hero.secondaryCta,
+      stats: validStats,
+    },
+    challengeSolution: {
+      ...basePage.challengeSolution,
+      sectionTitle:
+        asNonEmptyString(fe.challengeSolution?.sectionTitle) ||
+        basePage.challengeSolution.sectionTitle,
+      challenges:
+        Array.isArray(fe.challengeSolution?.challenges) &&
+        fe.challengeSolution!.challenges.length > 0
+          ? fe.challengeSolution!.challenges.filter(
+              (c): c is string => typeof c === "string" && c.trim().length > 3
+            )
+          : basePage.challengeSolution.challenges,
+      solutions:
+        Array.isArray(fe.challengeSolution?.solutions) &&
+        fe.challengeSolution!.solutions.length > 0
+          ? fe.challengeSolution!.solutions.filter(
+              (s): s is string => typeof s === "string" && s.trim().length > 3
+            )
+          : basePage.challengeSolution.solutions,
+    },
+    features: {
+      ...basePage.features,
+      sectionTitle:
+        asNonEmptyString(fe.features?.sectionTitle) ||
+        basePage.features.sectionTitle,
+      sectionSubtitle:
+        asNonEmptyString(fe.features?.sectionSubtitle) ||
+        basePage.features.sectionSubtitle,
+      items: sanitizeFeatures(fe.features?.items, basePage.features.items),
+    },
+    testimonials: {
+      sectionTitle:
+        asNonEmptyString(fe.testimonials?.sectionTitle) ||
+        basePage.testimonials.sectionTitle,
+      items: sanitizeTestimonials(
+        fe.testimonials?.items,
+        basePage.testimonials.items
+      ),
+    },
+    cta: {
+      headline: asNonEmptyString(fe.cta?.headline) || basePage.cta.headline,
+      subheadline:
+        asNonEmptyString(fe.cta?.subheadline) || basePage.cta.subheadline,
+      buttonText: ctaText,
+      guaranteeText:
+        asNonEmptyString(fe.cta?.guaranteeText) || basePage.cta.guaranteeText,
+    },
+    ctaText,
+    ctaWhatsappMessage:
+      asNonEmptyString(fe.ctaWhatsappMessage) || basePage.ctaWhatsappMessage,
+    aboutTitle: asNonEmptyString(fe.aboutTitle) || `Tentang ${aiBrandName}`,
+    aboutDescription:
+      asNonEmptyString(fe.aboutDescription) || basePage.aboutDescription,
+    aboutHighlights:
+      Array.isArray(fe.aboutHighlights) && fe.aboutHighlights.length > 0
+        ? fe.aboutHighlights.filter(
+            (s): s is string => typeof s === "string" && s.trim().length > 3
+          )
+        : basePage.aboutHighlights,
+    faqTitle: asNonEmptyString(fe.faqTitle) || basePage.faqTitle,
+    faqItems: sanitizeFaqItems(fe.faqItems, basePage.faqItems ?? []),
+    businessFlow: enrichedFlow,
+    backendSpec,
+    renderMode: "dynamic",
+    dynamicDesign,
+  };
+
+  // Compose safe baseline sections then merge AI-authored custom sections & interactiveModules!
+  const composedBaseline = composeDynamicSectionsForSite(
+    candidatePage,
+    fullContextText,
+    resolvedArchetype.appArchetype,
+    enrichedFlow
+  );
+
+  const formExtraFields = backendSpec.formFields.map((f) => ({
+    key: f.name,
+    label: f.label,
+    placeholder: f.placeholder || f.label,
+    required: f.required,
+    type: f.type,
+    options: f.options,
+  }));
+
+  const rawAiSections = Array.isArray(fe.sections) ? fe.sections : [];
+  const validLayouts = new Set<DynamicLayoutVariant>([
+    "centered",
+    "split-left",
+    "split-right",
+    "bento",
+    "masonry",
+    "cards",
+  ]);
+
+  const builtSections: DynamicSectionBlock[] = [];
+  for (let i = 0; i < rawAiSections.length; i += 1) {
+    const rawSec = rawAiSections[i];
+    if (
+      !rawSec ||
+      !rawSec.type ||
+      !VALID_DYNAMIC_BLOCK_TYPES.has(rawSec.type as DynamicBlockType)
+    ) {
+      continue;
+    }
+    const secType = rawSec.type as DynamicBlockType;
+    const isOrderForm = secType === "interactive_order_form";
+    const secId =
+      isOrderForm
+        ? "formulir-aksi"
+        : secType === "catalog_cart_section"
+          ? "katalog-belanja"
+          : secType === "booking_calendar_section"
+            ? "booking-jadwal"
+            : asNonEmptyString(rawSec.id) || `sec-${secType}-${i}`;
+
+    const sanitizedItems: DynamicBlockItem[] | undefined = Array.isArray(
+      rawSec.items
+    )
+      ? rawSec.items
+          .filter((it) => it && asNonEmptyString(it.title))
+          .slice(0, 8)
+          .map((it, idx) => ({
+            id: asNonEmptyString(it.id) || `${secId}-item-${idx}`,
+            title: (it.title || "").trim(),
+            subtitle: asNonEmptyString(it.subtitle) || undefined,
+            description: asNonEmptyString(it.description) || undefined,
+            price:
+              typeof it.price === "number" && Number.isFinite(it.price)
+                ? Math.round(it.price)
+                : undefined,
+            priceLabel: asNonEmptyString(it.priceLabel) || undefined,
+            badge: asNonEmptyString(it.badge) || undefined,
+            meta: asNonEmptyString(it.meta) || undefined,
+            image: enrichedItems[idx % Math.max(1, enrichedItems.length)]?.image,
+            imageQuery: asNonEmptyString(it.imageQuery) || undefined,
+            beforeLabel: asNonEmptyString(it.beforeLabel) || undefined,
+            afterLabel: asNonEmptyString(it.afterLabel) || undefined,
+            highlights: Array.isArray(it.highlights)
+              ? it.highlights.filter(
+                  (h): h is string => typeof h === "string" && h.trim().length > 0
+                )
+              : undefined,
+          }))
+      : undefined;
+
+    const rawSim = rawSec.simulatorConfig;
+    const simMin =
+      typeof rawSim?.min === "number" && Number.isFinite(rawSim.min)
+        ? rawSim.min
+        : 1;
+    const simMax =
+      typeof rawSim?.max === "number" && Number.isFinite(rawSim.max)
+        ? Math.max(rawSim.max, simMin + 10)
+        : 500;
+    const simStep =
+      typeof rawSim?.step === "number" && rawSim.step > 0 ? rawSim.step : 10;
+    const simulatorConfig =
+      secType === "interactive_simulator" && rawSim && typeof rawSim === "object"
+        ? {
+            mode:
+              rawSim.mode === "loan_installment" ||
+              rawSim.mode === "roi_savings" ||
+              rawSim.mode === "package_budget"
+                ? rawSim.mode
+                : ("custom_quote" as const),
+            unitLabel: asNonEmptyString(rawSim.unitLabel) || "Jumlah / Unit",
+            minValue: simMin,
+            maxValue: simMax,
+            stepValue: simStep,
+            defaultValue:
+              typeof rawSim.defaultValue === "number" &&
+              Number.isFinite(rawSim.defaultValue)
+                ? rawSim.defaultValue
+                : Math.min(simMax, Math.max(simMin, 50)),
+            baseRate:
+              typeof rawSim.baseRate === "number" && rawSim.baseRate > 0
+                ? rawSim.baseRate
+                : 15000,
+            secondaryLabel:
+              asNonEmptyString(rawSim.secondaryLabel) || "Pilihan Paket / Bahan",
+            secondaryOptions:
+              Array.isArray(rawSim.secondaryOptions) &&
+              rawSim.secondaryOptions.length > 0
+                ? rawSim.secondaryOptions
+                    .filter((o) => o && asNonEmptyString(o.label))
+                    .map((o) => ({
+                      label: (o.label || "").trim(),
+                      multiplier:
+                        typeof o.multiplier === "number" && o.multiplier > 0
+                          ? o.multiplier
+                          : 1,
+                    }))
+                : [
+                    { label: "Standar", multiplier: 1 },
+                    { label: "Premium", multiplier: 1.35 },
+                  ],
+            resultLabel:
+              asNonEmptyString(rawSim.resultLabel) || "Estimasi Total Biaya",
+          }
+        : undefined;
+
+    builtSections.push({
+      id: secId,
+      type: secType,
+      eyebrow: asNonEmptyString(rawSec.eyebrow) || undefined,
+      title: asNonEmptyString(rawSec.title) || candidatePage.hero.headline,
+      subtitle: asNonEmptyString(rawSec.subtitle) || undefined,
+      layout:
+        rawSec.layout && validLayouts.has(rawSec.layout as DynamicLayoutVariant)
+          ? (rawSec.layout as DynamicLayoutVariant)
+          : undefined,
+      columns:
+        rawSec.columns === 2 || rawSec.columns === 3 || rawSec.columns === 4
+          ? rawSec.columns
+          : 3,
+      image:
+        secType === "hero_split" ||
+        secType === "hero_centered" ||
+        secType === "hero_fullbleed"
+          ? resolvedImgs.heroImage
+          : secType === "quote_spotlight"
+            ? resolvedImgs.bannerImage
+            : undefined,
+      ctaLabel: asNonEmptyString(rawSec.ctaLabel) || undefined,
+      ctaHref: asNonEmptyString(rawSec.ctaHref) || undefined,
+      items: sanitizedItems && sanitizedItems.length > 0 ? sanitizedItems : undefined,
+      simulatorConfig,
+      formConfig: isOrderForm
+        ? {
+            submitLabel:
+              asNonEmptyString(rawSec.ctaLabel) ||
+              `Kirim & Dapatkan Kode ${backendSpec.codePrefix.replace(/-$/, "")}`,
+            orderPrefix: backendSpec.codePrefix.replace(/-$/, "") as
+              | "ORD"
+              | "BKG"
+              | "REG"
+              | "INQ"
+              | "CQT",
+            flowType: resolvedFlowType,
+            extraFields: formExtraFields,
+          }
+        : undefined,
+    });
+  }
+
+  // Ensure hero + interactive form/cart/booking + CTA exist cleanly
+  const finalSections: DynamicSectionBlock[] =
+    builtSections.length >= 4
+      ? builtSections
+      : composedBaseline.sections.map((sec) =>
+          sec.type === "interactive_order_form"
+            ? {
+                ...sec,
+                formConfig: {
+                  submitLabel:
+                    sec.formConfig?.submitLabel ||
+                    `Kirim & Dapatkan Kode ${backendSpec.codePrefix.replace(/-$/, "")}`,
+                  orderPrefix: backendSpec.codePrefix.replace(/-$/, "") as
+                    | "ORD"
+                    | "BKG"
+                    | "REG"
+                    | "INQ"
+                    | "CQT",
+                  flowType: resolvedFlowType,
+                  extraFields: formExtraFields,
+                },
+              }
+            : sec
+        );
+
+  if (
+    !finalSections.some(
+      (s) =>
+        s.type === "interactive_order_form" ||
+        s.type === "catalog_cart_section" ||
+        s.type === "booking_calendar_section"
+    )
+  ) {
+    finalSections.splice(Math.max(1, finalSections.length - 1), 0, {
+      id: "formulir-aksi",
+      type: "interactive_order_form",
+      eyebrow: "FORMULIR ONLINE",
+      title: enrichedFlow.businessFlowTitle,
+      subtitle: enrichedFlow.businessFlowSubtitle,
+      formConfig: {
+        submitLabel: `Kirim & Dapatkan Kode ${backendSpec.codePrefix.replace(/-$/, "")}`,
+        orderPrefix: backendSpec.codePrefix.replace(/-$/, "") as
+          | "ORD"
+          | "BKG"
+          | "REG"
+          | "INQ"
+          | "CQT",
+        flowType: resolvedFlowType,
+        extraFields: formExtraFields,
+      },
+    });
+  }
+
+  const frontendDetails = [
+    `${finalSections.length} section dinamis dirakit (${finalSections.map((s) => s.type).slice(0, 5).join(", ")})`,
+    `${enrichedFlow.businessFlowItems.length} layanan/produk spesifik + ${candidatePage.faqItems?.length ?? 0} FAQ asli`,
+    `CTA WhatsApp aktif (${ctaText}) & modul interaktif responsif HP/Desktop`,
+  ];
+
+  const frontendLog: AgentLogEntry = {
+    id: "frontend",
+    name: "Frontend Agent",
+    role: "Copywriting Asli & Komponen Interaktif",
+    status: "completed",
+    engineLabel: "Gemini AI",
+    summary: `Konten asli & ${finalSections.length} section interaktif berhasil dirakit untuk ${aiBrandName}.`,
+    details: frontendDetails,
+    durationMs: stage2Duration,
+  };
+
+  callbacks?.onStageProgress?.(
+    "backend",
+    "Agent Backend sedang menyiapkan skema form, API & penyimpanan...",
+    { uiux: uiuxLog, frontend: frontendLog }
+  );
+
+  const backendDetails = [
+    `Entity: ${backendSpec.entityType} • Kode Transaksi: ${backendSpec.codePrefix}YYYYXXXX`,
+    `Form dinamis (${backendSpec.formFields.length} field): ${backendSpec.formFields.map((f) => f.label).join(", ")}`,
+    `API Endpoint: ${backendSpec.apiEndpoint} + Template WhatsApp otomatis`,
+  ];
+
+  const aiArchitect: AiArchitectBundle = {
+    generatedBy: "gemini",
+    modelId: GEMINI_MODEL_ID,
+    visualTone: aiVisualTone,
+    imageQueries: {
+      hero: asNonEmptyString(stage1.imageQueries?.hero) || undefined,
+      banner: asNonEmptyString(stage1.imageQueries?.banner) || undefined,
+      items: Array.isArray(stage1.imageQueries?.items)
+        ? stage1.imageQueries!.items.filter(
+            (q): q is string => typeof q === "string" && q.trim().length > 0
+          )
+        : undefined,
+    },
+    uiUxSummary: uiuxNotes,
+    frontendSummary: frontendDetails,
+    backendSummary: backendDetails,
+    generatedAt: new Date().toISOString(),
+  };
+
+  const finalPageData: LandingPageData = {
+    ...candidatePage,
+    sections: finalSections,
+    dynamicDesign,
+    renderMode: "dynamic",
+    backendSpec,
+    aiArchitect,
+    customFeatures: finalSections
+      .filter(
+        (s) =>
+          s.type !== "hero_split" &&
+          s.type !== "hero_centered" &&
+          s.type !== "hero_fullbleed" &&
+          s.type !== "cta_banner"
+      )
+      .map((s) => s.title)
+      .slice(0, 6),
+    seo: {
+      ...candidatePage.seo,
+      title: `${aiBrandName} — ${aiCategoryLabel}`,
+      description: candidatePage.hero.subheadline.slice(0, 155),
+    },
+  };
+
+  const backendResult = runBackendAgent(brief, finalPageData);
+
+  const backendLog: AgentLogEntry = {
+    ...backendResult.log,
+    status: "completed",
+    engineLabel: "Gemini AI",
+    summary: `Skema ${backendSpec.entityType} (${backendSpec.codePrefix}), ${backendSpec.formFields.length} field validasi & API PostgreSQL siap.`,
+    details: backendDetails,
+    durationMs: 420,
+  };
+
+  return {
+    pageData: backendResult.pageData,
+    uiuxLog,
+    frontendLog,
+    backendLog,
+    usedGemini: true,
+  };
 }

@@ -433,6 +433,35 @@ export function DynamicBlockRenderer({
       ?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
+  const resolveFormFieldsForBlock = (block: DynamicSectionBlock) => {
+    if (block.formConfig?.extraFields && block.formConfig.extraFields.length > 0) {
+      return block.formConfig.extraFields;
+    }
+    if (page.backendSpec?.formFields && page.backendSpec.formFields.length > 0) {
+      return page.backendSpec.formFields
+        .filter((f) => !/^(nama|name|customer_?name|whatsapp|phone|no_?hp|no_?wa|telepon)$/i.test(f.name))
+        .map((f) => ({
+          key: f.name,
+          label: f.label,
+          placeholder: f.placeholder || f.label,
+          required: f.required,
+          type: f.type,
+          options: f.options,
+        }));
+    }
+    return [];
+  };
+
+  const generateSpecOrderCode = (flowType: typeof flow.businessFlowType) => {
+    const rawPrefix = page.backendSpec?.codePrefix;
+    if (rawPrefix) {
+      const cleanPrefix = rawPrefix.endsWith("-") ? rawPrefix : `${rawPrefix}-`;
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      return `${cleanPrefix}${new Date().getFullYear()}${rand}`;
+    }
+    return generateBookingCode(flowType);
+  };
+
   const handleSubmitForm = async (
     e: React.FormEvent,
     block: DynamicSectionBlock
@@ -448,11 +477,19 @@ export function DynamicBlockRenderer({
       return;
     }
 
+    const activeFields = resolveFormFieldsForBlock(block);
+    for (const field of activeFields) {
+      if (field.required && !(extraValues[field.key] || "").trim()) {
+        setFormError(`Mohon lengkapi field wajib: ${field.label}.`);
+        return;
+      }
+    }
+
     setFormError(null);
     setSubmitting(true);
     try {
       const flowType = block.formConfig?.flowType || flow.businessFlowType;
-      const code = generateBookingCode(flowType);
+      const code = generateSpecOrderCode(flowType);
       const nowLabel = new Date().toLocaleString("id-ID", {
         day: "2-digit",
         month: "short",
@@ -460,11 +497,17 @@ export function DynamicBlockRenderer({
         hour: "2-digit",
         minute: "2-digit",
       });
+      const fieldLabelByKey = new Map(
+        activeFields.map((f) => [f.key, f.label])
+      );
       const extraLines = Object.entries(extraValues)
         .filter(([, val]) => val.trim().length > 0)
-        .map(([k, val]) => `• ${k.replace(/_/g, " ")}: ${val.trim()}`);
+        .map(
+          ([k, val]) =>
+            `• ${fieldLabelByKey.get(k) || k.replace(/_/g, " ")}: ${val.trim()}`
+        );
 
-      const waText = [
+      const defaultWaText = [
         `Halo ${page.brandName}, saya mengirim formulir online:`,
         `• Kode Konfirmasi: ${code}`,
         `• Pilihan: ${selectedItemTitle}${selectedItemPrice > 0 ? ` (${formatRupiah(selectedItemPrice)})` : ""}`,
@@ -474,6 +517,30 @@ export function DynamicBlockRenderer({
       ]
         .filter(Boolean)
         .join("\n");
+
+      const waTemplate = page.backendSpec?.whatsappTemplate?.trim();
+      const waText = waTemplate
+        ? waTemplate
+            .replace(/\{\{\s*code\s*\}\}/gi, code)
+            .replace(/\{\{\s*brandName\s*\}\}/gi, page.brandName)
+            .replace(/\{\{\s*customerName\s*\}\}/gi, custName.trim())
+            .replace(/\{\{\s*customerPhone\s*\}\}/gi, custPhone.trim())
+            .replace(/\{\{\s*item\s*\}\}/gi, selectedItemTitle)
+            .replace(
+              /\{\{\s*total\s*\}\}/gi,
+              selectedItemPrice > 0 ? formatRupiah(selectedItemPrice) : "-"
+            )
+            .replace(
+              /\{\{\s*details\s*\}\}/gi,
+              [...extraLines, custNotes.trim() ? `• Catatan: ${custNotes.trim()}` : ""]
+                .filter(Boolean)
+                .join("\n") || "-"
+            )
+        : defaultWaText;
+
+      const finalWaText = waText.includes(code)
+        ? waText
+        : `${waText}\n• Kode Transaksi: ${code}${extraLines.length > 0 ? `\n${extraLines.join("\n")}` : ""}`;
 
       const newOrder: BusinessOrderRecord = {
         id: generateOrderId(),
@@ -485,7 +552,7 @@ export function DynamicBlockRenderer({
         notes: [...extraLines, custNotes.trim()].filter(Boolean).join(" • ") || undefined,
         totalAmount: selectedItemPrice,
         status: "Menunggu Konfirmasi",
-        whatsappUrl: buildWhatsappMessageUrl(page, waText),
+        whatsappUrl: buildWhatsappMessageUrl(page, finalWaText),
         createdAt: nowLabel,
         syncedToDb: dbSynced,
       };
@@ -2487,13 +2554,16 @@ export function DynamicBlockRenderer({
                           />
                         </div>
 
-                        {block.formConfig?.extraFields &&
-                          block.formConfig.extraFields.length > 0 && (
+                        {(() => {
+                          const dynamicFields = resolveFormFieldsForBlock(block);
+                          if (dynamicFields.length === 0) return null;
+                          return (
                             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                              {block.formConfig.extraFields.map((field) =>
+                              {dynamicFields.map((field) =>
                                 field.type === "select" && field.options ? (
                                   <select
                                     key={field.key}
+                                    required={Boolean(field.required)}
                                     value={extraValues[field.key] || ""}
                                     onChange={(e) =>
                                       setExtraValues((prev) => ({
@@ -2508,7 +2578,10 @@ export function DynamicBlockRenderer({
                                       color: design.headingText,
                                     }}
                                   >
-                                    <option value="">{field.label}</option>
+                                    <option value="">
+                                      {field.label}
+                                      {field.required ? " *" : ""}
+                                    </option>
                                     {field.options.map((opt) => (
                                       <option
                                         key={opt}
@@ -2522,10 +2595,11 @@ export function DynamicBlockRenderer({
                                       </option>
                                     ))}
                                   </select>
-                                ) : (
-                                  <input
+                                ) : field.type === "textarea" ? (
+                                  <textarea
                                     key={field.key}
-                                    type={field.type || "text"}
+                                    rows={2}
+                                    required={Boolean(field.required)}
                                     value={extraValues[field.key] || ""}
                                     onChange={(e) =>
                                       setExtraValues((prev) => ({
@@ -2533,7 +2607,27 @@ export function DynamicBlockRenderer({
                                         [field.key]: e.target.value,
                                       }))
                                     }
-                                    placeholder={field.placeholder}
+                                    placeholder={`${field.placeholder}${field.required ? " *" : ""}`}
+                                    className={`border px-3.5 py-2.5 text-xs outline-none sm:col-span-2 ${corners.btn}`}
+                                    style={{
+                                      backgroundColor: design.background,
+                                      borderColor: design.border,
+                                      color: design.headingText,
+                                    }}
+                                  />
+                                ) : (
+                                  <input
+                                    key={field.key}
+                                    type={field.type || "text"}
+                                    required={Boolean(field.required)}
+                                    value={extraValues[field.key] || ""}
+                                    onChange={(e) =>
+                                      setExtraValues((prev) => ({
+                                        ...prev,
+                                        [field.key]: e.target.value,
+                                      }))
+                                    }
+                                    placeholder={`${field.placeholder}${field.required ? " *" : ""}`}
                                     className={`border px-3.5 py-2.5 text-xs outline-none ${corners.btn}`}
                                     style={{
                                       backgroundColor: design.background,
@@ -2544,7 +2638,8 @@ export function DynamicBlockRenderer({
                                 )
                               )}
                             </div>
-                          )}
+                          );
+                        })()}
 
                         <textarea
                           rows={2}

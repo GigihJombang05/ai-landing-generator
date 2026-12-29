@@ -18,12 +18,11 @@ import {
   EMPTY_BRIEF,
 } from "@/data/presets";
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
-import { resolveBusinessFlow, runBackendAgent } from "@/lib/agentEngine";
+import { resolveBusinessFlow } from "@/lib/agentEngine";
 import {
   extractBriefWithAI,
   hasGeminiApiKey,
-  runFrontendAgentWithAI,
-  runUiUxAgentWithAI,
+  runThreeAgentGenerationWithAI,
   type ConsultantHandoffPayload,
 } from "@/lib/aiClient";
 import {
@@ -248,25 +247,23 @@ export default function HomePage() {
     };
   }, [activeSite?.slug]);
 
-  const waitStep = useCallback(
-    (ms: number) =>
-      new Promise<void>((resolve) => {
-        const id = window.setTimeout(resolve, ms);
-        timersRef.current.push(id);
-      }),
-    []
-  );
+  const lastHandoffRef = useRef<ConsultantHandoffPayload | null>(null);
+  const lastRawPromptRef = useRef<string | undefined>(undefined);
 
   const runGenerationPipeline = useCallback(
     async (
       targetBrief: ClientBrief,
-      consultantHandoff?: ConsultantHandoffPayload | null
+      consultantHandoff?: ConsultantHandoffPayload | null,
+      rawUserPrompt?: string
     ) => {
       if (isGeneratingRef.current) return;
 
       clearTimers();
       runIdRef.current += 1;
       const currentRun = runIdRef.current;
+
+      lastHandoffRef.current = consultantHandoff ?? null;
+      lastRawPromptRef.current = rawUserPrompt;
 
       isGeneratingRef.current = true;
       setIsGenerating(true);
@@ -277,105 +274,80 @@ export default function HomePage() {
       setHasGeminiKey(geminiActive);
       const baseLogs = createIdleAgentLogs();
       let currentStage: "uiux" | "frontend" | "backend" = "uiux";
-      const aiContext = consultantHandoff
-        ? {
-            attachment: consultantHandoff.attachment,
-            technicalPlan: consultantHandoff.technicalPlan,
-          }
-        : undefined;
 
       try {
-        // ===== STAGE 1: UI/UX AGENT =====
         setAgentLogs([
           {
             ...baseLogs[0],
             status: "running",
-            summary: geminiActive
-              ? `UI/UX Agent (Gemini AI) menganalisis industri "${targetBrief.brandName || "Brand Klien"}"${aiContext?.attachment ? " + gambar referensi" : ""}, memilih palet warna & struktur section...`
-              : `UI/UX Agent menganalisis industri "${targetBrief.brandName || "Brand Klien"}", memilih palet warna & struktur section...`,
+            summary:
+              "Agent UI/UX sedang merancang design system & layout...",
           },
           baseLogs[1],
           baseLogs[2],
         ]);
 
-        const [uxBlueprint] = await Promise.all([
-          runUiUxAgentWithAI(targetBrief, aiContext),
-          waitStep(540),
-        ]);
-        if (runIdRef.current !== currentRun) return;
-
-        // ===== STAGE 2: FRONTEND AGENT =====
-        currentStage = "frontend";
-        setAgentLogs([
-          uxBlueprint.log,
-          {
-            ...baseLogs[1],
-            status: "running",
-            summary: geminiActive
-              ? "Frontend Agent (Gemini AI) merakit komponen Hero, alur bisnis interaktif, Fitur Unggulan, Testimoni, dan CTA WhatsApp..."
-              : "Frontend Agent merakit komponen Hero, alur bisnis interaktif, Fitur Unggulan, Testimoni, dan CTA WhatsApp...",
-          },
-          baseLogs[2],
-        ]);
-
-        const [frontendResult] = await Promise.all([
-          runFrontendAgentWithAI(targetBrief, uxBlueprint, aiContext),
-          waitStep(620),
-        ]);
-        if (runIdRef.current !== currentRun) return;
-
-        // ===== STAGE 3: BACKEND AGENT =====
-        currentStage = "backend";
-        setAgentLogs([
-          uxBlueprint.log,
-          frontendResult.log,
-          {
-            ...baseLogs[2],
-            status: "running",
-            summary:
-              "Backend Agent memvalidasi metadata SEO, menyimpan ke localStorage (ai_lp_sites), dan menyiapkan link Preview & Live...",
-          },
-        ]);
-
-        const backendStarted = Date.now();
-        await waitStep(520);
-        if (runIdRef.current !== currentRun) return;
-
-        const backendResult = runBackendAgent(
+        const threeAgentResult = await runThreeAgentGenerationWithAI(
           targetBrief,
-          frontendResult.pageData
+          {
+            rawUserPrompt:
+              rawUserPrompt ||
+              [...chatMessagesRef.current]
+                .reverse()
+                .find((m) => m.sender === "client")?.text,
+            attachment: consultantHandoff?.attachment,
+            technicalPlan: consultantHandoff?.technicalPlan,
+            callbacks: {
+              onStageProgress: (stage, message, completedLogs) => {
+                if (runIdRef.current !== currentRun) return;
+                currentStage = stage;
+                setAgentLogs([
+                  completedLogs?.uiux ??
+                    (stage === "uiux"
+                      ? { ...baseLogs[0], status: "running", summary: message }
+                      : baseLogs[0]),
+                  completedLogs?.frontend ??
+                    (stage === "frontend"
+                      ? { ...baseLogs[1], status: "running", summary: message }
+                      : baseLogs[1]),
+                  completedLogs?.backend ??
+                    (stage === "backend"
+                      ? { ...baseLogs[2], status: "running", summary: message }
+                      : baseLogs[2]),
+                ]);
+              },
+            },
+          }
         );
+
+        if (runIdRef.current !== currentRun) return;
+
         const slug = createUniqueSlug(
-          targetBrief.brandName || backendResult.pageData.brandName
+          threeAgentResult.pageData.brandName || targetBrief.brandName
         );
         const now = new Date();
         const nowIso = now.toISOString();
 
         const previewPath = `/ai-landing-generator/site/?id=${slug}`;
         const livePath = `/ai-landing-generator/site/?id=${slug}&mode=live`;
-        const backendDuration = Math.max(420, Date.now() - backendStarted);
 
         const finalLogs: AgentLogEntry[] = [
-          uxBlueprint.log,
-          frontendResult.log,
+          threeAgentResult.uiuxLog,
+          threeAgentResult.frontendLog,
           {
-            ...backendResult.log,
+            ...threeAgentResult.backendLog,
             status: "completed",
-            engineLabel: "Mode Lokal",
-            durationMs: backendDuration,
-            summary: `Metadata SEO tervalidasi, tersimpan di ai_lp_sites, dan link Preview + Website Asli aktif.`,
             details: [
-              `Link Preview & Revisi: ${previewPath}`,
-              `Link Website Asli (Live): ${livePath}`,
-              `SEO Title (${backendResult.pageData.seo.title.length} kar.) & kuota ai_lp_usage_count diperbarui`,
+              ...threeAgentResult.backendLog.details.slice(0, 2),
+              `Link Preview: ${previewPath} • Live: ${livePath}`,
             ],
           },
         ];
 
         const finalPage = {
-          ...backendResult.pageData,
+          ...threeAgentResult.pageData,
           seo: {
-            ...backendResult.pageData.seo,
+            ...threeAgentResult.pageData.seo,
             slug,
             generatedAt: nowIso,
           },
@@ -523,7 +495,7 @@ export default function HomePage() {
         }
       }
     },
-    [clearTimers, tts, waitStep]
+    [clearTimers, tts]
   );
 
   const handleGenerate = useCallback(
@@ -599,7 +571,7 @@ export default function HomePage() {
           chatMessagesRef.current = nextMessages;
           setChatMessages(nextMessages);
 
-          runGenerationPipeline(nextBrief, consultantHandoff);
+          runGenerationPipeline(nextBrief, consultantHandoff, cleanedPrompt);
         } finally {
           isUnderstandingBriefRef.current = false;
           setIsUnderstandingBrief(false);
@@ -630,7 +602,11 @@ export default function HomePage() {
         }
         return;
       }
-      runGenerationPipeline(current, consultantHandoff);
+      runGenerationPipeline(
+        current,
+        consultantHandoff ?? lastHandoffRef.current,
+        lastRawPromptRef.current
+      );
     },
     [runGenerationPipeline, tts]
   );

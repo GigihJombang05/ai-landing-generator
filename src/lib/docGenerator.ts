@@ -363,7 +363,21 @@ ${finalAdjustmentsBlock}
 
 ## 7. Integrasi Backend PostgreSQL & Arsitektur Teknis
 
-- **Frontend:** Next.js App Router + TypeScript + Tailwind CSS (Static Export: \`output: 'export'\`, \`basePath: '/ai-landing-generator'\`).
+- **Engine Arsitektur AI:** ${
+    page.aiArchitect
+      ? `${page.aiArchitect.generatedBy === "gemini" ? "Gemini AI" : "Mode Lokal"} (\`${page.aiArchitect.modelId}\`) • Visual Tone: **${page.aiArchitect.visualTone}**`
+      : "Multi-Agent TerasTech"
+  }
+${
+  page.backendSpec
+    ? `- **Spesifikasi Backend Website (\`backendSpec\`):**
+  - **Entity Type:** \`${page.backendSpec.entityType}\`
+  - **Prefix Kode Transaksi:** \`${page.backendSpec.codePrefix}\`
+  - **API Endpoint Transaksi:** \`${page.backendSpec.apiEndpoint}\`
+  - **Field Form Dinamis:** ${page.backendSpec.formFields.map((f) => `${f.label} (\`${f.name}\`, \`${f.type}\`${f.required ? ", wajib" : ""})`).join(", ")}
+`
+    : ""
+}- **Frontend:** Next.js App Router + TypeScript + Tailwind CSS (Static Export: \`output: 'export'\`, \`basePath: '/ai-landing-generator'\`).
 - **Backend REST API:** \`NEXT_PUBLIC_API_URL\` (lokal \`http://localhost:4000\` atau production Vercel) terhubung ke PostgreSQL (\`terastech_db\`).
 - **Endpoint Aktif:**
   - \`GET/POST /api/sites\`, \`GET /api/sites/:slug\`, \`DELETE /api/sites/:slug\` → tabel \`public.sites\`

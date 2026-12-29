@@ -185,6 +185,7 @@ export interface BusinessFlowItem {
   description: string;
   badge?: string;
   image?: string;
+  imageQuery?: string;
 }
 
 export interface BusinessFlowConfig {
@@ -325,6 +326,7 @@ export interface DynamicBlockItem {
   badge?: string;
   meta?: string;
   image?: string;
+  imageQuery?: string;
   beforeLabel?: string;
   afterLabel?: string;
   highlights?: string[];
@@ -343,15 +345,58 @@ export interface DynamicSimulatorConfig {
   resultLabel: string;
 }
 
+export type BackendEntityType =
+  | "order"
+  | "booking"
+  | "registration"
+  | "inquiry"
+  | "custom_quote";
+
+export type BackendCodePrefix = "ORD-" | "BKG-" | "REG-" | "INQ-" | "CQT-";
+
+export interface BackendFormFieldSpec {
+  name: string;
+  label: string;
+  type: "text" | "tel" | "email" | "number" | "date" | "select" | "textarea";
+  required?: boolean;
+  placeholder?: string;
+  options?: string[];
+}
+
+export interface BackendSpec {
+  entityType: BackendEntityType;
+  codePrefix: BackendCodePrefix;
+  formFields: BackendFormFieldSpec[];
+  apiEndpoint: string;
+  whatsappTemplate: string;
+  summaryNote?: string;
+}
+
+export interface AiArchitectBundle {
+  generatedBy: "gemini" | "local";
+  modelId: string;
+  visualTone: string;
+  imageQueries: {
+    hero?: string;
+    banner?: string;
+    items?: string[];
+  };
+  uiUxSummary: string[];
+  frontendSummary: string[];
+  backendSummary: string[];
+  generatedAt: string;
+}
+
 export interface DynamicFormConfig {
   submitLabel: string;
-  orderPrefix: "REG" | "INV" | "BKG" | "ORD" | "KNS" | "FRM";
+  orderPrefix: "REG" | "INV" | "BKG" | "ORD" | "KNS" | "FRM" | "INQ" | "CQT";
   flowType: BusinessFlowType;
   extraFields?: Array<{
     key: string;
     label: string;
     placeholder: string;
-    type?: "text" | "date" | "select";
+    required?: boolean;
+    type?: "text" | "tel" | "email" | "number" | "date" | "select" | "textarea";
     options?: string[];
   }>;
 }
@@ -410,6 +455,8 @@ export interface LandingPageData {
   dynamicDesign?: DynamicSiteDesign;
   sections?: DynamicSectionBlock[];
   customFeatures?: string[];
+  backendSpec?: BackendSpec;
+  aiArchitect?: AiArchitectBundle;
   heroImage?: string;
   bannerImage?: string;
   customTheme?: CustomThemeOverride;

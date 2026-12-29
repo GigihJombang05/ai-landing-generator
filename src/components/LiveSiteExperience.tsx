@@ -481,6 +481,16 @@ export function LiveSiteExperience() {
               : latestRecord.landingPage.customFeatures
                 ? [...latestRecord.landingPage.customFeatures]
                 : undefined,
+            backendSpec: updatedSite.backendSpec
+              ? {
+                  ...updatedSite.backendSpec,
+                  formFields: updatedSite.backendSpec.formFields.map((f) => ({
+                    ...f,
+                  })),
+                }
+              : latestRecord.landingPage.backendSpec,
+            aiArchitect:
+              updatedSite.aiArchitect ?? latestRecord.landingPage.aiArchitect,
             promoBanner: { ...updatedSite.promoBanner },
             hero: {
               ...updatedSite.hero,
