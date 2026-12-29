@@ -440,6 +440,7 @@ export function StorefrontKafeTemplate({
                   <SmartImage
                     src={visuals.heroImage}
                     backupSrc={visuals.backupHeroImage}
+                    fallbackSrcs={visuals.domainFallbacks}
                     alt={featuredProduct.name}
                     fallbackLabel={featuredProduct.name}
                     primaryColor={primary}
@@ -590,7 +591,7 @@ export function StorefrontKafeTemplate({
                 <div className="relative aspect-[4/3] w-full overflow-hidden text-white">
                   <SmartImage
                     src={visuals.getItemImage(item, idx)}
-                    backupSrc=""
+                    fallbackSrcs={visuals.getItemFallbacks(item, idx)}
                     alt={item.name}
                     fallbackLabel={item.name}
                     primaryColor={primary}

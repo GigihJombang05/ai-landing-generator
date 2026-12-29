@@ -380,6 +380,7 @@ export function AgencyB2BTemplate({
                 <SmartImage
                   src={visuals.heroImage}
                   backupSrc={visuals.backupHeroImage}
+                  fallbackSrcs={visuals.domainFallbacks}
                   alt={`Workspace ${page.brandName}`}
                   fallbackLabel={page.brandName}
                   primaryColor={primary}
@@ -524,9 +525,13 @@ export function AgencyB2BTemplate({
                       src={
                         matchedItem
                           ? visuals.getItemImage(matchedItem, idx)
-                          : ""
+                          : visuals.bannerImage
                       }
-                      backupSrc=""
+                      fallbackSrcs={
+                        matchedItem
+                          ? visuals.getItemFallbacks(matchedItem, idx)
+                          : visuals.domainFallbacks
+                      }
                       alt={cs.title}
                       fallbackLabel={cs.title}
                       primaryColor={primary}

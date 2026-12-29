@@ -390,6 +390,7 @@ export function BookingKlinikTemplate({
               <SmartImage
                 src={visuals.heroImage}
                 backupSrc={visuals.backupHeroImage}
+                fallbackSrcs={visuals.domainFallbacks}
                 alt={page.brandName}
                 fallbackLabel={page.brandName}
                 primaryColor={primary}
@@ -554,7 +555,7 @@ export function BookingKlinikTemplate({
                             <div className="relative aspect-[4/3] w-full overflow-hidden">
                               <SmartImage
                                 src={visuals.getItemImage(item, idx)}
-                                backupSrc=""
+                                fallbackSrcs={visuals.getItemFallbacks(item, idx)}
                                 alt={item.name}
                                 fallbackLabel={item.name}
                                 primaryColor={primary}
@@ -870,7 +871,7 @@ export function BookingKlinikTemplate({
                     >
                       <SmartImage
                         src={visuals.getTeamPortrait(idx, isClinic)}
-                        backupSrc=""
+                        fallbackSrcs={visuals.getPortraitFallbacks(isClinic)}
                         variant="portrait"
                         alt={p.name}
                         fallbackLabel={p.name}

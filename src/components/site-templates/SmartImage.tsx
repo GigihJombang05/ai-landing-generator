@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Bike,
   Building2,
@@ -28,6 +28,7 @@ import {
 interface SmartImageProps {
   src: string;
   backupSrc?: string;
+  fallbackSrcs?: string[];
   alt: string;
   fallbackLabel?: string;
   categoryLabel?: string;
@@ -105,6 +106,7 @@ function pickContextVisualMeta(text: string, isPortrait: boolean) {
 export function SmartImage({
   src,
   backupSrc,
+  fallbackSrcs,
   alt,
   fallbackLabel,
   categoryLabel,
@@ -114,28 +116,33 @@ export function SmartImage({
   loading = "lazy",
   variant = "default",
 }: SmartImageProps) {
-  const [failedPrimary, setFailedPrimary] = useState(false);
-  const [failedBackup, setFailedBackup] = useState(false);
+  const fallbackKey = (fallbackSrcs || []).join("|");
+
+  // Deduplicated multi-retry queue from the same domain pool (up to 5 real photo attempts)
+  const candidateUrls = useMemo(() => {
+    const raw = [src, backupSrc, ...(fallbackSrcs || [])];
+    const seen = new Set<string>();
+    const list: string[] = [];
+    for (const item of raw) {
+      const clean = (item || "").trim();
+      if (!clean || seen.has(clean)) continue;
+      seen.add(clean);
+      list.push(clean);
+    }
+    return list;
+  }, [src, backupSrc, fallbackKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const [attemptIndex, setAttemptIndex] = useState(0);
 
   useEffect(() => {
-    setFailedPrimary(false);
-    setFailedBackup(false);
-  }, [src, backupSrc]);
+    setAttemptIndex(0);
+  }, [src, backupSrc, fallbackKey]);
 
-  const cleanSrc = (src || "").trim();
-  const cleanBackup = (backupSrc || "").trim();
-
-  const activeUrl =
-    !failedPrimary && cleanSrc
-      ? cleanSrc
-      : !failedBackup && cleanBackup && cleanBackup !== cleanSrc
-        ? cleanBackup
-        : "";
-
+  const activeUrl = candidateUrls[attemptIndex] || "";
   const isPortrait = variant === "portrait";
 
-  // Smart Visual Card Fallback (Anti-Gambar Nyasar):
-  // Smooth brand gradient + geometric dot-grid + large context-matched Lucide Icon + crisp category pill.
+  // Priority 4 (Last Resort Only — e.g. device offline):
+  // Only shown if ALL real photo candidates from the same domain pool fail to load!
   if (!activeUrl) {
     const labelText = (fallbackLabel || alt || "Visual Brand").trim();
     const { Icon, tag } = pickContextVisualMeta(
@@ -155,7 +162,6 @@ export function SmartImage({
           background: `radial-gradient(circle at 20% 15%, rgba(255,255,255,0.24) 0%, transparent 48%), radial-gradient(circle at 85% 88%, rgba(255,255,255,0.14) 0%, transparent 44%), linear-gradient(135deg, ${primaryColor} 0%, ${secondaryColor} 100%)`,
         }}
       >
-        {/* Aesthetic dot-grid texture */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-20"
@@ -165,20 +171,15 @@ export function SmartImage({
             backgroundSize: "18px 18px",
           }}
         />
-        {/* Decorative subtle geometric ring */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full border border-white/15 bg-white/[0.04]"
         />
-
-        {/* Top-left crisp category tag */}
         {!isPortrait && (
           <span className="absolute left-3 top-3 z-10 rounded-full border border-white/20 bg-black/25 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white/95 backdrop-blur-md">
             {pillText}
           </span>
         )}
-
-        {/* Center large frosted Lucide icon */}
         <div
           className={`relative z-10 flex items-center justify-center border border-white/30 bg-white/15 shadow-xl backdrop-blur-md ${
             isPortrait ? "h-8 w-8 rounded-full" : "h-14 w-14 rounded-2xl"
@@ -186,8 +187,6 @@ export function SmartImage({
         >
           <Icon className={isPortrait ? "h-4 w-4 text-white" : "h-7 w-7 text-white"} />
         </div>
-
-        {/* Clean item title pill */}
         {!isPortrait && (
           <span className="relative z-10 mt-3 line-clamp-2 max-w-[88%] rounded-full border border-white/20 bg-black/25 px-3.5 py-1 text-[11px] font-bold tracking-wide text-white/95 backdrop-blur-md">
             {labelText}
@@ -197,7 +196,6 @@ export function SmartImage({
     );
   }
 
-  // Ensure crisp framing defaults without distortion
   const positionClass =
     isPortrait && !className.includes("object-top")
       ? "object-top"
@@ -214,11 +212,7 @@ export function SmartImage({
       decoding="async"
       referrerPolicy="no-referrer"
       onError={() => {
-        if (!failedPrimary && cleanSrc) {
-          setFailedPrimary(true);
-        } else {
-          setFailedBackup(true);
-        }
+        setAttemptIndex((prev) => prev + 1);
       }}
       className={`${className} ${positionClass}`.trim()}
     />

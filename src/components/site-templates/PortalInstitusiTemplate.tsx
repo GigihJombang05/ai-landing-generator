@@ -599,6 +599,7 @@ export function PortalInstitusiTemplate({
         <SmartImage
           src={visuals.heroImage}
           backupSrc={visuals.backupHeroImage}
+          fallbackSrcs={visuals.domainFallbacks}
           alt={`Foto ${page.brandName}`}
           fallbackLabel={page.brandName}
           primaryColor={primary}
@@ -828,7 +829,7 @@ export function PortalInstitusiTemplate({
               <div className="relative aspect-[4/3] w-full overflow-hidden">
                 <SmartImage
                   src={visuals.getPortalServiceImage(card.id)}
-                  backupSrc=""
+                  fallbackSrcs={visuals.domainFallbacks}
                   alt={card.title}
                   fallbackLabel={card.title}
                   primaryColor={primary}
@@ -909,7 +910,7 @@ export function PortalInstitusiTemplate({
                     <div className="relative aspect-[4/3] w-full overflow-hidden">
                       <SmartImage
                         src={visuals.getItemImage(item, idx)}
-                        backupSrc=""
+                        fallbackSrcs={visuals.getItemFallbacks(item, idx)}
                         alt={item.name}
                         fallbackLabel={item.name}
                         primaryColor={primary}
@@ -1032,6 +1033,7 @@ export function PortalInstitusiTemplate({
               <SmartImage
                 src={visuals.bannerImage}
                 backupSrc={visuals.heroImage}
+                fallbackSrcs={visuals.domainFallbacks}
                 alt={`Suasana belajar ${page.brandName}`}
                 fallbackLabel={page.brandName}
                 primaryColor={primary}

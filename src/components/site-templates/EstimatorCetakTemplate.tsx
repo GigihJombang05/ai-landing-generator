@@ -416,6 +416,7 @@ export function EstimatorCetakTemplate({
               <SmartImage
                 src={visuals.heroImage}
                 backupSrc={visuals.backupHeroImage}
+                fallbackSrcs={visuals.domainFallbacks}
                 alt={`Studio produksi ${page.brandName}`}
                 fallbackLabel={page.brandName}
                 primaryColor={primary}
@@ -725,7 +726,7 @@ export function EstimatorCetakTemplate({
               <div className="relative aspect-[4/3] w-full overflow-hidden text-white">
                 <SmartImage
                   src={visuals.getItemImage(item, idx)}
-                  backupSrc=""
+                  fallbackSrcs={visuals.getItemFallbacks(item, idx)}
                   alt={item.name}
                   fallbackLabel={item.name}
                   primaryColor={primary}

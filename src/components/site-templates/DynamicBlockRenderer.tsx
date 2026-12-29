@@ -713,6 +713,7 @@ export function DynamicBlockRenderer({
                 <SmartImage
                   src={safeBlockImg(block.image, visuals.heroImage)}
                   backupSrc={visuals.backupHeroImage}
+                  fallbackSrcs={visuals.domainFallbacks}
                   alt={block.title}
                   fallbackLabel={page.brandName}
                   primaryColor={design.primary}
@@ -1010,6 +1011,7 @@ export function DynamicBlockRenderer({
                     <SmartImage
                       src={safeBlockImg(block.image, visuals.heroImage)}
                       backupSrc={visuals.backupHeroImage}
+                      fallbackSrcs={visuals.domainFallbacks}
                       alt={block.title}
                       fallbackLabel={page.brandName}
                       primaryColor={design.primary}
@@ -1341,7 +1343,7 @@ export function DynamicBlockRenderer({
                           <div className="relative aspect-[4/3] w-full overflow-hidden">
                             <SmartImage
                               src={visuals.getItemImage(item, idx)}
-                              backupSrc=""
+                              fallbackSrcs={visuals.getItemFallbacks(item, idx)}
                               alt={item.name}
                               fallbackLabel={item.name}
                               primaryColor={design.primary}
@@ -1536,7 +1538,7 @@ export function DynamicBlockRenderer({
                                   <div className="aspect-[4/3] w-full overflow-hidden">
                                     <SmartImage
                                       src={visuals.getItemImage(it, idx)}
-                                      backupSrc=""
+                                      fallbackSrcs={visuals.getItemFallbacks(it, idx)}
                                       alt={it.name}
                                       fallbackLabel={it.name}
                                       primaryColor={design.primary}
@@ -1800,8 +1802,11 @@ export function DynamicBlockRenderer({
                         {item.image !== undefined && (
                           <div className="relative aspect-[4/3] w-full overflow-hidden">
                             <SmartImage
-                              src={safeBlockImg(item.image, "")}
-                              backupSrc=""
+                              src={safeBlockImg(
+                                item.image,
+                                visuals.domainFallbacks[idx % Math.max(1, visuals.domainFallbacks.length)] || visuals.heroImage
+                              )}
+                              fallbackSrcs={visuals.domainFallbacks}
                               alt={item.title}
                               fallbackLabel={item.title}
                               categoryLabel={item.subtitle || item.badge}
@@ -2046,8 +2051,11 @@ export function DynamicBlockRenderer({
                       >
                         <div className="relative aspect-[4/3] w-full overflow-hidden">
                           <SmartImage
-                            src={safeBlockImg(item.image, "")}
-                            backupSrc=""
+                            src={safeBlockImg(
+                              item.image,
+                              visuals.domainFallbacks[idx % Math.max(1, visuals.domainFallbacks.length)] || visuals.heroImage
+                            )}
+                            fallbackSrcs={visuals.domainFallbacks}
                             alt={item.title}
                             fallbackLabel={item.title}
                             categoryLabel={item.subtitle}
@@ -2294,7 +2302,7 @@ export function DynamicBlockRenderer({
                         >
                           <SmartImage
                             src={m.image || visuals.getTeamPortrait(idx, false)}
-                            backupSrc=""
+                            fallbackSrcs={visuals.getPortraitFallbacks(false)}
                             variant="portrait"
                             alt={m.title}
                             fallbackLabel={m.title}
