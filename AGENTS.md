@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 29 Desember 2026 pukul 23.24.56 |
+| **Terakhir Diperbarui** | 29 Desember 2026 pukul 23.29.25 |
 | **Brand / Produk Klien** | RestoPOS & KDS |
 | **Slug Proyek** | `restopos-kds` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 0 revisi |
+| **Total Revisi** | 1 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -73,10 +73,24 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
-- **Status Penyimpanan:** Metadata SEO tervalidasi, tersimpan di localStorage (mode offline), dan link Preview + Website Asli aktif.
+- **Status Penyimpanan:** Bridge submitOrderToBackend() (ORD-) & sinkronisasi PostgreSQL + WhatsApp siap.
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (0)
+## 5. Riwayat Revisi Klien Terkini (1)
 
-_Belum ada revisi tambahan dari klien. Website menggunakan hasil generate awal 3 AI Agent._
+### Revisi #1 — 23.29 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Implementasikan Web Bluetooth API pada tombol 'Cetak' di modal 'Transaksi Berhasil!'. Tambahkan indikator status printer thermal di UI modal, dan pastikan data struk terformat ESC/POS dikirim langsung ke printer saat tombol ditekan tanpa dialog browser.
+
+Rencana Teknis 3 Lapis:
+- UI/UX: Menambahkan indikator status koneksi printer (ikon bluetooth hijau/merah) di sebelah tombol 'Cetak' pada modal sukses transaksi.
+- Frontend: Mengimplementasikan Web Bluetooth API untuk mengirimkan raw command ESC/POS langsung ke printer thermal yang terpairing dengan perangkat.
+- Backend: Menyimpan log transaksi dan riwayat cetak ke tabel public.business_orders dengan nomor referensi format INV-XXXX lewat endpoint POST /api/orders.
+
+Permintaan Asli Klien: buatkan di tombol Cetak bisa langsung mencetak Struck
+
+Lampiran Visual Referensi: Screenshot 2026-12-29 232653.png (100 KB)"
+- **Perubahan Diterapkan:**
+  - Implementasi Web Bluetooth API pada tombol Cetak modal transaksi
+  - Tambah indikator status printer thermal (ikon bluetooth hijau/merah) di sebelah tombol Cetak
+  - Integrasi simpan log transaksi via POST /api/orders ke tabel public.business_orders dengan format INV-XXXX
