@@ -14,7 +14,7 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Slug URL** | `pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta` |
 | **Status Publikasi** | Published (03.38) |
 | **Total Revisi Final** | 13 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 03.38.38 |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 03.38.49 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta&mode=live |
 
