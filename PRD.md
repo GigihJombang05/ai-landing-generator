@@ -12,9 +12,9 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Kategori Industri** | Sistem Kasir & Dapur Restoran |
 | **Tagline** | Sinkronisasi Sempurna Kasir dan Dapur untuk Restoran Modern |
 | **Slug URL** | `restopos-kds` |
-| **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
+| **Status Publikasi** | Published (02.16) |
 | **Total Revisi Final** | 22 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 02.16.11 |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 02.16.47 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
