@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 01.04.18 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 01.05.04 |
 | **Brand / Produk Klien** | RestoPOS & KDS |
 | **Slug Proyek** | `restopos-kds` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 1 revisi |
+| **Total Revisi** | 2 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -77,7 +77,13 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (1)
+## 5. Riwayat Revisi Klien Terkini (2)
+
+### Revisi #2 — 01.05 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "pisahkan halaman Daftar Menu dan Keranjang Pesanan"
+- **Perubahan Diterapkan:**
+  - Pisahkan halaman Daftar Menu dan Keranjang Pesanan via switchTab
+  - Perbarui handler DOM dan navigasi tab POS
 
 ### Revisi #1 — 01.04 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "perbagus tampilan Kasir POS, Dapur KDS, dan Rekap Finansial, kemudian di halaman Dapur KDS dan Rekap Finansial buatkan kosong atau belum ada pesanan dan riwayat, kalau sudah ada pesanan di tombol Dapur KDS buatkan angka agar tau ada berapa pesanan"
