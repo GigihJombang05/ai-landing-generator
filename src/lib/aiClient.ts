@@ -238,6 +238,7 @@ export function hasGeminiApiKey(): boolean {
 
 interface GeminiCandidateResponse {
   candidates?: Array<{
+    finishReason?: string;
     content?: {
       parts?: Array<{
         text?: string;
@@ -486,12 +487,13 @@ async function callGeminiText(
     topP?: number;
     timeoutMs?: number;
   }
-): Promise<{ text: string; modelUsed: string }> {
+): Promise<{ text: string; modelUsed: string; finishReason?: string }> {
   const cleanKey = apiKey.trim();
   if (!cleanKey) {
     throw new Error("Gemini API Key kosong.");
   }
 
+  // Plain HTML / text output — JANGAN memaksa responseMimeType: "application/json"
   const requestBody = {
     systemInstruction: {
       parts: [{ text: systemPrompt }],
@@ -505,7 +507,7 @@ async function callGeminiText(
     generationConfig: {
       temperature: options?.temperature ?? 0.7,
       topP: options?.topP ?? 0.9,
-      maxOutputTokens: options?.maxOutputTokens ?? 8192,
+      maxOutputTokens: options?.maxOutputTokens ?? 16384,
     },
   };
 
@@ -531,18 +533,29 @@ async function callGeminiText(
     }
 
     if (result.ok && result.payload) {
-      const rawText = result.payload.candidates?.[0]?.content?.parts
+      const candidate = result.payload.candidates?.[0];
+      const finishReason = candidate?.finishReason;
+      const rawText = candidate?.content?.parts
         ?.map((p) => p.text || "")
         .join("")
         .trim();
       if (!rawText) {
         lastError = new Error(
-          `Model ${modelId} mengembalikan respons kosong.`
+          `Model ${modelId} mengembalikan respons kosong (finishReason: ${finishReason || "UNKNOWN"}).`
         );
         console.warn(`[TerasTech Gemini Text] ${lastError.message}`);
         continue;
       }
-      return { text: rawText, modelUsed: modelId };
+      if (finishReason && finishReason !== "STOP") {
+        console.warn("[TerasTech Gemini Text] Non-STOP finishReason:", {
+          modelId,
+          finishReason,
+          length: rawText.length,
+          head: rawText.slice(0, 200),
+          tail: rawText.slice(-200),
+        });
+      }
+      return { text: rawText, modelUsed: modelId, finishReason };
     }
 
     lastError = new Error(
@@ -567,22 +580,33 @@ async function callGeminiText(
   );
 }
 
-export function cleanGeneratedHtml(
+function cleanAndRepairGeneratedHtml(
   raw: string,
   options?: {
     title?: string;
     headingFont?: string;
     bodyFont?: string;
   }
-): string {
+): {
+  html: string;
+  isValid: boolean;
+  repaired: boolean;
+  repairNotes: string[];
+} {
+  const repairNotes: string[] = [];
   let cleaned = raw
     .replace(/<!--\s*TERASTECH_CHANGES:[\s\S]*?-->/gi, "")
     .replace(/<!--\s*TERASTECH_REPLY:[\s\S]*?-->/gi, "")
     .trim();
 
-  // Strip ```html ... ``` or ``` ... ``` markdown wrappers
+  // Strip ```html ... ``` or ``` ... ``` markdown wrappers (including unclosed opening fence)
   const fenceMatch = cleaned.match(/```(?:html)?\s*([\s\S]*?)```/i);
-  if (fenceMatch && /<!doctype\s+html|<html[\s>]|<body[\s>]|<section[\s>]/i.test(fenceMatch[1])) {
+  if (
+    fenceMatch &&
+    /(<!doctype\s+html|<html[\s>]|<body[\s>]|<main[\s>]|<section[\s>]|<div[\s>])/i.test(
+      fenceMatch[1]
+    )
+  ) {
     cleaned = fenceMatch[1].trim();
   } else {
     cleaned = cleaned
@@ -591,31 +615,95 @@ export function cleanGeneratedHtml(
       .trim();
   }
 
+  const hasUsableMarkup =
+    /(<!doctype\s+html|<html[\s>]|<body[\s>]|<main[\s>]|<section[\s>]|<header[\s>]|<div[\s>])/i.test(
+      cleaned
+    );
+  if (!cleaned || cleaned.length < 180 || !hasUsableMarkup) {
+    return {
+      html: cleaned,
+      isValid: false,
+      repaired: false,
+      repairNotes: ["Respons tidak mengandung struktur HTML yang memadai."],
+    };
+  }
+
+  // Slice from <!DOCTYPE html> or <html up to the LAST </html> if present
   const doctypeIdx = cleaned.search(/<!doctype\s+html/i);
   const htmlIdx = cleaned.search(/<html[\s>]/i);
   const startIdx = doctypeIdx >= 0 ? doctypeIdx : htmlIdx;
   if (startIdx >= 0) {
     cleaned = cleaned.slice(startIdx);
+  } else {
+    // Strip any leading conversational prose before the first HTML tag
+    const firstTagIdx = cleaned.search(/<(body|header|nav|main|section|div)\b/i);
+    if (firstTagIdx > 0) {
+      cleaned = cleaned.slice(firstTagIdx);
+    }
   }
 
-  const endIdx = cleaned.search(/<\/html>/i);
-  if (endIdx >= 0) {
-    cleaned = cleaned.slice(0, endIdx + 7);
+  const lowerCleaned = cleaned.toLowerCase();
+  const lastHtmlCloseIdx = lowerCleaned.lastIndexOf("</html>");
+  if (lastHtmlCloseIdx >= 0) {
+    cleaned = cleaned.slice(0, lastHtmlCloseIdx + 7);
   }
 
-  // Ensure full HTML5 document wrapper
+  // Auto-wrap fragment (<body>, <main>, <section>, <div>) with full HTML5 boilerplate
   if (!/<html[\s>]/i.test(cleaned)) {
     const safeTitle = (options?.title || "TerasTech Website").replace(/</g, "&lt;");
-    cleaned = `<!DOCTYPE html>\n<html lang="id">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>${safeTitle}</title>\n</head>\n<body class="overflow-x-hidden">\n${cleaned}\n</body>\n</html>`;
+    const hasBodyTag = /<body[\s>]/i.test(cleaned);
+    cleaned = hasBodyTag
+      ? `<!DOCTYPE html>\n<html lang="id">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>${safeTitle}</title>\n</head>\n${cleaned}\n</html>`
+      : `<!DOCTYPE html>\n<html lang="id">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>${safeTitle}</title>\n</head>\n<body class="overflow-x-hidden">\n${cleaned}\n</body>\n</html>`;
+    repairNotes.push("Fragmen HTML dibungkus otomatis dengan boilerplate HTML5 lengkap.");
   } else if (!/^<!doctype\s+html>/i.test(cleaned)) {
     cleaned = `<!DOCTYPE html>\n${cleaned}`;
   }
 
   if (!/<head[\s>]/i.test(cleaned)) {
-    cleaned = cleaned.replace(/<html[^>]*>/i, `$&\n<head>\n  <meta charset="UTF-8">\n</head>`);
+    cleaned = cleaned.replace(
+      /<html[^>]*>/i,
+      `$&\n<head>\n  <meta charset="UTF-8">\n</head>`
+    );
+    repairNotes.push("Tag <head> ditambahkan otomatis.");
   }
+
+  if (!/<body[\s>]/i.test(cleaned)) {
+    cleaned = cleaned.replace(/<\/head>/i, `</head>\n<body class="overflow-x-hidden">`);
+    repairNotes.push("Tag <body> ditambahkan otomatis.");
+  }
+
+  // Auto-repair truncated trailing <script> only if main content is substantial
+  const openScripts = (cleaned.match(/<script\b[^>]*>/gi) || []).length;
+  const closeScripts = (cleaned.match(/<\/script>/gi) || []).length;
+  if (openScripts > closeScripts) {
+    const lastScriptStart = cleaned.toLowerCase().lastIndexOf("<script");
+    if (lastScriptStart >= 0) {
+      const beforeScript = cleaned.slice(0, lastScriptStart);
+      let scriptTail = cleaned.slice(lastScriptStart);
+      const lastNewline = scriptTail.lastIndexOf("\n");
+      if (lastNewline > 30 && !/[;})]\s*$/.test(scriptTail.slice(lastNewline))) {
+        scriptTail = scriptTail.slice(0, lastNewline);
+      }
+      cleaned = `${beforeScript}${scriptTail}\n</script>`;
+    } else {
+      cleaned = `${cleaned}\n</script>`;
+    }
+    repairNotes.push("Tag </script> yang terpotong di ujung ditutup otomatis.");
+  }
+
+  if (!/<\/body>/i.test(cleaned)) {
+    if (/<\/html>/i.test(cleaned)) {
+      cleaned = cleaned.replace(/<\/html>/i, `\n</body>\n</html>`);
+    } else {
+      cleaned = `${cleaned}\n</body>`;
+    }
+    repairNotes.push("Tag </body> yang terpotong ditutup otomatis.");
+  }
+
   if (!/<\/html>/i.test(cleaned)) {
     cleaned = `${cleaned}\n</html>`;
+    repairNotes.push("Tag </html> yang terpotong ditutup otomatis.");
   }
 
   // Ensure viewport meta tag
@@ -647,7 +735,10 @@ export function cleanGeneratedHtml(
     const hFont = options?.headingFont || "Plus Jakarta Sans";
     const bFont = options?.bodyFont || "Inter";
     const families = Array.from(new Set([hFont, bFont]))
-      .map((f) => `family=${encodeURIComponent(f).replace(/%20/g, "+")}:wght@400;500;600;700;800`)
+      .map(
+        (f) =>
+          `family=${encodeURIComponent(f).replace(/%20/g, "+")}:wght@400;500;600;700;800`
+      )
       .join("&");
     cleaned = cleaned.replace(
       /<\/head>/i,
@@ -655,18 +746,23 @@ export function cleanGeneratedHtml(
     );
   }
 
-  return cleaned.trim();
+  return {
+    html: cleaned.trim(),
+    isValid: cleaned.trim().length >= 300,
+    repaired: repairNotes.length > 0,
+    repairNotes,
+  };
 }
 
-function isHtmlScriptComplete(html: string): boolean {
-  const openScripts = (html.match(/<script\b[^>]*>/gi) || []).length;
-  const closeScripts = (html.match(/<\/script>/gi) || []).length;
-  return (
-    openScripts === closeScripts &&
-    /<body[\s>]/i.test(html) &&
-    /<\/body>/i.test(html) &&
-    /<\/html>/i.test(html)
-  );
+export function cleanGeneratedHtml(
+  raw: string,
+  options?: {
+    title?: string;
+    headingFont?: string;
+    bodyFont?: string;
+  }
+): string {
+  return cleanAndRepairGeneratedHtml(raw, options).html;
 }
 
 export function prepareIframeHtml(
@@ -768,6 +864,9 @@ function extractCleanHtmlDocument(
   options?: { title?: string; headingFont?: string; bodyFont?: string }
 ): {
   html: string;
+  isValid: boolean;
+  repaired: boolean;
+  repairNotes: string[];
   changes: string[];
   reply: string;
 } {
@@ -782,8 +881,10 @@ function extractCleanHtmlDocument(
     : [];
   const reply = replyMatch ? replyMatch[1].trim() : "";
 
+  const repairedResult = cleanAndRepairGeneratedHtml(rawText, options);
+
   return {
-    html: cleanGeneratedHtml(rawText, options),
+    ...repairedResult,
     changes,
     reply,
   };
@@ -2190,21 +2291,29 @@ ${cleanSourceHtml}`;
         apiKey,
         {
           attachment,
-          maxOutputTokens: 12288,
+          maxOutputTokens: 16384,
           temperature: 0.55,
           topP: 0.9,
           timeoutMs: 90000,
         }
       );
 
-      const extracted = extractCleanHtmlDocument(revRes.text);
-      if (
-        !extracted.html ||
-        extracted.html.length < 250 ||
-        !isHtmlScriptComplete(extracted.html)
-      ) {
+      const extracted = extractCleanHtmlDocument(revRes.text, {
+        title: currentSite.brandName,
+      });
+      if (extracted.repaired || !extracted.isValid) {
+        console.warn("[TerasTech AI Revisi customHtml]", {
+          modelUsed: revRes.modelUsed,
+          finishReason: revRes.finishReason,
+          repaired: extracted.repaired,
+          repairNotes: extracted.repairNotes,
+          head: revRes.text.slice(0, 200),
+          tail: revRes.text.slice(-200),
+        });
+      }
+      if (!extracted.isValid || extracted.html.length < 250) {
         throw new Error(
-          "Output revisi customHtml terpotong sebelum </script></body></html> atau tidak lengkap."
+          `Output revisi customHtml tidak memuat HTML valid (finishReason: ${revRes.finishReason || "UNKNOWN"}).`
         );
       }
 
@@ -4749,67 +4858,113 @@ Tulis kode HTML5 + Tailwind CSS + Lucide Icons + Google Fonts + Vanilla JS yang 
 
   let generatedCustomHtml: string | undefined;
   let customCodeModelUsed = GEMINI_MODEL_ID;
+  let htmlRepairWarning: string | null = null;
   try {
-    const htmlRes = await callGeminiText(
-      customAppSystemPrompt,
-      customAppUserPrompt,
-      apiKey,
-      {
-        attachment: options?.attachment,
-        maxOutputTokens: 12288,
-        temperature: 0.7,
-        topP: 0.9,
-        timeoutMs: 90000,
+    let lastInvalidDetail = "";
+
+    for (let attempt = 1; attempt <= 2; attempt += 1) {
+      if (attempt === 2) {
+        callbacks?.onStageProgress?.(
+          "frontend",
+          `Percobaan ke-2 — Agent Frontend (${GEMINI_MODEL_ID}) sedang merapikan & melengkapi customHtml...`,
+          { uiux: uiuxLog }
+        );
       }
-    );
-    customCodeModelUsed = htmlRes.modelUsed;
-    const parsedHtml = extractCleanHtmlDocument(htmlRes.text, {
-      title: aiBrandName,
-      headingFont: fontHeadingFamily,
-      bodyFont: fontBodyFamily,
-    });
-    if (
-      parsedHtml.html &&
-      parsedHtml.html.length >= 400 &&
-      isHtmlScriptComplete(parsedHtml.html)
-    ) {
-      callbacks?.onStageProgress?.(
-        "backend",
-        "Agent Backend sedang menyuntikkan bridge API PostgreSQL & WhatsApp ke customHtml...",
+
+      const attemptPrompt =
+        attempt === 1
+          ? customAppUserPrompt
+          : `${customAppUserPrompt}\n\nPENTING (PERCOBAAN ULANG): Kembalikan LANGSUNG kode HTML5 murni mulai dari <!DOCTYPE html> hingga </script></body></html> secara ringkas dan utuh tanpa terpotong!`;
+
+      const htmlRes = await callGeminiText(
+        customAppSystemPrompt,
+        attemptPrompt,
+        apiKey,
         {
-          uiux: uiuxLog,
-          frontend: {
-            id: "frontend",
-            name: "Frontend Agent",
-            role: "Full Custom HTML + Tailwind + JS Interaktif",
-            status: "completed",
-            engineLabel: "Gemini AI",
-            summary: `Aplikasi full customHtml (${Math.round(parsedHtml.html.length / 1024)} KB) berhasil ditulis oleh ${customCodeModelUsed}.`,
-            details: [
-              `HTML5 + Tailwind CSS + Lucide Icons + Google Fonts (${fontHeadingFamily} / ${fontBodyFamily})`,
-              `Seluruh fitur bisnis & modul interaktif dirakit langsung dari prompt klien`,
-              `Foto domain terverifikasi (${curatedImagesList.length} aset) & responsif 375px–1440px`,
-            ],
-            durationMs: Math.max(450, Date.now() - customCodeStarted),
-          },
+          attachment: options?.attachment,
+          maxOutputTokens: 16384,
+          temperature: attempt === 1 ? 0.7 : 0.5,
+          topP: 0.9,
+          timeoutMs: 90000,
         }
       );
-
-      generatedCustomHtml = injectBackendBridgeIntoHtml(parsedHtml.html, {
-        brandName: aiBrandName,
-        slug: candidatePage.seo.slug || "custom-site",
-        waNumber: candidatePage.ctaWhatsappNumber || DEFAULT_WHATSAPP_NUMBER,
-        codePrefix: backendSpec.codePrefix,
-        flowType: resolvedFlowType,
-        apiEndpoint: backendSpec.apiEndpoint,
+      customCodeModelUsed = htmlRes.modelUsed;
+      const parsedHtml = extractCleanHtmlDocument(htmlRes.text, {
+        title: aiBrandName,
         headingFont: fontHeadingFamily,
         bodyFont: fontBodyFamily,
       });
-      // Bersihkan cache Stage 1 setelah Tahap 02 berhasil penuh
-      lastCompletedStage1Cache = null;
-    } else {
+
+      if (
+        !parsedHtml.isValid ||
+        parsedHtml.repaired ||
+        (htmlRes.finishReason && htmlRes.finishReason !== "STOP")
+      ) {
+        console.warn("[TerasTech Frontend Agent customHtml]", {
+          attempt,
+          modelUsed: htmlRes.modelUsed,
+          finishReason: htmlRes.finishReason,
+          isValid: parsedHtml.isValid,
+          repaired: parsedHtml.repaired,
+          repairNotes: parsedHtml.repairNotes,
+          length: htmlRes.text.length,
+          head: htmlRes.text.slice(0, 200),
+          tail: htmlRes.text.slice(-200),
+        });
+      }
+
+      if (parsedHtml.isValid && parsedHtml.html.length >= 300) {
+        if (parsedHtml.repaired) {
+          htmlRepairWarning = `Auto-repair HTML5: ${parsedHtml.repairNotes.join(" ")}`;
+        }
+
+        callbacks?.onStageProgress?.(
+          "backend",
+          "Agent Backend sedang menyuntikkan bridge API PostgreSQL & WhatsApp ke customHtml...",
+          {
+            uiux: uiuxLog,
+            frontend: {
+              id: "frontend",
+              name: "Frontend Agent",
+              role: "Full Custom HTML + Tailwind + JS Interaktif",
+              status: "completed",
+              engineLabel: "Gemini AI",
+              summary: `Aplikasi full customHtml (${Math.round(parsedHtml.html.length / 1024)} KB) berhasil ditulis oleh ${customCodeModelUsed}.`,
+              details: [
+                `HTML5 + Tailwind CSS + Lucide Icons + Google Fonts (${fontHeadingFamily} / ${fontBodyFamily})`,
+                `Seluruh fitur bisnis & modul interaktif dirakit langsung dari prompt klien`,
+                ...(htmlRepairWarning
+                  ? [htmlRepairWarning]
+                  : [
+                      `Foto domain terverifikasi (${curatedImagesList.length} aset) & responsif 375px–1440px`,
+                    ]),
+              ],
+              durationMs: Math.max(450, Date.now() - customCodeStarted),
+            },
+          }
+        );
+
+        generatedCustomHtml = injectBackendBridgeIntoHtml(parsedHtml.html, {
+          brandName: aiBrandName,
+          slug: candidatePage.seo.slug || "custom-site",
+          waNumber: candidatePage.ctaWhatsappNumber || DEFAULT_WHATSAPP_NUMBER,
+          codePrefix: backendSpec.codePrefix,
+          flowType: resolvedFlowType,
+          apiEndpoint: backendSpec.apiEndpoint,
+          headingFont: fontHeadingFamily,
+          bodyFont: fontBodyFamily,
+        });
+        // Bersihkan cache Stage 1 setelah Tahap 02 berhasil penuh
+        lastCompletedStage1Cache = null;
+        break;
+      }
+
+      lastInvalidDetail = `finishReason=${htmlRes.finishReason || "UNKNOWN"}, panjang=${htmlRes.text.length} kar.`;
+    }
+
+    if (!generatedCustomHtml) {
       throw new Error(
-        "Output customHtml dari Gemini tidak lengkap (tidak ditemukan struktur HTML5 valid)."
+        `Output customHtml dari Gemini tetap kosong/tidak memuat struktur HTML valid setelah 2 percobaan (${lastInvalidDetail}).`
       );
     }
   } catch (error) {
