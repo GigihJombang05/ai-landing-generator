@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (KasirKilat Pro)
+# PRD.md — Spesifikasi Hasil Akhir Produk (RestoPOS KDS Pro)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,28 +8,21 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | KasirKilat Pro |
-| **Kategori Industri** | POS & Kitchen Display System |
-| **Tagline** | Sistem Kasir Pintar & Dapur Terintegrasi untuk Restoran Modern |
-| **Slug URL** | `kasirkilat-pro` |
+| **Nama Brand / Produk** | RestoPOS KDS Pro |
+| **Kategori Industri** | Sistem POS & Manajemen Dapur |
+| **Tagline** | Revolusi Operasional Restoran: Kasir Cepat, Dapur Terkoordinasi, Keuangan Presisi. |
+| **Slug URL** | `restopos-kds-pro` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
 | **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 22.41.50 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kasirkilat-pro |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kasirkilat-pro&mode=live |
+| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 22.44.34 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds-pro |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds-pro&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buatkan aplikasi POS Restoran dan KDS berteknologi tinggi dengan tema Dark Mode profesional dan aksen Amber. Sediakan grid menu interaktif dengan filter kategori, keranjang belanja dinamis ber-catatan, pemilihan nomor meja, modal pembayaran (Tunai dengan tombol cepat Uang Pas, 10rb, 20rb, 50rb, 100rb plus kalkulator kembalian otomatis, Transfer, QRIS), serta cetak struk thermal otomatis. Integrasikan dengan Dashboard KDS yang memiliki fitur Rekap Produksi Otomatis (Batch Summary total item antre) dan manajemen status pesanan (Antre, Dimasak, Siap Antar, Selesai). Lengkapi dengan halaman Rekap Finansial harian/bulanan berdasarkan metode pembayaran.
-
-Rencana Teknis 3 Lapis:
-- UI/UX: UI/UX: Layout 2 kolom (Grid menu kiri, keranjang dinamis & pembayaran kanan). Hero section POS full-screen tanpa scroll. Palet warna: Dark Slate (#0F172A), Accent Amber/Orange (#F59E0B) untuk tombol aksi cepat, Success Green (#10B981). Tipografi: Inter (sans-serif modern). Section: POS Utama, Grid KDS Dapur, Laporan Keuangan. Responsif penuh untuk Tablet Kasir & TV Layar Dapur.
-- Frontend: Frontend: Keranjang belanja dinamis dengan state management (React Context/Zustand), kalkulator kembalian instan dengan tombol nominal cepat, modal cetak struk thermal CSS (@media print), dan tab status KDS (Antre -> Dimasak -> Siap Antar -> Selesai).
-- Backend: Backend: PostgreSQL tables: public.sites, public.pos_orders (invoice unik, table_id, payment_method, status), public.order_items (item_id, qty, notes), public.kitchen_batch_summary. Endpoints: POST /api/orders, GET /api/orders/active, PATCH /api/orders/:id/status, GET /api/financial/summary. Prefix transaksi: INV-.
-
-Permintaan Asli Klien: Buatkan aplikasi **POS (Point of Sale) / Kasir Restoran** yang terintegrasi dengan **Manajemen Dapur (Kitchen Display System / KDS)** dan **Rekap Finansial**.
+- **Prompt Acuan Klien:** Buatkan aplikasi **POS (Point of Sale) / Kasir Restoran** yang terintegrasi dengan **Manajemen Dapur (Kitchen Display System / KDS)** dan **Rekap Finansial**.
 
 ### 1. Alur Pemesanan & Kasir (Front of House):
 - Customer datang dan memesan banyak menu sekaligus (keranjang pesanan dinamis dengan jumlah/qty dan catatan per item).
@@ -52,44 +45,45 @@ Permintaan Asli Klien: Buatkan aplikasi **POS (Point of Sale) / Kasir Restoran**
 - Ringkasan omzet harian/bulanan otomatis.
 - Pemisahan total pemasukan berdasarkan metode pembayaran (**Tunai, Transfer, QRIS**).
 - Riwayat invoice lengkap beserta jumlah menu terjual dan menu paling laris.
-- **Masalah / Tantangan yang Diselesaikan:** Pencatatan penjualan dan stok barang masih manual sehingga rawan selisih serta sulit memantau omzet harian.
-- **Target Pasar Utama:** Tombol aksi cepat
-- **Tujuan & Konversi Utama:** Rekap Produksi Otomatis (Batch Summary total item antre) dan manajemen status pesanan (Antre
+- **Masalah / Tantangan yang Diselesaikan:** Restoran sering mengalami antrean panjang, kesalahan pencatatan menu, dan ketidakefisienan di dapur akibat resep massal yang tidak terkoordinasi dengan baik.
+- **Target Pasar Utama:** Pemilik restoran, kafe, rumah makan, dan bisnis F&B yang membutuhkan sistem kasir modern terintegrasi dapur.
+- **Tujuan & Konversi Utama:** Kasir POS dengan keranjang dinamis, manajemen meja, kalkulasi kembalian otomatis, Kitchen Display System (KDS) dengan rekap produksi massal, dan rekap finansial harian/bulanan.
 
 ---
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Obsidian Gold Luxury (`obsidian`) — Mewah, Gelap & Eksekutif
-  - Primary: `#D9A441` | Secondary: `#F5D07E` | Accent: `#38BDF8`
-- **Gaya Tata Letak & Tone:** `standard` — Profesional, Cepat, Akurat
-- **Hero Badge:** Sistem Kasir & KDS Real-Time
-- **Hero Headline:** Operasional Restoran Tanpa Hambatan dari Kasir hingga Dapur
-- **Hero Subheadline:** Kelola pesanan meja, rekap produksi dapur massal, dan laporan omzet harian secara otomatis dalam satu layar.
-- **Metrik Social Proof:** **99.8%** (Akurasi Pencatatan Stok) • **3 Detik** (Proses Cetak Struk) • **Otomatis** (Rekap Laporan Harian)
-- **CTA WhatsApp Aktif:** `Buka Kasir POS` → `https://wa.me/6281234567890?text=Halo%20KasirKilat%20Pro%2C%20saya%20tertarik%20dengan%20rekap%20produksi%20otomatis%20(batch%20summary%20total%20item%20antre)%20dan%20manajemen%20status%20pesanan%20(antre.%20Boleh%20minta%20informasi%20lengkapnya%3F`
+- **Palet Warna:** Biru Ocean Modern (`ocean`) — Bersih, Profesional & Terpercaya
+  - Primary: `#0F62FE` | Secondary: `#0EA5E9` | Accent: `#14B8A6`
+- **Gaya Tata Letak & Tone:** `standard` — Profesional, efisien, modern, dan terstruktur
+- **Hero Badge:** Solusi Restoran All-in-One
+- **Hero Headline:** Sistem Kasir Modern dan Kitchen Display Terintegrasi Sempurna
+- **Hero Subheadline:** Atasi antrean panjang dan kesalahan dapur dengan POS dinamis, KDS rekap massal otomatis, serta laporan finansial real-time.
+- **Metrik Social Proof:** **4.9/5** (Rating Pelanggan Lokal) • **< 5 Mnt** (Siap Ambil Pre-Order) • **100%** (Bahan Premium Pilihan)
+- **CTA WhatsApp Aktif:** `Coba Sistem POS Sekarang` → `https://wa.me/6281234567890?text=Halo%20RestoPOS%20KDS%20Pro%2C%20saya%20tertarik%20dengan%20kasir%20pos%20dengan%20keranjang%20dinamis%2C%20manajemen%20meja%2C%20kalkulasi%20kembalian%20otomatis%2C%20kitchen%20display%20system%20(kds)%20dengan%20rekap%20produksi%20massal%2C%20dan%20rekap%20finansial%20harian%2Fbulanan.%20Boleh%20minta%20informasi%20lengkapnya%3F`
 
 ---
 
 ## 4. Alur Bisnis Fungsional Produksi (`catalog_cart`)
 
-- **Judul Modul:** Pilih Paket Sistem & Perangkat KasirKilat Pro
-- **Deskripsi Modul:** Susun paket aplikasi kasir, perangkat printer, dan pelatihan tim sesuai skala usaha Anda.
+- **Judul Modul:** Jadwalkan Survei Lokasi & Cek Tipe Unit
+- **Deskripsi Modul:** Pilih tipe unit di RestoPOS KDS Pro dan atur jadwal kunjungan langsung bersama konsultan resmi kami.
+- **Slot Jam Operasional:** `09:00`, `11:00`, `13:30`, `15:00`, `16:30`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih Paket Aplikasi / Hardware
-2. Cek Estimasi Biaya di Keranjang
-3. Isi Nama Usaha & Jumlah Cabang
-4. Checkout & Jadwalkan Aktivasi via WA
+1. Pilih Tipe Unit / Cluster
+2. Pilih Tanggal & Jam Survei
+3. Isi Nama & Nomor WhatsApp
+4. Terima Konfirmasi Jadwal Survei
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Paket Lele Goreng Kremes** | Makanan Utama | Rp 25.000 / porsi | Tersedia |
-| 2 | **Ayam Bakar Madu Spesial** | Makanan Utama | Rp 32.000 / porsi | Tersedia |
-| 3 | **Es Teh Manis Jumbo** | Minuman | Rp 6.000 / gelas | Tersedia |
-| 4 | **Jus Alpukat Kerok** | Minuman | Rp 18.000 / gelas | Tersedia |
+| 1 | **Paket POS Kasir Front-End** | Software POS | Rp 250.000 / bulan | Tersedia |
+| 2 | **Kitchen Display System (KDS)** | Manajemen Dapur | Rp 200.000 / bulan | Tersedia |
+| 3 | **Modul Rekap Finansial** | Keuangan | Rp 150.000 / bulan | Tersedia |
+| 4 | **Bundle Enterprise POS + KDS** | Paket Lengkap | Rp 500.000 / bulan | Tersedia |
 
 ---
 
@@ -99,7 +93,7 @@ Permintaan Asli Klien: Buatkan aplikasi **POS (Point of Sale) / Kasir Restoran**
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
 3. Modul Alur Bisnis Produksi (#layanan — catalog_cart)
-4. Tentang Kami / About (#about — Tentang KasirKilat Pro)
+4. Tentang Kami / About (#about — Tentang RestoPOS KDS Pro)
 5. Tantangan & Solusi (#tentang)
 6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
 7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
@@ -107,10 +101,10 @@ Permintaan Asli Klien: Buatkan aplikasi **POS (Point of Sale) / Kasir Restoran**
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Rekap Produksi Otomatis (Batch Summary total item an** (Prioritas Utama) — Dirancang khusus di KasirKilat Pro untuk mendukung rekap produksi otomatis (batch summary total item antre) secara cepat, rapi, dan nyaman bagi tombol aksi cepat.
-2. **Manajemen status pesanan (Antre** (Siap Pakai) — Dirancang khusus di KasirKilat Pro untuk mendukung manajemen status pesanan (antre secara cepat, rapi, dan nyaman bagi tombol aksi cepat.
-3. **Kasir Cepat & Cetak Struk Instan** (3 Detik/Transaksi) — Antarmuka kasir ringan untuk melayani banyak transaksi harian tanpa antrean panjang.
-4. **Kontrol Stok Real-Time Anti Selisih** (Zero Selisih) — Peringatan stok menipis otomatis dan riwayat keluar-masuk barang yang transparan.
+1. **Kasir POS dengan keranjang dinamis** (Prioritas Utama) — Dirancang khusus di RestoPOS KDS Pro untuk mendukung kasir pos dengan keranjang dinamis secara cepat, rapi, dan nyaman bagi pemilik restoran.
+2. **Manajemen meja** (Siap Pakai) — Dirancang khusus di RestoPOS KDS Pro untuk mendukung manajemen meja secara cepat, rapi, dan nyaman bagi pemilik restoran.
+3. **Signature Artisanal Recipe** (Fresh Brewed) — Menggunakan bahan pilihan yang diseduh fresh per pesanan untuk menjaga aroma dan tekstur terbaik.
+4. **Express Pre-Order Tanpa Antre** (Hemat 15 Menit) — Pesan sebelum berangkat dan langsung ambil di kasir tanpa perlu menunggu lama di jam sibuk.
 
 ---
 
@@ -122,12 +116,12 @@ Permintaan Asli Klien: Buatkan aplikasi **POS (Point of Sale) / Kasir Restoran**
 
 ## 7. Integrasi Backend PostgreSQL & Arsitektur Teknis
 
-- **Engine Arsitektur AI:** Gemini AI (`gemini-3.5-flash-lite`) • Visual Tone: **dark bold**
+- **Engine Arsitektur AI:** Gemini AI (`gemini-3.5-flash-lite`) • Visual Tone: **clean corporate**
 - **Spesifikasi Backend Website (`backendSpec`):**
   - **Entity Type:** `order`
   - **Prefix Kode Transaksi:** `ORD-`
   - **API Endpoint Transaksi:** `https://terastech-api.vercel.app/api/orders`
-  - **Field Form Dinamis:** Nomor Meja (`table_id`, `select`, wajib), Metode Pembayaran (`payment_method`, `select`, wajib), Uang Diterima (Tunai) (`cash_tendered`, `number`)
+  - **Field Form Dinamis:** Nomor Meja (`table_number`, `text`, wajib), Metode Pembayaran (`payment_method`, `select`, wajib)
 - **Frontend:** Next.js App Router + TypeScript + Tailwind CSS (Static Export: `output: 'export'`, `basePath: '/ai-landing-generator'`).
 - **Backend REST API:** `NEXT_PUBLIC_API_URL` (lokal `http://localhost:4000` atau production Vercel) terhubung ke PostgreSQL (`terastech_db`).
 - **Endpoint Aktif:**
