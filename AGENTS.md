@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 29 Desember 2026 pukul 23.04.09 |
+| **Terakhir Diperbarui** | 29 Desember 2026 pukul 23.07.32 |
 | **Brand / Produk Klien** | KasirPro Resto & KDS |
 | **Slug Proyek** | `kasirpro-resto-kds` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 0 revisi |
+| **Total Revisi** | 1 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kasirpro-resto-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kasirpro-resto-kds&mode=live |
 
@@ -72,10 +72,15 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
-- **Status Penyimpanan:** Metadata SEO tervalidasi, tersimpan di PostgreSQL (terastech_db), dan link Preview + Website Asli aktif.
+- **Status Penyimpanan:** Bridge submitOrderToBackend() (ORD-) & sinkronisasi PostgreSQL + WhatsApp siap.
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (0)
+## 5. Riwayat Revisi Klien Terkini (1)
 
-_Belum ada revisi tambahan dari klien. Website menggunakan hasil generate awal 3 AI Agent._
+### Revisi #1 — 23.07 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "perbagus tampilan halaman Kasir POS, Dapur KDS, dan Rekap Finansial"
+- **Perubahan Diterapkan:**
+  - Redesain halaman Kasir POS dengan layout grid kategori modern & keranjang sticky interaktif
+  - Peningkatan Dapur KDS dengan sistem kanban status order & kartu batch produksi warna-warni
+  - Perapian Rekap Finansial dengan metrik card modern dan tabel riwayat transaksi responsif
