@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Pesan Lapangan Badminton Impianmu Tanpa Bentrok, Real-Time dan Praktis! |
 | **Slug URL** | `smasharena-badminton-center` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 1 revisi |
-| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 22.17.45 |
+| **Total Revisi Final** | 2 revisi |
+| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 22.20.22 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=smasharena-badminton-center |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=smasharena-badminton-center&mode=live |
 
@@ -88,7 +88,15 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[22.17]** "ubah nomor whatsapp nya jadi 082179783208, ubah semua yang bersangkutan dengan wa" → Mengubah nomor WhatsApp tujuan menjadi 082179783208 pada fungsi backend JavaScript
+1. **[22.20]** "Ubah struktur navigasi navbar 'Daftar Lapangan' menjadi routing halaman terpisah ke '/courts'. Tampilkan grid 4 paket lapangan dengan filter jam operasional dan integrasikan tombol booking langsung ke tabel public.business_orders dengan kode BKG-.
+
+Rencana Teknis 3 Lapis:
+- UI/UX: Membuat layout halaman dedicated '/courts' dengan grid card 4 paket lapangan yang lebih detail, lengkap dengan filter kategori waktu.
+- Frontend: Menggunakan client-side routing (React Router/Next.js Link) untuk perpindahan halaman, serta menambahkan modal konfirmasi booking instan.
+- Backend: Mengintegrasikan endpoint /api/orders untuk mencatat transaksi booking dengan kode unik BKG- dan sinkronisasi data pesanan ke public.business_orders PostgreSQL.
+
+Permintaan Asli Klien: di halaman website ini bagian navbar atas nya ketika diklik misal daftar lapangan tapi hasil halaman yang diklik tidak muncul dengan semestinya" → Menambahkan routing halaman dedicated '/courts' dengan grid 4 paket lapangan dan filter jam operasional; Mengintegrasikan tombol booking instan dengan kode unik BKG- dan sinkronisasi ke public.business_orders; Memperbaiki navigasi navbar 'Daftar Lapangan' agar langsung mengarah ke halaman/seksi lapangan dengan mulus
+2. **[22.17]** "ubah nomor whatsapp nya jadi 082179783208, ubah semua yang bersangkutan dengan wa" → Mengubah nomor WhatsApp tujuan menjadi 082179783208 pada fungsi backend JavaScript
 
 ---
 
