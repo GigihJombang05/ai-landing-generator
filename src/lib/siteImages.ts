@@ -1,5 +1,7 @@
+import { classifyBusinessDomain } from "@/lib/domainClassifier";
 import type {
   AppArchetype,
+  BusinessDomainCategory,
   BusinessFlowItem,
   LandingPageData,
 } from "@/types/generator";
@@ -9,6 +11,9 @@ function u(photoId: string, width = 800): string {
 }
 
 export type StrictImageDomain =
+  | "rental_motor"
+  | "rental_mobil"
+  | "rental_combo"
   | "pesantren"
   | "umroh"
   | "travel"
@@ -27,8 +32,10 @@ export type StrictImageDomain =
   | "convection"
   | "furniture"
   | "property"
+  | "wedding_event"
   | "software"
-  | "retail";
+  | "retail_fashion"
+  | "retail_electronics";
 
 interface DomainPhotoSet {
   hero: string;
@@ -37,8 +44,38 @@ interface DomainPhotoSet {
 }
 
 // Curated, verified Unsplash photography strictly partitioned per Indonesian business domain.
-// Zero cross-domain reuse: every domain has its own distinct hero, banner, and card pool.
+// ZERO cross-domain random stock photos (no random tennis, camera, or food leaks!).
 const STRICT_PHOTO_BANK: Record<StrictImageDomain, DomainPhotoSet> = {
+  rental_motor: {
+    hero: u("1558981403-c5f9899a28bc", 1200), // modern motorcycle / scooter
+    banner: u("1568772585407-9361f9bf3a87", 1200), // motorcycle road ride
+    items: [
+      u("1558981806-ec527fa84c39", 800), // scooter / street motorcycle
+      u("1568772585407-9361f9bf3a87", 800), // touring motorcycle
+      u("1558980664-769d59546b3d", 800), // urban scooter / vespa style
+      u("1449426468159-d96dbf08f19f", 800), // parked motorbike
+    ],
+  },
+  rental_mobil: {
+    hero: u("1549317661-bd32c8ce0db2", 1200), // modern clean car fleet / SUV
+    banner: u("1503376780353-7e6692767b70", 1200), // sleek car on road
+    items: [
+      u("1552519507-da3b142c6e3d", 800), // modern sedan / city car
+      u("1533473359331-0135ef1b58bf", 800), // family SUV / MPV
+      u("1494976388531-d1058494cdd8", 800), // executive car
+      u("1502877338535-766e1452684a", 800), // touring vehicle
+    ],
+  },
+  rental_combo: {
+    hero: u("1549317661-bd32c8ce0db2", 1200), // modern rental car & fleet
+    banner: u("1558981403-c5f9899a28bc", 1200), // motorcycle fleet
+    items: [
+      u("1558981806-ec527fa84c39", 800), // motorcycle
+      u("1558980664-769d59546b3d", 800), // scooter / maxi
+      u("1533473359331-0135ef1b58bf", 800), // family car / MPV
+      u("1552519507-da3b142c6e3d", 800), // sedan / premium car
+    ],
+  },
   pesantren: {
     hero: u("1564769625905-50e93615e769", 1200),
     banner: u("1585036156171-384164a8c675", 1200),
@@ -159,10 +196,10 @@ const STRICT_PHOTO_BANK: Record<StrictImageDomain, DomainPhotoSet> = {
     hero: u("1626224583764-f87db24ac4ea", 1200),
     banner: u("1574629810360-7efbbe195018", 1200),
     items: [
-      u("1554068865-24cecd4e34b8", 800),
       u("1574629810360-7efbbe195018", 800),
       u("1517649763962-0c623066013b", 800),
       u("1546519638-68e109498ffc", 800),
+      u("1526232761682-d26e03ac148e", 800),
     ],
   },
   gym: {
@@ -177,12 +214,12 @@ const STRICT_PHOTO_BANK: Record<StrictImageDomain, DomainPhotoSet> = {
   },
   automotive: {
     hero: u("1487754180451-c456f719a1fc", 1200),
-    banner: u("1503376780353-7e6692767b70", 1200),
+    banner: u("1619642751034-765dfdf7c58e", 1200),
     items: [
       u("1619642751034-765dfdf7c58e", 800),
       u("1530046339160-ce3e530c7d2f", 800),
       u("1520340356584-f9917d1eea6f", 800),
-      u("1503376780353-7e6692767b70", 800),
+      u("1486262715619-67b85e0b08d3", 800),
     ],
   },
   printing: {
@@ -225,6 +262,16 @@ const STRICT_PHOTO_BANK: Record<StrictImageDomain, DomainPhotoSet> = {
       u("1486406146926-c627a92ad1ab", 800),
     ],
   },
+  wedding_event: {
+    hero: u("1519741497674-611481863552", 1200),
+    banner: u("1511795409834-ef04bbd61622", 1200),
+    items: [
+      u("1511795409834-ef04bbd61622", 800),
+      u("1465495976277-4387d4b0b4c6", 800),
+      u("1520854221256-17451cc331bf", 800),
+      u("1519225421980-715cb0215aed", 800),
+    ],
+  },
   software: {
     hero: u("1497366216548-37526070297c", 1200),
     banner: u("1522071820081-009f0129c71c", 1200),
@@ -235,14 +282,24 @@ const STRICT_PHOTO_BANK: Record<StrictImageDomain, DomainPhotoSet> = {
       u("1555066931-4365d14bab8c", 800),
     ],
   },
-  retail: {
+  retail_fashion: {
     hero: u("1441986300917-64674bd600d8", 1200),
-    banner: u("1472851294608-062f824d29cc", 1200),
+    banner: u("1489987707025-afc232f7ea0f", 1200),
     items: [
-      u("1523275335684-37898b6baf30", 800),
+      u("1521572163474-6864f9cf17ab", 800),
       u("1542291026-7eec264c27ff", 800),
-      u("1526170375885-4d8ecf77b99f", 800),
+      u("1556821840-3a63f95609a7", 800),
+      u("1591047139829-d91aecb6caea", 800),
+    ],
+  },
+  retail_electronics: {
+    hero: u("1498049794561-7780e7231661", 1200),
+    banner: u("1519389950473-47ba0277781c", 1200),
+    items: [
       u("1505740420928-5e560c06d30e", 800),
+      u("1523275335684-37898b6baf30", 800),
+      u("1517336714731-489689fd1ca8", 800),
+      u("1511707171634-5f897ff02aa9", 800),
     ],
   },
 };
@@ -261,72 +318,92 @@ const PORTRAIT_BANKS = {
 } as const;
 
 /**
- * Strictly detects a verified Indonesian business domain from prompt/brand/item keywords.
- * Returns null if no domain truly matches — preventing random unrelated photos!
+ * Strictly maps classified business domain + keywords to a verified photo domain.
+ * Returns null when no verified domain photo exists (never loads random unrelated stock!).
  */
-export function detectStrictImageDomain(text: string): StrictImageDomain | null {
+export function detectStrictImageDomain(
+  text: string,
+  explicitDomain?: BusinessDomainCategory
+): StrictImageDomain | null {
   const lower = (text || "").toLowerCase();
+  const classified = classifyBusinessDomain(text);
+  const domain = explicitDomain ?? classified.domain;
 
-  // Order matters: more specific Indonesian keywords first
-  if (/(umroh|umrah|haji|makkah|mekkah|madinah|jamaah|ppiu|manasik)/i.test(lower)) {
-    return "umroh";
+  // 1. Rental Kendaraan -> strictly motorcycle / car / combo (never travel or bengkel!)
+  if (domain === "rental_kendaraan") {
+    if (/(alat\s+berat|excavator|forklift|crane|truk)/i.test(lower)) {
+      return null; // No mismatched photo for heavy machinery -> clean branded icon card
+    }
+    const hasMotor = /(motor|matic|vespa|vario|nmax|pcx|beat|scoopy|aerox)/i.test(lower);
+    const hasMobil =
+      /(mobil|avanza|innova|brio|xpander|hiace|elf|fortuner|pajero|alphard|city\s*car|mpv|suv|minibus)/i.test(
+        lower
+      );
+    if (hasMotor && hasMobil) return "rental_combo";
+    if (hasMotor) return "rental_motor";
+    return "rental_mobil";
   }
-  if (/(pesantren|pondok|santri|kitab\s+kuning|tahfidz|diniyah|salaf|syafi|madrasah|masjid|asrama\s+santri|\bpsb\b)/i.test(lower)) {
-    return "pesantren";
+
+  // 2. Pendidikan & Pesantren
+  if (domain === "pendidikan_pesantren") {
+    return classified.subDomain === "pesantren" ? "pesantren" : "school";
   }
-  if (/(laundry|cuci\s+(?:baju|kilat|kiloan|sepatu|karpet)|setrika|dry\s*clean)/i.test(lower)) {
-    return "laundry";
+
+  // 3. Travel & Wisata
+  if (domain === "travel_wisata") {
+    return classified.subDomain === "umroh" ? "umroh" : "travel";
   }
-  if (/(barber|barbershop|pangkas\s+rambut|cukur\s+rambut|pomade|haircut|salon\s+rambut)/i.test(lower)) {
-    return "barbershop";
+
+  // 4. Olahraga & Venue
+  if (domain === "olahraga_venue") {
+    if (/studio\s+(?:musik|rekaman|podcast)/i.test(lower)) return null;
+    return classified.subDomain === "gym" ? "gym" : "sports";
   }
-  if (/(gigi|dental|ortodonti|behel|scaling|veneer|dokter\s+gigi)/i.test(lower)) {
-    return "dental";
-  }
-  if (/(klinik|dokter|medis|kesehatan|kecantikan|skincare|facial|dermatologi|estetika|spa|wellness|terapi|fisioterapi|apotek)/i.test(lower)) {
+
+  // 5. Klinik, Kesehatan, Barbershop & Salon
+  if (domain === "klinik_kesehatan") {
+    if (classified.subDomain === "barbershop") return "barbershop";
+    if (classified.subDomain === "dental") return "dental";
     return "clinic";
   }
-  if (/(bengkel|otomotif|servis\s+(?:mobil|motor)|ganti\s+oli|cuci\s+mobil|car\s*wash|detailing|sparepart|montir)/i.test(lower)) {
-    return "automotive";
+
+  // 6. Jasa Teknis (Laundry & Bengkel have verified photos; Servis AC / Sedot WC / Tukang use clean graphic cards!)
+  if (domain === "jasa_teknis") {
+    if (classified.subDomain === "laundry") return "laundry";
+    if (classified.subDomain === "bengkel") return "automotive";
+    return null;
   }
-  if (/(gym|fitness|pilates|yoga|workout|personal\s+trainer|crossfit)/i.test(lower)) {
-    return "gym";
-  }
-  if (/(futsal|badminton|bulu\s*tangkis|lapangan|padel|tennis|basket|olahraga|arena|sport)/i.test(lower)) {
-    return "sports";
-  }
-  if (/(percetakan|cetak|printing|banner|spanduk|stiker|brosur|kemasan|packaging|kartu\s+nama|kalender|undangan)/i.test(lower)) {
+
+  // 7. Percetakan, Konveksi & Furnitur
+  if (domain === "percetakan_konveksi") {
+    if (classified.subDomain === "konveksi") return "convection";
+    if (classified.subDomain === "furnitur") return "furniture";
     return "printing";
   }
-  if (/(konveksi|sablon|kaos|jersey|kemeja|jaket|hoodie|seragam|bordir|garment|penjahit|tailor|butik|baju)/i.test(lower)) {
-    return "convection";
-  }
-  if (/(furnitur|furniture|mebel|sofa|kitchen\s*set|lemari\s+kayu|meja\s+kayu|interior\s+custom)/i.test(lower)) {
-    return "furniture";
-  }
-  if (/(properti|property|perumahan|kavling|apartemen|real\s*estate|kpr|kontraktor|konstruksi|arsitek|renovasi|bangun\s+rumah)/i.test(lower)) {
-    return "property";
-  }
-  if (/(bakery|roti|croissant|pastry|kue|cake|brownies|donat|cookies|patisserie|bolu|dessert)/i.test(lower)) {
-    return "bakery";
-  }
-  if (/(kafe|cafe|kopi|coffee|espresso|latte|matcha|barista|roastery|kedai\s+kopi|minuman)/i.test(lower)) {
-    return "cafe";
-  }
-  if (/(kuliner|restoran|resto|warung|ayam|bakso|soto|sate|mie|nasi|catering|katering|burger|pizza|steak|seafood|makanan|lauk|sambal|bebek|geprek)/i.test(lower)) {
+
+  // 8. Kafe, Bakery & Kuliner
+  if (domain === "kafe_resto") {
+    if (classified.subDomain === "bakery") return "bakery";
+    if (classified.subDomain === "kafe") return "cafe";
     return "culinary";
   }
-  if (/(travel|tour|wisata|liburan|open\s+trip|hotel|villa|resort|staycation)/i.test(lower)) {
-    return "travel";
+
+  // 9. Retail & Toko (Fashion / Electronics have verified photos; Sembako uses clean graphic cards!)
+  if (domain === "retail_toko") {
+    if (classified.subDomain === "fashion") return "retail_fashion";
+    if (classified.subDomain === "elektronik") return "retail_electronics";
+    return null;
   }
-  if (/(sekolah|kampus|universitas|kuliah|bimbel|kursus|akademi|pelatihan|bootcamp|seminar|webinar|pendidikan|\bppdb\b)/i.test(lower)) {
-    return "school";
+
+  // 10. Properti & Event
+  if (domain === "properti_event") {
+    if (classified.subDomain === "event_wedding") return "wedding_event";
+    return "property";
   }
-  if (/(software|coding|aplikasi|website|web\s*dev|saas|startup|teknologi|digital\s+agency|agensi|developer|erp|kasir|pos\s+sistem|it\s+consultant)/i.test(lower)) {
+
+  // 11. Tech & Agency
+  if (domain === "tech_agency") {
     return "software";
-  }
-  if (/(toko\s+online|minimarket|sepatu|tas|elektronik|gadget|aksesoris|parfum|kosmetik|retail|ecommerce|e-commerce)/i.test(lower)) {
-    return "retail";
   }
 
   return null;
@@ -372,8 +449,6 @@ function pickUnusedFromPool(
       return candidate;
     }
   }
-  // All curated photos in this domain are already displayed on the page -> return ""
-  // so SmartImage renders a clean brand gradient + icon card instead of repeating photos.
   return "";
 }
 
@@ -382,11 +457,25 @@ function matchSpecificItemPhoto(
   _archetype: AppArchetype,
   contextText: string,
   index: number,
-  usedUrls?: Set<string>
+  usedUrls?: Set<string>,
+  explicitDomain?: BusinessDomainCategory
 ): string {
   const lower = itemText.toLowerCase();
 
-  // 1. Item-level exact keyword checks for ultra-precise food/drink/product matching
+  // 1. Item-level strict sub-matching so motorcycles ALWAYS get motorcycle photos and cars ALWAYS get car photos!
+  if (/(motor|matic|vespa|vario|nmax|pcx|beat|scoopy|aerox|skuter|skutik)/i.test(lower)) {
+    return pickUnusedFromPool(STRICT_PHOTO_BANK.rental_motor.items, index, usedUrls);
+  }
+  if (
+    /(mobil|avanza|innova|brio|xpander|hiace|elf|fortuner|pajero|alphard|city\s*car|mpv|suv|minibus|veloz)/i.test(
+      lower
+    )
+  ) {
+    return pickUnusedFromPool(STRICT_PHOTO_BANK.rental_mobil.items, index, usedUrls);
+  }
+  if (/(alat\s+berat|excavator|forklift|truk|pickup|servis\s+ac|sedot\s+wc|sembako)/i.test(lower)) {
+    return "";
+  }
   if (/(matcha|green\s*tea|hojicha|teh\s*hijau)/i.test(lower)) {
     const matchaUrl = u("1515823064-d6e0c04616a7", 800);
     if (!usedUrls || !usedUrls.has(matchaUrl)) {
@@ -426,19 +515,14 @@ function matchSpecificItemPhoto(
     }
   }
 
-  // 2. Strict domain detection: first from item text, then from overall site prompt/brand context
-  const itemDomain = detectStrictImageDomain(itemText);
-  const siteDomain = detectStrictImageDomain(contextText);
-  const matchedDomain = itemDomain ?? siteDomain;
-
-  // Strict Anti-Random Rule: if neither item nor site matches a curated domain,
-  // return "" so SmartImage renders an elegant branded icon/gradient graphic card!
-  if (!matchedDomain) {
+  // 2. Domain-level strict matching (never borrows random photos from unrelated domains!)
+  const siteImageDomain = detectStrictImageDomain(contextText, explicitDomain);
+  if (!siteImageDomain) {
     return "";
   }
 
   return pickUnusedFromPool(
-    STRICT_PHOTO_BANK[matchedDomain].items,
+    STRICT_PHOTO_BANK[siteImageDomain].items,
     index,
     usedUrls
   );
@@ -446,11 +530,11 @@ function matchSpecificItemPhoto(
 
 export function resolveHeroAndBannerImages(
   contextText: string,
-  _archetype: AppArchetype
+  _archetype: AppArchetype,
+  explicitDomain?: BusinessDomainCategory
 ): { heroImage: string; bannerImage: string } {
-  const domain = detectStrictImageDomain(contextText);
+  const domain = detectStrictImageDomain(contextText, explicitDomain);
 
-  // Strict Anti-Random Rule: do NOT force an unrelated photo for unknown domains
   if (!domain) {
     return {
       heroImage: "",
@@ -467,9 +551,14 @@ export function resolveHeroAndBannerImages(
 export function enrichItemsWithImages(
   items: BusinessFlowItem[],
   archetype: AppArchetype,
-  contextText: string
+  contextText: string,
+  explicitDomain?: BusinessDomainCategory
 ): BusinessFlowItem[] {
-  const heroDefaults = resolveHeroAndBannerImages(contextText, archetype);
+  const heroDefaults = resolveHeroAndBannerImages(
+    contextText,
+    archetype,
+    explicitDomain
+  );
   const usedUrls = new Set<string>();
   if (heroDefaults.heroImage) usedUrls.add(heroDefaults.heroImage);
 
@@ -486,7 +575,8 @@ export function enrichItemsWithImages(
         archetype,
         contextText,
         idx,
-        usedUrls
+        usedUrls,
+        explicitDomain
       ),
     };
   });
@@ -497,8 +587,12 @@ export function resolveSiteVisuals(
   archetype: AppArchetype
 ) {
   const contextText = `${page.brandName} ${page.categoryLabel} ${page.tagline} ${page.hero.headline} ${page.hero.subheadline}`;
-  const defaults = resolveHeroAndBannerImages(contextText, archetype);
-  const strictDomain = detectStrictImageDomain(contextText);
+  const defaults = resolveHeroAndBannerImages(
+    contextText,
+    archetype,
+    page.domainCategory
+  );
+  const strictDomain = detectStrictImageDomain(contextText, page.domainCategory);
 
   const heroImage =
     page.heroImage && page.heroImage.trim().length > 8
@@ -509,7 +603,6 @@ export function resolveSiteVisuals(
       ? page.bannerImage.trim()
       : defaults.bannerImage;
 
-  // Build deduplicated item image map once per page render
   const usedForPage = new Set<string>();
   if (heroImage) usedForPage.add(heroImage);
 
@@ -526,7 +619,8 @@ export function resolveSiteVisuals(
         archetype,
         contextText,
         idx,
-        usedForPage
+        usedForPage,
+        page.domainCategory
       );
       resolvedItemCache.set(item.id, picked);
     }
@@ -544,7 +638,8 @@ export function resolveSiteVisuals(
       archetype,
       contextText,
       idx,
-      usedForPage
+      usedForPage,
+      page.domainCategory
     );
   };
 
@@ -566,7 +661,6 @@ export function resolveSiteVisuals(
       const map = { psb: 0, status: 3, payment: 2, schedule: 1 };
       return pool[map[kind]] ?? "";
     }
-    // Non-matching portal domain -> clean brand graphic card instead of campus stock photo
     return "";
   };
 
@@ -582,7 +676,6 @@ export function resolveSiteVisuals(
     strictDomain,
     heroImage,
     bannerImage,
-    // Keep backup empty unless bannerImage is distinct and verified for the same domain
     backupHeroImage: bannerImage && bannerImage !== heroImage ? bannerImage : "",
     getItemImage,
     getPortalServiceImage,

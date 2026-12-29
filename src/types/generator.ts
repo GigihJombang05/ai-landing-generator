@@ -24,6 +24,20 @@ export type AppArchetype =
   | "estimator"
   | "agency";
 
+export type BusinessDomainCategory =
+  | "rental_kendaraan"
+  | "travel_wisata"
+  | "pendidikan_pesantren"
+  | "klinik_kesehatan"
+  | "kafe_resto"
+  | "retail_toko"
+  | "percetakan_konveksi"
+  | "olahraga_venue"
+  | "jasa_teknis"
+  | "properti_event"
+  | "tech_agency"
+  | "umum_jasa";
+
 export interface EnabledFeaturesRegistry {
   gallery: boolean;
   dailySchedule: boolean;
@@ -383,6 +397,7 @@ export interface LandingPageData {
   paletteId: PaletteId;
   layoutStyle?: LayoutStyle;
   appArchetype?: AppArchetype;
+  domainCategory?: BusinessDomainCategory;
   layoutVariant?: string;
   colorMode?: "light" | "warm" | "dark";
   fontPair?: "serif" | "sans" | "grotesk";

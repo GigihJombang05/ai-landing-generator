@@ -1,5 +1,10 @@
 import { THEME_PALETTES } from "@/data/presets";
 import {
+  classifyBusinessDomain,
+  extractExplicitRentalItems,
+  extractNamedItemsFromPrompt,
+} from "@/lib/domainClassifier";
+import {
   buildRevisionDynamicBlock,
   composeDynamicSectionsForSite,
   syncDynamicSectionsWithPage,
@@ -60,6 +65,529 @@ export function buildDefaultBusinessFlowFromText(
 ): BusinessFlowConfig {
   const brand = brandName.trim() || "Brand Unggulan";
   const lower = `${brand} ${contextText}`.toLowerCase();
+  const classified = classifyBusinessDomain(lower);
+
+  // 0A. STRICT RENTAL KENDARAAN (Checked FIRST — NEVER hijacked by travel wisata or bengkel!)
+  if (classified.domain === "rental_kendaraan") {
+    const rentalItems = extractExplicitRentalItems(
+      contextText,
+      classified.subDomain
+    );
+    return {
+      businessFlowType: "booking_schedule",
+      businessFlowTitle: `Pilih Armada & Booking ${classified.label} ${brand}`,
+      businessFlowSubtitle: `Pilih unit kendaraan sesuai kebutuhan, tentukan tanggal & jam pengambilan, serta pilih opsi lepas kunci atau dengan sopir di ${brand}.`,
+      businessFlowSteps: [
+        "Pilih Unit Kendaraan & Cek Tarif Harian",
+        "Tentukan Tanggal & Jam Pengambilan",
+        "Isi Data Penyewa & Opsi Lepas Kunci / Sopir",
+        "Terima Kode Booking & Konfirmasi via WhatsApp",
+      ],
+      availableSlots: [
+        "07:00 - 09:00",
+        "09:00 - 11:00",
+        "11:00 - 13:00",
+        "13:00 - 15:00",
+        "15:00 - 17:00",
+        "17:00 - 19:00",
+        "19:00 - 21:00",
+      ],
+      businessFlowItems: rentalItems,
+    };
+  }
+
+  // 0B. JASA TEKNIS: Laundry, Servis AC, Sedot WC, Tukang
+  if (classified.domain === "jasa_teknis" && classified.subDomain === "laundry") {
+    const namedLaundry = extractNamedItemsFromPrompt(
+      contextText,
+      "/ kg",
+      10000,
+      "Layanan Laundry"
+    );
+    return {
+      businessFlowType: "catalog_cart",
+      businessFlowTitle: `Pesan Layanan Laundry & Antar-Jemput ${brand}`,
+      businessFlowSubtitle:
+        "Pilih paket cuci pakaian, sepatu, atau bedcover, jadwalkan penjemputan, dan pantau pesanan langsung via WhatsApp.",
+      businessFlowSteps: [
+        "Pilih Layanan Laundry & Jumlah",
+        "Atur Metode Antar-Jemput atau Drop-Off",
+        "Isi Nama, Alamat & Nomor WhatsApp",
+        "Terima Invoice & Kurir Siap Menjemput",
+      ],
+      businessFlowItems:
+        namedLaundry.length >= 2
+          ? namedLaundry
+          : [
+              {
+                id: "lnd-komplit",
+                name: "Cuci Komplit Setrika Wangi (Reguler)",
+                category: "Laundry Kiloan",
+                price: 8000,
+                unitLabel: "/ kg",
+                durationOrQuota: "Selesai 24–48 Jam • Wangi Tahan Lama",
+                description:
+                  "Pencucian higienis terpisah per pelanggan, setrika uap rapi, dan packing plastik premium.",
+                badge: "Terlaris",
+              },
+              {
+                id: "lnd-express",
+                name: "Laundry Express Kilat 6 Jam",
+                category: "Layanan Kilat",
+                price: 15000,
+                unitLabel: "/ kg",
+                durationOrQuota: "Selesai 6 Jam • Prioritas Mesin",
+                description:
+                  "Solusi cepat untuk pakaian kerja, perjalanan mendadak, atau kebutuhan harian mendesak.",
+                badge: "Express",
+              },
+              {
+                id: "lnd-bedcover",
+                name: "Cuci Bedcover / Selimut / Sprei",
+                category: "Laundry Satuan",
+                price: 35000,
+                unitLabel: "/ pcs",
+                durationOrQuota: "Anti Tungau • Pengeringan Maksimal",
+                description:
+                  "Pembersihan mendalam menggunakan deterjen lembut anti-alergi dan pengering mesin penuh.",
+              },
+              {
+                id: "lnd-sepatu",
+                name: "Deep Clean Cuci Sepatu & Tas",
+                category: "Perawatan Khusus",
+                price: 45000,
+                unitLabel: "/ pasang",
+                durationOrQuota: "2–3 Hari • Sabun Khusus Aman",
+                description:
+                  "Membersihkan noda membandel pada sneakers, kulit, dan canvas tanpa merusak warna.",
+                badge: "Favorit",
+              },
+            ],
+    };
+  }
+
+  if (
+    classified.domain === "jasa_teknis" &&
+    (classified.subDomain === "servis_ac" ||
+      classified.subDomain === "sedot_wc" ||
+      classified.subDomain === "tukang" ||
+      classified.subDomain === "teknisi")
+  ) {
+    const isAc = classified.subDomain === "servis_ac";
+    const isSedot = classified.subDomain === "sedot_wc";
+    const namedTech = extractNamedItemsFromPrompt(
+      contextText,
+      "/ kunjungan",
+      95000,
+      "Layanan Teknis"
+    );
+    return {
+      businessFlowType: "appointment",
+      businessFlowTitle: isAc
+        ? `Booking Teknisi Servis & Cuci AC ${brand}`
+        : isSedot
+          ? `Pesan Layanan Cepat ${brand}`
+          : `Jadwalkan Kunjungan Teknisi ${brand}`,
+      businessFlowSubtitle:
+        "Pilih jenis layanan perbaikan, tentukan tanggal & jam kedatangan teknisi, dan dapatkan estimasi transparan.",
+      businessFlowSteps: [
+        "Pilih Jenis Layanan & Perbaikan",
+        "Tentukan Tanggal & Jam Kunjungan",
+        "Isi Alamat & Keluhan Singkat",
+        "Konfirmasi Teknisi Berangkat via WA",
+      ],
+      availableSlots: ["08:00", "10:00", "13:00", "15:00", "17:00", "19:00"],
+      businessFlowItems:
+        namedTech.length >= 2
+          ? namedTech
+          : isAc
+            ? [
+                {
+                  id: "ac-cuci",
+                  name: "Cuci AC Split Standar (0.5 – 1 PK)",
+                  category: "Perawatan Berkala",
+                  price: 75000,
+                  unitLabel: "/ unit",
+                  durationOrQuota: "45 Menit • Cek Tekanan Freon",
+                  description:
+                    "Pembersihan evaporator, filter, kipas indoor & outdoor agar AC kembali dingin dan hemat listrik.",
+                  badge: "Terlaris",
+                },
+                {
+                  id: "ac-freon",
+                  name: "Tambah / Isi Ulang Freon R32 / R410",
+                  category: "Perbaikan Dingin",
+                  price: 185000,
+                  unitLabel: "/ unit",
+                  durationOrQuota: "Garansi 30 Hari • Freon Original",
+                  description:
+                    "Pengecekan kebocoran pipa menyeluruh diikuti pengisian freon sesuai standar tekanan pabrik.",
+                },
+                {
+                  id: "ac-bongkar",
+                  name: "Bongkar Pasang AC Profesional",
+                  category: "Instalasi",
+                  price: 350000,
+                  unitLabel: "/ unit",
+                  durationOrQuota: "Rapi & Vakum Pipa • Bergaransi",
+                  description:
+                    "Pemasangan unit baru atau pindahan AC lengkap dengan vacum instalasi dan uji dingin.",
+                  badge: "Garansi",
+                },
+              ]
+            : isSedot
+              ? [
+                  {
+                    id: "wc-standar",
+                    name: "Sedot WC Rumah Tangga (Per Tangki)",
+                    category: "Rumah Tangga",
+                    price: 350000,
+                    unitLabel: "/ tangki",
+                    durationOrQuota: "Datang Cepat • Selang Panjang",
+                    description:
+                      "Penyedotan bersih tuntas tanpa bau menyengat oleh armada truk vakum bertekanan tinggi.",
+                    badge: "Siaga 24 Jam",
+                  },
+                  {
+                    id: "wc-mampet",
+                    name: "Atasi Saluran & Kloset Mampet",
+                    category: "Perbaikan Saluran",
+                    price: 250000,
+                    unitLabel: "/ titik",
+                    durationOrQuota: "Tanpa Bongkar • Bergaransi",
+                    description:
+                      "Pembersihan sumbatan pipa saluran kamar mandi, wastafel, dan kloset dengan alat khusus.",
+                  },
+                  {
+                    id: "wc-kantor",
+                    name: "Sedot Limbah & Septic Tank Komersial",
+                    category: "Kantor / Resto / Kos",
+                    price: 650000,
+                    unitLabel: "/ layanan",
+                    durationOrQuota: "Kapasitas Besar • Kwitansi Resmi",
+                    description:
+                      "Penanganan rutin untuk gedung, hotel, restoran, kos, dan area pabrik dengan jadwal fleksibel.",
+                  },
+                ]
+              : [
+                  {
+                    id: "tech-inspeksi",
+                    name: "Kunjungan Survey & Pengecekan Masalah",
+                    category: "Diagnosa Awal",
+                    price: 75000,
+                    unitLabel: "/ kunjungan",
+                    durationOrQuota: "Estimasi Jelas di Tempat",
+                    description:
+                      "Pemeriksaan kerusakan menyeluruh disertai rincian biaya perbaikan yang jujur sebelum dikerjakan.",
+                    badge: "Transparan",
+                  },
+                  {
+                    id: "tech-perbaikan",
+                    name: "Paket Perbaikan & Maintenance Standar",
+                    category: "Perbaikan",
+                    price: 225000,
+                    unitLabel: "/ pekerjaan",
+                    durationOrQuota: "Garansi Kerja 14 Hari",
+                    description:
+                      "Penanganan langsung oleh teknisi berpengalaman dengan peralatan lengkap dan hasil rapi.",
+                    badge: "Populer",
+                  },
+                  {
+                    id: "tech-borongan",
+                    name: "Paket Pengerjaan Menyeluruh / Borongan",
+                    category: "Skala Besar",
+                    price: 650000,
+                    unitLabel: "/ paket",
+                    durationOrQuota: "Jadwal Fleksibel • Tim Khusus",
+                    description:
+                      "Solusi tuntas untuk perbaikan beberapa titik sekaligus dengan harga paket lebih hemat.",
+                  },
+                ],
+    };
+  }
+
+  // 0C. KLINIK GIGI / DENTAL CARE
+  if (classified.domain === "klinik_kesehatan" && classified.subDomain === "dental") {
+    return {
+      businessFlowType: "appointment",
+      businessFlowTitle: `Reservasi Dokter Gigi & Perawatan ${brand}`,
+      businessFlowSubtitle:
+        "Pilih tindakan perawatan gigi, tentukan jadwal kunjungan bersama dokter gigi berpengalaman tanpa antre.",
+      businessFlowSteps: [
+        "Pilih Layanan Perawatan Gigi",
+        "Pilih Tanggal & Jam Kunjungan",
+        "Isi Data Pasien & Keluhan Gigi",
+        "Terima Nomor Antrean & Konfirmasi WA",
+      ],
+      availableSlots: ["09:00", "10:30", "13:00", "15:00", "17:00", "19:00"],
+      businessFlowItems: [
+        {
+          id: "dent-scaling",
+          name: "Scaling & Polishing Karang Gigi",
+          category: "Perawatan Rutin",
+          price: 250000,
+          unitLabel: "/ sesi",
+          durationOrQuota: "45 Menit • Ultrasonik Minim Ngilu",
+          description:
+            "Pembersihan karang gigi menyeluruh rahang atas & bawah agar gusi sehat dan napas segar.",
+          badge: "Terlaris",
+        },
+        {
+          id: "dent-tambal",
+          name: "Tambal Gigi Estetik (Komposit Se-warna)",
+          category: "Konservasi Gigi",
+          price: 350000,
+          unitLabel: "/ gigi",
+          durationOrQuota: "45 Menit • Hasil Natural",
+          description:
+            "Penambalan gigi berlubang dengan bahan resin komposit kuat yang menyatu dengan warna gigi asli.",
+        },
+        {
+          id: "dent-bleaching",
+          name: "Teeth Whitening / Bleaching Klinik",
+          category: "Estetika Senyum",
+          price: 1250000,
+          unitLabel: "/ sesi",
+          durationOrQuota: "60 Menit • Lebih Cerah Seketika",
+          description:
+            "Pemutihan gigi aman di bawah pengawasan dokter gigi dengan perlindungan gusi optimal.",
+          badge: "Favorit",
+        },
+        {
+          id: "dent-behel",
+          name: "Konsultasi & Pemasangan Behel Ortodonti",
+          category: "Ortodonti",
+          price: 3500000,
+          unitLabel: "/ paket",
+          durationOrQuota: "Kontrol Rutin Terjadwal",
+          description:
+            "Merapikan susunan gigi dan gigitan dengan pilihan metal, ceramic, maupun self-ligating.",
+          badge: "Konsultasi",
+        },
+      ],
+    };
+  }
+
+  // 0D. RETAIL & TOKO ONLINE (Baju, Elektronik, Sembako, Kosmetik — NEVER falls into cafe!)
+  if (classified.domain === "retail_toko") {
+    const namedRetail = extractNamedItemsFromPrompt(
+      contextText,
+      "/ pcs",
+      125000,
+      "Produk Pilihan"
+    );
+    const isFashion = classified.subDomain === "fashion";
+    const isElec = classified.subDomain === "elektronik";
+    const isSembako = classified.subDomain === "sembako";
+    return {
+      businessFlowType: "catalog_cart",
+      businessFlowTitle: `Katalog Produk & Keranjang Belanja ${brand}`,
+      businessFlowSubtitle:
+        "Pilih produk berkualitas, tambahkan ke keranjang, dan selesaikan pesanan dengan pengiriman cepat atau ambil di toko.",
+      businessFlowSteps: [
+        "Pilih Produk & Varian di Katalog",
+        "Tambahkan ke Keranjang Belanja",
+        "Pilih Ambil di Toko atau Pengiriman",
+        "Checkout & Konfirmasi Invoice via WA",
+      ],
+      businessFlowItems:
+        namedRetail.length >= 2
+          ? namedRetail
+          : isFashion
+            ? [
+                {
+                  id: "fsh-1",
+                  name: "Kemeja Katun Premium Daily Wear",
+                  category: "Atasan",
+                  price: 165000,
+                  unitLabel: "/ pcs",
+                  durationOrQuota: "Ready Size S–XXL • Bahan Adem",
+                  description:
+                    "Jahitan rapi dengan bahan katun pilihan yang nyaman dipakai kerja maupun santai.",
+                  badge: "Best Seller",
+                },
+                {
+                  id: "fsh-2",
+                  name: "Outer / Jaket Kasual Minimalis",
+                  category: "Outerwear",
+                  price: 245000,
+                  unitLabel: "/ pcs",
+                  durationOrQuota: "Stok Tersedia • Kualitas Butik",
+                  description:
+                    "Potongan modern yang mudah dipadupadankan untuk tampilan rapi setiap hari.",
+                  badge: "Baru",
+                },
+                {
+                  id: "fsh-3",
+                  name: "Setelan Busana Signature Collection",
+                  category: "Koleksi Utama",
+                  price: 320000,
+                  unitLabel: "/ set",
+                  durationOrQuota: "Garansi Tukar Ukuran",
+                  description:
+                    "Desain eksklusif dengan material jatuh lembut dan pilihan warna elegan.",
+                },
+              ]
+            : isElec
+              ? [
+                  {
+                    id: "elc-1",
+                    name: "Smartphone & Gadget Bergaransi Resmi",
+                    category: "Gadget",
+                    price: 2499000,
+                    unitLabel: "/ unit",
+                    durationOrQuota: "Garansi Resmi 1 Tahun • Original",
+                    description:
+                      "Unit baru segel resmi dengan bonus konsultasi migrasi data & cek fungsi.",
+                    badge: "Resmi",
+                  },
+                  {
+                    id: "elc-2",
+                    name: "Audio Wireless & Aksesoris Original",
+                    category: "Aksesoris",
+                    price: 349000,
+                    unitLabel: "/ unit",
+                    durationOrQuota: "Ready Stock • Kirim Hari Ini",
+                    description:
+                      "Suara jernih, baterai tahan lama, dan garansi tukar baru bila ada cacat pabrik.",
+                    badge: "Populer",
+                  },
+                  {
+                    id: "elc-3",
+                    name: "Laptop Kerja & Kuliah Siap Pakai",
+                    category: "Komputer",
+                    price: 6850000,
+                    unitLabel: "/ unit",
+                    durationOrQuota: "Bonus Tas & Instalasi Dasar",
+                    description:
+                      "Performa cepat untuk produktivitas harian, desain, dan kebutuhan belajar online.",
+                  },
+                ]
+              : isSembako
+                ? [
+                    {
+                      id: "smb-1",
+                      name: "Beras Premium Pulen 5 Kg",
+                      category: "Bahan Pokok",
+                      price: 76000,
+                      unitLabel: "/ karung",
+                      durationOrQuota: "Stok Baru • Siap Antar",
+                      description:
+                        "Beras putih bersih, pulen alami tanpa pemutih, tersedia eceran maupun partai grosir.",
+                      badge: "Terlaris",
+                    },
+                    {
+                      id: "smb-2",
+                      name: "Minyak Goreng Kemasan 2 Liter",
+                      category: "Kebutuhan Dapur",
+                      price: 36000,
+                      unitLabel: "/ pouch",
+                      durationOrQuota: "Harga Grosir Tersedia",
+                      description:
+                        "Minyak goreng jernih berkualitas untuk kebutuhan rumah tangga maupun usaha kuliner.",
+                    },
+                    {
+                      id: "smb-3",
+                      name: "Paket Sembako Hemat Keluarga",
+                      category: "Paket Bundling",
+                      price: 165000,
+                      unitLabel: "/ paket",
+                      durationOrQuota: "Beras 5kg + Minyak + Gula + Teh",
+                      description:
+                        "Lebih hemat untuk stok bulanan rumah tangga, bansos, maupun hampers acara.",
+                      badge: "Hemat",
+                    },
+                  ]
+                : [
+                    {
+                      id: "rtl-1",
+                      name: `Produk Unggulan ${brand}`,
+                      category: "Best Seller",
+                      price: 145000,
+                      unitLabel: "/ pcs",
+                      durationOrQuota: "Stok Ready • Kualitas Terjamin",
+                      description:
+                        "Produk pilihan pelanggan dengan pengemasan aman dan pengiriman cepat.",
+                      badge: "Best Seller",
+                    },
+                    {
+                      id: "rtl-2",
+                      name: `Paket Bundling Hemat ${brand}`,
+                      category: "Paket Hemat",
+                      price: 265000,
+                      unitLabel: "/ paket",
+                      durationOrQuota: "Hemat 15% • Bonus Eksklusif",
+                      description:
+                        "Kombinasi item terfavorit dengan harga spesial untuk belanja lebih untung.",
+                      badge: "Hemat",
+                    },
+                    {
+                      id: "rtl-3",
+                      name: `Koleksi Premium ${brand}`,
+                      category: "Edisi Pilihan",
+                      price: 350000,
+                      unitLabel: "/ unit",
+                      durationOrQuota: "Garansi Kepuasan Pelanggan",
+                      description:
+                        "Standar kualitas terbaik yang dirancang untuk penggunaan jangka panjang.",
+                    },
+                  ],
+    };
+  }
+
+  // 0E. PROPERTI & EVENT (Wedding Organizer, Fotografi, Villa/Hotel/Kost)
+  if (
+    classified.domain === "properti_event" &&
+    classified.subDomain === "event_wedding"
+  ) {
+    return {
+      businessFlowType: "appointment",
+      businessFlowTitle: `Pilih Paket & Cek Tanggal Acara ${brand}`,
+      businessFlowSubtitle:
+        "Amankan tanggal spesial Anda, pilih paket layanan acara/dokumentasi, dan jadwalkan diskusi konsep bersama tim kami.",
+      businessFlowSteps: [
+        "Pilih Paket Acara / Dokumentasi",
+        "Cek & Pilih Tanggal Konsultasi",
+        "Isi Nama, Venue & Estimasi Tamu",
+        "Konfirmasi Jadwal & Proposal via WA",
+      ],
+      availableSlots: ["09:00", "11:00", "14:00", "16:00", "19:00"],
+      businessFlowItems: [
+        {
+          id: "ev-intimate",
+          name: "Paket Intimate / Akad & Dokumentasi",
+          category: "Intimate Package",
+          price: 8500000,
+          unitLabel: "/ acara",
+          durationOrQuota: "Tim Lengkap • Full Koordinasi",
+          description:
+            "Koordinasi rundown acara, tim lapangan profesional, serta dokumentasi foto & video highlight.",
+          badge: "Populer",
+        },
+        {
+          id: "ev-full",
+          name: "Paket Full Wedding / Event Organizer",
+          category: "All-In Package",
+          price: 19500000,
+          unitLabel: "/ acara",
+          durationOrQuota: "Perencanaan dari Awal hingga Hari-H",
+          description:
+            "Pendampingan menyeluruh mulai pemilihan vendor, konsep dekorasi, technical meeting, hingga eksekusi hari-H.",
+          badge: "Best Seller",
+        },
+        {
+          id: "ev-photo",
+          name: "Paket Fotografi & Cinematic Video",
+          category: "Dokumentasi",
+          price: 4500000,
+          unitLabel: "/ sesi",
+          durationOrQuota: "All File Edited + Album Eksklusif",
+          description:
+            "Liputan momen candid & potret editorial oleh fotografer dan videografer berpengalaman.",
+        },
+      ],
+    };
+  }
 
   // 1. Booking Schedule: Badminton, Futsal, Mini Soccer, Padel, GOR, Lapangan, Studio, Kos/Villa
   if (
@@ -1700,14 +2228,436 @@ function isTravelUmrohText(text: string): boolean {
 }
 
 function isGeneralTravelText(text: string): boolean {
-  return /(travel|tour|wisata|paket\s+travel|liburan|open\s+trip|biro\s+perjalanan)/i.test(
-    text
+  const classified = classifyBusinessDomain(text);
+  return (
+    classified.domain === "travel_wisata" && classified.subDomain !== "umroh"
   );
 }
 
 function detectIndustry(brief: ClientBrief): IndustryTemplate {
   const combined =
     `${brief.brandName} ${brief.businessChallenge} ${brief.targetAudience} ${brief.primaryGoal}`.toLowerCase();
+  const classified = classifyBusinessDomain(combined);
+
+  // STRICT RENTAL KENDARAAN (Never hijacked by travel wisata 3H2M or bengkel!)
+  if (classified.domain === "rental_kendaraan") {
+    const isMotorOnly = classified.subDomain === "motor";
+    const isMobilOnly = classified.subDomain === "mobil";
+    const isAlatBerat = classified.subDomain === "alat_berat";
+    const unitNoun = isAlatBerat
+      ? "Truk & Alat Berat"
+      : isMotorOnly
+        ? "Motor Matic & Touring"
+        : isMobilOnly
+          ? "Mobil Keluarga & Eksekutif"
+          : "Motor & Mobil Terawat";
+    return {
+      categoryLabel: `${classified.label} Terpercaya`,
+      toneLabel: "Sigap, Transparan & Siap Jalan",
+      heroBadge: `Unit Prima & Bersih • Booking ${classified.label} Cepat`,
+      headlineTemplate: (brand) =>
+        `Sewa ${unitNoun} Siap Pakai & Bebas Ribet di ${brand}`,
+      subheadlineTemplate: (brand, audience) =>
+        `Armada bersih, servis rutin berkala, dan tarif sewa jujur tanpa biaya tersembunyi untuk ${audience || "wisatawan, pekerja dinas, dan kebutuhan harian Anda"} — pesan langsung online bersama ${brand}.`,
+      primaryCta: "Booking Armada via WhatsApp",
+      secondaryCta: "Lihat Daftar Armada & Tarif",
+      stats: [
+        { value: "100%", label: "Unit Servis Berkala" },
+        { value: "24 Jam", label: "Layanan Antar-Jemput" },
+        { value: "4.9/5", label: "Rating Penyewa Puas" },
+      ],
+      solutions: [
+        `Daftar armada ${unitNoun.toLowerCase()} lengkap dengan tarif sewa harian transparan dan ketersediaan real-time.`,
+        "Proses verifikasi syarat sewa ringkas, bisa lepas kunci maupun plus sopir berpengalaman sesuai kebutuhan.",
+        "Layanan antar-jemput unit langsung ke hotel, stasiun, bandara, atau alamat Anda tepat waktu.",
+      ],
+      features: [
+        {
+          id: "feat-1",
+          icon: "shield",
+          title: "Armada Terawat, Bersih & Wangi",
+          description:
+            "Setiap unit melewati pengecekan mesin, rem, ban, dan kebersihan menyeluruh sebelum diserahkan kepada penyewa.",
+          metric: "Siap Jalan",
+        },
+        {
+          id: "feat-2",
+          icon: "clock",
+          title: "Antar-Jemput Unit Tepat Waktu",
+          description:
+            "Tim kami siap mengantar kendaraan langsung ke lokasi Anda agar perjalanan tidak tertunda.",
+          metric: "Tepat Waktu",
+        },
+        {
+          id: "feat-3",
+          icon: "check",
+          title: "Tarif Transparan & Syarat Mudah",
+          description:
+            "Harga sewa harian maupun mingguan tertera jelas di awal tanpa biaya dadakan saat pengembalian.",
+          metric: "Harga Jujur",
+        },
+        {
+          id: "feat-4",
+          icon: "zap",
+          title: "Booking Instan & Dukungan 24/7",
+          description:
+            "Cek ketersediaan armada dan kunci jadwal sewa dalam hitungan menit langsung via WhatsApp.",
+          metric: "Fast Response",
+        },
+      ],
+      testimonials: [
+        {
+          id: "testi-1",
+          name: "Bagus Prasetyo",
+          role: "Penyewa Harian & Perjalanan Dinas",
+          quote:
+            "Unitnya bersih, mesin halus, dan diantar tepat waktu ke stasiun. Proses serah terima cepat tanpa berbelit!",
+          rating: 5,
+        },
+        {
+          id: "testi-2",
+          name: "Intan Permatasari",
+          role: "Pelanggan Sewa Keluarga",
+          quote:
+            "Sudah beberapa kali sewa di sini, tarifnya transparan dan adminnya responsif banget kalau butuh perpanjangan waktu.",
+          rating: 5,
+        },
+      ],
+      guaranteeText:
+        "Unit terjamin prima • Ganti unit darurat bila terjadi kendala teknis di jalan.",
+    };
+  }
+
+  // STRICT JASA TEKNIS (Laundry, Servis AC, Sedot WC, Tukang)
+  if (
+    classified.domain === "jasa_teknis" &&
+    classified.subDomain !== "bengkel"
+  ) {
+    const isLaundry = classified.subDomain === "laundry";
+    return {
+      categoryLabel: classified.label,
+      toneLabel: "Cepat, Bersih & Dapat Diandalkan",
+      heroBadge: isLaundry
+        ? "Bersih Higienis • Antar-Jemput Cepat"
+        : "Teknisi Berpengalaman • Bergaransi",
+      headlineTemplate: (brand) =>
+        isLaundry
+          ? `Pakaian Bersih, Wangi & Rapi Tepat Waktu Bersama ${brand}`
+          : `Solusi ${classified.label} Cepat, Rapi & Bergaransi di ${brand}`,
+      subheadlineTemplate: (brand, audience) =>
+        isLaundry
+          ? `Layanan cuci setrika higienis 1 mesin 1 pelanggan dengan antar-jemput praktis untuk ${audience || "keluarga, pekerja sibuk, dan mahasiswa"} di ${brand}.`
+          : `Penanganan tuntas oleh teknisi terlatih dengan estimasi biaya transparan untuk ${audience || "rumah tangga, kantor, dan tempat usaha"} bersama ${brand}.`,
+      primaryCta: isLaundry
+        ? "Pesan Antar-Jemput via WA"
+        : "Panggil Teknisi via WA",
+      secondaryCta: "Lihat Daftar Layanan & Tarif",
+      stats: [
+        { value: "Tepat Waktu", label: "Estimasi Selesai Jelas" },
+        { value: "Bergaransi", label: "Jaminan Hasil Rapi" },
+        { value: "4.9/5", label: "Kepuasan Pelanggan" },
+      ],
+      solutions: [
+        "Daftar layanan dan tarif per paket ditampilkan jelas sehingga Anda tahu estimasi biaya sejak awal.",
+        "Pemesanan jadwal penjemputan atau kunjungan teknisi berlangsung cepat tanpa perlu menunggu lama.",
+        "Standar pengerjaan rapi, teliti, dan dilengkapi garansi layanan untuk ketenangan Anda.",
+      ],
+      features: [
+        {
+          id: "feat-1",
+          icon: "clock",
+          title: "Respon Cepat & Jadwal Fleksibel",
+          description:
+            "Pilih jam penjemputan atau kedatangan teknisi yang paling sesuai dengan aktivitas harian Anda.",
+          metric: "On-Time",
+        },
+        {
+          id: "feat-2",
+          icon: "shield",
+          title: "Standar Kerja Rapi & Aman",
+          description:
+            "Dikerjakan dengan peralatan lengkap dan bahan pilihan agar hasil maksimal tanpa merusak aset Anda.",
+          metric: "Terjamin",
+        },
+        {
+          id: "feat-3",
+          icon: "check",
+          title: "Harga Jujur Tanpa Biaya Tambahan",
+          description:
+            "Seluruh tarif disepakati di awal sebelum pengerjaan dimulai secara transparan.",
+          metric: "Transparan",
+        },
+        {
+          id: "feat-4",
+          icon: "award",
+          title: "Garansi Kepuasan Layanan",
+          description:
+            "Tim kami siap menindaklanjuti segera apabila ada hasil yang kurang sesuai ekspektasi Anda.",
+          metric: "Bergaransi",
+        },
+      ],
+      testimonials: [
+        {
+          id: "testi-1",
+          name: "Dewi Lestari",
+          role: "Ibu Rumah Tangga",
+          quote:
+            "Pelayanannya cepat banget, hasil kerjanya bersih dan rapi, harganya juga sesuai daftar awal!",
+          rating: 5,
+        },
+        {
+          id: "testi-2",
+          name: "Fajar Nugroho",
+          role: "Pemilik Usaha Lokal",
+          quote:
+            "Sangat terbantu karena jadwalnya fleksibel dan timnya profesional. Langsung jadi langganan rutin.",
+          rating: 5,
+        },
+      ],
+      guaranteeText:
+        "Jaminan pengerjaan rapi & dukungan layanan pelanggan responsif via WhatsApp.",
+    };
+  }
+
+  // STRICT RETAIL & TOKO ONLINE
+  if (classified.domain === "retail_toko") {
+    return {
+      categoryLabel: classified.label,
+      toneLabel: "Modern, Terpercaya & Mudah Berbelanja",
+      heroBadge: "Produk Original • Kirim Cepat & Aman",
+      headlineTemplate: (brand) =>
+        `Belanja Produk Pilihan Berkualitas & Harga Terbaik di ${brand}`,
+      subheadlineTemplate: (brand, audience) =>
+        `Temukan koleksi lengkap kebutuhan ${audience || "pelanggan rumah tangga hingga reseller"} dengan stok real-time, pengemasan aman, dan checkout cepat bersama ${brand}.`,
+      primaryCta: "Belanja & Tanya Stok via WA",
+      secondaryCta: "Jelajahi Katalog Produk",
+      stats: [
+        { value: "100%", label: "Produk Berkualitas" },
+        { value: "Same Day", label: "Proses Kirim Cepat" },
+        { value: "4.9/5", label: "Ulasan Pembeli" },
+      ],
+      solutions: [
+        "Katalog produk tertata rapi per kategori lengkap dengan harga jelas dan tombol tambah keranjang instan.",
+        "Pilihan ambil langsung di toko atau pengiriman cepat dengan packing aman hingga tiba di tangan Anda.",
+        "Dukungan admin responsif untuk cek ketersediaan varian, pembelian grosir, maupun penukaran produk.",
+      ],
+      features: [
+        {
+          id: "feat-1",
+          icon: "sparkles",
+          title: "Kurasi Produk Terpilih",
+          description:
+            "Setiap produk melalui pengecekan kualitas terlebih dahulu sebelum dikirim ke pelanggan.",
+          metric: "Quality Check",
+        },
+        {
+          id: "feat-2",
+          icon: "zap",
+          title: "Checkout Keranjang Cepat",
+          description:
+            "Susun pesanan dalam sekali klik dan langsung terima invoice beserta konfirmasi WhatsApp.",
+          metric: "Praktis",
+        },
+        {
+          id: "feat-3",
+          icon: "shield",
+          title: "Packing Aman & Garansi Tukar",
+          description:
+            "Perlindungan kemasan berlapis dengan jaminan penggantian bila barang diterima rusak.",
+          metric: "Aman",
+        },
+        {
+          id: "feat-4",
+          icon: "trending",
+          title: "Harga Kompetitif Ecer & Grosir",
+          description:
+            "Tersedia paket bundling hemat dan penawaran spesial untuk pembelian jumlah besar.",
+          metric: "Best Price",
+        },
+      ],
+      testimonials: [
+        {
+          id: "testi-1",
+          name: "Sinta Maharani",
+          role: "Pelanggan Online",
+          quote:
+            "Barangnya sesuai foto, pengiriman cepat, dan packing-nya rapi banget. Belanja lewat katalog webnya juga gampang.",
+          rating: 5,
+        },
+        {
+          id: "testi-2",
+          name: "Hendri Kurniawan",
+          role: "Pembeli Grosir",
+          quote:
+            "Adminnya cepat merespons, stok akurat, dan harga paket bundling-nya sangat bersaing.",
+          rating: 5,
+        },
+      ],
+      guaranteeText:
+        "Jaminan produk sesuai deskripsi & pengemasan aman hingga alamat tujuan.",
+    };
+  }
+
+  // STRICT DENTAL CLINIC
+  if (classified.domain === "klinik_kesehatan" && classified.subDomain === "dental") {
+    return {
+      categoryLabel: "Klinik Gigi & Dental Care Modern",
+      toneLabel: "Bersih, Ramah & Profesional Medis",
+      heroBadge: "Dokter Gigi Berpengalaman • Steril & Minim Nyeri",
+      headlineTemplate: (brand) =>
+        `Senyum Sehat & Percaya Diri dengan Perawatan Gigi Nyaman di ${brand}`,
+      subheadlineTemplate: (brand, audience) =>
+        `Perawatan gigi menyeluruh mulai scaling, tambal estetik, hingga ortodonti bagi ${audience || "anak-anak, dewasa, dan keluarga"} dengan standar sterilisasi modern di ${brand}.`,
+      primaryCta: "Booking Jadwal Dokter Gigi",
+      secondaryCta: "Lihat Layanan & Tarif Gigi",
+      stats: [
+        { value: "100%", label: "Alat Medis Steril" },
+        { value: "Dokter Ahli", label: "Berizin Praktik Resmi" },
+        { value: "4.9/5", label: "Kenyamanan Pasien" },
+      ],
+      solutions: [
+        "Booking jadwal dokter gigi secara online agar Anda datang tepat waktu tanpa antre lama.",
+        "Penjelasan rencana tindakan dan estimasi biaya disampaikan transparan sebelum perawatan dimulai.",
+        "Ruang tindakan nyaman, ramah anak, dan menggunakan teknologi modern yang meminimalkan rasa ngilu.",
+      ],
+      features: [
+        {
+          id: "feat-1",
+          icon: "shield",
+          title: "Protokol Sterilisasi Medis Ketat",
+          description:
+            "Seluruh instrumen disterilkan berstandar klinis untuk keamanan dan kenyamanan setiap pasien.",
+          metric: "Steril 100%",
+        },
+        {
+          id: "feat-2",
+          icon: "heart",
+          title: "Pendekatan Ramah & Minim Ngilu",
+          description:
+            "Dokter menjelaskan setiap langkah secara tenang agar pasien merasa rileks selama tindakan.",
+          metric: "Ramah Pasien",
+        },
+        {
+          id: "feat-3",
+          icon: "check",
+          title: "Estimasi Biaya Transparan",
+          description:
+            "Rincian biaya perawatan diinformasikan jelas sejak konsultasi awal tanpa biaya tersembunyi.",
+          metric: "Harga Jelas",
+        },
+        {
+          id: "feat-4",
+          icon: "clock",
+          title: "Jadwal Praktik Fleksibel",
+          description:
+            "Tersedia slot kunjungan pagi hingga malam sehingga cocok untuk pekerja dan keluarga.",
+          metric: "Tanpa Antre",
+        },
+      ],
+      testimonials: [
+        {
+          id: "testi-1",
+          name: "Anisa Rahma",
+          role: "Pasien Scaling & Tambal Gigi",
+          quote:
+            "Dokternya lembut banget, scaling-nya hampir tidak terasa ngilu dan kliniknya super bersih!",
+          rating: 5,
+        },
+        {
+          id: "testi-2",
+          name: "Budi Santoso",
+          role: "Pasien Keluarga",
+          quote:
+            "Booking slot via website gampang banget, datang langsung dilayani tanpa menunggu lama.",
+          rating: 5,
+        },
+      ],
+      guaranteeText:
+        "Ditangani dokter gigi berizin resmi dengan standar sterilisasi klinik modern.",
+    };
+  }
+
+  // STRICT EVENT / WEDDING / FOTOGRAFI
+  if (
+    classified.domain === "properti_event" &&
+    classified.subDomain === "event_wedding"
+  ) {
+    return {
+      categoryLabel: "Wedding Organizer, Event & Dokumentasi",
+      toneLabel: "Elegan, Terencana & Penuh Kesan",
+      heroBadge: "Konsep Eksklusif • Eksekusi Tanpa Khawatir",
+      headlineTemplate: (brand) =>
+        `Wujudkan Momen Spesial Tak Terlupakan Bersama ${brand}`,
+      subheadlineTemplate: (brand, audience) =>
+        `Perencanaan acara matang, koordinasi vendor terpadu, dan dokumentasi berkelas bagi ${audience || "calon pengantin, keluarga, dan penyelenggara acara"} bersama ${brand}.`,
+      primaryCta: "Cek Tanggal & Konsultasi WA",
+      secondaryCta: "Lihat Paket Acara",
+      stats: [
+        { value: "250+", label: "Acara Sukses Digelar" },
+        { value: "On-Schedule", label: "Rundown Presisi" },
+        { value: "4.95/5", label: "Rating Klien" },
+      ],
+      solutions: [
+        "Penyusunan konsep, anggaran, dan rundown acara secara rinci agar hari-H berjalan lancar tanpa stres.",
+        "Pilihan paket fleksibel mulai intimate event hingga perayaan besar dengan transparansi rincian fasilitas.",
+        "Tim kru berpengalaman dan dokumentasi berkualitas tinggi untuk mengabadikan setiap detik berharga.",
+      ],
+      features: [
+        {
+          id: "feat-1",
+          icon: "sparkles",
+          title: "Konsep & Dekorasi Estetik",
+          description:
+            "Setiap detail visual disesuaikan dengan tema, selera, dan karakter unik acara Anda.",
+          metric: "Tailor-Made",
+        },
+        {
+          id: "feat-2",
+          icon: "clock",
+          title: "Koordinasi Rundown & Vendor",
+          description:
+            "Tim kami mengurus seluruh teknis lapangan agar Anda dan keluarga cukup menikmati acara.",
+          metric: "Anti Ribet",
+        },
+        {
+          id: "feat-3",
+          icon: "award",
+          title: "Dokumentasi Foto & Video Sinematik",
+          description:
+            "Hasil liputan tajam dan penuh emosi untuk kenangan abadi bersama orang-orang tersayang.",
+          metric: "HD Visual",
+        },
+        {
+          id: "feat-4",
+          icon: "check",
+          title: "Paket Transparan Sesuai Budget",
+          description:
+            "Rincian komponen paket jelas sejak konsultasi pertama tanpa biaya tak terduga.",
+          metric: "Fleksibel",
+        },
+      ],
+      testimonials: [
+        {
+          id: "testi-1",
+          name: "Dina & Reza",
+          role: "Klien Wedding Full Package",
+          quote:
+            "Acara akad dan resepsi kami berjalan super lancar, timnya sigap banget dan semua tamu memuji kerapian acaranya!",
+          rating: 5,
+        },
+        {
+          id: "testi-2",
+          name: "Ayu Puspita",
+          role: "Penyelenggara Corporate Event",
+          quote:
+            "Dari persiapan sampai hari-H semuanya tertata rapi. Hasil foto dan videonya juga memukau.",
+          rating: 5,
+        },
+      ],
+      guaranteeText:
+        "Cek ketersediaan tanggal acara & diskusi konsep awal gratis via WhatsApp.",
+    };
+  }
 
   if (isPesantrenText(combined)) {
     return {
@@ -2888,16 +3838,19 @@ export function runFrontendAgent(
   );
 
   const visualContext = `${brand} ${blueprint.categoryLabel} ${brief.businessChallenge} ${brief.primaryGoal}`;
+  const classifiedDomain = classifyBusinessDomain(visualContext);
   const defaultImages = resolveHeroAndBannerImages(
     visualContext,
-    archetypeProfile.appArchetype
+    archetypeProfile.appArchetype,
+    classifiedDomain.domain
   );
   const enrichedBusinessFlow: BusinessFlowConfig = {
     ...businessFlow,
     businessFlowItems: enrichItemsWithImages(
       businessFlow.businessFlowItems,
       archetypeProfile.appArchetype,
-      visualContext
+      visualContext,
+      classifiedDomain.domain
     ),
   };
 
@@ -2908,6 +3861,7 @@ export function runFrontendAgent(
     paletteId: blueprint.paletteId,
     layoutStyle: "standard",
     appArchetype: archetypeProfile.appArchetype,
+    domainCategory: classifiedDomain.domain,
     layoutVariant: archetypeProfile.layoutVariant,
     layoutArchetype: archetypeProfile.layoutArchetype,
     themeVariant: archetypeProfile.themeVariant,
@@ -5079,6 +6033,88 @@ function stripCommandFillers(rawText: string): string {
 }
 
 function inferDomainProfile(lowerText: string): DomainFallbackProfile {
+  const classified = classifyBusinessDomain(lowerText);
+
+  if (classified.domain === "rental_kendaraan") {
+    const isMotorOnly = classified.subDomain === "motor";
+    const isMobilOnly = classified.subDomain === "mobil";
+    return {
+      brandName: isMotorOnly
+        ? "LajuKita Rental Motor"
+        : isMobilOnly
+          ? "PrimaDrive Rental Mobil"
+          : "ArmadaKita Rental Motor & Mobil",
+      businessChallenge:
+        "Calon penyewa sering kesulitan mengecek ketersediaan unit, membandingkan tarif sewa harian lepas kunci atau dengan sopir, serta harus menunggu lama konfirmasi lewat chat.",
+      targetAudience:
+        "Wisatawan, pekerja dinas, mahasiswa, dan keluarga yang membutuhkan kendaraan bersih, terawat, dan siap antar-jemput tepat waktu.",
+      primaryGoal:
+        "Katalog daftar armada motor & mobil beserta tarif harian transparan, cek tanggal & booking unit instan, layanan antar-jemput lokasi, serta konfirmasi cepat via WhatsApp.",
+      paletteId: "ocean",
+      colorMood: "Biru Modern & Slate Bersih — Sigap, Profesional & Terpercaya",
+    };
+  }
+  if (classified.domain === "jasa_teknis" && classified.subDomain === "laundry") {
+    return {
+      brandName: "BersihKilat Laundry Express",
+      businessChallenge:
+        "Pelanggan sibuk kesulitan mencari layanan laundry kiloan & satuan yang higienis, tepat waktu, dengan daftar harga jelas dan antar-jemput praktis.",
+      targetAudience:
+        "Keluarga, pekerja kantoran, mahasiswa kos, dan pemilik penginapan yang membutuhkan pakaian bersih wangi tanpa repot.",
+      primaryGoal:
+        "Daftar paket laundry kiloan, express 6 jam, cuci sepatu & bedcover, pemesanan antar-jemput online, serta konfirmasi cepat via WhatsApp.",
+      paletteId: "ocean",
+      colorMood: "Biru Segar & Putih Bersih — Higienis, Cepat & Rapi",
+    };
+  }
+  if (classified.domain === "klinik_kesehatan" && classified.subDomain === "dental") {
+    return {
+      brandName: "SenyumSehat Dental Clinic",
+      businessChallenge:
+        "Pasien sering khawatir soal estimasi biaya perawatan gigi, kebersihan alat, serta antrean panjang di klinik.",
+      targetAudience:
+        "Keluarga, pekerja muda, dan pasien yang mencari perawatan scaling, tambal gigi, bleaching, dan behel oleh dokter gigi terpercaya.",
+      primaryGoal:
+        "Booking jadwal dokter gigi tanpa antre, informasi layanan & tarif transparan, profil dokter, serta konsultasi cepat via WhatsApp.",
+      paletteId: "matcha",
+      colorMood: "Teal Medis & Putih Bersih — Steril, Tenang & Profesional",
+    };
+  }
+  if (classified.domain === "retail_toko") {
+    return {
+      brandName:
+        classified.subDomain === "fashion"
+          ? "NusaStyle Apparel Store"
+          : classified.subDomain === "elektronik"
+            ? "TeknoPrima Gadget Store"
+            : "SentraBelanja Official",
+      businessChallenge:
+        "Pembeli kesulitan melihat katalog produk lengkap, mengecek harga & stok terbaru, serta memesan banyak item sekaligus dengan praktis.",
+      targetAudience:
+        "Pembeli ritel, pelanggan online, dan reseller yang mencari produk berkualitas dengan pengiriman cepat dan aman.",
+      primaryGoal:
+        "Katalog produk per kategori, fitur keranjang belanja & checkout invoice otomatis, pilihan ambil di toko/delivery, serta konfirmasi cepat via WhatsApp.",
+      paletteId: "sunset",
+      colorMood: "Hangat Modern — Menarik, Jelas & Mudah Berbelanja",
+    };
+  }
+  if (
+    classified.domain === "properti_event" &&
+    classified.subDomain === "event_wedding"
+  ) {
+    return {
+      brandName: "Lumina Wedding & Event",
+      businessChallenge:
+        "Calon klien sering bingung menyusun konsep, membandingkan rincian paket, serta memastikan ketersediaan tanggal acara.",
+      targetAudience:
+        "Calon pengantin, keluarga, dan panitia acara yang mencari layanan wedding organizer, dekorasi, dan dokumentasi profesional.",
+      primaryGoal:
+        "Pilihan paket acara & fotografi transparan, cek tanggal konsultasi online, galeri hasil karya, serta konfirmasi cepat via WhatsApp.",
+      paletteId: "rose",
+      colorMood: "Elegan & Hangat — Berkelas, Rapi & Penuh Kesan",
+    };
+  }
+
   if (isTravelUmrohText(lowerText)) {
     return {
       brandName: "Al-Haramain Travel & Umroh",

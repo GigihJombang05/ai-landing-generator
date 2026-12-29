@@ -1,4 +1,5 @@
 import { THEME_PALETTES } from "@/data/presets";
+import { classifyBusinessDomain } from "@/lib/domainClassifier";
 import {
   composeDynamicSectionsForSite,
   syncDynamicSectionsWithPage,
@@ -1159,6 +1160,7 @@ function mergeSafeLandingPage(
       incoming.bannerImage === null
         ? undefined
         : asNonEmptyString(incoming.bannerImage) || currentSite.bannerImage,
+    domainCategory: currentSite.domainCategory,
     renderMode: currentSite.renderMode,
     sections: currentSite.sections
       ? currentSite.sections.map((s) => ({ ...s }))
@@ -1754,17 +1756,23 @@ export async function runFrontendAgentWithAI(
     };
   }
 
+  const classifiedDomain = classifyBusinessDomain(
+    `${brief.brandName} ${brief.businessChallenge} ${brief.targetAudience} ${brief.primaryGoal}`
+  );
+
   const systemPrompt = `Kamu adalah Frontend & Copywriting Agent senior di TerasTech.
 Rakit seluruh konten komponen website produksi Bahasa Indonesia berkualitas agensi/SaaS premium berdasarkan brief klien dan blueprint UI/UX.
-ATURAN KETAT:
-- Semua copywriting, nama paket/produk/lapangan, harga Rupiah, testimoni, dan FAQ WAJIB 100% spesifik mengikuti niche & prompt klien.
-- DILARANG KERAS memakai teks generik seperti "Solusi Terbaik Anda", "Solusi Digital Nusantara", atau layanan yang tidak relevan dengan bisnis klien!
+DOMAIN BISNIS TERKLASIFIKASI: "${classifiedDomain.domain}" (${classifiedDomain.label}).
+ATURAN KETAT (WAJIB DIPATUHI 100%):
+- Seluruh judul halaman, subheadline, nama section, daftar layanan/produk/armada, deskripsi, harga Rupiah, testimoni, dan FAQ WAJIB 100% sesuai domain "${classifiedDomain.domain}" (${classifiedDomain.label}) dan isi prompt klien!
+- DILARANG KERAS memakai copywriting domain lain (misal: memunculkan "Paket Wisata 3H2M", "Corporate Gathering", atau menu kafe pada bisnis rental kendaraan/toko/jasa teknis, maupun teks generik seperti "Solusi Digital Nusantara").
+- Jika brief klien menyebut nama produk/unit/armada/layanan spesifik (contoh: Honda Vario, NMAX, Avanza, Hiace, Kopi Susu Gula Aren, Cuci Kilat, dll.), WAJIB cantumkan nama-nama tersebut secara nyata di dalam "businessFlow.businessFlowItems"!
 - Pilih "businessFlowType" yang PALING TEPAT dengan alur bisnis nyata klien:
-  * "booking_schedule" -> sewa lapangan bulu tangkis/futsal/padel/GOR, rental kendaraan/alat, studio foto/musik, kos/villa
-  * "catalog_cart" -> kafe, restoran, bakery, F&B, toko retail, kasir/POS
+  * "booking_schedule" -> rental motor/mobil/kendaraan/alat berat, sewa lapangan bulu tangkis/futsal/padel/GOR, studio foto/musik, kos/villa
+  * "catalog_cart" -> kafe, restoran, bakery, F&B, laundry kiloan/satuan, toko retail/fashion/elektronik/sembako, kasir/POS
   * "custom_order" -> percetakan, digital printing, desain & print, sablon, konveksi, kemasan custom, manufaktur, furniture custom
-  * "package_registration" -> travel umroh, haji, wisata/tour, bootcamp, kursus, event
-  * "appointment" -> klinik kecantikan, barbershop, salon, bengkel, dokter, jasa servis, survei properti
+  * "package_registration" -> pesantren/PSB, sekolah/kampus, travel umroh/haji, paket wisata/tour (bukan rental kendaraan!), bootcamp, kursus
+  * "appointment" -> klinik kecantikan, dokter gigi, barbershop, salon, bengkel, servis AC/teknisi, sedot WC, wedding organizer, survei properti
   * "lead_consultation" -> konsultasi, agensi digital, software house, layanan B2B & penawaran proyek
 - Sertakan 4 pertanyaan & jawaban FAQ yang relevan dan realistis pada "faqItems".
 - Kembalikan HANYA JSON valid dengan struktur:
@@ -1915,23 +1923,26 @@ ${JSON.stringify({
       },
     });
 
-    const aiVisualCtx = `${base.brandName} ${base.categoryLabel} ${base.tagline} ${asNonEmptyString(aiData.hero?.headline) || base.hero.headline}`;
+    const aiVisualCtx = `${base.brandName} ${brief.businessChallenge} ${brief.primaryGoal} ${base.categoryLabel} ${asNonEmptyString(aiData.hero?.headline) || base.hero.headline}`;
     const aiDefaultImgs = resolveHeroAndBannerImages(
       aiVisualCtx,
-      resolvedArchetype.appArchetype
+      resolvedArchetype.appArchetype,
+      classifiedDomain.domain
     );
     const enrichedAiFlow: BusinessFlowConfig = {
       ...resolvedFlow,
       businessFlowItems: enrichItemsWithImages(
         resolvedFlow.businessFlowItems,
         resolvedArchetype.appArchetype,
-        aiVisualCtx
+        aiVisualCtx,
+        classifiedDomain.domain
       ),
     };
 
     const nextPage: LandingPageData = {
       ...base,
       appArchetype: resolvedArchetype.appArchetype,
+      domainCategory: classifiedDomain.domain,
       layoutVariant: resolvedArchetype.layoutVariant,
       layoutArchetype: resolvedArchetype.layoutArchetype,
       themeVariant: resolvedArchetype.themeVariant,

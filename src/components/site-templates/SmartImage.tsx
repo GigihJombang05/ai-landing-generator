@@ -2,21 +2,26 @@
 
 import { useEffect, useState } from "react";
 import {
+  Bike,
   Building2,
+  Camera,
   Car,
   Code2,
   Coffee,
   Dumbbell,
   GraduationCap,
   HeartPulse,
+  Home,
   Layers,
   Printer,
   Scissors,
   Shirt,
   ShoppingBag,
   Sparkles,
+  Truck,
   UserRound,
   Utensils,
+  Wrench,
 } from "lucide-react";
 
 interface SmartImageProps {
@@ -34,6 +39,18 @@ interface SmartImageProps {
 function pickContextIcon(text: string, isPortrait: boolean) {
   if (isPortrait) return UserRound;
   const lower = (text || "").toLowerCase();
+  if (/(motor|vespa|vario|nmax|pcx|beat|scoopy|skuter|sepeda)/i.test(lower)) {
+    return Bike;
+  }
+  if (/(truk|pickup|alat\s+berat|excavator|forklift|logistik|kargo)/i.test(lower)) {
+    return Truck;
+  }
+  if (/(rental\s+mobil|sewa\s+mobil|mobil|avanza|innova|brio|xpander|hiace|fortuner|pajero|alphard|suv|mpv)/i.test(lower)) {
+    return Car;
+  }
+  if (/(bengkel|servis|oli|tune\s+up|ac\b|tukang|teknisi|sedot\s+wc|perbaikan)/i.test(lower)) {
+    return Wrench;
+  }
   if (/(kopi|coffee|kafe|cafe|matcha|latte|teh|minuman)/i.test(lower)) {
     return Coffee;
   }
@@ -46,14 +63,11 @@ function pickContextIcon(text: string, isPortrait: boolean) {
   if (/(barber|cukur|pangkas|rambut|salon)/i.test(lower)) {
     return Scissors;
   }
-  if (/(klinik|dokter|gigi|dental|skincare|medis|kesehatan|terapi|spa)/i.test(lower)) {
+  if (/(klinik|dokter|gigi|dental|skincare|medis|kesehatan|terapi|spa|apotek)/i.test(lower)) {
     return HeartPulse;
   }
   if (/(futsal|badminton|gym|fitness|lapangan|olahraga|sport)/i.test(lower)) {
     return Dumbbell;
-  }
-  if (/(bengkel|otomotif|mobil|motor|servis|oli|ban)/i.test(lower)) {
-    return Car;
   }
   if (/(cetak|print|banner|kemasan|packaging|stiker|brosur)/i.test(lower)) {
     return Printer;
@@ -61,13 +75,19 @@ function pickContextIcon(text: string, isPortrait: boolean) {
   if (/(pesantren|santri|sekolah|kampus|kursus|bimbel|pendidikan|umroh|haji)/i.test(lower)) {
     return GraduationCap;
   }
+  if (/(foto|fotografi|wedding|event|dekorasi)/i.test(lower)) {
+    return Camera;
+  }
+  if (/(kos\b|kost\b|villa|hotel|homestay|penginapan)/i.test(lower)) {
+    return Home;
+  }
   if (/(properti|rumah|apartemen|furnitur|mebel|arsitek|renovasi|kontraktor)/i.test(lower)) {
     return Building2;
   }
   if (/(software|coding|website|aplikasi|saas|agensi|tech|digital)/i.test(lower)) {
     return Code2;
   }
-  if (/(toko|produk|retail|belanja|katalog|sepatu|tas)/i.test(lower)) {
+  if (/(toko|produk|retail|belanja|katalog|sepatu|tas|sembako)/i.test(lower)) {
     return ShoppingBag;
   }
   if (/(paket|layanan|program|sistem|custom)/i.test(lower)) {
