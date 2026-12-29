@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 00.54.16 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 00.55.50 |
 | **Brand / Produk Klien** | RestoPOS & KDS |
 | **Slug Proyek** | `restopos-kds` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 7 revisi |
+| **Total Revisi** | 8 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -77,7 +77,13 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (7)
+## 5. Riwayat Revisi Klien Terkini (8)
+
+### Revisi #8 — 00.55 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "pisahkan bagian Daftar Menu dan Keranjang Pesanan"
+- **Perubahan Diterapkan:**
+  - Memisahkan Daftar Menu dan Keranjang Pesanan menjadi dua view POS dengan subnavigasi tombol Daftar Menu dan Keranjang Pesanan
+  - Menambahkan badge jumlah item pada tab Keranjang Pesanan
 
 ### Revisi #7 — 00.54 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Tambahkan promo diskon 20%, tampilkan section FAQ, tampilkan section Tentang Kami, dan ganti tombol WA jadi Pesan & Konsultasi via WA
