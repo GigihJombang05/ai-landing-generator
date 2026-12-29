@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AgencyB2BTemplate } from "@/components/site-templates/AgencyB2BTemplate";
 import { BookingKlinikTemplate } from "@/components/site-templates/BookingKlinikTemplate";
 import { DynamicSectionRenderer } from "@/components/site-templates/DynamicSectionRenderer";
@@ -16,7 +16,7 @@ import {
   resolveBusinessFlow,
   resolveSiteArchetypeProfile,
 } from "@/lib/agentEngine";
-import { cleanGeneratedHtml } from "@/lib/aiClient";
+import { prepareIframeHtml } from "@/lib/aiClient";
 import {
   formatRupiah,
   generateBookingCode,
@@ -87,6 +87,13 @@ export function LiveWebsiteView({
   const isMobile = viewport === "mobile";
   const hasCustomHtml = Boolean(
     page.customHtml && page.customHtml.trim().length > 100
+  );
+  const preparedIframeHtml = useMemo(
+    () =>
+      hasCustomHtml && page.customHtml
+        ? prepareIframeHtml(page.customHtml, { title: page.brandName })
+        : "",
+    [hasCustomHtml, page.customHtml, page.brandName]
   );
   const [iframeOrderBanner, setIframeOrderBanner] = useState<{
     code: string;
@@ -312,9 +319,7 @@ export function LiveWebsiteView({
           )}
           <iframe
             key={page.customAppUpdatedAt || page.seo?.slug || "custom-app"}
-            srcDoc={cleanGeneratedHtml(page.customHtml, {
-              title: page.brandName,
-            })}
+            srcDoc={preparedIframeHtml}
             title={page.brandName}
             sandbox="allow-scripts allow-forms allow-popups allow-same-origin"
             className={`w-full border-0 bg-white ${iframeHeightClass}`}

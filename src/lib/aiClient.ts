@@ -658,6 +658,100 @@ export function cleanGeneratedHtml(
   return cleaned.trim();
 }
 
+export function prepareIframeHtml(
+  rawHtml: string,
+  options?: {
+    title?: string;
+    headingFont?: string;
+    bodyFont?: string;
+  }
+): string {
+  let html = cleanGeneratedHtml(rawHtml, options)
+    .replace(/<base\b[^>]*>/gi, "")
+    .replace(
+      /<script[^>]*data-terastech-nav-guard="true"[^>]*>[\s\S]*?<\/script>/gi,
+      ""
+    );
+
+  const navGuardScript = `
+<script data-terastech-nav-guard="true">
+(function () {
+  document.addEventListener('click', function (e) {
+    var targetEl = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!targetEl) return;
+    var rawHref = (targetEl.getAttribute('href') || '').trim();
+
+    // 1. Semua link anchor (#...) atau link kosong/root -> smooth scroll di dalam iframe, JANGAN pernah reload /site/
+    if (!rawHref || rawHref.startsWith('#') || rawHref === '/' || rawHref === './') {
+      e.preventDefault();
+      if (!rawHref || rawHref === '#' || rawHref === '/' || rawHref === './') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      var target = null;
+      try {
+        target = document.querySelector(rawHref);
+      } catch (err) {}
+      if (!target && rawHref.length > 1) {
+        target = document.getElementById(rawHref.slice(1));
+      }
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      return;
+    }
+
+    // 2. Link eksternal (WhatsApp, website luar, mailto, tel) -> buka di tab baru agar tidak menimpa iframe
+    if (/^(https?:|mailto:|tel:)/i.test(rawHref)) {
+      if (/^https?:/i.test(rawHref)) {
+        targetEl.setAttribute('target', '_blank');
+        targetEl.setAttribute('rel', 'noopener noreferrer');
+      }
+      return;
+    }
+
+    // 3. Cegah navigasi relatif (mis. ?id=..., /site/..., index.html) me-reload halaman /site/ di dalam iframe
+    if (!/^javascript:/i.test(rawHref)) {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
+
+  // Cegah form HTML tanpa handler JS melakukan full reload ke parent URL /site/?id=...
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (!form || form.tagName !== 'FORM') return;
+    var action = (form.getAttribute('action') || '').trim();
+    if (!action || action.startsWith('#') || !/^https?:/i.test(action)) {
+      e.preventDefault();
+    }
+  });
+
+  function ensureLucideIcons() {
+    try {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    } catch (err) {}
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', ensureLucideIcons);
+  } else {
+    ensureLucideIcons();
+  }
+  window.addEventListener('load', ensureLucideIcons);
+})();
+</script>`;
+
+  if (/<\/body>/i.test(html)) {
+    html = html.replace(/<\/body>/i, `${navGuardScript}\n</body>`);
+  } else {
+    html = `${html}\n${navGuardScript}`;
+  }
+
+  return html;
+}
+
 function extractCleanHtmlDocument(
   rawText: string,
   options?: { title?: string; headingFont?: string; bodyFont?: string }
