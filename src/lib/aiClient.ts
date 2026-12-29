@@ -875,10 +875,45 @@ function mergeHtmlContinuation(existing: string, continuation: string): string {
   return existing + cleanChunk;
 }
 
+function hasUnclosedScriptTag(text: string): boolean {
+  const openScripts = (text.match(/<script\b[^>]*>/gi) || []).length;
+  const closeScripts = (text.match(/<\/script>/gi) || []).length;
+  return openScripts > closeScripts;
+}
+
 function hasCompleteHtmlAndScripts(text: string): boolean {
   const openScripts = (text.match(/<script\b[^>]*>/gi) || []).length;
   const closeScripts = (text.match(/<\/script>/gi) || []).length;
   return /<\/html>\s*$/i.test(text.trim()) && openScripts === closeScripts;
+}
+
+function hasCompleteScriptOnlyBlock(text: string): boolean {
+  const openScripts = (text.match(/<script\b[^>]*>/gi) || []).length;
+  const closeScripts = (text.match(/<\/script>/gi) || []).length;
+  if (openScripts === 0 || openScripts !== closeScripts) {
+    return false;
+  }
+  return validateInlineScriptsSyntax(text).valid;
+}
+
+function needsAutoContinuation(
+  text: string,
+  finishReason: string | undefined,
+  mode: "html" | "script"
+): boolean {
+  if (mode === "script") {
+    if (finishReason === "MAX_TOKENS") return true;
+    if (hasUnclosedScriptTag(text)) return true;
+    if (/<script\b/i.test(text) && !hasCompleteScriptOnlyBlock(text)) return true;
+    return false;
+  }
+  if (finishReason === "MAX_TOKENS" && !hasCompleteHtmlAndScripts(text)) {
+    return true;
+  }
+  if (hasUnclosedScriptTag(text)) {
+    return true;
+  }
+  return false;
 }
 
 async function callGeminiText(
@@ -893,6 +928,7 @@ async function callGeminiText(
     timeoutMs?: number;
     autoContinueOnMaxTokens?: boolean;
     maxContinuations?: number;
+    continuationMode?: "html" | "script";
     onContinuation?: (turn: number) => void;
   }
 ): Promise<{
@@ -910,6 +946,7 @@ async function callGeminiText(
   const timeoutMs = options?.timeoutMs ?? 90000;
   const shouldAutoContinue = options?.autoContinueOnMaxTokens !== false;
   const maxContinuations = Math.max(0, options?.maxContinuations ?? 2);
+  const continuationMode: "html" | "script" = options?.continuationMode ?? "html";
 
   // Plain HTML / text output — JANGAN memaksa responseMimeType: "application/json"
   const requestBody = {
@@ -967,16 +1004,18 @@ async function callGeminiText(
 
       let continuedCount = 0;
 
-      // Auto-Continuation saat terpotong MAX_TOKENS agar kode HTML & <script> selesai utuh 100%
+      // Auto-Continuation (maks. 2x putaran) saat finishReason === MAX_TOKENS ATAU tag <script> belum tertutup
       if (
         shouldAutoContinue &&
-        finalFinishReason === "MAX_TOKENS" &&
-        !hasCompleteHtmlAndScripts(combinedText)
+        needsAutoContinuation(combinedText, finalFinishReason, continuationMode)
       ) {
         for (let turn = 1; turn <= maxContinuations; turn += 1) {
           if (
-            finalFinishReason !== "MAX_TOKENS" ||
-            hasCompleteHtmlAndScripts(combinedText) ||
+            !needsAutoContinuation(
+              combinedText,
+              finalFinishReason,
+              continuationMode
+            ) ||
             getGlobalGeminiCooldownRemainingSec() > 0
           ) {
             break;
@@ -991,28 +1030,37 @@ async function callGeminiText(
           ).html;
           const tailContext = (compactedTail || combinedText).slice(-1500);
           console.warn(
-            `[TerasTech Gemini Text] MAX_TOKENS terdeteksi — menjalankan auto-continuation ke-${turn}`,
+            `[TerasTech Gemini Text] ${finalFinishReason === "MAX_TOKENS" ? "MAX_TOKENS" : "Tag <script> belum tertutup"} terdeteksi — menjalankan auto-continuation ke-${turn}/${maxContinuations} (mode=${continuationMode})`,
             {
               modelId,
+              finishReason: finalFinishReason,
               currentLength: combinedText.length,
               tailPreview: tailContext.slice(-200),
             }
           );
 
-          const continuationPrompt = `Kode HTML sebelumnya terpotong karena batas token (MAX_TOKENS). Berikut 1500 karakter terakhir yang sudah kamu tulis:
+          const targetClosing =
+            continuationMode === "script"
+              ? "</script>"
+              : "</script></body></html>";
+
+          const continuationPrompt = `Kode sebelumnya terpotong sebelum selesai (${finalFinishReason || "incomplete script"}). Berikut 1500 karakter terakhir yang sudah kamu tulis:
 
 ${tailContext}
 
-Lanjutkan tepat dari karakter terakhir tanpa mengulang kode sebelumnya hingga </script></body></html>.
-ATURAN:
-- Mulai LANGSUNG dari kelanjutan karakter terakhir (JANGAN tulis ulang <!DOCTYPE html>, JANGAN bungkus dengan \`\`\`html atau \`\`\`).
-- Pastikan seluruh fungsi JavaScript, kurung kurawal, dan penutup </script></body></html> selesai 100% secara ringkas, bersih, dan efisien.`;
+Lanjutkan tepat dari karakter terakhir TANPA mengulang teks/kode sebelumnya hingga ${targetClosing}.
+ATURAN KETAT:
+- Mulai LANGSUNG dari kelanjutan karakter terakhir (DILARANG mengulang kode sebelumnya, DILARANG tulis ulang <!DOCTYPE html> atau <script> pembuka, DILARANG bungkus dengan \`\`\`).
+- Fokus menutup seluruh fungsi JavaScript, kurung kurawal, dan akhiri persis dengan ${targetClosing} secara ringkas dan efisien.`;
 
           const contBody = {
             systemInstruction: {
               parts: [
                 {
-                  text: "Kamu adalah Frontend Engineer yang melanjutkan penulisan kode HTML5 + Tailwind + Vanilla JS tepat dari karakter terakhir hingga </script></body></html> secara ringkas tanpa mengulang kode sebelumnya.",
+                  text:
+                    continuationMode === "script"
+                      ? "Kamu adalah Frontend Engineer yang melanjutkan penulisan blok JavaScript tepat dari karakter terakhir tanpa mengulang teks sebelumnya hingga tag penutup </script> selesai 100%."
+                      : "Kamu adalah Frontend Engineer yang melanjutkan penulisan kode HTML5 + Tailwind + Vanilla JS tepat dari karakter terakhir tanpa mengulang teks sebelumnya hingga </script></body></html> selesai 100%.",
                 },
               ],
             },
@@ -1023,7 +1071,7 @@ ATURAN:
               },
             ],
             generationConfig: {
-              temperature: Math.min(options?.temperature ?? 0.5, 0.45),
+              temperature: Math.min(options?.temperature ?? 0.5, 0.4),
               topP: options?.topP ?? 0.9,
               maxOutputTokens,
             },
@@ -2765,6 +2813,186 @@ function shouldInstallUploadedImage(instruction: string): {
   return { install: true, target: "hero" };
 }
 
+function shouldUseScriptOnlyRevisionMode(
+  instruction: string,
+  sourceHtml: string,
+  hasUploadedImage: boolean
+): boolean {
+  if (hasUploadedImage) return false;
+  if (!/<body[\s>]/i.test(sourceHtml)) return false;
+
+  const lower = instruction.toLowerCase();
+
+  // Kata kunci eksplisit bug/logika/menu/fungsi JS -> prioritaskan mode patch SCRIPT_ONLY
+  const hasStrongScriptBugSignal =
+    /(script|javascript|\bjs\b|referenceerror|syntaxerror|typeerror|unexpected\s+end|undefined|tidak\s+jalan|tidak\s+berfungsi|tidak\s+bisa\s+diklik|tidak\s+muncul|fungsi|error|tombol|kosong|onclick|oninput|onchange|switchtab|filtercategory|setpaymentmethod)/i.test(
+      lower
+    );
+  const hasLogicOrMenuSignal =
+    /(menu|filter|pencarian|search|keranjang|cart|checkout|split\s*bill|struk|kalkulator|hitung|modal|tab\b|kds|dapur|meja|slot|jadwal|render|klik|bug|perbaiki|fix|order|submit)/i.test(
+      lower
+    );
+
+  // Deteksi jika klien secara eksplisit meminta rombak tampilan visual/tema/layout/CSS menyeluruh
+  const hasMajorVisualOverhaul =
+    /(ubah\s+warna|ganti\s+warna|palet\s+warna|dark\s+mode|light\s+mode|mode\s+gelap|mode\s+terang|desain\s+ulang|redesign|ubah\s+layout|ganti\s+layout|ganti\s+hero|ubah\s+hero|ganti\s+font|pasang\s+logo|ganti\s+foto|ganti\s+gambar|tambah\s+section|ubah\s+tema|ganti\s+tema)/i.test(
+      lower
+    );
+
+  if (hasStrongScriptBugSignal && !hasMajorVisualOverhaul) {
+    return true;
+  }
+  if (hasLogicOrMenuSignal && !hasMajorVisualOverhaul) {
+    return true;
+  }
+  return false;
+}
+
+function extractInlineScriptReplacement(rawText: string): {
+  scriptTag: string;
+  isValid: boolean;
+  scriptIncomplete: boolean;
+  scriptError?: string;
+  changes: string[];
+  reply: string;
+} {
+  const changesMatch = rawText.match(/<!--\s*TERASTECH_CHANGES:\s*([\s\S]*?)-->/i);
+  const replyMatch = rawText.match(/<!--\s*TERASTECH_REPLY:\s*([\s\S]*?)-->/i);
+
+  const changes = changesMatch
+    ? changesMatch[1]
+        .split("|")
+        .map((s) => s.trim())
+        .filter((s) => s.length > 0)
+    : [];
+  const reply = replyMatch ? replyMatch[1].trim() : "";
+
+  let cleaned = rawText
+    .replace(/<!--\s*TERASTECH_CHANGES:[\s\S]*?-->/gi, "")
+    .replace(/<!--\s*TERASTECH_REPLY:[\s\S]*?-->/gi, "")
+    .trim();
+
+  // Strip ```html / ```js / ``` fences
+  const fenceMatch = cleaned.match(/```(?:html|javascript|js)?\s*([\s\S]*?)```/i);
+  if (fenceMatch && fenceMatch[1].trim().length > 20) {
+    cleaned = fenceMatch[1].trim();
+  } else {
+    cleaned = cleaned
+      .replace(/^```(?:html|javascript|js)?\s*/i, "")
+      .replace(/\s*```$/i, "")
+      .trim();
+  }
+
+  // Jika ada tag <script pembuka namun belum tertutup </script>, langsung tandai scriptIncomplete
+  if (hasUnclosedScriptTag(cleaned)) {
+    return {
+      scriptTag: cleaned,
+      isValid: false,
+      scriptIncomplete: true,
+      scriptError:
+        "Tag <script> belum tertutup (kode JavaScript terpotong sebelum </script>).",
+      changes,
+      reply,
+    };
+  }
+
+  // Ekstrak seluruh blok <script>...</script> non-external
+  const scriptMatches = Array.from(
+    cleaned.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)
+  ).filter((m) => !/\bsrc\s*=/i.test(m[1] || ""));
+
+  let scriptTag = "";
+  if (scriptMatches.length > 0) {
+    const mergedCode = scriptMatches
+      .map((m) => (m[2] || "").trim())
+      .filter(Boolean)
+      .join("\n\n");
+    scriptTag = `<script>\n${mergedCode}\n</script>`;
+  } else if (
+    cleaned.length > 40 &&
+    !/(<!doctype\s+html|<html[\s>]|<body[\s>])/i.test(cleaned)
+  ) {
+    // Jika Gemini mengembalikan JS murni tanpa pembungkus <script>
+    scriptTag = `<script>\n${cleaned}\n</script>`;
+  }
+
+  if (!scriptTag || scriptTag.length < 30) {
+    return {
+      scriptTag: "",
+      isValid: false,
+      scriptIncomplete: false,
+      scriptError: "Output tidak mengandung blok <script>...</script> yang valid.",
+      changes,
+      reply,
+    };
+  }
+
+  const validation = validateInlineScriptsSyntax(scriptTag);
+  if (!validation.valid) {
+    return {
+      scriptTag,
+      isValid: false,
+      scriptIncomplete: true,
+      scriptError: validation.reason,
+      changes,
+      reply,
+    };
+  }
+
+  return {
+    scriptTag,
+    isValid: true,
+    scriptIncomplete: false,
+    changes,
+    reply,
+  };
+}
+
+function replaceMainInlineScriptInHtml(
+  sourceHtml: string,
+  newScriptTag: string
+): string {
+  // 1. Bersihkan blok <script> inline milik aplikasi (pertahankan CDN <script src="...">, bridge, nav-guard, dan JSON-LD)
+  const withoutAppInlineScripts = sourceHtml.replace(
+    /<script\b([^>]*)>([\s\S]*?)<\/script>/gi,
+    (fullMatch, attrs: string) => {
+      if (/\bsrc\s*=/i.test(attrs)) return fullMatch;
+      if (/data-terastech-(?:bridge|nav-guard)=/i.test(attrs)) return fullMatch;
+      if (/\btype\s*=\s*["']?(application\/|importmap)/i.test(attrs)) {
+        return fullMatch;
+      }
+      if (/tailwind\.config\s*=/i.test(fullMatch)) {
+        return fullMatch;
+      }
+      return "";
+    }
+  );
+
+  // 2. Pulihkan juga jika HTML lama sempat menyimpan <script> tak tertutup sebelum </body>
+  let cleanedBase = withoutAppInlineScripts;
+  if (hasUnclosedScriptTag(cleanedBase)) {
+    const lastOpenIdx = cleanedBase.toLowerCase().lastIndexOf("<script");
+    if (lastOpenIdx >= 0) {
+      const bodyCloseIdx = cleanedBase.toLowerCase().indexOf("</body>", lastOpenIdx);
+      if (bodyCloseIdx >= 0) {
+        cleanedBase =
+          cleanedBase.slice(0, lastOpenIdx) + cleanedBase.slice(bodyCloseIdx);
+      } else {
+        cleanedBase = `${cleanedBase.slice(0, lastOpenIdx)}\n</body>\n</html>`;
+      }
+    }
+  }
+
+  // 3. Sisipkan blok <script> baru yang bersih tepat sebelum </body>
+  if (/<\/body>/i.test(cleanedBase)) {
+    return cleanedBase.replace(/<\/body>/i, `${newScriptTag}\n</body>`);
+  }
+  if (/<\/html>/i.test(cleanedBase)) {
+    return cleanedBase.replace(/<\/html>/i, `${newScriptTag}\n</body>\n</html>`);
+  }
+  return `${cleanedBase}\n${newScriptTag}\n</body>\n</html>`;
+}
+
 export async function applyRevisionWithAI(
   currentSite: LandingPageData,
   instruction: string,
@@ -2860,6 +3088,142 @@ export async function applyRevisionWithAI(
       ? await compressDataUrlForStorage(attachment!.dataUrl!)
       : null;
 
+    const useScriptOnlyMode = shouldUseScriptOnlyRevisionMode(
+      cleaned,
+      rawCleanSourceHtml,
+      hasUploadedImage
+    );
+
+    const planCtx = technicalPlan
+      ? `\nRencana Teknis 3 Lapis dari AI Consultant:\n- UI/UX: ${technicalPlan.uiux}\n- Frontend: ${technicalPlan.frontend}\n- Backend: ${technicalPlan.backend}\n`
+      : "";
+
+    // ----- MODE PATCH SCRIPT_ONLY (Hemat 60-80% output token untuk perbaikan bug/logika/menu/JS) -----
+    if (useScriptOnlyMode) {
+      const scriptOnlySystemPrompt = `Kamu adalah Principal JavaScript & Frontend Engineer dari TerasTech yang sedang melakukan PATCH HANYA PADA BLOK <script>...</script> untuk memperbaiki bug, logika, menu, filter, atau tombol interaktif pada aplikasi web yang sudah ada.
+
+ATURAN WAJIB MODE SCRIPT_ONLY:
+1. JANGAN tulis ulang HTML atau CSS (<head>, <nav>, <section>, <footer>)! Kembalikan HANYA blok <script>...</script> lengkap terbaru yang akan menggantikan seluruh <script> inline lama di halaman.
+2. Periksa semua atribut \`id="..."\`, \`onclick="..."\`, \`oninput="..."\`, dan \`onchange="..."\` pada HTML yang diberikan:
+   - SETIAP fungsi yang dipanggil dari HTML WAJIB dideklarasikan lengkap di **global scope** (top-level \`function namaFungsi(...)\` atau \`window.namaFungsi = function(...)\`, BUKAN di dalam IIFE) agar tidak pernah muncul \`ReferenceError\`.
+   - WAJIB gunakan inisialisasi awal aman untuk \`about:srcdoc\`:
+     \`document.addEventListener('DOMContentLoaded', initApp); if (document.readyState !== 'loading') initApp();\`
+     sehingga data array (menu, katalog, meja, jadwal, KDS, keranjang) langsung ter-render dan tidak kosong saat halaman dibuka.
+   - Panggil \`if (window.lucide) lucide.createIcons();\` setelah render awal dan setelah update DOM.
+   - Pertahankan pemanggilan \`window.submitOrderToBackend(payload)\` saat checkout/booking/order.
+3. Tulis kode JavaScript secara ringkas, bersih, dan efisien (tanpa komentar panjang atau baris kosong berlebihan) agar tidak melebihi batas token.
+4. FORMAT OUTPUT KETAT:
+   Baris 1: <!-- TERASTECH_CHANGES: Perubahan JS 1 | Perubahan JS 2 -->
+   Baris 2: <!-- TERASTECH_REPLY: Konfirmasi singkat ramah dalam Bahasa Indonesia (1-2 kalimat) -->
+   Baris 3 dst: HANYA blok \`<script>...</script>\` lengkap dan utuh hingga penutup \`</script>\` (tanpa \`<!DOCTYPE html>\`, tanpa markdown \`\`\`).`;
+
+      const scriptOnlyUserPrompt = `Instruksi Revisi Klien (Mode Patch SCRIPT_ONLY):
+"${cleaned}"${planCtx}
+
+Referensi struktur HTML & script saat ini untuk website "${currentSite.brandName}" (gunakan ID DOM & nama handler onclick/oninput/onchange yang persis sama):
+${cleanSourceHtml}
+
+Kembalikan HANYA blok <script>...</script> terbaru yang lengkap, ringkas, bebas error, dan selesai 100% hingga </script>.`;
+
+      try {
+        const scriptRes = await runWithGlobalGeminiLock(
+          "AI Revisi (Mode SCRIPT_ONLY) memperbaiki logika JS...",
+          () =>
+            callGeminiText(scriptOnlySystemPrompt, scriptOnlyUserPrompt, apiKey, {
+              maxOutputTokens: 16384,
+              temperature: 0.4,
+              topP: 0.9,
+              timeoutMs: 90000,
+              autoContinueOnMaxTokens: true,
+              maxContinuations: 2,
+              continuationMode: "script",
+            })
+        );
+
+        const extractedScript = extractInlineScriptReplacement(scriptRes.text);
+        if (!extractedScript.isValid || extractedScript.scriptIncomplete) {
+          console.warn("[TerasTech AI Revisi SCRIPT_ONLY]", {
+            modelUsed: scriptRes.modelUsed,
+            finishReason: scriptRes.finishReason,
+            continuedCount: scriptRes.continuedCount,
+            savedInputChars: compactedRevisionSource.savedChars,
+            scriptIncomplete: extractedScript.scriptIncomplete,
+            scriptError: extractedScript.scriptError,
+            head: scriptRes.text.slice(0, 200),
+            tail: scriptRes.text.slice(-200),
+          });
+          throw new Error(
+            extractedScript.scriptIncomplete
+              ? `Kode JavaScript hasil patch SCRIPT_ONLY masih terpotong setelah ${scriptRes.continuedCount}x sambung otomatis (${extractedScript.scriptError || "Tag <script> belum tertutup"}). Silakan klik Coba Lagi.`
+              : extractedScript.scriptError ||
+                  "Output patch SCRIPT_ONLY tidak memuat blok <script> yang valid."
+          );
+        }
+
+        const patchedHtml = replaceMainInlineScriptInHtml(
+          rawCleanSourceHtml,
+          extractedScript.scriptTag
+        );
+        const verifiedMerged = cleanAndRepairGeneratedHtml(patchedHtml, {
+          title: currentSite.brandName,
+        });
+        if (verifiedMerged.scriptIncomplete || !verifiedMerged.isValid) {
+          throw new Error(
+            `Validasi pasca-patch SCRIPT_ONLY gagal (${verifiedMerged.scriptError || "HTML tidak valid"}). Silakan klik Coba Lagi.`
+          );
+        }
+
+        const flow = resolveBusinessFlow(currentSite);
+        const finalPatchedHtml = injectBackendBridgeIntoHtml(
+          verifiedMerged.html,
+          {
+            brandName: currentSite.brandName,
+            slug: currentSite.seo?.slug || "custom-site",
+            waNumber: currentSite.ctaWhatsappNumber || DEFAULT_WHATSAPP_NUMBER,
+            codePrefix: currentSite.backendSpec?.codePrefix || "ORD-",
+            flowType: flow.businessFlowType,
+            apiEndpoint:
+              currentSite.backendSpec?.apiEndpoint || ORDERS_API_ENDPOINT,
+          }
+        );
+
+        const changes =
+          extractedScript.changes.length > 0
+            ? extractedScript.changes
+            : [
+                `Patch cepat SCRIPT_ONLY: memperbarui blok <script> interaktif sesuai instruksi "${cleaned.slice(0, 65)}"`,
+              ];
+        const reply =
+          extractedScript.reply ||
+          `Siap! Patch cepat SCRIPT_ONLY pada ${currentSite.brandName} berhasil diterapkan (${changes.slice(0, 2).join("; ")}).`;
+
+        return {
+          updatedSite: {
+            ...currentSite,
+            customHtml: finalPatchedHtml,
+            customAppUpdatedAt: new Date().toISOString(),
+          },
+          changes,
+          didChange: true,
+          reply,
+          usedGemini: true,
+          engineUsed: "gemini",
+        };
+      } catch (error) {
+        const errorMessage = formatGeminiError(error);
+        console.warn("[TerasTech SCRIPT_ONLY Revision] Error:", errorMessage);
+        return {
+          updatedSite: currentSite,
+          changes: [],
+          didChange: false,
+          reply: `Gagal merevisi customHtml via ${GEMINI_MODEL_ID}: ${errorMessage}`,
+          usedGemini: false,
+          engineUsed: "local_fallback",
+          errorMessage,
+        };
+      }
+    }
+
     const htmlRevSystemPrompt = `Kamu adalah Principal Frontend & UI/UX Engineer dari TerasTech yang sedang merevisi aplikasi web HTML5 + Tailwind CSS + Vanilla JS secara langsung.
 
 ATURAN WAJIB:
@@ -2875,10 +3239,6 @@ ATURAN WAJIB:
    Baris 1: <!-- TERASTECH_CHANGES: Perubahan 1 | Perubahan 2 | Perubahan 3 -->
    Baris 2: <!-- TERASTECH_REPLY: Konfirmasi singkat ramah dalam Bahasa Indonesia (1-2 kalimat) -->
    Baris 3 dst: Kode HTML5 utuh lengkap dari <!DOCTYPE html> hingga </script></body></html> (JANGAN dipotong, JANGAN pakai placeholder "...").`;
-
-    const planCtx = technicalPlan
-      ? `\nRencana Teknis 3 Lapis dari AI Consultant:\n- UI/UX: ${technicalPlan.uiux}\n- Frontend: ${technicalPlan.frontend}\n- Backend: ${technicalPlan.backend}\n`
-      : "";
 
     const htmlRevUserPrompt = `Instruksi Revisi Klien:
 "${cleaned}"${planCtx}
@@ -2898,6 +3258,7 @@ ${cleanSourceHtml}`;
             timeoutMs: 90000,
             autoContinueOnMaxTokens: true,
             maxContinuations: 2,
+            continuationMode: "html",
           })
       );
 
