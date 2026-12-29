@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 01.13.21 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 01.20.19 |
 | **Brand / Produk Klien** | RestoPOS & KDS |
 | **Slug Proyek** | `restopos-kds` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 8 revisi |
+| **Total Revisi** | 10 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -77,7 +77,26 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (8)
+## 5. Riwayat Revisi Klien Terkini (10)
+
+### Revisi #10 — 01.20 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "buatkan agar Cetak Struk nya benar benar bisa di cetak dan di  unduh di perangkat yang membuka atau mengakses website tersebut, terserah unduh otomatis atau unduh manual yang penting terunduh"
+- **Perubahan Diterapkan:**
+  - Menambahkan fungsi unduh struk via Blob text/HTML dan meningkatkan fungsi Cetak & Unduh Struk
+
+### Revisi #9 — 01.16 (Mode Chat • Fallback Lokal)
+- **Instruksi Klien:** "Ubah fungsionalitas tombol pada modal Preview Struk Thermal agar mengekspor struk menjadi file PDF menggunakan library jsPDF/html2pdf, simpan status order ke public.business_orders melalui POST /api/orders, dan tampilkan notifikasi unduh sukses.
+
+Rencana Teknis 3 Lapis:
+- UI/UX: Menambahkan ikon unduh dan teks 'Simpan PDF' berdampingan dengan tombol cetak di modal, memberikan opsi ganda bagi kasir.
+- Frontend: Mengintegrasikan library client-side PDF generator untuk mengubah tampilan preview struk menjadi file .pdf dan memicu unduhan otomatis ke perangkat.
+- Backend: Menyimpan file log transaksi struk ke server, mencatat status cetak pada tabel `public.business_orders`, dan memperbarui status pembayaran di endpoint `/api/orders`.
+
+Permintaan Asli Klien: saya ingin bagian Keranjang Pesanan letaknya di bawah bagian Daftar Menu | perkecil tampilan Keranjang Pesanan, dan buatkan halaman terpisah antara Daftar Menu dan Keranjang Pesanan, ada tombol Daftar Menu yang menampilkan menu menu nya, dan ada tombol Keranjang yang menampilkan keranjang pesanan | di bagian ini untuk Cetak Struk nya masih belum berfungsi dan belum bisa mencetak struk
+
+Lampiran Visual Referensi: Screenshot 2026-12-30 011509.png (115 KB)"
+- **Perubahan Diterapkan:**
+  - Gagal merevisi customHtml via gemini-3.5-flash-lite: Server Gemini API sedang sibuk sementara (Gemini API (gemini-3.5-flash-lite) HTTP 503 — This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.). Sistem sudah mencoba retry otomatis.. Silakan coba kirim ulang.
 
 ### Revisi #8 — 01.13 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Ubah struktur website RestoPOS & KDS menjadi halaman terpisah antara Katalog Menu dan Keranjang Pesanan. Buat tombol navigasi khusus ('Daftar Menu' dan 'Keranjang' dengan badge counter). Perkecil ukuran tampilan komponen Keranjang Pesanan menjadi ringkas dan letakkan pada view terpisah. Gunakan tema matcha (#2E5A44), font sans, dan pastikan alur checkout 'Jadwalkan Survei Lokasi' terhubung ke public.business_orders dengan kode ORD-.
