@@ -20,6 +20,7 @@ import {
   Sparkles,
   Upload,
   X,
+  ZoomIn,
 } from "lucide-react";
 import { APP_CONFIG } from "@/config/appConfig";
 import { THEME_PALETTES } from "@/data/presets";
@@ -65,6 +66,7 @@ export function PublishModal({
   const [copiedLiveUrl, setCopiedLiveUrl] = useState(false);
   const [showCode, setShowCode] = useState(false);
   const [qrisMissing, setQrisMissing] = useState(false);
+  const [isQrisZoomed, setIsQrisZoomed] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [localPreviewUrl, setLocalPreviewUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -77,6 +79,7 @@ export function PublishModal({
   const handleClose = () => {
     setStep(1);
     setShowCode(false);
+    setIsQrisZoomed(false);
     onClose();
   };
 
@@ -84,6 +87,10 @@ export function PublishModal({
     if (!isOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
+        if (isQrisZoomed) {
+          setIsQrisZoomed(false);
+          return;
+        }
         setStep(1);
         setShowCode(false);
         onClose();
@@ -91,11 +98,16 @@ export function PublishModal({
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, isQrisZoomed, onClose]);
 
   if (!isOpen || !page) {
     return null;
   }
+
+  const basePath = (
+    process.env.NEXT_PUBLIC_BASE_PATH || "/ai-landing-generator"
+  ).replace(/\/+$/, "");
+  const qrisImageUrl = `${basePath}/qris.png`;
 
   const palette = THEME_PALETTES[page.paletteId] ?? THEME_PALETTES.matcha;
   const slug = page.seo.slug || "website-klien";
@@ -384,15 +396,37 @@ export function PublishModal({
                   </div>
 
                   {!qrisMissing ? (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img
-                      src={APP_CONFIG.qrisImagePath}
-                      alt={`QRIS Pembayaran ${APP_CONFIG.brandName}`}
-                      onError={() => setQrisMissing(true)}
-                      className="h-44 w-44 rounded-xl border border-slate-200 object-contain p-1 dark:border-slate-700"
-                    />
+                    <div className="flex flex-col items-center">
+                      <button
+                        type="button"
+                        onClick={() => setIsQrisZoomed(true)}
+                        title="Klik untuk memperbesar QRIS"
+                        className="group relative rounded-xl border border-slate-200/80 bg-white p-3 shadow-sm transition hover:border-emerald-400 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={qrisImageUrl}
+                          alt={`QRIS Pembayaran ${APP_CONFIG.brandName}`}
+                          onError={() => setQrisMissing(true)}
+                          className="mx-auto h-48 w-48 object-contain"
+                        />
+                        <span className="pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-slate-900/80 px-2 py-0.5 text-[10px] font-semibold text-white opacity-0 shadow-xs backdrop-blur-xs transition group-hover:opacity-100">
+                          <ZoomIn className="h-3 w-3" />
+                          <span>Zoom</span>
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setIsQrisZoomed(true)}
+                        className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25"
+                      >
+                        <ZoomIn className="h-3.5 w-3.5" />
+                        <span>Perbesar QR</span>
+                      </button>
+                    </div>
                   ) : (
-                    <div className="flex h-44 w-44 flex-col items-center justify-center rounded-xl border-2 border-dashed border-emerald-500/40 bg-gradient-to-br from-emerald-50 via-white to-cyan-50 p-3 text-center dark:from-emerald-500/10 dark:via-slate-950 dark:to-cyan-500/10">
+                    <div className="flex h-48 w-48 flex-col items-center justify-center rounded-xl border-2 border-dashed border-emerald-500/40 bg-gradient-to-br from-emerald-50 via-white to-cyan-50 p-3 text-center dark:from-emerald-500/10 dark:via-slate-950 dark:to-cyan-500/10">
                       <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-900 text-white shadow-md dark:bg-white dark:text-slate-950">
                         <QrCode className="h-10 w-10" />
                       </div>
@@ -748,6 +782,55 @@ export function PublishModal({
           </div>
         )}
       </div>
+
+      {/* Full-Size QRIS Lightbox Modal */}
+      {isQrisZoomed && !qrisMissing && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/85 p-4 backdrop-blur-md"
+          role="dialog"
+          aria-modal="true"
+          aria-label="QRIS Ukuran Penuh"
+          onClick={(e) => {
+            e.stopPropagation();
+            setIsQrisZoomed(false);
+          }}
+        >
+          <div
+            className="relative w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setIsQrisZoomed(false)}
+              aria-label="Tutup tampilan perbesar QR"
+              className="absolute right-3 top-3 rounded-full bg-slate-100 p-1.5 text-slate-600 transition hover:bg-slate-200 hover:text-slate-900"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            <div className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-extrabold tracking-wider text-emerald-700">
+              <QrCode className="h-3.5 w-3.5" />
+              <span>SCAN QRIS RESMI</span>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={qrisImageUrl}
+                alt={`QRIS Ukuran Penuh ${APP_CONFIG.brandName}`}
+                className="mx-auto max-h-[68vh] w-full object-contain"
+              />
+            </div>
+
+            <div className="mt-3 text-sm font-extrabold text-slate-900">
+              {APP_CONFIG.bankAccountHolder} • {APP_CONFIG.packagePriceLabel}
+            </div>
+            <p className="mt-0.5 text-[11px] text-slate-500">
+              Scan menggunakan Dana, OVO, GoPay, ShopeePay, atau Mobile Banking
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
