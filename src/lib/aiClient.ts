@@ -658,6 +658,17 @@ export function cleanGeneratedHtml(
   return cleaned.trim();
 }
 
+function isHtmlScriptComplete(html: string): boolean {
+  const openScripts = (html.match(/<script\b[^>]*>/gi) || []).length;
+  const closeScripts = (html.match(/<\/script>/gi) || []).length;
+  return (
+    openScripts === closeScripts &&
+    /<body[\s>]/i.test(html) &&
+    /<\/body>/i.test(html) &&
+    /<\/html>/i.test(html)
+  );
+}
+
 export function prepareIframeHtml(
   rawHtml: string,
   options?: {
@@ -2152,12 +2163,15 @@ export async function applyRevisionWithAI(
 ATURAN WAJIB:
 1. Terima kode HTML saat ini dan instruksi revisi klien (bisa berupa perubahan desain/warna/tipografi, tata letak, teks, harga, atau penambahan fitur interaktif baru).
 2. Terapkan SEMUA perubahan yang diminta dengan kualitas agensi premium tanpa merusak fitur interaktif yang sudah bekerja maupun pemanggilan \`window.submitOrderToBackend(payload)\`.
-3. Pastikan 100% responsif di HP dan Desktop, semua tombol/tab/modal/kalkulator/keranjang benar-benar hidup (clickable & functional).
+3. **ATURAN JAVASCRIPT ANTI-ERROR (WAJIB DIPATUHI 100%):**
+   - SETIAP fungsi yang dipanggil melalui \`onclick="..."\`, \`oninput="..."\`, atau \`onchange="..."\` di HTML WAJIB dideklarasikan lengkap di **global scope** (top-level \`function namaFungsi(...)\` atau \`window.namaFungsi = function(...)\`, BUKAN tersembunyi di dalam IIFE) — dilarang ada satu pun handler yang terlewat atau \`undefined\`.
+   - WAJIB gunakan \`addEventListener\` (\`document.addEventListener('DOMContentLoaded', initApp)\` + fallback langsung \`if (document.readyState !== 'loading') initApp();\`) agar seluruh array data (menu, katalog, meja, jadwal) selalu langsung ter-render saat \`about:srcdoc\` dimuat.
+   - Jangan biarkan kode terpotong — wajib selesai utuh hingga penutup \`</script></body></html>\`.
 4. ${hasUploadedImage ? `Klien melampirkan gambar (${attachment!.name}). Analisis warna/gaya visual dari gambar tersebut; jika klien meminta memasang foto/logo yang di-upload ke website, gunakan string persis \`{{UPLOADED_IMAGE}}\` pada atribut src="\`{{UPLOADED_IMAGE}}\`" (JANGAN tulis base64 mentah).` : "Gunakan gambar yang sudah ada atau URL gambar valid yang tersedia."}
 5. FORMAT OUTPUT KETAT:
    Baris 1: <!-- TERASTECH_CHANGES: Perubahan 1 | Perubahan 2 | Perubahan 3 -->
    Baris 2: <!-- TERASTECH_REPLY: Konfirmasi singkat ramah dalam Bahasa Indonesia (1-2 kalimat) -->
-   Baris 3 dst: Kode HTML5 utuh lengkap dari <!DOCTYPE html> hingga </html> (JANGAN dipotong, JANGAN pakai placeholder "...").`;
+   Baris 3 dst: Kode HTML5 utuh lengkap dari <!DOCTYPE html> hingga </script></body></html> (JANGAN dipotong, JANGAN pakai placeholder "...").`;
 
     const planCtx = technicalPlan
       ? `\nRencana Teknis 3 Lapis dari AI Consultant:\n- UI/UX: ${technicalPlan.uiux}\n- Frontend: ${technicalPlan.frontend}\n- Backend: ${technicalPlan.backend}\n`
@@ -2176,7 +2190,7 @@ ${cleanSourceHtml}`;
         apiKey,
         {
           attachment,
-          maxOutputTokens: 8192,
+          maxOutputTokens: 12288,
           temperature: 0.55,
           topP: 0.9,
           timeoutMs: 90000,
@@ -2184,9 +2198,13 @@ ${cleanSourceHtml}`;
       );
 
       const extracted = extractCleanHtmlDocument(revRes.text);
-      if (!extracted.html || extracted.html.length < 250 || !/<html[\s>]/i.test(extracted.html)) {
+      if (
+        !extracted.html ||
+        extracted.html.length < 250 ||
+        !isHtmlScriptComplete(extracted.html)
+      ) {
         throw new Error(
-          "Gemini tidak mengembalikan dokumen HTML lengkap yang valid."
+          "Output revisi customHtml terpotong sebelum </script></body></html> atau tidak lengkap."
         );
       }
 
@@ -4685,17 +4703,21 @@ STANDAR DESAIN & TEKNIS WAJIB:
 3. GAMBAR VALID & ANTI-BROKEN:
    - Gunakan HANYA URL gambar terverifikasi berikut (dengan \`onerror="this.style.display='none'"\` di dalam kontainer gradien elegan) atau CSS gradient + abstract glass shapes + mockup UI interaktif — DILARANG menaruh URL broken atau kotak abu-abu kosong:
 ${curatedImagesList.map((u, idx) => `   ${idx + 1}. ${u}`).join("\n")}
-4. FITUR INTERAKTIF WAJIB HIDUP & TANPA ERROR JS:
-   - Bangun modul interaktif nyata sesuai permintaan klien dengan event listener Vanilla JS bersih (pakai array data JS + render DOM dinamis agar kode **ringkas, rapi, tanpa komentar panjang**):
+4. FITUR INTERAKTIF WAJIB HIDUP & ATURAN JAVASCRIPT KETAT (ANTI-ERROR DI \`about:srcdoc\`):
+   - Bangun modul interaktif nyata sesuai permintaan klien dengan kode Vanilla JS **ringkas, rapi, tanpa komentar panjang** (pakai array data JS + render DOM dinamis):
      * POS / Kasir Resto: pilih nomor meja, tab kategori + cari menu, tambah/hapus keranjang, split bill Tunai/QRIS, preview struk dapur/kasir live.
      * Kalkulator / Custom Order: slider/dropdown bahan, ukuran & qty, hitung estimasi Rp real-time.
      * Booking / Jadwal: pilih layanan/unit, tanggal, slot jam clickable, ringkasan booking.
      * Katalog / E-commerce: tab kategori, pencarian live, modal detail produk, keranjang drawer.
+   - **WAJIB DEKLARASI GLOBAL SCOPE LENGKAP:** SETIAP fungsi yang dipanggil melalui atribut \`onclick="..."\`, \`oninput="..."\`, atau \`onchange="..."\` di HTML **WAJIB dideklarasikan lengkap di global scope** (top-level \`function namaFungsi(...)\` atau \`window.namaFungsi = function(...)\` di dalam \`<script>\`, JANGAN dibungkus IIFE yang menyembunyikannya) — periksa ulang agar **TIDAK ADA** satu pun fungsi yang terlewat atau \`undefined\`!
+   - **WAJIB INISIALISASI AWAL DENGAN \`addEventListener\`:** Buat satu fungsi \`initApp()\` yang langsung me-render seluruh data array awal (menu, katalog, meja, jadwal/slot, testimoni, kalkulator) + memanggil \`if (window.lucide) lucide.createIcons();\`, lalu jalankan dengan pola aman untuk \`about:srcdoc\`:
+     \`document.addEventListener('DOMContentLoaded', initApp); if (document.readyState !== 'loading') initApp();\`
+     sehingga data array **selalu langsung muncul** begitu \`about:srcdoc\` dimuat!
    - Saat submit/checkout/booking/order, WAJIB panggil \`const res = await window.submitOrderToBackend({ customerName, customerPhone, itemName, totalAmount, tableNumber, paymentMethod, date, slotTime, cartItems, notes });\` lalu tampilkan modal/kartu konfirmasi berisi kode transaksi \`res.code\` dan tombol WhatsApp \`res.whatsappUrl\`.
 5. RESPONSIF PENUH:
    - \`overflow-x-hidden\` pada \`<body>\`, grid adaptif (\`grid-cols-1 md:grid-cols-2 lg:grid-cols-3\`), \`overflow-x-auto\` untuk tabel, dan menu hamburger mobile berfungsi penuh.
-6. OUTPUT KETAT:
-   - Kembalikan HANYA kode HTML5 valid utuh dari \`<!DOCTYPE html>\` hingga \`</html>\` tanpa wrapper markdown, tanpa teks penjelasan, dan tanpa kode terpotong.`;
+6. OUTPUT KETAT (DILARANG TERPOTONG):
+   - Jaga kode tetap efisien agar seluruh dokumen **WAJIB selesai utuh** dari \`<!DOCTYPE html>\` hingga penutup \`</script></body></html>\` — **JANGAN pernah memotong kode** sebelum \`</script></body></html>\`, tanpa wrapper markdown dan tanpa teks penjelasan di luar HTML.`;
 
   const customAppUserPrompt = `Permintaan Klien: "${options?.rawUserPrompt || `${aiBrandName} — ${brief.businessChallenge}. Target: ${brief.targetAudience}. Kebutuhan: ${brief.primaryGoal}`}"${consultantContextBlock}${attachmentHint}
 
@@ -4723,7 +4745,7 @@ Data Item: ${JSON.stringify(
 
 BackendSpec: ${JSON.stringify(backendSpec)}
 
-Tulis kode HTML5 + Tailwind CSS + Lucide Icons + Google Fonts + Vanilla JS yang ringkas, rapi, modern, responsif (375px-1440px), dan 100% interaktif sekarang.`;
+Tulis kode HTML5 + Tailwind CSS + Lucide Icons + Google Fonts + Vanilla JS yang ringkas, lengkap hingga </script></body></html>, seluruh fungsi onclick/oninput/onchange dideklarasikan di global scope, dan inisialisasi data awal memakai addEventListener DOMContentLoaded + fallback langsung.`;
 
   let generatedCustomHtml: string | undefined;
   let customCodeModelUsed = GEMINI_MODEL_ID;
@@ -4734,7 +4756,7 @@ Tulis kode HTML5 + Tailwind CSS + Lucide Icons + Google Fonts + Vanilla JS yang 
       apiKey,
       {
         attachment: options?.attachment,
-        maxOutputTokens: 8192,
+        maxOutputTokens: 12288,
         temperature: 0.7,
         topP: 0.9,
         timeoutMs: 90000,
@@ -4749,7 +4771,7 @@ Tulis kode HTML5 + Tailwind CSS + Lucide Icons + Google Fonts + Vanilla JS yang 
     if (
       parsedHtml.html &&
       parsedHtml.html.length >= 400 &&
-      /<body[\s>]/i.test(parsedHtml.html)
+      isHtmlScriptComplete(parsedHtml.html)
     ) {
       callbacks?.onStageProgress?.(
         "backend",
