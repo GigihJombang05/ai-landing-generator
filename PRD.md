@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Ruang Nyaman untuk Ide Cemerlang dan Kopi Terbaik di Jombang |
 | **Slug URL** | `kopi-nalar` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 10.02.32 |
+| **Total Revisi Final** | 1 revisi |
+| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 10.04.01 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-nalar |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-nalar&mode=live |
 
@@ -86,8 +86,8 @@ Ringkas dan bersih berwarna cokelat espresso gelap (#3E2723) dengan teks krem, m
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Ungu Royal Tech (`royal`) — Inovatif, Futuristik & Eksklusif
-  - Primary: `#6D28D9` | Secondary: `#8B5CF6` | Accent: `#EC4899`
+- **Palet Warna:** Hijau Matcha Organik (`matcha`) — Hangat, Natural & Artisanal
+  - Primary: `#2F6B4F` | Secondary: `#5B8E70` | Accent: `#C89B54`
 - **Gaya Tata Letak & Tone:** `standard` — Santai, Inovatif, Produktif & Bersahabat
 - **Hero Badge:** Buka Hari Ini • Co-Working & Cafe Jombang
 - **Hero Headline:** Ruang Nyaman untuk Ide Cemerlang dan Kopi Terbaik di Jombang
@@ -145,7 +145,7 @@ Ringkas dan bersih berwarna cokelat espresso gelap (#3E2723) dengan teks krem, m
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
+1. **[10.03]** "ubah warna nya jadi warna hijau" → Primary Color: #6D28D9 → #2F6B4F; Accent Color: → #EAB308; Daftar pertanyaan FAQ diperbarui; Daftar Keunggulan / Fitur diperbarui (4 item)
 
 ---
 
