@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (PackCraft Studio)
+# PRD.md — Spesifikasi Hasil Akhir Produk (TransGo Rental Indonesia)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,60 +8,60 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | PackCraft Studio |
-| **Kategori Industri** | Percetakan & Kemasan Custom |
-| **Tagline** | Wujudkan Kemasan Impian Produk Anda dengan Mudah dan Transparan |
-| **Slug URL** | `packcraft-studio` |
+| **Nama Brand / Produk** | TransGo Rental Indonesia |
+| **Kategori Industri** | Sewa Kendaraan & Transportasi |
+| **Tagline** | Solusi Mobilitas Fleksibel, Aman, dan Siap Pakai untuk Setiap Perjalanan Anda |
+| **Slug URL** | `transgo-rental-indonesia` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
 | **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 28 Desember 2026 pukul 14.52.54 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=packcraft-studio |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=packcraft-studio&mode=live |
+| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 09.20.39 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=transgo-rental-indonesia |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=transgo-rental-indonesia&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buat website pemesanan kemasan custom dengan tema Vibrant Creative, menggunakan palet warna Coral hangat dan Tosca segar. Fitur utama: Katalog visual berdasarkan industri (Kuliner, Fashion, Skincare), form spesifikasi order visual dengan ikon grafis interaktif untuk pilihan bahan dan ketebalan, simulasi estimasi grosir bertingkat, serta fitur konsultasi via live chat dan sistem tracking status cetak real-time.
-- **Masalah / Tantangan yang Diselesaikan:** Banyak UMKM dan brand lokal kesulitan menemukan produsen kemasan custom yang transparan, mudah diatur spesifikasinya secara online, dan memiliki estimasi harga grosir yang jelas.
-- **Target Pasar Utama:** Pemilik bisnis kuliner, brand fashion, dan industri skincare/kosmetik yang membutuhkan kemasan produk berkualitas tinggi dengan desain kustom.
-- **Tujuan & Konversi Utama:** Katalog visual berdasarkan industri, form spesifikasi order interaktif, simulasi estimasi grosir bertingkat, live chat konsultasi, dan tracking status cetak real-time.
+- **Prompt Acuan Klien:** Halo buatkan saya website penyewaan atau rental sepeda motor dan mobil
+- **Masalah / Tantangan yang Diselesaikan:** Kesulitan wisatawan dan masyarakat urban dalam memesan kendaraan sewa (mobil dan motor) yang terpercaya, transparan, dan siap pakai secara cepat secara online.
+- **Target Pasar Utama:** Wisatawan domestik dan mancanegara, pelaku perjalanan bisnis, serta masyarakat lokal yang membutuhkan mobilitas fleksibel.
+- **Tujuan & Konversi Utama:** Katalog armada mobil dan motor lengkap dengan harga sewa per hari, sistem pilih tanggal booking, formulir pemesanan cepat via WhatsApp, dan informasi syarat rental.
 
 ---
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Sunset Energetic (`sunset`) — Berani, Kreatif & Dinamis
-  - Primary: `#EA580C` | Secondary: `#F59E0B` | Accent: `#0F172A`
-- **Gaya Tata Letak & Tone:** `standard` — Energik, Profesional, dan Modern
-- **Hero Badge:** Solusi Kemasan Custom • Mulai dari 500 Pcs
-- **Hero Headline:** Wujudkan Kemasan Impian Produk Anda dengan Mudah dan Transparan
-- **Hero Subheadline:** Platform cetak kemasan custom terpercaya untuk brand kuliner, kosmetik, dan fashion dengan kualitas ekspor dan harga grosir kompetitif.
-- **Metrik Social Proof:** **1.500+** (Brand UMKM Puas) • **1 Juta+** (Kemasan Diproduksi) • **100%** (Garansi Kualitas Cetak)
-- **CTA WhatsApp Aktif:** `Konsultasi Kemasan via WhatsApp` → `https://wa.me/6281234567890?text=Halo%20PackCraft%20Studio%2C%20saya%20ingin%20berkonsultasi%20mengenai%20pembuatan%20kemasan%20custom%20untuk%20produk%20brand%20saya.`
+- **Palet Warna:** Biru Ocean Modern (`ocean`) — Bersih, Profesional & Terpercaya
+  - Primary: `#0F62FE` | Secondary: `#0EA5E9` | Accent: `#14B8A6`
+- **Gaya Tata Letak & Tone:** `standard` — Profesional, dinamis, tepercaya, dan cepat
+- **Hero Badge:** Buka Setiap Hari • Booking Mobil & Motor Instan
+- **Hero Headline:** Sewa Mobil & Motor Terbaik dengan Proses Cepat Tanpa Ribet
+- **Hero Subheadline:** Nikmati perjalanan liburan maupun bisnis Anda dengan armada kendaraan terawat, siap pakai, dan harga transparan di TransGo Rental Indonesia.
+- **Metrik Social Proof:** **150+** (Armada Siap Pakai) • **24/7** (Layanan Pelanggan) • **100%** (Kondisi Prima & Bersih)
+- **CTA WhatsApp Aktif:** `Chat WhatsApp Admin` → `https://wa.me/6281234567890?text=Halo%20Admin%20TransGo%20Rental%2C%20saya%20ingin%20memesan%20kendaraan%20untuk%20tanggal%20%5BPilih%20Tanggal%5D%20dengan%20jenis%20kendaraan%20%5BNama%20Kendaraan%5D.%20Mohon%20info%20ketersediaannya.`
 
 ---
 
-## 4. Alur Bisnis Fungsional Produksi (`custom_order`)
+## 4. Alur Bisnis Fungsional Produksi (`booking_schedule`)
 
-- **Judul Modul:** Kalkulator & Form Spesifikasi Kemasan Custom
-- **Deskripsi Modul:** Pilih jenis kemasan impian Anda, tentukan spesifikasi, dan dapatkan estimasi harga instan.
-- **Slot Jam Operasional:** `Konsultasi Online: 09:00 - 17:00 WIB`, `Proses Cetak: Senin - Sabtu`
+- **Judul Modul:** Katalog Armada & Booking Tanggal
+- **Deskripsi Modul:** Pilih kendaraan impian Anda, tentukan jadwal tanggal sewa, dan konfirmasi pemesanan secara instan.
+- **Slot Jam Operasional:** `08:00 - Pengambilan Pagi`, `10:00 - Pengambilan Siang`, `13:00 - Pengambilan Siang`, `16:00 - Pengambilan Sore`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih jenis produk kemasan (Box Kuliner, Skincare, Pouch, dll)
-2. Tentukan bahan, ukuran, dan jenis finishing yang diinginkan
-3. Masukkan jumlah kuantitas untuk melihat estimasi harga grosir
-4. Kirim spesifikasi ke WhatsApp untuk konfirmasi order & cetak sampel
+1. Pilih jenis mobil atau motor favorit Anda di katalog
+2. Tentukan tanggal mulai dan selesai durasi sewa
+3. Klik tombol booking dan isi formulir pemesanan
+4. Lanjutkan konfirmasi cepat langsung via WhatsApp admin
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Box Makanan / Food Pail Custom** | Kuliner & F&B | Rp 1.250 / pcs | Min. Order 500 pcs |
-| 2 | **Box Skincare / Kosmetik Eksklusif** | Skincare & Kecantikan | Rp 2.800 / pcs | Min. Order 500 pcs |
-| 3 | **Rigid Box / Hard Box Produk Fashion** | Fashion & Gift | Rp 8.500 / pcs | Min. Order 300 pcs |
-| 4 | **Standing Pouch Kopi / Snack Foil** | F&B & Retail | Rp 1.750 / pcs | Min. Order 1000 pcs |
+| 1 | **Toyota Avanza Veloz** | Mobil Keluarga | Rp 350.000 / hari | Kapasitas 7 Penumpang |
+| 2 | **Honda Brio RS** | City Car | Rp 275.000 / hari | Kapasitas 5 Penumpang |
+| 3 | **Honda PCX 160** | Motor Matic | Rp 125.000 / hari | Matic Premium |
+| 4 | **Yamaha NMAX 155** | Motor Matic | Rp 120.000 / hari | Matic Sporty |
 
 ---
 
@@ -70,19 +70,19 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 ### Section Aktif
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
-3. Modul Alur Bisnis Produksi (#layanan — custom_order)
-4. Tentang Kami / About (#about — Tentang PackCraft Studio)
+3. Modul Alur Bisnis Produksi (#layanan — booking_schedule)
+4. Tentang Kami / About (#about — Tentang TransGo Rental Indonesia)
 5. Tantangan & Solusi (#tentang)
 6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
-7. Testimoni Editorial 5-Bintang (#testimoni — 3 ulasan)
+7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
 8. Tanya Jawab / FAQ Accordion (#faq — 4 pertanyaan)
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Finishing Premium** (Banyak Pilihan) — Pilihan laminasi DOFF, GLOSSY, Hot Print Gold/Silver, hingga Spot UV untuk mendongkrak nilai jual produk.
-2. **Bahan Food Grade & Kuat** (100% Aman) — Menggunakan kertas Kraft, Duplex, Ivory, dan Corrugated bersertifikat aman untuk makanan dan kosmetik.
-3. **Ketepatan Waktu Produksi** (Tepat Waktu) — Komitmen timeline pengerjaan yang jelas dengan update status produksi secara real-time.
-4. **Simulasi Harga Cepat** (Hitung Instan) — Hitung estimasi biaya cetak kemasan sesuai ukuran dan jumlah secara instan tanpa menunggu lama.
+1. **Armada Bergaransi Prima** (Perawatan Rutin) — Seluruh mobil dan motor rutin diservis di bengkel resmi untuk menjamin keselamatan perjalanan.
+2. **Booking Cepat & Mudah** (Respon Cepat) — Pilih tanggal, tentukan armada pilihan, dan konfirmasi instan langsung via WhatsApp.
+3. **Antar Jemput Kendaraan** (Fleksibel Lokasi) — Layanan antar jemput armada langsung ke lokasi hotel, bandara, stasiun, atau rumah Anda.
+4. **Harga Transparan** (Tanpa Mark-up) — Tarif sewa jelas per hari tanpa biaya tambahan yang membingungkan pelanggan.
 
 ---
 
