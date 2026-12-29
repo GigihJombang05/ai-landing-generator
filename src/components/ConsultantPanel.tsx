@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   Bot,
@@ -26,10 +27,13 @@ import {
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
 import {
   consultWithAI,
+  GEMINI_MODEL_ID,
   hasGeminiApiKey,
   type ConsultantAgentRole,
   type ConsultantDesignOption,
+  type ConsultantHandoffPayload,
   type ConsultantHistoryMessage,
+  type ConsultantTechnicalPlan,
 } from "@/lib/aiClient";
 import {
   getDesignReferencesForSite,
@@ -45,6 +49,9 @@ interface ConsultantChatItem {
   agentRoles?: ConsultantAgentRole[];
   options?: ConsultantDesignOption[];
   attachment?: ComposerAttachment;
+  usedGemini?: boolean;
+  modelUsed?: string;
+  errorMessage?: string;
   timestamp: string;
 }
 
@@ -62,7 +69,7 @@ interface ConsultantPanelProps {
   isBusyAction?: boolean;
   onOpenAiSettings?: () => void;
   onClose: () => void;
-  onApplyRecommendation: (recommendedPrompt: string) => void;
+  onApplyRecommendation: (handoff: ConsultantHandoffPayload) => void;
 }
 
 const CONSULTANT_ROLE_BADGES: ConsultantAgentRole[] = [
@@ -389,8 +396,13 @@ export function ConsultantPanel({
     label: string;
     title: string;
     prompt: string;
+    technicalPlan?: ConsultantTechnicalPlan;
   } | null>(null);
   const [composerDraft, setComposerDraft] = useState("");
+  const [latestAttachment, setLatestAttachment] = useState<
+    ComposerAttachment | undefined
+  >(undefined);
+  const [aiErrorNotice, setAiErrorNotice] = useState<string | null>(null);
 
   const designReferences = useMemo(
     () => getDesignReferencesForSite(activePage),
@@ -459,6 +471,10 @@ export function ConsultantPanel({
       isThinkingRef.current = true;
       setIsThinking(true);
 
+      if (attachment) {
+        setLatestAttachment(attachment);
+      }
+
       const userMsg: ConsultantChatItem = {
         id: `c-user-${Date.now()}`,
         role: "user",
@@ -480,13 +496,17 @@ export function ConsultantPanel({
             text: item.text,
           }));
 
+        const effectiveAttachment = attachment ?? latestAttachment;
+
         const res = await consultWithAI({
           mode: contextMode,
           message: cleaned,
           history: historyPayload,
           currentSite: activePage,
-          attachment,
+          attachment: effectiveAttachment,
         });
+
+        setAiErrorNotice(res.errorMessage ?? null);
 
         const aiMsg: ConsultantChatItem = {
           id: `c-ai-${Date.now() + 1}`,
@@ -494,6 +514,9 @@ export function ConsultantPanel({
           text: res.reply,
           agentRoles: res.agentRoles,
           options: res.options,
+          usedGemini: res.usedGemini,
+          modelUsed: res.modelUsed,
+          errorMessage: res.errorMessage,
           timestamp: formatNowTime(),
         };
 
@@ -509,7 +532,7 @@ export function ConsultantPanel({
         setIsThinking(false);
       }
     },
-    [contextMode, activePage, tts]
+    [contextMode, activePage, latestAttachment, tts]
   );
 
   const handleCloseSafe = () => {
@@ -518,11 +541,29 @@ export function ConsultantPanel({
     onClose();
   };
 
-  const handleSelectOption = (promptText: string) => {
+  const buildClientRequestSummary = () => {
+    const clientTexts = messagesRef.current
+      .filter((m) => m.role === "user" && m.text.trim().length > 0)
+      .slice(-3)
+      .map((m) => m.text.trim());
+    return clientTexts.length > 0 ? clientTexts.join(" | ") : undefined;
+  };
+
+  const handleSelectOption = (
+    promptText: string,
+    technicalPlan?: ConsultantTechnicalPlan,
+    optionTitle?: string
+  ) => {
     if (tts.isSpeaking) tts.stop();
     setSavedOptionNotice(null);
     setActiveView("chat");
-    onApplyRecommendation(promptText);
+    onApplyRecommendation({
+      prompt: promptText,
+      clientRequest: buildClientRequestSummary(),
+      attachment: latestAttachment,
+      technicalPlan,
+      optionTitle,
+    });
     onClose();
   };
 
@@ -542,10 +583,11 @@ export function ConsultantPanel({
   const handleContinueConsultant = (
     label: string,
     title: string,
-    promptText: string
+    promptText: string,
+    technicalPlan?: ConsultantTechnicalPlan
   ) => {
     if (tts.isSpeaking) tts.stop();
-    setSavedOptionNotice({ label, title, prompt: promptText });
+    setSavedOptionNotice({ label, title, prompt: promptText, technicalPlan });
     setComposerDraft(
       `Terkait ${label} (${title}), saya ingin mematangkan detail berikut: `
     );
@@ -824,7 +866,17 @@ export function ConsultantPanel({
                   <button
                     type="button"
                     disabled={isBusyAction}
-                    onClick={() => handleSelectOption(item.revisionBrief)}
+                    onClick={() =>
+                      handleSelectOption(
+                        item.revisionBrief,
+                        {
+                          uiux: `Gaya ${item.name}: ${item.colorModeTag}, komposisi ${item.heroStyleTag}, tipografi ${item.typographyTag}.`,
+                          frontend: `Selaraskan kartu layanan, tombol CTA, dan filter interaktif mengikuti gaya ${item.name} secara responsif.`,
+                          backend: `Simpan pembaruan paletteId (${item.paletteId}), colorMode (${item.colorMode}), dan fontPair ke PostgreSQL (POST /api/sites) & sinkronkan AGENTS.md/PRD.md.`,
+                        },
+                        item.name
+                      )
+                    }
                     className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-cyan-500 to-indigo-600 px-3 py-2 text-[11px] font-bold text-white shadow-xs transition hover:from-cyan-400 hover:to-indigo-500 disabled:opacity-50"
                   >
                     <span>Gunakan Referensi Ini</span>
@@ -838,6 +890,28 @@ export function ConsultantPanel({
       ) : (
         /* Mode 2: Scrollable Chat Bubbles Area */
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
+        {aiErrorNotice && (
+          <div className="flex items-start gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-2.5 text-[11px] leading-relaxed text-amber-800 dark:text-amber-200">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+            <div className="min-w-0 flex-1">
+              <div className="font-bold text-amber-900 dark:text-amber-300">
+                Status Koneksi Gemini AI ({GEMINI_MODEL_ID})
+              </div>
+              <p className="mt-0.5">{aiErrorNotice}</p>
+              {onOpenAiSettings && (
+                <button
+                  type="button"
+                  onClick={onOpenAiSettings}
+                  className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-900 hover:bg-amber-500/30 dark:text-amber-100"
+                >
+                  <KeyRound className="h-3 w-3" />
+                  <span>Atur / Periksa Gemini API Key</span>
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
         {messages.map((msg) => {
           const isAssistant = msg.role === "assistant";
           return (
@@ -862,17 +936,32 @@ export function ConsultantPanel({
                     : "bg-gradient-to-br from-cyan-600 to-indigo-600 text-white shadow-xs"
                 }`}
               >
-                {/* Role Badges on Assistant Bubble */}
+                {/* Role Badges + Engine Status on Assistant Bubble */}
                 {isAssistant && msg.agentRoles && msg.agentRoles.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1">
-                    {msg.agentRoles.map((role) => (
+                  <div className="flex flex-wrap items-center justify-between gap-1">
+                    <div className="flex flex-wrap items-center gap-1">
+                      {msg.agentRoles.map((role) => (
+                        <span
+                          key={`${msg.id}-${role}`}
+                          className="rounded-md bg-cyan-500/15 px-1.5 py-0.5 text-[9px] font-bold text-cyan-700 dark:text-cyan-300"
+                        >
+                          {role}
+                        </span>
+                      ))}
+                    </div>
+                    {typeof msg.usedGemini === "boolean" && (
                       <span
-                        key={`${msg.id}-${role}`}
-                        className="rounded-md bg-cyan-500/15 px-1.5 py-0.5 text-[9px] font-bold text-cyan-700 dark:text-cyan-300"
+                        className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${
+                          msg.usedGemini
+                            ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                            : "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                        }`}
                       >
-                        {role}
+                        {msg.usedGemini
+                          ? msg.modelUsed || "Gemini AI"
+                          : "Mode Lokal"}
                       </span>
-                    ))}
+                    )}
                   </div>
                 )}
 
@@ -948,6 +1037,36 @@ export function ConsultantPanel({
                             {opt.summary}
                           </p>
 
+                          {/* 3-Layer Engineering Breakdown: UI/UX + Frontend + Backend */}
+                          {opt.technicalPlan && (
+                            <div
+                              className={`mt-2 space-y-1.5 rounded-xl border p-2.5 text-[10px] leading-relaxed ${
+                                isFloating
+                                  ? "border-slate-800 bg-slate-900/90 text-slate-300"
+                                  : "border-slate-200/80 bg-slate-50/90 text-slate-700 dark:border-slate-800 dark:bg-slate-950/75 dark:text-slate-300"
+                              }`}
+                            >
+                              <div className="flex items-start gap-1.5">
+                                <span className="mt-0.5 shrink-0 rounded bg-cyan-500/15 px-1.5 py-0.2 font-mono text-[9px] font-bold text-cyan-700 dark:text-cyan-300">
+                                  UI/UX
+                                </span>
+                                <span>{opt.technicalPlan.uiux}</span>
+                              </div>
+                              <div className="flex items-start gap-1.5">
+                                <span className="mt-0.5 shrink-0 rounded bg-indigo-500/15 px-1.5 py-0.2 font-mono text-[9px] font-bold text-indigo-700 dark:text-indigo-300">
+                                  FE
+                                </span>
+                                <span>{opt.technicalPlan.frontend}</span>
+                              </div>
+                              <div className="flex items-start gap-1.5">
+                                <span className="mt-0.5 shrink-0 rounded bg-emerald-500/15 px-1.5 py-0.2 font-mono text-[9px] font-bold text-emerald-700 dark:text-emerald-300">
+                                  BE
+                                </span>
+                                <span>{opt.technicalPlan.backend}</span>
+                              </div>
+                            </div>
+                          )}
+
                           {/* Kotak Pilihan Opsi: 2 tombol jelas (Lanjut Consultant | Lanjut ke Prompt & Brief / Lanjut ke AI Revisi) */}
                           <div
                             className={`mt-3 rounded-xl border p-2 ${
@@ -963,7 +1082,11 @@ export function ConsultantPanel({
                                   : "text-slate-500 dark:text-slate-400"
                               }`}
                             >
-                              <span>Pilih langkah selanjutnya:</span>
+                              <span>
+                                {latestAttachment
+                                  ? `Lampiran "${latestAttachment.name}" ikut diteruskan`
+                                  : "Pilih langkah selanjutnya:"}
+                              </span>
                               {isSavedDraft && (
                                 <span className="inline-flex items-center gap-1 text-cyan-600 dark:text-cyan-300">
                                   <Check className="h-3 w-3" />
@@ -979,7 +1102,8 @@ export function ConsultantPanel({
                                   handleContinueConsultant(
                                     opt.label,
                                     opt.title,
-                                    opt.prompt
+                                    opt.prompt,
+                                    opt.technicalPlan
                                   )
                                 }
                                 className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg border px-2.5 py-2 text-[11px] font-bold transition disabled:opacity-50 ${
@@ -994,7 +1118,13 @@ export function ConsultantPanel({
                               <button
                                 type="button"
                                 disabled={isBusyAction}
-                                onClick={() => handleSelectOption(opt.prompt)}
+                                onClick={() =>
+                                  handleSelectOption(
+                                    opt.prompt,
+                                    opt.technicalPlan,
+                                    opt.title
+                                  )
+                                }
                                 className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-cyan-600 to-indigo-600 px-2.5 py-2 text-[11px] font-bold text-white shadow-xs transition hover:from-cyan-500 hover:to-indigo-500 disabled:opacity-50"
                               >
                                 <span>
@@ -1193,7 +1323,13 @@ export function ConsultantPanel({
             <div className="flex shrink-0 items-center gap-1.5">
               <button
                 type="button"
-                onClick={() => handleSelectOption(savedOptionNotice.prompt)}
+                onClick={() =>
+                  handleSelectOption(
+                    savedOptionNotice.prompt,
+                    savedOptionNotice.technicalPlan,
+                    savedOptionNotice.title
+                  )
+                }
                 className="rounded-md bg-cyan-500/20 px-2 py-0.5 font-bold text-cyan-800 transition hover:bg-cyan-500/35 dark:text-cyan-200"
               >
                 {contextMode === "revision"

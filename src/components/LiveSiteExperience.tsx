@@ -29,8 +29,12 @@ import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
 import { resolveBusinessFlow } from "@/lib/agentEngine";
 import {
   applyRevisionWithAI,
+  composeHandoffInstruction,
   GEMINI_API_KEY_STORAGE,
   hasGeminiApiKey,
+  type ConsultantAttachmentMeta,
+  type ConsultantHandoffPayload,
+  type ConsultantTechnicalPlan,
 } from "@/lib/aiClient";
 import {
   generateAgentsMarkdown,
@@ -125,6 +129,10 @@ export function LiveSiteExperience() {
   const [revisionPrefillNotice, setRevisionPrefillNotice] = useState<
     string | null
   >(null);
+  const [revisionAttachment, setRevisionAttachment] =
+    useState<ConsultantAttachmentMeta | null>(null);
+  const [revisionTechnicalPlan, setRevisionTechnicalPlan] =
+    useState<ConsultantTechnicalPlan | null>(null);
   const [lastErrorNotice, setLastErrorNotice] = useState<string | null>(null);
   const [revisionAgents, setRevisionAgents] = useState<RevisionAgentStep[]>(
     () => createIdleRevisionAgents()
@@ -142,6 +150,17 @@ export function LiveSiteExperience() {
   const toastTimerRef = useRef<number | null>(null);
   const pipelineTimersRef = useRef<number[]>([]);
   const revisionRunIdRef = useRef<number>(0);
+
+  const revisionAttachmentRef = useRef<ConsultantAttachmentMeta | null>(null);
+  const revisionTechnicalPlanRef = useRef<ConsultantTechnicalPlan | null>(null);
+
+  useEffect(() => {
+    revisionAttachmentRef.current = revisionAttachment;
+  }, [revisionAttachment]);
+
+  useEffect(() => {
+    revisionTechnicalPlanRef.current = revisionTechnicalPlan;
+  }, [revisionTechnicalPlan]);
 
   useEffect(() => {
     siteRecordRef.current = siteRecord;
@@ -278,11 +297,19 @@ export function LiveSiteExperience() {
 
       try {
         const latestRecord = siteRecordRef.current ?? currentRecord;
+        const activeAttachment = revisionAttachmentRef.current ?? undefined;
+        const activePlan = revisionTechnicalPlanRef.current ?? undefined;
         const aiResult = await applyRevisionWithAI(
           latestRecord.landingPage,
-          cleaned
+          cleaned,
+          {
+            attachment: activeAttachment,
+            technicalPlan: activePlan,
+          }
         );
         if (revisionRunIdRef.current !== runId) return;
+        setRevisionAttachment(null);
+        setRevisionTechnicalPlan(null);
 
         const {
           updatedSite,
@@ -1117,16 +1144,23 @@ export function LiveSiteExperience() {
           isBusyAction={isRevising}
           onOpenAiSettings={() => setIsAiSettingsOpen(true)}
           onClose={() => setIsConsultantOpen(false)}
-          onApplyRecommendation={(instruction) => {
-            // JANGAN langsung mengeksekusi revisi — pre-fill ke kolom input AI Revisi di kanan
-            setRevisionDraftInput(instruction);
+          onApplyRecommendation={(handoff: ConsultantHandoffPayload) => {
+            // JANGAN langsung mengeksekusi revisi — teruskan gambar + konteks 3 lapis (UI/UX, Frontend, Backend) ke panel AI Revisi
+            const fullInstruction = composeHandoffInstruction(handoff);
+            setRevisionDraftInput(fullInstruction);
+            setRevisionAttachment(handoff.attachment ?? null);
+            setRevisionTechnicalPlan(handoff.technicalPlan ?? null);
             setRevisionPrefillNotice(
-              "Silakan cek atau edit instruksi di bawah, lalu tekan Kirim untuk menerapkan revisi."
+              handoff.attachment
+                ? `Lampiran "${handoff.attachment.name}" + rencana 3 lapis (UI/UX, Frontend, Backend) siap dieksekusi. Cek lalu tekan Kirim.`
+                : "Rencana 3 lapis (UI/UX, Frontend, Backend) & permintaan Anda sudah terisi. Cek atau edit lalu tekan Kirim."
             );
             setIsConsultantOpen(false);
             setIsRevisionWidgetOpen(true);
             showToast(
-              "Draf siap di panel AI Revisi",
+              handoff.attachment
+                ? "Lampiran & draf 3 lapis siap di AI Revisi"
+                : "Draf 3 lapis siap di panel AI Revisi",
               "Cek atau edit instruksi di panel kanan sebelum menekan Kirim."
             );
           }}
@@ -1154,6 +1188,10 @@ export function LiveSiteExperience() {
         onDraftInstructionChange={setRevisionDraftInput}
         prefillNotice={revisionPrefillNotice}
         onDismissPrefillNotice={() => setRevisionPrefillNotice(null)}
+        attachedReference={revisionAttachment}
+        onRemoveAttachedReference={() => setRevisionAttachment(null)}
+        technicalPlan={revisionTechnicalPlan}
+        onDismissTechnicalPlan={() => setRevisionTechnicalPlan(null)}
         interactionMode={interactionMode}
         revisions={siteRecord.revisions}
         promptHistory={promptHistory}

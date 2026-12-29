@@ -24,6 +24,7 @@ import {
   hasGeminiApiKey,
   runFrontendAgentWithAI,
   runUiUxAgentWithAI,
+  type ConsultantHandoffPayload,
 } from "@/lib/aiClient";
 import {
   generateAgentsMarkdown,
@@ -257,7 +258,10 @@ export default function HomePage() {
   );
 
   const runGenerationPipeline = useCallback(
-    async (targetBrief: ClientBrief) => {
+    async (
+      targetBrief: ClientBrief,
+      consultantHandoff?: ConsultantHandoffPayload | null
+    ) => {
       if (isGeneratingRef.current) return;
 
       clearTimers();
@@ -273,6 +277,12 @@ export default function HomePage() {
       setHasGeminiKey(geminiActive);
       const baseLogs = createIdleAgentLogs();
       let currentStage: "uiux" | "frontend" | "backend" = "uiux";
+      const aiContext = consultantHandoff
+        ? {
+            attachment: consultantHandoff.attachment,
+            technicalPlan: consultantHandoff.technicalPlan,
+          }
+        : undefined;
 
       try {
         // ===== STAGE 1: UI/UX AGENT =====
@@ -281,7 +291,7 @@ export default function HomePage() {
             ...baseLogs[0],
             status: "running",
             summary: geminiActive
-              ? `UI/UX Agent (Gemini AI) menganalisis industri "${targetBrief.brandName || "Brand Klien"}", memilih palet warna & struktur section...`
+              ? `UI/UX Agent (Gemini AI) menganalisis industri "${targetBrief.brandName || "Brand Klien"}"${aiContext?.attachment ? " + gambar referensi" : ""}, memilih palet warna & struktur section...`
               : `UI/UX Agent menganalisis industri "${targetBrief.brandName || "Brand Klien"}", memilih palet warna & struktur section...`,
           },
           baseLogs[1],
@@ -289,7 +299,7 @@ export default function HomePage() {
         ]);
 
         const [uxBlueprint] = await Promise.all([
-          runUiUxAgentWithAI(targetBrief),
+          runUiUxAgentWithAI(targetBrief, aiContext),
           waitStep(540),
         ]);
         if (runIdRef.current !== currentRun) return;
@@ -302,14 +312,14 @@ export default function HomePage() {
             ...baseLogs[1],
             status: "running",
             summary: geminiActive
-              ? "Frontend Agent (Gemini AI) merakit komponen Hero, Tantangan & Solusi, Fitur Unggulan, Testimoni, dan CTA WhatsApp..."
-              : "Frontend Agent merakit komponen Hero, Tantangan & Solusi, Fitur Unggulan, Testimoni, dan CTA WhatsApp...",
+              ? "Frontend Agent (Gemini AI) merakit komponen Hero, alur bisnis interaktif, Fitur Unggulan, Testimoni, dan CTA WhatsApp..."
+              : "Frontend Agent merakit komponen Hero, alur bisnis interaktif, Fitur Unggulan, Testimoni, dan CTA WhatsApp...",
           },
           baseLogs[2],
         ]);
 
         const [frontendResult] = await Promise.all([
-          runFrontendAgentWithAI(targetBrief, uxBlueprint),
+          runFrontendAgentWithAI(targetBrief, uxBlueprint, aiContext),
           waitStep(620),
         ]);
         if (runIdRef.current !== currentRun) return;
@@ -517,7 +527,10 @@ export default function HomePage() {
   );
 
   const handleGenerate = useCallback(
-    async (promptOverride?: string) => {
+    async (
+      promptOverride?: string,
+      consultantHandoff?: ConsultantHandoffPayload | null
+    ) => {
       const currentCount = getGenerateCount();
       if (APP_CONFIG.LIMIT_ENABLED && !canGenerateMore(currentCount)) {
         const nowLabel = formatShortTime(new Date());
@@ -557,7 +570,13 @@ export default function HomePage() {
         try {
           const extracted = await extractBriefWithAI(
             cleanedPrompt,
-            briefRef.current
+            briefRef.current,
+            consultantHandoff
+              ? {
+                  attachment: consultantHandoff.attachment,
+                  technicalPlan: consultantHandoff.technicalPlan,
+                }
+              : undefined
           );
           const nextBrief: ClientBrief = { ...extracted.brief };
           briefRef.current = nextBrief;
@@ -580,7 +599,7 @@ export default function HomePage() {
           chatMessagesRef.current = nextMessages;
           setChatMessages(nextMessages);
 
-          runGenerationPipeline(nextBrief);
+          runGenerationPipeline(nextBrief, consultantHandoff);
         } finally {
           isUnderstandingBriefRef.current = false;
           setIsUnderstandingBrief(false);
@@ -611,7 +630,7 @@ export default function HomePage() {
         }
         return;
       }
-      runGenerationPipeline(current);
+      runGenerationPipeline(current, consultantHandoff);
     },
     [runGenerationPipeline, tts]
   );
@@ -999,6 +1018,7 @@ export default function HomePage() {
               onChangeBrief={handleChangeBrief}
               onSelectPreset={handleSelectPreset}
               onGenerate={handleGenerate}
+              onOpenAiSettings={() => setIsAiSettingsOpen(true)}
             />
           </div>
 

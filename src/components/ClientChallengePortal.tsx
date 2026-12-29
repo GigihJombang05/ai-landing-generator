@@ -9,6 +9,7 @@ import {
   ChevronDown,
   Code2,
   Coffee,
+  FileText,
   Loader2,
   Printer,
   SlidersHorizontal,
@@ -20,6 +21,10 @@ import { AIComposerBar } from "@/components/AIComposerBar";
 import { ConsultantPanel } from "@/components/ConsultantPanel";
 import { APP_CONFIG } from "@/config/appConfig";
 import { DEMO_PRESETS } from "@/data/presets";
+import {
+  composeHandoffInstruction,
+  type ConsultantHandoffPayload,
+} from "@/lib/aiClient";
 import { canGenerateMore, getRemainingQuota } from "@/lib/quotaStorage";
 import type {
   ChatMessage,
@@ -47,7 +52,11 @@ interface ClientChallengePortalProps {
   onStopAiSpeaking: () => void;
   onChangeBrief: (next: ClientBrief) => void;
   onSelectPreset: (preset: DemoPreset) => void;
-  onGenerate: (promptOverride?: string) => void;
+  onGenerate: (
+    promptOverride?: string,
+    consultantHandoff?: ConsultantHandoffPayload | null
+  ) => void;
+  onOpenAiSettings?: () => void;
 }
 
 const BUSINESS_FLOW_QUICK_PROMPTS: Array<{
@@ -176,9 +185,12 @@ export function ClientChallengePortal({
   onChangeBrief,
   onSelectPreset,
   onGenerate,
+  onOpenAiSettings,
 }: ClientChallengePortalProps) {
   const [chatInput, setChatInput] = useState("");
   const [consultantPrefillNotice, setConsultantPrefillNotice] = useState(false);
+  const [consultantHandoff, setConsultantHandoff] =
+    useState<ConsultantHandoffPayload | null>(null);
   const [showBriefEditor, setShowBriefEditor] = useState(false);
   const [showConversationLog, setShowConversationLog] = useState(false);
   const [isConsultantOpen, setIsConsultantOpen] = useState(false);
@@ -213,19 +225,24 @@ export function ClientChallengePortal({
   const handleSubmitForm = (event: React.FormEvent) => {
     event.preventDefault();
     const pendingPrompt = chatInput.trim();
+    const handoffToSend = consultantHandoff;
     if (pendingPrompt) {
       setConsultantPrefillNotice(false);
+      setConsultantHandoff(null);
       setChatInput("");
-      onGenerate(pendingPrompt);
+      onGenerate(pendingPrompt, handoffToSend);
       return;
     }
-    onGenerate();
+    setConsultantHandoff(null);
+    onGenerate(undefined, handoffToSend);
   };
 
-  const handleUseConsultantOption = (ideaPrompt: string) => {
-    // JANGAN langsung generate — hanya pre-fill ke kotak Prompt & Brief agar user bisa cek & edit dulu
+  const handleUseConsultantOption = (handoff: ConsultantHandoffPayload) => {
+    // JANGAN langsung generate — pre-fill brief 3 lapis + lampiran gambar ke kotak Prompt & Brief
+    const composedPrompt = composeHandoffInstruction(handoff);
     onChangeMode("chat");
-    setChatInput(ideaPrompt);
+    setChatInput(composedPrompt);
+    setConsultantHandoff(handoff);
     setConsultantPrefillNotice(true);
     window.setTimeout(() => {
       promptSectionRef.current?.scrollIntoView({
@@ -305,28 +322,62 @@ export function ClientChallengePortal({
 
           {/* Command Composer + Actions */}
           <div className="space-y-4 p-4 sm:p-5">
-            {consultantPrefillNotice && chatInput.trim().length > 0 && (
-              <div className="flex items-start justify-between gap-2.5 rounded-xl border border-cyan-500/35 bg-cyan-50/90 px-3.5 py-2.5 text-xs text-cyan-900 dark:border-cyan-400/30 dark:bg-cyan-500/10 dark:text-cyan-200">
-                <div className="flex items-start gap-2">
-                  <Bot className="mt-0.5 h-4 w-4 shrink-0 text-cyan-600 dark:text-cyan-400" />
-                  <span>
-                    <strong className="font-bold">
-                      Draf dari AI Consultant siap dicek:
-                    </strong>{" "}
-                    Silakan baca atau edit teks di bawah, lalu klik{" "}
-                    <strong>Generate Website</strong> jika sudah sesuai.
-                  </span>
+            {consultantPrefillNotice &&
+              (chatInput.trim().length > 0 || Boolean(consultantHandoff)) && (
+                <div className="space-y-2 rounded-xl border border-cyan-500/35 bg-cyan-50/90 px-3.5 py-2.5 text-xs text-cyan-900 dark:border-cyan-400/30 dark:bg-cyan-500/10 dark:text-cyan-200">
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="flex items-start gap-2">
+                      <Bot className="mt-0.5 h-4 w-4 shrink-0 text-cyan-600 dark:text-cyan-400" />
+                      <span>
+                        <strong className="font-bold">
+                          Draf 3 Lapis (UI/UX • Frontend • Backend) dari AI
+                          Consultant siap dicek:
+                        </strong>{" "}
+                        Silakan baca atau edit teks di bawah, lalu klik{" "}
+                        <strong>Generate Website</strong>.
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setConsultantPrefillNotice(false);
+                        setConsultantHandoff(null);
+                      }}
+                      aria-label="Tutup pemberitahuan draf"
+                      className="shrink-0 text-cyan-700/70 hover:text-cyan-900 dark:text-cyan-300/70 dark:hover:text-white"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+
+                  {consultantHandoff?.attachment && (
+                    <div className="flex items-center gap-2 rounded-lg border border-cyan-500/25 bg-white/70 px-2.5 py-1.5 text-[11px] dark:bg-slate-900/70">
+                      {consultantHandoff.attachment.dataUrl &&
+                      consultantHandoff.attachment.dataUrl.startsWith(
+                        "data:image/"
+                      ) ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={consultantHandoff.attachment.dataUrl}
+                          alt={consultantHandoff.attachment.name}
+                          className="h-8 w-8 shrink-0 rounded-md object-cover"
+                        />
+                      ) : (
+                        <FileText className="h-4 w-4 shrink-0 text-cyan-600 dark:text-cyan-300" />
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate font-bold">
+                          {consultantHandoff.attachment.name}
+                        </div>
+                        <div className="text-[10px] opacity-80">
+                          Referensi visual ikut diteruskan ke 3 AI Agent •{" "}
+                          {consultantHandoff.attachment.sizeKb} KB
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setConsultantPrefillNotice(false)}
-                  aria-label="Tutup pemberitahuan draf"
-                  className="shrink-0 text-cyan-700/70 hover:text-cyan-900 dark:text-cyan-300/70 dark:hover:text-white"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            )}
+              )}
 
             {/* Unified Capsule Bar: [Mic] -> [Textarea] -> [Send] (NO Upload on Build Bot) */}
             <AIComposerBar
@@ -629,6 +680,7 @@ export function ClientChallengePortal({
         variant="modal"
         hasGeminiKey={hasGeminiKey}
         isBusyAction={isGenerating || isUnderstandingBrief}
+        onOpenAiSettings={onOpenAiSettings}
         onClose={() => setIsConsultantOpen(false)}
         onApplyRecommendation={handleUseConsultantOption}
       />

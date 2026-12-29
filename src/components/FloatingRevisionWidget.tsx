@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Code2,
   Database,
+  FileText,
   History,
   KeyRound,
   Loader2,
@@ -16,6 +17,10 @@ import {
   X,
 } from "lucide-react";
 import { AIComposerBar } from "@/components/AIComposerBar";
+import type {
+  ConsultantAttachmentMeta,
+  ConsultantTechnicalPlan,
+} from "@/lib/aiClient";
 import { formatHistoryTimestamp } from "@/lib/historyStorage";
 import type {
   InteractionMode,
@@ -37,6 +42,10 @@ interface FloatingRevisionWidgetProps {
   onDraftInstructionChange?: (next: string) => void;
   prefillNotice?: string | null;
   onDismissPrefillNotice?: () => void;
+  attachedReference?: ConsultantAttachmentMeta | null;
+  onRemoveAttachedReference?: () => void;
+  technicalPlan?: ConsultantTechnicalPlan | null;
+  onDismissTechnicalPlan?: () => void;
   interactionMode: InteractionMode;
   revisions: RevisionRecord[];
   promptHistory?: PromptHistoryRecord[];
@@ -77,6 +86,10 @@ export function FloatingRevisionWidget({
   onDraftInstructionChange,
   prefillNotice = null,
   onDismissPrefillNotice,
+  attachedReference = null,
+  onRemoveAttachedReference,
+  technicalPlan = null,
+  onDismissTechnicalPlan,
   revisions,
   promptHistory = [],
   historySource = "cache",
@@ -472,24 +485,90 @@ export function FloatingRevisionWidget({
             <div ref={feedEndRef} />
           </div>
 
-          {/* Bottom Capsule Composer: [Mic] -> [Textarea] -> [Send] (NO UPLOAD BUTTON: allowUpload={false}) */}
+          {/* Bottom Capsule Composer: [Mic] -> [Textarea] -> [Send] (Carries over image & 3-layer plan from AI Consultant) */}
           <div className="shrink-0 border-t border-slate-800 bg-slate-950/95 p-3">
-            {prefillNotice && currentDraft.trim().length > 0 && (
-              <div className="mb-2 flex items-start justify-between gap-2 rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-2 text-[10px] leading-relaxed text-cyan-200">
-                <span>
-                  <strong className="font-bold text-cyan-300">
-                    Draf dari AI Consultant:
-                  </strong>{" "}
-                  {prefillNotice}
-                </span>
-                {onDismissPrefillNotice && (
+            {prefillNotice &&
+              (currentDraft.trim().length > 0 ||
+                Boolean(attachedReference) ||
+                Boolean(technicalPlan)) && (
+                <div className="mb-2 space-y-2 rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-2 text-[10px] leading-relaxed text-cyan-200">
+                  <div className="flex items-start justify-between gap-2">
+                    <span>
+                      <strong className="font-bold text-cyan-300">
+                        Draf dari AI Consultant:
+                      </strong>{" "}
+                      {prefillNotice}
+                    </span>
+                    {onDismissPrefillNotice && (
+                      <button
+                        type="button"
+                        onClick={onDismissPrefillNotice}
+                        aria-label="Tutup info draf"
+                        className="shrink-0 text-slate-400 hover:text-white"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    )}
+                  </div>
+
+                  {technicalPlan && (
+                    <div className="flex flex-wrap items-center justify-between gap-1 border-t border-cyan-500/20 pt-1.5">
+                      <div className="flex flex-wrap items-center gap-1">
+                        <span className="rounded bg-cyan-500/20 px-1.5 py-0.5 font-mono text-[9px] font-bold text-cyan-200">
+                          UI/UX ✓
+                        </span>
+                        <span className="rounded bg-indigo-500/25 px-1.5 py-0.5 font-mono text-[9px] font-bold text-indigo-200">
+                          Frontend ✓
+                        </span>
+                        <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 font-mono text-[9px] font-bold text-emerald-200">
+                          Backend ✓
+                        </span>
+                      </div>
+                      {onDismissTechnicalPlan && (
+                        <button
+                          type="button"
+                          onClick={onDismissTechnicalPlan}
+                          className="text-[9px] text-slate-400 hover:text-white"
+                        >
+                          Hapus konteks
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+
+            {attachedReference && (
+              <div className="mb-2 flex items-center justify-between gap-2 rounded-xl border border-indigo-400/40 bg-indigo-500/15 px-2.5 py-1.5 text-[11px] text-indigo-100">
+                <div className="flex min-w-0 items-center gap-2">
+                  {attachedReference.dataUrl &&
+                  attachedReference.dataUrl.startsWith("data:image/") ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={attachedReference.dataUrl}
+                      alt={attachedReference.name}
+                      className="h-8 w-8 shrink-0 rounded-md object-cover ring-1 ring-white/20"
+                    />
+                  ) : (
+                    <FileText className="h-4 w-4 shrink-0 text-cyan-300" />
+                  )}
+                  <div className="min-w-0">
+                    <div className="truncate font-bold text-white">
+                      {attachedReference.name}
+                    </div>
+                    <div className="text-[9px] text-cyan-200">
+                      Lampiran visual aktif • {attachedReference.sizeKb} KB
+                    </div>
+                  </div>
+                </div>
+                {onRemoveAttachedReference && (
                   <button
                     type="button"
-                    onClick={onDismissPrefillNotice}
-                    aria-label="Tutup info draf"
-                    className="shrink-0 text-slate-400 hover:text-white"
+                    onClick={onRemoveAttachedReference}
+                    aria-label="Hapus lampiran visual"
+                    className="rounded-md p-1 text-slate-300 hover:bg-white/10 hover:text-white"
                   >
-                    <X className="h-3 w-3" />
+                    <X className="h-3.5 w-3.5" />
                   </button>
                 )}
               </div>

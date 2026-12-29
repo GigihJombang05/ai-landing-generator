@@ -130,7 +130,7 @@ export interface AgentLogEntry {
   status: AgentStatus;
   summary: string;
   details: string[];
-  engineLabel?: "Gemini AI" | "Mode Lokal";
+  engineLabel?: "Gemini AI" | "Mode Lokal" | "Fallback Lokal";
   durationMs?: number;
 }
 

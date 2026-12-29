@@ -45,13 +45,99 @@ import type {
 } from "@/types/generator";
 
 export const GEMINI_API_KEY_STORAGE = "ai_lp_gemini_key";
-export const GEMINI_MODEL_ID = "gemini-3.5-flash-lite";
-export const GEMINI_MODEL_FALLBACK_CHAIN = [
-  "gemini-3.5-flash-lite",
-  "gemini-2.5-flash-lite",
-  "gemini-2.5-flash",
-  "gemini-2.0-flash",
-] as const;
+const ENV_GEMINI_MODEL = (process.env.NEXT_PUBLIC_GEMINI_MODEL || "").trim();
+export const GEMINI_MODEL_ID = ENV_GEMINI_MODEL || "gemini-2.5-flash";
+export const GEMINI_MODEL_FALLBACK_CHAIN = Array.from(
+  new Set([
+    GEMINI_MODEL_ID,
+    "gemini-2.5-flash",
+    "gemini-2.5-pro",
+    "gemini-2.5-flash-lite",
+    "gemini-2.0-flash",
+  ])
+);
+
+export interface ConsultantAttachmentMeta {
+  name: string;
+  type: string;
+  sizeKb: number;
+  dataUrl?: string;
+}
+
+export interface ConsultantTechnicalPlan {
+  uiux: string;
+  frontend: string;
+  backend: string;
+}
+
+export interface ConsultantHandoffPayload {
+  prompt: string;
+  clientRequest?: string;
+  attachment?: ConsultantAttachmentMeta;
+  technicalPlan?: ConsultantTechnicalPlan;
+  optionTitle?: string;
+}
+
+export function composeHandoffInstruction(
+  handoff: ConsultantHandoffPayload
+): string {
+  const parts: string[] = [];
+  const mainPrompt = handoff.prompt.trim();
+  if (mainPrompt) {
+    parts.push(mainPrompt);
+  }
+  if (handoff.technicalPlan) {
+    const { uiux, frontend, backend } = handoff.technicalPlan;
+    const planLines: string[] = [];
+    if (uiux?.trim()) planLines.push(`- UI/UX: ${uiux.trim()}`);
+    if (frontend?.trim()) planLines.push(`- Frontend: ${frontend.trim()}`);
+    if (backend?.trim()) planLines.push(`- Backend: ${backend.trim()}`);
+    if (planLines.length > 0) {
+      parts.push(`Rencana Teknis 3 Lapis:\n${planLines.join("\n")}`);
+    }
+  }
+  if (handoff.clientRequest?.trim()) {
+    const reqSnippet = handoff.clientRequest.trim();
+    if (!mainPrompt.toLowerCase().includes(reqSnippet.slice(0, 40).toLowerCase())) {
+      parts.push(`Permintaan Asli Klien: ${reqSnippet}`);
+    }
+  }
+  if (handoff.attachment?.name) {
+    parts.push(
+      `Lampiran Visual Referensi: ${handoff.attachment.name} (${handoff.attachment.sizeKb} KB)`
+    );
+  }
+  return parts.join("\n\n").trim();
+}
+
+function buildGeminiUserParts(
+  userPrompt: string,
+  attachment?: ConsultantAttachmentMeta
+): Array<Record<string, unknown>> {
+  const parts: Array<Record<string, unknown>> = [{ text: userPrompt }];
+  if (
+    attachment?.dataUrl &&
+    /^data:(image\/(jpeg|jpg|png|webp)|application\/pdf);base64,/i.test(
+      attachment.dataUrl
+    )
+  ) {
+    const commaIdx = attachment.dataUrl.indexOf(",");
+    if (commaIdx > 0) {
+      const header = attachment.dataUrl.slice(0, commaIdx);
+      const base64Data = attachment.dataUrl.slice(commaIdx + 1);
+      const mimeMatch = header.match(/data:([^;]+);base64/i);
+      if (base64Data) {
+        parts.push({
+          inlineData: {
+            mimeType: mimeMatch ? mimeMatch[1] : "image/png",
+            data: base64Data,
+          },
+        });
+      }
+    }
+  }
+  return parts;
+}
 
 function buildGeminiEndpoint(modelId: string): string {
   return `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent`;
@@ -278,7 +364,8 @@ async function postGeminiModelWithRetry(
 async function callGeminiJson<T>(
   systemPrompt: string,
   userPrompt: string,
-  apiKey: string
+  apiKey: string,
+  attachment?: ConsultantAttachmentMeta
 ): Promise<T> {
   const cleanKey = apiKey.trim();
   if (!cleanKey) {
@@ -292,7 +379,7 @@ async function callGeminiJson<T>(
     contents: [
       {
         role: "user",
-        parts: [{ text: userPrompt }],
+        parts: buildGeminiUserParts(userPrompt, attachment),
       },
     ],
     generationConfig: {
@@ -308,7 +395,7 @@ async function callGeminiJson<T>(
       modelId,
       requestBody,
       cleanKey,
-      24000
+      28000
     );
 
     if (result.ok && result.payload) {
@@ -317,6 +404,7 @@ async function callGeminiJson<T>(
         lastError = new Error(
           `Model ${modelId} mengembalikan respons kosong.`
         );
+        console.warn(`[TerasTech Gemini] ${lastError.message}`);
         continue;
       }
       return safeParseJsonObject<T>(rawText);
@@ -325,6 +413,7 @@ async function callGeminiJson<T>(
     lastError = new Error(
       `Gemini API (${modelId}) HTTP ${result.status}${result.apiDetail}`
     );
+    console.warn(`[TerasTech Gemini] ${lastError.message}`);
 
     // Try next fallback model sequentially on 503 (overloaded), 429 (rate limit), or 404 (unavailable model)
     if (
@@ -467,11 +556,16 @@ export interface ExtractBriefWithAIResult {
   summaryReply: string;
   shouldGenerate: boolean;
   usedGemini: boolean;
+  errorMessage?: string;
 }
 
 export async function extractBriefWithAI(
   userInput: string,
-  currentBrief?: ClientBrief
+  currentBrief?: ClientBrief,
+  context?: {
+    attachment?: ConsultantAttachmentMeta;
+    technicalPlan?: ConsultantTechnicalPlan;
+  }
 ): Promise<ExtractBriefWithAIResult> {
   const cleaned = userInput.trim();
   const baseBrief: ClientBrief = currentBrief
@@ -494,6 +588,8 @@ export async function extractBriefWithAI(
       summaryReply: local.replyText,
       shouldGenerate: local.shouldGenerate,
       usedGemini: false,
+      errorMessage:
+        "Gemini API Key belum diatur (Mode Lokal aktif). Isi API Key di menu AI Key untuk ekstraksi Gemini 2.5 Flash.",
     };
   }
 
@@ -516,9 +612,13 @@ ATURAN WAJIB:
 3. Jika user hanya memperbarui sebagian informasi dari brief yang sudah ada, pertahankan field lama yang masih relevan dan perbarui field yang diminta.
 4. Jika user meminta proyek/website BARU (misal: travel umroh & haji, penyewaan lapangan bulu tangkis, kafe, klinik, kasir toko bangunan, bengkel, wisata/tour, dsb.), buat seluruh field 100% baru dan sangat relevan dengan industri tersebut — JANGAN gunakan nama generik seperti "Solusi Digital Nusantara". Untuk Travel Umroh/Haji, gunakan nuansa hijau zamrud/emas elegan (paletteId "matcha" atau "obsidian"), sebut legalitas PPIU, paket Reguler/VIP/Ramadhan, jadwal keberangkatan, dan konsultasi WhatsApp.`;
 
-  const userPrompt = `Brief saat ini (boleh diganti total jika user meminta bisnis baru):
-${JSON.stringify(baseBrief)}
+  const technicalPlanBlock = context?.technicalPlan
+    ? `\nRencana Teknis 3 Lapis dari AI Consultant:\n- UI/UX: ${context.technicalPlan.uiux}\n- Frontend: ${context.technicalPlan.frontend}\n- Backend: ${context.technicalPlan.backend}\n`
+    : "";
 
+  const userPrompt = `Brief saat ini (boleh diganti total jika user meminta bisnis baru):
+${JSON.stringify(baseBrief)}${technicalPlanBlock}
+${context?.attachment ? `\nLampiran visual referensi: ${context.attachment.name} (${context.attachment.sizeKb} KB)\n` : ""}
 Pesan klien:
 "${cleaned}"`;
 
@@ -526,7 +626,8 @@ Pesan klien:
     const aiData = await callGeminiJson<GeminiBriefJson>(
       systemPrompt,
       userPrompt,
-      apiKey
+      apiKey,
+      context?.attachment
     );
 
     const brandName = asNonEmptyString(aiData.brandName) || baseBrief.brandName;
@@ -584,14 +685,17 @@ Pesan klien:
       shouldGenerate: Boolean(aiData.shouldGenerate),
       usedGemini: true,
     };
-  } catch {
+  } catch (error) {
+    const errorMessage = formatGeminiError(error);
+    console.warn("[TerasTech extractBriefWithAI] Fallback ke Mode Lokal:", errorMessage);
     const local = processAssistantBriefMessage(cleaned, baseBrief);
     return {
       brief: { ...local.updatedBrief },
       updatedFields: local.updatedFields,
-      summaryReply: local.replyText,
+      summaryReply: `Gemini AI kendala (${errorMessage}). Brief tetap dirangkum lewat Mode Lokal: ${local.replyText}`,
       shouldGenerate: local.shouldGenerate,
       usedGemini: false,
+      errorMessage,
     };
   }
 }
@@ -602,6 +706,8 @@ interface GeminiRevisionSiteInput {
   categoryLabel?: string;
   paletteId?: string;
   layoutStyle?: string;
+  fontPair?: "serif" | "sans" | "grotesk";
+  colorMode?: "light" | "warm" | "dark";
   layoutArchetype?: string;
   themeVariant?: string;
   enabledSections?: string[];
@@ -1120,6 +1226,18 @@ function mergeSafeLandingPage(
       asNonEmptyString(incoming.categoryLabel) || currentSite.categoryLabel,
     paletteId: nextPaletteId,
     layoutStyle: nextLayoutStyle,
+    fontPair:
+      incoming.fontPair === "serif" ||
+      incoming.fontPair === "sans" ||
+      incoming.fontPair === "grotesk"
+        ? incoming.fontPair
+        : currentSite.fontPair,
+    colorMode:
+      incoming.colorMode === "light" ||
+      incoming.colorMode === "warm" ||
+      incoming.colorMode === "dark"
+        ? incoming.colorMode
+        : currentSite.colorMode,
     appArchetype: nextAppArchetype,
     layoutVariant: currentSite.layoutVariant ?? nextLayoutArchetype,
     layoutArchetype: nextLayoutArchetype,
@@ -1326,27 +1444,148 @@ function mergeSafeLandingPage(
   return merged;
 }
 
+async function compressDataUrlForStorage(
+  dataUrl: string,
+  maxWidth = 1080,
+  quality = 0.78
+): Promise<string> {
+  if (typeof window === "undefined" || !dataUrl.startsWith("data:image/")) {
+    return dataUrl;
+  }
+  if (dataUrl.length <= 240_000) {
+    return dataUrl;
+  }
+  return new Promise<string>((resolve) => {
+    const img = new window.Image();
+    img.onload = () => {
+      try {
+        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          resolve(dataUrl);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, w, h);
+        const compressed = canvas.toDataURL("image/jpeg", quality);
+        resolve(compressed.length < dataUrl.length ? compressed : dataUrl);
+      } catch {
+        resolve(dataUrl);
+      }
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
+
+function shouldInstallUploadedImage(instruction: string): {
+  install: boolean;
+  target: "hero" | "banner" | "item";
+} {
+  const lower = instruction.toLowerCase();
+  const mentionsUploadAction =
+    /(pasang|pakai|gunakan|ganti|ubah|jadikan|tampilkan|masukkan)\s+(gambar|foto|logo|banner|hero|visual)/i.test(
+      lower
+    ) ||
+    /(gambar|foto|visual)\s+(ini|terlampir|yang\s+saya\s+(upload|unggah|kirim|lampirkan))/i.test(
+      lower
+    );
+  const isStyleReferenceOnly =
+    /(ikuti\s+gaya|referensi\s+tampilan|tirukan\s+warna|referensi\s+desain\s+saja|contoh\s+layout)/i.test(
+      lower
+    );
+
+  if (!mentionsUploadAction || isStyleReferenceOnly) {
+    return { install: false, target: "hero" };
+  }
+  if (/(banner|kutipan)/i.test(lower)) {
+    return { install: true, target: "banner" };
+  }
+  if (/(produk|menu|paket|kartu|item|katalog)/i.test(lower)) {
+    return { install: true, target: "item" };
+  }
+  return { install: true, target: "hero" };
+}
+
 export async function applyRevisionWithAI(
   currentSite: LandingPageData,
-  instruction: string
+  instruction: string,
+  options?: {
+    attachment?: ConsultantAttachmentMeta;
+    technicalPlan?: ConsultantTechnicalPlan;
+  }
 ): Promise<ApplyRevisionWithAIResult> {
   const cleaned = instruction.trim();
   const apiKey = getGeminiApiKey();
+  const attachment = options?.attachment;
+  const technicalPlan = options?.technicalPlan;
+
+  const applyUploadedImageIfRequested = async (
+    site: LandingPageData,
+    diffList: string[]
+  ): Promise<{ site: LandingPageData; diffList: string[] }> => {
+    if (
+      !attachment?.dataUrl ||
+      !/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(attachment.dataUrl)
+    ) {
+      return { site, diffList };
+    }
+    const intent = shouldInstallUploadedImage(cleaned);
+    if (!intent.install) {
+      return { site, diffList };
+    }
+    const safeUrl = await compressDataUrlForStorage(attachment.dataUrl);
+    const next = { ...site };
+    const nextDiff = [...diffList];
+    if (intent.target === "banner") {
+      next.bannerImage = safeUrl;
+      nextDiff.push(`Memasang gambar terlampir (${attachment.name}) pada Banner`);
+    } else if (
+      intent.target === "item" &&
+      next.businessFlow?.businessFlowItems &&
+      next.businessFlow.businessFlowItems.length > 0
+    ) {
+      next.businessFlow = {
+        ...next.businessFlow,
+        businessFlowItems: next.businessFlow.businessFlowItems.map(
+          (item, idx) => (idx === 0 ? { ...item, image: safeUrl } : item)
+        ),
+      };
+      nextDiff.push(
+        `Memasang gambar terlampir (${attachment.name}) pada kartu layanan/produk utama`
+      );
+    } else {
+      next.heroImage = safeUrl;
+      nextDiff.push(`Memasang gambar terlampir (${attachment.name}) pada visual Hero`);
+    }
+    return { site: next, diffList: nextDiff };
+  };
 
   if (!apiKey) {
     const local = applyRevisionInstruction(currentSite, cleaned);
+    const imgApplied = await applyUploadedImageIfRequested(
+      local.updated,
+      local.changes
+    );
+    const finalDidChange = local.didChange || imgApplied.diffList.length > 0;
     return {
-      updatedSite: local.updated,
-      changes: local.changes,
-      didChange: local.didChange,
+      updatedSite: imgApplied.site,
+      changes: imgApplied.diffList,
+      didChange: finalDidChange,
       reply:
         local.reply ||
-        (local.didChange
-          ? `Siap! ${local.changes.length} perubahan nyata telah diterapkan: ${local.changes.slice(0, 3).join("; ")}.`
+        (finalDidChange
+          ? `Siap! ${imgApplied.diffList.length} perubahan nyata telah diterapkan (Mode Lokal): ${imgApplied.diffList.slice(0, 3).join("; ")}.`
           : local.summary),
       scrollTargetId: local.scrollTargetId,
       usedGemini: false,
       engineUsed: "local",
+      errorMessage:
+        "Gemini API Key belum diatur — revisi dijalankan dengan Mode Lokal. Klik 'Atur API Key' untuk mengaktifkan Gemini 2.5 Flash multimodal.",
     };
   }
 
@@ -1475,9 +1714,16 @@ ATURAN PENTING:
     businessFlow: resolveBusinessFlow(currentSite),
   };
 
-  const userPrompt = `Data LandingPageData saat ini:
-${JSON.stringify(currentSiteSnapshot)}
+  const planBlock = technicalPlan
+    ? `\nRencana Teknis 3 Lapis dari AI Consultant (WAJIB dieksekusi nyata pada UI/UX, Frontend, dan Backend):\n- UI/UX: ${technicalPlan.uiux}\n- Frontend: ${technicalPlan.frontend}\n- Backend: ${technicalPlan.backend}\n`
+    : "";
 
+  const attachmentNote = attachment
+    ? `\nLampiran Visual Klien: ${attachment.name} (${attachment.type}, ${attachment.sizeKb} KB). Analisis warna, gaya visual, komposisi, atau objek dari gambar terlampir lalu terapkan pada paletteId, customTheme, fontPair, colorMode, hero, dan copywriting!\n`
+    : "";
+
+  const userPrompt = `Data LandingPageData saat ini:
+${JSON.stringify(currentSiteSnapshot)}${planBlock}${attachmentNote}
 Instruksi revisi klien:
 "${cleaned}"`;
 
@@ -1485,7 +1731,8 @@ Instruksi revisi klien:
     const aiRes = await callGeminiJson<GeminiRevisionJson>(
       systemPrompt,
       userPrompt,
-      apiKey
+      apiKey,
+      attachment
     );
 
     const incomingSite = aiRes.updatedSite ?? aiRes.patch;
@@ -1506,6 +1753,10 @@ Instruksi revisi klien:
         realDiff = deterministic.changes;
       }
     }
+
+    const withImage = await applyUploadedImageIfRequested(updatedSite, realDiff);
+    updatedSite = withImage.site;
+    realDiff = withImage.diffList;
 
     const didChange = realDiff.length > 0;
     const reply = didChange
@@ -1546,15 +1797,21 @@ Instruksi revisi klien:
     };
   } catch (error) {
     const errorMessage = formatGeminiError(error);
+    console.warn("[TerasTech applyRevisionWithAI] Fallback ke Mode Lokal:", errorMessage);
     const local = applyRevisionInstruction(currentSite, cleaned);
+    const withImage = await applyUploadedImageIfRequested(
+      local.updated,
+      local.changes
+    );
+    const finalDidChange = local.didChange || withImage.diffList.length > 0;
     return {
-      updatedSite: local.updated,
-      changes: local.changes,
-      didChange: local.didChange,
+      updatedSite: withImage.site,
+      changes: withImage.diffList,
+      didChange: finalDidChange,
       reply: local.reply
         ? `Gemini AI mengalami kendala (${errorMessage}). ${local.reply}`
-        : local.didChange
-          ? `Gemini AI mengalami kendala (${errorMessage}), sehingga revisi tetap diterapkan lewat Mode Lokal: ${local.changes.slice(0, 2).join("; ")}.`
+        : finalDidChange
+          ? `Gemini AI mengalami kendala (${errorMessage}), sehingga revisi tetap diterapkan lewat Mode Lokal: ${withImage.diffList.slice(0, 2).join("; ")}.`
           : `Gemini AI mengalami kendala (${errorMessage}) dan belum ada perubahan spesifik yang terdeteksi.`,
       scrollTargetId: local.scrollTargetId,
       usedGemini: false,
@@ -1575,14 +1832,22 @@ interface GeminiUiUxJson {
 }
 
 export async function runUiUxAgentWithAI(
-  brief: ClientBrief
-): Promise<UiUxBlueprint & { usedGemini: boolean }> {
+  brief: ClientBrief,
+  context?: {
+    attachment?: ConsultantAttachmentMeta;
+    technicalPlan?: ConsultantTechnicalPlan;
+  }
+): Promise<UiUxBlueprint & { usedGemini: boolean; errorMessage?: string }> {
   const startedAt = Date.now();
   const localBlueprint = runUiUxAgent(brief);
   const apiKey = getGeminiApiKey();
 
   if (!apiKey) {
-    return { ...localBlueprint, usedGemini: false };
+    return {
+      ...localBlueprint,
+      usedGemini: false,
+      errorMessage: "Gemini API Key belum diatur (Mode Lokal).",
+    };
   }
 
   const systemPrompt = `Kamu adalah UI/UX Agent senior di TerasTech.
@@ -1617,13 +1882,22 @@ ${JSON.stringify({
   targetAudience: brief.targetAudience,
   primaryGoal: brief.primaryGoal,
   ...(brief.colorMood?.trim() ? { requestedColorMood: brief.colorMood } : {}),
-})}`;
+})}${
+    context?.technicalPlan
+      ? `\n\nRencana Teknis 3 Lapis dari AI Consultant:\n- UI/UX: ${context.technicalPlan.uiux}\n- Frontend: ${context.technicalPlan.frontend}\n- Backend: ${context.technicalPlan.backend}`
+      : ""
+  }${
+    context?.attachment
+      ? `\n\nLampiran visual referensi desain klien: ${context.attachment.name} (${context.attachment.sizeKb} KB). Ikuti nuansa warna, kontras, dan struktur layout dari gambar referensi tersebut.`
+      : ""
+  }`;
 
   try {
     const aiData = await callGeminiJson<GeminiUiUxJson>(
       systemPrompt,
       userPrompt,
-      apiKey
+      apiKey,
+      context?.attachment
     );
 
     const paletteId = resolveValidPalette(
@@ -1688,8 +1962,22 @@ ${JSON.stringify({
         durationMs,
       },
     };
-  } catch {
-    return { ...localBlueprint, usedGemini: false };
+  } catch (error) {
+    const errorMessage = formatGeminiError(error);
+    console.warn("[TerasTech UI/UX Agent] Fallback ke Mode Lokal:", errorMessage);
+    return {
+      ...localBlueprint,
+      usedGemini: false,
+      errorMessage,
+      log: {
+        ...localBlueprint.log,
+        engineLabel: "Fallback Lokal",
+        details: [
+          `Kendala Gemini API: ${errorMessage}`,
+          ...localBlueprint.log.details.slice(0, 2),
+        ],
+      },
+    };
   }
 }
 
@@ -1747,11 +2035,16 @@ interface GeminiFrontendJson {
 
 export async function runFrontendAgentWithAI(
   brief: ClientBrief,
-  blueprint: UiUxBlueprint
+  blueprint: UiUxBlueprint,
+  context?: {
+    attachment?: ConsultantAttachmentMeta;
+    technicalPlan?: ConsultantTechnicalPlan;
+  }
 ): Promise<{
   pageData: LandingPageData;
   log: AgentLogEntry;
   usedGemini: boolean;
+  errorMessage?: string;
 }> {
   const startedAt = Date.now();
   const localResult = runFrontendAgent(brief, blueprint);
@@ -1765,6 +2058,7 @@ export async function runFrontendAgentWithAI(
         showAbout: Boolean(blueprint.showAbout || localResult.pageData.showAbout),
       },
       usedGemini: false,
+      errorMessage: "Gemini API Key belum diatur (Mode Lokal).",
     };
   }
 
@@ -1863,13 +2157,22 @@ ${JSON.stringify({
   toneLabel: blueprint.toneLabel,
   tagline: blueprint.tagline,
   showAbout: blueprint.showAbout,
-})}`;
+})}${
+    context?.technicalPlan
+      ? `\n\nRencana Teknis 3 Lapis dari AI Consultant (WAJIB diterapkan ke komponen, fitur interaktif, dan alur bisnis):\n- UI/UX: ${context.technicalPlan.uiux}\n- Frontend: ${context.technicalPlan.frontend}\n- Backend: ${context.technicalPlan.backend}`
+      : ""
+  }${
+    context?.attachment
+      ? `\n\nLampiran visual referensi klien: ${context.attachment.name} (${context.attachment.sizeKb} KB). Selaraskan gaya visual dan struktur konten dengan referensi terlampir.`
+      : ""
+  }`;
 
   try {
     const aiData = await callGeminiJson<GeminiFrontendJson>(
       systemPrompt,
       userPrompt,
-      apiKey
+      apiKey,
+      context?.attachment
     );
 
     const base = localResult.pageData;
@@ -2089,7 +2392,9 @@ ${JSON.stringify({
         durationMs,
       },
     };
-  } catch {
+  } catch (error) {
+    const errorMessage = formatGeminiError(error);
+    console.warn("[TerasTech Frontend Agent] Fallback ke Mode Lokal:", errorMessage);
     return {
       ...localResult,
       pageData: {
@@ -2097,6 +2402,15 @@ ${JSON.stringify({
         showAbout: Boolean(blueprint.showAbout || localResult.pageData.showAbout),
       },
       usedGemini: false,
+      errorMessage,
+      log: {
+        ...localResult.log,
+        engineLabel: "Fallback Lokal",
+        details: [
+          `Kendala Gemini API: ${errorMessage}`,
+          ...localResult.log.details.slice(0, 2),
+        ],
+      },
     };
   }
 }
@@ -2106,19 +2420,13 @@ export interface ConsultantHistoryMessage {
   text: string;
 }
 
-export interface ConsultantAttachmentMeta {
-  name: string;
-  type: string;
-  sizeKb: number;
-  dataUrl?: string;
-}
-
 export interface ConsultantDesignOption {
   id: string;
   label: string;
   title: string;
   styleBadge: string;
   summary: string;
+  technicalPlan: ConsultantTechnicalPlan;
   prompt: string;
 }
 
@@ -2139,6 +2447,8 @@ export interface ConsultWithAIResult {
   recommendedPrompt?: string;
   suggestedFlowLabel?: string;
   usedGemini: boolean;
+  modelUsed?: string;
+  errorMessage?: string;
 }
 
 interface GeminiConsultantJson {
@@ -2150,52 +2460,88 @@ interface GeminiConsultantJson {
     title?: string;
     styleBadge?: string;
     summary?: string;
+    technicalPlan?: {
+      uiux?: string;
+      frontend?: string;
+      backend?: string;
+    };
     prompt?: string;
   }>;
   recommendedPrompt?: string | null;
   suggestedFlowLabel?: string | null;
 }
 
+function getOrderPrefixForFlow(flowType: BusinessFlowType): string {
+  switch (flowType) {
+    case "package_registration":
+      return "REG-";
+    case "catalog_cart":
+      return "INV-";
+    case "booking_schedule":
+    case "appointment":
+      return "BKG-";
+    case "custom_order":
+      return "ORD-";
+    default:
+      return "KNS-";
+  }
+}
+
 function buildLocalConsultantFallback(
-  input: ConsultWithAIInput
+  input: ConsultWithAIInput,
+  reasonNotice?: string
 ): ConsultWithAIResult {
   const raw = input.message.trim();
   const lower = raw.toLowerCase();
   const attachmentNote = input.attachment
-    ? `Saya juga telah mencatat referensi lampiran "${input.attachment.name}" (${input.attachment.sizeKb} KB). `
+    ? `Lampiran "${input.attachment.name}" (${input.attachment.sizeKb} KB) telah dicatat dan siap diteruskan ke Build Bot. `
     : "";
 
   if (input.mode === "revision" && input.currentSite) {
     const site = input.currentSite;
     const flow = resolveBusinessFlow(site);
+    const prefix = getOrderPrefixForFlow(flow.businessFlowType);
 
     const opt1: ConsultantDesignOption = {
       id: "rev-opt-1",
       label: "Opsi 1",
-      title: "Fokus Konversi, Promo & Trust Pelanggan",
-      styleBadge: "Data Analis • Konversi",
-      summary:
-        "Menambahkan banner promo terbatas, menampilkan section FAQ & Tentang Kami, serta mempertegas CTA WhatsApp.",
+      title: "Optimasi Konversi, Trust & Alur Transaksi",
+      styleBadge: "UI/UX + FE + BE • Konversi",
+      summary: `Mempertajam hierarki hero ${site.brandName}, menambah banner promo, section FAQ & Tentang Kami, serta menguatkan CTA transaksi.`,
+      technicalPlan: {
+        uiux: `Tambahkan banner promo kontras di atas navbar, aktifkan section Tentang Kami & FAQ accordion, rapikan kontras tombol CTA utama pada layar HP & Desktop.`,
+        frontend: `Tambahkan validasi form real-time pada modul ${flow.businessFlowTitle}, badge promo interaktif, dan sinkronisasi tombol WhatsApp dengan pesan pre-filled.`,
+        backend: `Simpan pembaruan konfigurasi ke POST /api/sites (public.sites), catat transaksi berkode ${prefix} ke POST /api/orders (public.business_orders), dan sinkronkan AGENTS.md/PRD.md.`,
+      },
       prompt: `Tambahkan promo diskon 20%, tampilkan section FAQ, tampilkan section Tentang Kami, dan ganti tombol WA jadi Pesan & Konsultasi via WA`,
     };
 
     const opt2: ConsultantDesignOption = {
       id: "rev-opt-2",
       label: "Opsi 2",
-      title: "Upgrade Visual Dark Mode & Gaya Editorial Bento",
-      styleBadge: "UI/UX • Premium",
-      summary:
-        "Mengubah nuansa visual ke mode gelap elegan (#D9A441), menerapkan layout editorial modern, dan menonjolkan tombol CTA utama.",
-      prompt: `Ubah tema jadi mode gelap (dark mode), ubah tampilan lebih modern editorial bento, dan buat CTA lebih menonjol`,
+      title: "Upgrade Visual Dark Executive & Tipografi Bold",
+      styleBadge: "UI/UX + FE + BE • Premium",
+      summary: `Mentransformasi visual ${site.brandName} ke mode gelap elegan dengan tipografi Space Grotesk Bold dan kartu layanan high-contrast.`,
+      technicalPlan: {
+        uiux: `Ubah tema ke mode gelap obsidian dengan aksen cyan/emas, terapkan tipografi bold Space Grotesk, dan komposisi hero menonjol yang responsif.`,
+        frontend: `Perbarui state tema kartu ${flow.businessFlowTitle} dengan efek hover halus, filter kategori cepat, dan penyesuaian gambar visual relevan.`,
+        backend: `Persist perubahan paletteId, colorMode, dan fontPair ke PostgreSQL (POST /api/sites), simpan log revisi ke POST /api/history, dan pertahankan endpoint /api/orders (${prefix}) & /api/payment-proofs.`,
+      },
+      prompt: `Ubah tema jadi mode gelap (dark mode), gunakan tipografi bold Space Grotesk, ubah tampilan lebih modern editorial, dan buat CTA lebih menonjol`,
     };
 
     if (/(harga|paket|menu|produk|slot|jadwal|order|booking|alur)/i.test(lower)) {
       const flowOpt1: ConsultantDesignOption = {
         id: "rev-flow-1",
         label: "Opsi 1",
-        title: "Tambah Paket / Varian Best Seller",
-        styleBadge: "Data Analis • Alur Bisnis",
-        summary: `Menambah pilihan paket unggulan di modul ${flow.businessFlowTitle} untuk menaikkan nilai transaksi rata-rata.`,
+        title: "Perkaya Paket / Varian & Validasi Order",
+        styleBadge: "UI/UX + FE + BE • Alur Bisnis",
+        summary: `Menambah varian paket unggulan di modul ${flow.businessFlowTitle} untuk menaikkan konversi dan nilai transaksi.`,
+        technicalPlan: {
+          uiux: `Sorot kartu paket unggulan dengan badge Best Seller, susunan grid responsif 1-3 kolom, dan rincian harga transparan.`,
+          frontend: `Perbarui daftar item interaktif pada ${flow.businessFlowTitle} beserta kalkulasi subtotal otomatis & validasi input sebelum submit.`,
+          backend: `Sinkronkan item & harga baru ke public.sites (POST /api/sites) dan rekam order pelanggan dengan kode ${prefix} di public.business_orders (POST /api/orders).`,
+        },
         prompt:
           flow.businessFlowType === "catalog_cart"
             ? "Tambahkan paket bundling best seller hemat di katalog menu/produk dan tambahkan promo gratis ongkir"
@@ -2208,26 +2554,28 @@ function buildLocalConsultantFallback(
       };
 
       return {
-        reply: `${attachmentNote}Tim CS, Data Analis, dan UI/UX kami menyiapkan 2 opsi penyempurnaan untuk ${site.brandName}. Pilih opsi yang paling sesuai lalu klik "Gunakan Opsi Ini" agar Build Bot langsung mengeksekusinya:`,
+        reply: `${attachmentNote}Saya telah merumuskan 2 rencana teknis 3 lapis (UI/UX, Frontend, Backend) untuk menyempurnakan ${site.brandName}. Pilih opsi favorit lalu klik "Lanjut ke AI Revisi" untuk mengeksekusinya:`,
         agentRoles: ["CS", "Data Analis", "UI/UX"],
         options: [flowOpt1, opt2],
         recommendedPrompt: flowOpt1.prompt,
-        suggestedFlowLabel: "Optimasi Alur & UI/UX",
+        suggestedFlowLabel: "Optimasi 3 Lapis (UI/UX • FE • BE)",
         usedGemini: false,
+        errorMessage: reasonNotice,
       };
     }
 
     return {
-      reply: `${attachmentNote}Berdasarkan audit ${site.brandName} (${flow.businessFlowTitle}), kami menyiapkan 2 opsi desain & peningkatan konversi yang bisa langsung Anda kirim ke Build Bot:`,
+      reply: `${attachmentNote}Berdasarkan audit ${site.brandName} (${flow.businessFlowTitle}), berikut 2 opsi perbaikan teknis lengkap 3 lapis (UI/UX, Frontend, Backend) siap diteruskan ke AI Revisi:`,
       agentRoles: ["CS", "Data Analis", "UI/UX"],
       options: [opt1, opt2],
       recommendedPrompt: opt1.prompt,
-      suggestedFlowLabel: "2 Opsi Peningkatan UI/UX",
+      suggestedFlowLabel: "2 Opsi Revisi 3 Lapis",
       usedGemini: false,
+      errorMessage: reasonNotice,
     };
   }
 
-  // Generator Mode: ALWAYS provide 2 distinct structured visual/concept options
+  // Generator Mode: ALWAYS provide 2 distinct structured 3-layer options
   if (/(katering|catering|makanan|nasi\s+box|kuliner|resto|warung|bakery|kue|kopi|kafe|cafe|matcha)/i.test(lower)) {
     const isCafe = /(kopi|kafe|cafe|matcha)/i.test(lower);
     const options: ConsultantDesignOption[] = [
@@ -2236,10 +2584,15 @@ function buildLocalConsultantFallback(
         label: "Opsi 1",
         title: isCafe
           ? "Artisanal Matcha & Warm Pre-Order"
-          : "Hangat Menggugah Selera + Paket Menu",
+          : "Warm Editorial Kuliner + Katalog Menu",
         styleBadge: isCafe ? "UI/UX • Matcha Hangat" : "UI/UX • Sunset Hangat",
         summary:
-          "Fokus pada katalog menu berkategori, keranjang belanja real-time, opsi Ambil/Delivery, dan checkout instan via WhatsApp.",
+          "Katalog menu berkategori, keranjang belanja real-time, opsi Ambil/Delivery, dan checkout instan via WhatsApp.",
+        technicalPlan: {
+          uiux: `Split Hero hangat (${isCafe ? "Hijau Matcha" : "Oranye Sunset"}), tipografi Playfair + DM Sans, grid menu responsif 1-3 kolom dengan foto kuliner relevan.`,
+          frontend: `Filter kategori menu, state keranjang belanja (+/- qty, subtotal otomatis), validasi form alamat/delivery, dan drawer ringkasan pesanan.`,
+          backend: `Simpan site ke public.sites (POST /api/sites), rekam transaksi berkode INV- ke public.business_orders (POST /api/orders), dan dukungan upload bukti bayar di POST /api/payment-proofs.`,
+        },
         prompt: isCafe
           ? "Buatkan website kafe kopi dan matcha bernama Kopi Senja dengan nuansa hijau matcha hangat, katalog menu signature, keranjang belanja hitung total otomatis, opsi takeaway/delivery, dan checkout cepat via WhatsApp."
           : "Buatkan website usaha katering dan kuliner bernama Dapur Rasa Nusantara dengan nuansa hangat menggugah selera, katalog paket menu kantor & keluarga, keranjang belanja otomatis, opsi delivery, dan checkout WhatsApp.",
@@ -2247,10 +2600,15 @@ function buildLocalConsultantFallback(
       {
         id: "gen-fnb-2",
         label: "Opsi 2",
-        title: "Modern Editorial Gelap + Bundling Promo",
+        title: "Dark Roastery Editorial + Bundling Promo",
         styleBadge: "UI/UX • Obsidian Elegan",
         summary:
-          "Tampilan premium gelap kontras tinggi untuk menonjolkan foto/signature menu, promo bundling hemat, dan testimoni pelanggan.",
+          "Nuansa gelap kontras tinggi untuk menonjolkan menu signature, bundling hemat, dan testimoni pelanggan.",
+        technicalPlan: {
+          uiux: `Mode gelap obsidian dengan aksen emas hangat, tipografi Space Grotesk Bold, banner promo bundling, dan tata letak editorial responsif.`,
+          frontend: `Katalog menu + bundling promo di keranjang interaktif, kalkulasi diskon otomatis, FAQ accordion, dan CTA WhatsApp dinamis.`,
+          backend: `Sinkronisasi proyek ke PostgreSQL (POST /api/sites), transaksi berkode INV- ke POST /api/orders, dan riwayat prompt ke POST /api/history.`,
+        },
         prompt: isCafe
           ? "Buatkan website specialty coffee & cafe bernama Noir Roastery dengan tema gelap elegan (Obsidian Gold), katalog minuman & pastry, paket bundling hemat di keranjang belanja, FAQ, dan pemesanan cepat via WhatsApp."
           : "Buatkan website catering premium & event box bernama Savoir Catering dengan tema gelap elegan, katalog paket VIP & reguler, keranjang hitung subtotal otomatis, testimoni klien korporat, dan checkout WhatsApp.",
@@ -2258,12 +2616,13 @@ function buildLocalConsultantFallback(
     ];
 
     return {
-      reply: `${attachmentNote}Untuk bisnis F&B/kuliner Anda, Data Analis kami merekomendasikan alur Katalog + Keranjang + Checkout WhatsApp. Berikut 2 opsi konsep visual UI/UX yang siap langsung dikirim ke Build Bot:`,
+      reply: `${attachmentNote}Untuk bisnis F&B/kuliner Anda, saya susun 2 blueprint 3 lapis (UI/UX, Frontend keranjang, Backend PostgreSQL INV-). Pilih opsi terbaik lalu klik "Lanjut ke Prompt & Brief":`,
       agentRoles: ["CS", "Data Analis", "UI/UX"],
       options,
       recommendedPrompt: options[0].prompt,
-      suggestedFlowLabel: "Katalog & Keranjang Checkout",
+      suggestedFlowLabel: "Katalog & Keranjang (INV-)",
       usedGemini: false,
+      errorMessage: reasonNotice,
     };
   }
 
@@ -2275,7 +2634,12 @@ function buildLocalConsultantFallback(
         title: "Industrial Modern & Kalkulator Grosir",
         styleBadge: "UI/UX • Sunset Kontras",
         summary:
-          "Desain industrial tegas dengan kalkulator spesifikasi (ukuran, bahan, jumlah, diskon grosir otomatis) & target deadline.",
+          "Desain industrial tegas dengan kalkulator spesifikasi (ukuran, bahan, jumlah, diskon grosir otomatis) & estimasi deadline.",
+        technicalPlan: {
+          uiux: `Palet industrial kontras tinggi (Sunset/Crimson), tipografi Space Grotesk + Mono untuk angka spesifikasi, hero full-bleed + galeri hasil produksi.`,
+          frontend: `Form kalkulator custom order interaktif (pilih produk, ukuran, bahan, qty dengan diskon grosir otomatis & validasi deadline).`,
+          backend: `Simpan katalog & spesifikasi ke public.sites (POST /api/sites), simpan order berkode ORD- ke POST /api/orders, dan bukti DP ke POST /api/payment-proofs.`,
+        },
         prompt:
           "Buatkan website percetakan digital dan produksi custom order bernama KaryaKilat Print bertema industrial modern kontras (Sunset), dilengkapi form spesifikasi ukuran, bahan, jumlah dengan diskon grosir otomatis, estimasi harga instan, dan konfirmasi order WhatsApp.",
       },
@@ -2285,19 +2649,25 @@ function buildLocalConsultantFallback(
         title: "Minimalis Studio B2B & Packaging Brand",
         styleBadge: "UI/UX • Minimalis Monokrom",
         summary:
-          "Nuansa studio desain yang bersih & editorial, menonjolkan kualitas finishing kemasan, portofolio keunggulan, dan order custom.",
+          "Nuansa studio bersih yang menonjolkan kualitas finishing kemasan, portofolio brand, dan estimasi batch.",
+        technicalPlan: {
+          uiux: `Palet minimalis monokrom bersih (mode terang), tipografi geometris tajam, layout split hero + showcase hasil cetak responsif.`,
+          frontend: `Stepper spesifikasi kemasan (material, laminasi, jumlah batch), estimasi biaya real-time, FAQ produksi, dan form kirim brief WA.`,
+          backend: `Persist data website ke public.sites, transaksi custom order berkode ORD- ke public.business_orders (POST /api/orders), dan sinkronisasi PRD.md.`,
+        },
         prompt:
           "Buatkan website studio kemasan custom dan percetakan kreatif bernama BentukStudio Packaging dengan tema minimalis monokrom bersih, form custom order (ukuran, material finishing, jumlah batch), estimasi biaya otomatis, FAQ, dan konfirmasi WhatsApp.",
       },
     ];
 
     return {
-      reply: `${attachmentNote}Untuk usaha percetakan/custom order, fitur terpenting adalah form spesifikasi (ukuran, bahan, jumlah) dengan estimasi harga instan. Pilih salah satu dari 2 opsi UI/UX berikut:`,
+      reply: `${attachmentNote}Untuk usaha percetakan/custom order, saya susun 2 arsitektur lengkap 3 lapis (UI/UX, Frontend kalkulator spesifikasi, Backend ORD-). Pilih opsi terbaik:`,
       agentRoles: ["CS", "Data Analis", "UI/UX"],
       options,
       recommendedPrompt: options[0].prompt,
-      suggestedFlowLabel: "Custom Order & Estimasi Harga",
+      suggestedFlowLabel: "Custom Order & Kalkulator (ORD-)",
       usedGemini: false,
+      errorMessage: reasonNotice,
     };
   }
 
@@ -2308,20 +2678,30 @@ function buildLocalConsultantFallback(
           {
             id: "gen-clinic-1",
             label: "Opsi 1",
-            title: "Rose Pearl Lembut & Menenangkan",
+            title: "Rose Pearl Clinical & Reservasi Jadwal",
             styleBadge: "UI/UX • Clean Clinical",
             summary:
-              "Nuansa lembut dan higienis dengan daftar treatment transparan, booking tanggal & jam dokter, serta kartu reservasi.",
+              "Nuansa bersih menenangkan dengan daftar treatment transparan, pilih tanggal & jam dokter, serta kartu reservasi.",
+            technicalPlan: {
+              uiux: `Palet rose pearl terang & higienis, tipografi Plus Jakarta Sans, split hero dengan badge rating dokter dan grid layanan responsif.`,
+              frontend: `Pemilih treatment, kalender tanggal & slot jam live (cek bentrok otomatis), validasi data pasien, dan cetak e-tiket reservasi.`,
+              backend: `Simpan jadwal reservasi berkode BKG- ke public.business_orders (POST /api/orders), cek slot terisi via GET /api/orders/:slug, dan bukti DP ke POST /api/payment-proofs.`,
+            },
             prompt:
               "Buatkan website klinik kecantikan bernama Aura Glow Aesthetic Clinic dengan nuansa rose pearl bersih dan menenangkan, daftar treatment wajah, form reservasi tanggal & jam kunjungan, catatan keluhan kulit, dan konfirmasi WhatsApp.",
           },
           {
             id: "gen-clinic-2",
             label: "Opsi 2",
-            title: "Modern Minimalis Medis & Terpercaya",
+            title: "Modern Medical Ocean & Antrean Online",
             styleBadge: "UI/UX • Ocean Clean",
             summary:
-              "Tampilan medis modern yang sangat bersih dan kredibel untuk menonjolkan sertifikasi dokter, testimoni hasil, dan antrean online.",
+              "Tampilan medis kredibel dengan profil dokter, testimoni hasil perawatan, dan booking jadwal instan.",
+            technicalPlan: {
+              uiux: `Palet biru ocean medis bersih, tipografi sans modern, section profil praktisi + testimoni terverifikasi + FAQ perawatan.`,
+              frontend: `Filter layanan perawatan, stepper booking tanggal & jam, validasi nomor WA, serta pencarian status kode reservasi.`,
+              backend: `Sinkronisasi slot real-time dengan PostgreSQL (GET/POST /api/orders), kode transaksi BKG-, dan auto-sync dokumen AGENTS.md/PRD.md.`,
+            },
             prompt:
               "Buatkan website klinik perawatan kulit dan estetika bernama DermaPure Medical Clinic dengan tema biru bersih profesional, katalog treatment medis, booking jadwal dokter real-time, FAQ, dan kode reservasi otomatis via WhatsApp.",
           },
@@ -2333,62 +2713,84 @@ function buildLocalConsultantFallback(
             title: "Sporty Segar & Grid Slot Real-Time",
             styleBadge: "UI/UX • Matcha Sporty",
             summary:
-              "Fokus kecepatan booking: pilih lapangan/unit, tanggal, slot jam hijau/merah live, hitung total per jam, dan E-Tiket instan.",
+              "Booking cepat: pilih unit/lapangan, tanggal, slot jam hijau/merah live, kalkulasi tarif otomatis, dan E-Tiket WA.",
+            technicalPlan: {
+              uiux: `Tema hijau sporty segar (Matcha) dengan kontras tombol jelas, split hero 2 kolom, dan kartu fasilitas responsif HP & Desktop.`,
+              frontend: `Kalender tanggal + grid slot jam live (disable otomatis slot terbooked), hitung total durasi multi-jam, dan kartu E-Tiket booking.`,
+              backend: `Simpan booking berkode BKG- ke public.business_orders (POST /api/orders), muat slot terisi dari GET /api/orders/:slug, dan bukti transfer via POST /api/payment-proofs.`,
+            },
             prompt:
               "Buatkan website penyewaan lapangan bulu tangkis dan arena olahraga bernama Arena Prima Sport dengan tema hijau sporty segar, pilihan lapangan, kalender tanggal, grid slot jam real-time tersedia/terbooked, kalkulasi tarif per jam, dan E-Tiket kode booking WhatsApp.",
           },
           {
             id: "gen-book-2",
             label: "Opsi 2",
-            title: "Arena Night Club Gelap & Eksklusif",
+            title: "Dark VIP Executive Booking Studio",
             styleBadge: "UI/UX • Obsidian VIP",
             summary:
-              "Nuansa gelap modern yang kontras untuk menonjolkan lapangan VIP indoor, jadwal main malam, dan paket member komunitas.",
+              "Nuansa gelap modern beraksen emas untuk menonjolkan unit VIP, jadwal malam, dan paket member.",
+            technicalPlan: {
+              uiux: `Mode gelap obsidian elegan, tipografi Space Grotesk Bold, banner highlight fasilitas VIP dan navigasi ringkas.`,
+              frontend: `Pilihan unit/lapangan + paket member, validasi form booking, kalkulator durasi otomatis, dan tombol konfirmasi WA.`,
+              backend: `Persist konfigurasi di public.sites, transaksi BKG- di public.business_orders (GET/POST /api/orders), dan log riwayat di POST /api/history.`,
+            },
             prompt:
               "Buatkan website arena olahraga indoor VIP bernama Apex Sport Arena dengan tema gelap elegan (Obsidian Gold), booking jadwal lapangan multi-jam, paket member komunitas, testimoni pemain, dan e-tiket booking via WhatsApp.",
           },
         ];
 
     return {
-      reply: `${attachmentNote}Berdasarkan analisis alur jasa & reservasi Anda, sistem jadwal real-time + kode booking akan menghilangkan antrean chat manual. Silakan pilih dari 2 opsi desain UI/UX berikut:`,
+      reply: `${attachmentNote}Berdasarkan analisis alur reservasi & jadwal, saya susun 2 opsi arsitektur 3 lapis (UI/UX, Frontend slot real-time, Backend PostgreSQL BKG-). Pilih opsi terbaik:`,
       agentRoles: ["CS", "Data Analis", "UI/UX"],
       options,
       recommendedPrompt: options[0].prompt,
-      suggestedFlowLabel: "Booking Jadwal & Reservasi",
+      suggestedFlowLabel: "Booking Jadwal & Slot (BKG-)",
       usedGemini: false,
+      errorMessage: reasonNotice,
     };
   }
 
-  // Default / B2B / General Business: ALWAYS return 2 distinct UI/UX options
+  // Default / B2B / General Business: ALWAYS return 2 distinct 3-layer options
   const cleanTopic = raw.slice(0, 110);
   const options: ConsultantDesignOption[] = [
     {
       id: "gen-b2b-1",
       label: "Opsi 1",
-      title: "Korporat Modern & Fokus Konversi B2B",
+      title: "Korporat Modern & Lead Proposal B2B",
       styleBadge: "UI/UX • Ocean Profesional",
       summary:
-        "Tampilan bersih, tegas, dan tepercaya dengan pilihan paket layanan, form kebutuhan proyek (budget & timeline), serta FAQ.",
+        "Tampilan bersih dan tegas dengan paket layanan, form pengajuan proyek (budget & timeline), alur kerja 4 tahap, serta FAQ.",
+      technicalPlan: {
+        uiux: `Palet biru ocean korporat (mode terang), tipografi Plus Jakarta Sans, split hero dengan metrik kredibilitas dan grid layanan responsif.`,
+        frontend: `Pilihan paket layanan interaktif, form pengajuan brief proyek dengan validasi budget/timeline, FAQ accordion, dan CTA penawaran WA.`,
+        backend: `Simpan site di public.sites (POST /api/sites), simpan pengajuan proposal berkode KNS- di public.business_orders (POST /api/orders), dan sinkronisasi AGENTS.md/PRD.md.`,
+      },
       prompt: `Buatkan website bisnis profesional bertema korporat biru ocean yang tegas dan tepercaya untuk kebutuhan: ${cleanTopic}. Lengkapi dengan pilihan paket layanan, form pengajuan kebutuhan proyek (perusahaan, budget, timeline), alur cara kerja 4 langkah, testimoni, FAQ, dan tombol penawaran via WhatsApp.`,
     },
     {
       id: "gen-b2b-2",
       label: "Opsi 2",
-      title: "Eksekutif Gelap Elegan & High-Contrast",
+      title: "Dark Executive Agency & High-Contrast CTA",
       styleBadge: "UI/UX • Obsidian Gold",
       summary:
-        "Nuansa gelap mewah beraksen emas untuk memosisikan brand sebagai layanan premium berkelas tinggi dengan CTA dominan.",
+        "Nuansa gelap mewah beraksen cyan/emas untuk positioning premium dengan showcase keunggulan dan konversi cepat.",
+      technicalPlan: {
+        uiux: `Mode gelap obsidian elegan, tipografi Space Grotesk Bold, layout bento fitur + section Tentang Kami dan CTA penutup kontras tinggi.`,
+        frontend: `Kartu layanan interaktif, form konsultasi/order dengan ringkasan otomatis, transisi halus, dan integrasi foto domain relevan.`,
+        backend: `Persist data di PostgreSQL (POST /api/sites), rekam transaksi berkode KNS- ke POST /api/orders, dan riwayat sinkron di POST /api/history.`,
+      },
       prompt: `Buatkan website bisnis eksekutif bertema gelap elegan (Obsidian Gold) untuk kebutuhan: ${cleanTopic}. Lengkapi dengan katalog layanan/paket transparan, alur transaksi/konsultasi interaktif, section Tentang Kami, testimoni klien, FAQ, dan konfirmasi cepat via WhatsApp.`,
     },
   ];
 
   return {
-    reply: `${attachmentNote}Tim CS, Data Analis, dan UI/UX kami telah merumuskan 2 opsi arah desain & alur bisnis terbaik untuk ide Anda. Klik "Gunakan Opsi Ini" pada opsi favorit Anda untuk langsung mengirimkannya ke Build Bot:`,
+    reply: `${attachmentNote}Tim CS, Data Analis, dan UI/UX kami telah merumuskan 2 opsi arsitektur lengkap 3 lapis (UI/UX, Frontend, Backend) untuk ide Anda. Klik "Lanjut ke Prompt & Brief" pada opsi favorit Anda:`,
     agentRoles: ["CS", "Data Analis", "UI/UX"],
     options,
     recommendedPrompt: options[0].prompt,
-    suggestedFlowLabel: "2 Opsi Konsep Website",
+    suggestedFlowLabel: "2 Opsi Arsitektur 3 Lapis",
     usedGemini: false,
+    errorMessage: reasonNotice,
   };
 }
 
@@ -2409,16 +2811,33 @@ function sanitizeConsultantOptions(
         item.prompt.trim().length > 0
     )
     .slice(0, 3)
-    .map((item, idx) => ({
-      id: asNonEmptyString(item.id) || `ai-opt-${idx + 1}`,
-      label: asNonEmptyString(item.label) || `Opsi ${idx + 1}`,
-      title: (item.title || "").trim(),
-      styleBadge: asNonEmptyString(item.styleBadge) || "UI/UX • Rekomendasi",
-      summary:
-        asNonEmptyString(item.summary) ||
-        "Konsep visual dan alur bisnis siap pakai.",
-      prompt: (item.prompt || "").trim(),
-    }));
+    .map((item, idx) => {
+      const fb = fallback[idx] ?? fallback[0];
+      return {
+        id: asNonEmptyString(item.id) || `ai-opt-${idx + 1}`,
+        label: asNonEmptyString(item.label) || `Opsi ${idx + 1}`,
+        title: (item.title || "").trim(),
+        styleBadge: asNonEmptyString(item.styleBadge) || "UI/UX + FE + BE",
+        summary:
+          asNonEmptyString(item.summary) ||
+          "Konsep visual dan arsitektur aplikasi bisnis siap pakai.",
+        technicalPlan: {
+          uiux:
+            asNonEmptyString(item.technicalPlan?.uiux) ||
+            fb?.technicalPlan.uiux ||
+            "Struktur layout responsif, hierarki hero tegas, palet warna & tipografi kontras.",
+          frontend:
+            asNonEmptyString(item.technicalPlan?.frontend) ||
+            fb?.technicalPlan.frontend ||
+            "Komponen interaktif, validasi form real-time, state transaksi & integrasi gambar relevan.",
+          backend:
+            asNonEmptyString(item.technicalPlan?.backend) ||
+            fb?.technicalPlan.backend ||
+            "Penyimpanan PostgreSQL (POST /api/sites, POST /api/orders, POST /api/payment-proofs) dengan kode transaksi otomatis.",
+        },
+        prompt: (item.prompt || "").trim(),
+      };
+    });
 
   return cleaned.length >= 2 ? cleaned : fallback;
 }
@@ -2430,77 +2849,106 @@ export async function consultWithAI(
   if (!cleaned && !input.attachment) {
     return {
       reply:
-        "Ceritakan bisnis, kendala, atau unggah referensi desain (.jpg/.png/.pdf) — tim CS, Data Analis, dan UI/UX siap membantu.",
+        "Ceritakan bisnis, kendala, atau unggah referensi desain (.jpg/.png/.pdf) — saya akan merumuskan solusi teknis 3 lapis (UI/UX, Frontend, Backend).",
       agentRoles: ["CS", "Data Analis", "UI/UX"],
       options: [],
       usedGemini: false,
     };
   }
 
-  const fallback = buildLocalConsultantFallback(input);
   const apiKey = getGeminiApiKey();
   if (!apiKey) {
-    return fallback;
+    const notice =
+      "Gemini API Key belum diatur di browser — saat ini menggunakan Mode Lokal. Klik tombol 'API Key' untuk mengaktifkan analisis multimodal Gemini 2.5 Flash.";
+    console.warn(`[TerasTech AI Consultant] ${notice}`);
+    return buildLocalConsultantFallback(input, notice);
   }
 
   const systemPrompt =
     input.mode === "generator"
-      ? `Kamu adalah AI Consultant Bot dari TerasTech yang menggabungkan 3 peran: CS (Customer Service ramah), Data Analis (merancang alur bisnis & konversi), dan UI/UX Designer.
-ATURAN WAJIB:
-- Selalu berikan MINIMAL 2 OPSI DESAIN VISUAL / KONSEP yang berbeda (Opsi 1 & Opsi 2) pada array "options" — misalnya perbedaan gaya warna, nuansa, atau pendekatan alur bisnis.
-- Setiap opsi WAJIB memiliki "prompt" lengkap siap langsung dipakai untuk men-generate website fungsional (Katalog & Keranjang / Booking Jadwal / Custom Order / Registrasi Paket / Penawaran B2B).
-- Jika klien melampirkan gambar/PDF, rujuk konteks lampiran tersebut dalam analisis UI/UX.
+      ? `Kamu adalah Principal Solutions Architect & AI Consultant Bot dari TerasTech yang menggabungkan keahlian CS, Data Analis, UI/UX Designer, Frontend Engineer, dan Backend Engineer.
+ATURAN WAJIB (RESPONS HARUS TAJAM, KONKRET, DAN TIDAK LUGU):
+1. Setiap kali klien mengirim permintaan (teks, transkrip voice, atau gambar/PDF), WAJIB rumuskan minimal 2 OPSI BERBEDA (Opsi 1 & Opsi 2) dengan pendekatan teknis konkret dalam 3 LAPIS pada field "technicalPlan":
+   - "uiux": Struktur layout spesifik, hierarki hero (split/full-bleed/centered), palet warna (sebutkan warna & hex/mood), pasangan tipografi, section yang dibangun, serta responsivitas HP & Desktop.
+   - "frontend": Komponen interaktif nyata (keranjang belanja/kalkulator harga/stepper booking/filter kategori), validasi form, state manajemen, transisi UI, dan strategi gambar relevan.
+   - "backend": Tabel PostgreSQL (public.sites, public.business_orders, public.payment_proofs, public.prompt_history), endpoint API nyata (POST /api/sites, POST /api/orders, GET /api/orders/:slug, POST /api/payment-proofs), prefix kode transaksi sesuai bisnis (REG-/INV-/BKG-/ORD-/KNS-), serta sinkronisasi lintas perangkat.
+2. Jika klien melampirkan GAMBAR referensi desain / produk / logo / screenshot, WAJIB analisis isi gambar tersebut secara nyata (warna dominan, gaya visual, struktur layout, atau jenis produk di gambar) dan sebutkan hasil pengamatannya di "reply" & "technicalPlan.uiux".
+3. Setiap opsi WAJIB memiliki "prompt" lengkap & eksekutif yang siap langsung dimasukkan ke Prompt & Brief untuk men-generate website produksi.
 
 Keluarkan HANYA 1 objek JSON valid:
 {
-  "reply": "Balasan konsultasi ramah & tajam dalam Bahasa Indonesia (2-3 kalimat)",
+  "reply": "Analisis tajam, konkret & ramah dalam Bahasa Indonesia (2-3 kalimat, merujuk langsung permintaan klien & gambar bila ada)",
   "agentRoles": ["CS", "Data Analis", "UI/UX"],
-  "suggestedFlowLabel": "Label singkat alur bisnis utama",
+  "suggestedFlowLabel": "Label singkat alur bisnis utama + prefix kode transaksi",
   "options": [
     {
       "id": "opsi-1",
       "label": "Opsi 1",
-      "title": "Nama konsep desain opsi 1",
-      "styleBadge": "UI/UX • Palet/Gaya",
-      "summary": "Penjelasan singkat keunggulan opsi 1 (1 kalimat)",
-      "prompt": "Prompt lengkap siap pakai untuk Build Bot / Generate"
+      "title": "Nama konsep opsi 1 yang spesifik",
+      "styleBadge": "UI/UX + FE + BE • Karakter Desain",
+      "summary": "Ringkasan nilai bisnis opsi 1 (1 kalimat tajam)",
+      "technicalPlan": {
+        "uiux": "Rencana konkret UI/UX (layout, hero, palet warna, tipografi, section, responsif)",
+        "frontend": "Rencana konkret Frontend (komponen interaktif, validasi form, state, gambar)",
+        "backend": "Rencana konkret Backend (tabel PostgreSQL, endpoint /api/..., kode transaksi REG-/INV-/BKG-/ORD-)"
+      },
+      "prompt": "Prompt lengkap & terstruktur siap pakai untuk Generate Website"
     },
     {
       "id": "opsi-2",
       "label": "Opsi 2",
-      "title": "Nama konsep desain opsi 2 yang berbeda karakter",
-      "styleBadge": "UI/UX • Palet/Gaya berbeda",
-      "summary": "Penjelasan singkat keunggulan opsi 2 (1 kalimat)",
-      "prompt": "Prompt lengkap siap pakai untuk Build Bot / Generate"
+      "title": "Nama konsep opsi 2 dengan karakter visual/alur berbeda",
+      "styleBadge": "UI/UX + FE + BE • Karakter Berbeda",
+      "summary": "Ringkasan nilai bisnis opsi 2 (1 kalimat tajam)",
+      "technicalPlan": {
+        "uiux": "Rencana konkret UI/UX alternatif",
+        "frontend": "Rencana konkret Frontend alternatif",
+        "backend": "Rencana konkret Backend alternatif"
+      },
+      "prompt": "Prompt lengkap & terstruktur siap pakai untuk Generate Website"
     }
   ]
 }`
-      : `Kamu adalah AI Consultant Bot dari TerasTech (peran: CS, Data Analis, dan UI/UX) yang membantu klien menyempurnakan website hasil generate sebelum dieksekusi oleh Build Bot (Coding, Testing, Security).
-ATURAN WAJIB:
-- Selalu berikan MINIMAL 2 OPSI REVISI / PENINGKATAN yang berbeda (Opsi 1 & Opsi 2) pada array "options" yang relevan dengan website aktif.
-- Setiap opsi WAJIB memiliki "prompt" berupa **perintah revisi terstruktur yang sangat spesifik & langsung bisa dieksekusi** (pisahkan tiap perintah dengan koma/titik koma, cantumkan target & nilai nyata — contoh: "Ganti warna jadi hijau zamrud & emas, ubah judul hero jadi '...', tambahkan paket ... harga 150 ribu, tampilkan section FAQ, dan ganti tombol WA jadi '...'"). JANGAN menulis kalimat obrolan kabur di field "prompt".
+      : `Kamu adalah Principal Solutions Architect & AI Consultant Bot dari TerasTech yang sedang mendampingi klien merevisi website aktif sebelum dieksekusi oleh AI Revisi (Build Bot).
+ATURAN WAJIB (RESPONS HARUS TAJAM, KONKRET, DAN TIDAK LUGU):
+1. WAJIB berikan minimal 2 OPSI REVISI BERBEDA (Opsi 1 & Opsi 2) dengan rancangan teknis 3 LAPIS konkret pada "technicalPlan":
+   - "uiux": Perubahan konkret pada layout, hierarki hero, palet warna/customTheme, tipografi, section yang ditambah/diubah, serta responsivitas HP/Desktop.
+   - "frontend": Perubahan komponen interaktif, validasi form, state (keranjang/kalkulator/slot booking/filter kategori), animasi, dan integrasi gambar relevan (atau pemasangan gambar yang baru di-upload klien bila diminta).
+   - "backend": Perubahan payload/data website di PostgreSQL (POST /api/sites), transaksi di public.business_orders (/api/orders, kode REG-/INV-/BKG-/ORD-/KNS-), /api/payment-proofs, dan sinkronisasi AGENTS.md/PRD.md.
+2. Jika klien melampirkan GAMBAR (referensi desain / foto produk / logo / screenshot), WAJIB analisis detail visual gambar tersebut (warna dominan, suasana, tata letak, objek) dan jadikan acuan konkret di "reply", "technicalPlan", dan "prompt".
+3. Field "prompt" WAJIB berupa perintah revisi terstruktur, spesifik, dan langsung bisa dieksekusi oleh AI Revisi (sebutkan target warna/hex, judul, paket/harga, section, tipografi, atau pemasangan gambar secara eksplisit — DILARANG kalimat obrolan kabur).
 
 Keluarkan HANYA 1 objek JSON valid:
 {
-  "reply": "Analisis singkat & ramah terhadap website aktif dalam Bahasa Indonesia (2-3 kalimat)",
+  "reply": "Audit tajam & konkret terhadap website aktif + lampiran gambar klien dalam Bahasa Indonesia (2-3 kalimat)",
   "agentRoles": ["CS", "Data Analis", "UI/UX"],
-  "suggestedFlowLabel": "Fokus peningkatan",
+  "suggestedFlowLabel": "Fokus revisi 3 lapis",
   "options": [
     {
       "id": "opsi-1",
       "label": "Opsi 1",
       "title": "Judul opsi revisi 1",
-      "styleBadge": "Data Analis • Konversi",
-      "summary": "Dampak opsi revisi 1",
-      "prompt": "Instruksi revisi konkret siap kirim ke Build Bot"
+      "styleBadge": "UI/UX + FE + BE • Fokus Utama",
+      "summary": "Dampak konkret opsi revisi 1",
+      "technicalPlan": {
+        "uiux": "Detail perubahan UI/UX konkret",
+        "frontend": "Detail perubahan Frontend interaktif konkret",
+        "backend": "Detail perubahan data/API PostgreSQL & kode transaksi"
+      },
+      "prompt": "Perintah revisi konkret & terstruktur siap kirim ke AI Revisi"
     },
     {
       "id": "opsi-2",
       "label": "Opsi 2",
-      "title": "Judul opsi revisi 2",
-      "styleBadge": "UI/UX • Visual",
-      "summary": "Dampak opsi revisi 2",
-      "prompt": "Instruksi revisi konkret siap kirim ke Build Bot"
+      "title": "Judul opsi revisi 2 yang kontras",
+      "styleBadge": "UI/UX + FE + BE • Alternatif",
+      "summary": "Dampak konkret opsi revisi 2",
+      "technicalPlan": {
+        "uiux": "Detail perubahan UI/UX alternatif",
+        "frontend": "Detail perubahan Frontend alternatif",
+        "backend": "Detail perubahan data/API PostgreSQL alternatif"
+      },
+      "prompt": "Perintah revisi konkret & terstruktur siap kirim ke AI Revisi"
     }
   ]
 }`;
@@ -2512,38 +2960,22 @@ Keluarkan HANYA 1 objek JSON valid:
 
   const siteContext =
     input.mode === "revision" && input.currentSite
-      ? `\nKonteks Website Aktif:\n- Brand: ${input.currentSite.brandName}\n- Kategori: ${input.currentSite.categoryLabel}\n- Palet: ${input.currentSite.paletteId}\n- Flow Bisnis: ${resolveBusinessFlow(input.currentSite).businessFlowType}\n- Promo: ${input.currentSite.promoBanner.enabled ? "Aktif" : "Belum"}\n- About: ${input.currentSite.showAbout ? "Aktif" : "Belum"}\n- FAQ: ${input.currentSite.showFaq ? "Aktif" : "Belum"}\n`
+      ? `\nKonteks Website Aktif:\n- Brand: ${input.currentSite.brandName}\n- Kategori: ${input.currentSite.categoryLabel}\n- Domain: ${input.currentSite.domainCategory ?? "umum"}\n- Palet: ${input.currentSite.paletteId}\n- Color Mode: ${input.currentSite.colorMode ?? "light"}\n- Font Pair: ${input.currentSite.fontPair ?? "sans"}\n- Flow Bisnis: ${resolveBusinessFlow(input.currentSite).businessFlowType} (${resolveBusinessFlow(input.currentSite).businessFlowTitle})\n- Jumlah Item/Paket: ${resolveBusinessFlow(input.currentSite).businessFlowItems.length}\n- Promo: ${input.currentSite.promoBanner.enabled ? "Aktif" : "Belum"}\n- About: ${input.currentSite.showAbout ? "Aktif" : "Belum"}\n- FAQ: ${input.currentSite.showFaq ? "Aktif" : "Belum"}\n`
       : "";
 
   const attachmentContext = input.attachment
-    ? `\nLampiran file klien: ${input.attachment.name} (${input.attachment.type}, ${input.attachment.sizeKb} KB)\n`
+    ? `\nLampiran file klien: ${input.attachment.name} (${input.attachment.type}, ${input.attachment.sizeKb} KB). Wajib analisis visual/isi lampiran ini.\n`
     : "";
 
   const userPrompt = `${siteContext}${attachmentContext}${historySummary ? `Riwayat percakapan:\n${historySummary}\n\n` : ""}Pesan klien terbaru:
-"${cleaned || "Analisis lampiran dan berikan 2 opsi desain UI/UX."}"`;
+"${cleaned || "Analisis lampiran gambar ini dan berikan 2 opsi teknis lengkap 3 lapis (UI/UX, Frontend, Backend)."}"`;
 
   try {
-    // Support multimodal image attachment when uploaded (.jpg / .png)
-    const parts: Array<Record<string, unknown>> = [{ text: userPrompt }];
-    if (
-      input.attachment?.dataUrl &&
-      /^data:image\/(jpeg|jpg|png);base64,/i.test(input.attachment.dataUrl)
-    ) {
-      const [header, base64Data] = input.attachment.dataUrl.split(",");
-      const mimeMatch = header.match(/data:(image\/[a-z]+);base64/i);
-      if (base64Data) {
-        parts.push({
-          inlineData: {
-            mimeType: mimeMatch ? mimeMatch[1] : "image/png",
-            data: base64Data,
-          },
-        });
-      }
-    }
-
     const requestBody = {
       systemInstruction: { parts: [{ text: systemPrompt }] },
-      contents: [{ role: "user", parts }],
+      contents: [
+        { role: "user", parts: buildGeminiUserParts(userPrompt, input.attachment) },
+      ],
       generationConfig: {
         responseMimeType: "application/json",
         temperature: 0.4,
@@ -2551,21 +2983,31 @@ Keluarkan HANYA 1 objek JSON valid:
     };
 
     let aiRes: GeminiConsultantJson | null = null;
+    let modelUsed = "";
+    let lastErrorText = "";
+
     for (const modelId of GEMINI_MODEL_FALLBACK_CHAIN) {
       const result = await postGeminiModelWithRetry(
         modelId,
         requestBody,
         apiKey.trim(),
-        24000
+        28000
       );
       if (result.ok && result.payload) {
         const rawText =
           result.payload.candidates?.[0]?.content?.parts?.[0]?.text;
         if (rawText) {
           aiRes = safeParseJsonObject<GeminiConsultantJson>(rawText);
+          modelUsed = modelId;
           break;
         }
+        lastErrorText = `Model ${modelId} mengembalikan respons kosong.`;
+        continue;
       }
+
+      lastErrorText = `Gemini API (${modelId}) HTTP ${result.status}${result.apiDetail}`;
+      console.warn(`[TerasTech AI Consultant] ${lastErrorText}`);
+
       if (
         result.status !== 503 &&
         result.status !== 429 &&
@@ -2576,9 +3018,14 @@ Keluarkan HANYA 1 objek JSON valid:
     }
 
     if (!aiRes || !asNonEmptyString(aiRes.reply)) {
-      return fallback;
+      const errNotice = formatGeminiError(
+        new Error(lastErrorText || "Gemini API tidak mengembalikan jawaban valid.")
+      );
+      console.warn(`[TerasTech AI Consultant] Fallback ke Mode Lokal: ${errNotice}`);
+      return buildLocalConsultantFallback(input, errNotice);
     }
 
+    const fallback = buildLocalConsultantFallback(input);
     const sanitizedOptions = sanitizeConsultantOptions(
       aiRes.options,
       fallback.options
@@ -2607,8 +3054,11 @@ Keluarkan HANYA 1 objek JSON valid:
         asNonEmptyString(aiRes.suggestedFlowLabel) ||
         fallback.suggestedFlowLabel,
       usedGemini: true,
+      modelUsed,
     };
-  } catch {
-    return fallback;
+  } catch (error) {
+    const errNotice = formatGeminiError(error);
+    console.warn(`[TerasTech AI Consultant] Error -> Fallback Lokal:`, errNotice);
+    return buildLocalConsultantFallback(input, errNotice);
   }
 }
