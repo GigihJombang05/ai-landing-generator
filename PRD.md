@@ -12,9 +12,9 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Kategori Industri** | Pendidikan Pesantren & Administrasi Santri |
 | **Tagline** | Membangun Generasi Salaf yang Berilmu, Berakhlak, dan Mandiri |
 | **Slug URL** | `pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta` |
-| **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
+| **Status Publikasi** | Published (03.28) |
 | **Total Revisi Final** | 13 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 03.28.04 |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 03.28.40 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta&mode=live |
 
