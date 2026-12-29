@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 29 Desember 2026 pukul 21.26.45 |
+| **Terakhir Diperbarui** | 29 Desember 2026 pukul 21.28.15 |
 | **Brand / Produk Klien** | Kopi Senja & Matcha Bar |
 | **Slug Proyek** | `kopi-senja-matcha-bar` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 3 revisi |
+| **Total Revisi** | 4 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja-matcha-bar |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja-matcha-bar&mode=live |
 
@@ -53,7 +53,19 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (3)
+## 5. Riwayat Revisi Klien Terkini (4)
+
+### Revisi #4 — 21.28 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Terapkan gaya referensi Editorial Warm & Aesthetic untuk Kopi Senja & Matcha Bar: ubah tema warna ke oranye sunset hangat dengan nuansa krem editorial (mode warm), gunakan gaya hero centered yang lega dengan tipografi serif editorial Playfair & DM Sans, serta tone bahasa lebih ramah dan elegan.
+
+Rencana Teknis 3 Lapis:
+- UI/UX: Gaya Editorial Warm & Aesthetic: Warm Editorial, komposisi Centered Editorial, tipografi Playfair + DM Sans.
+- Frontend: Selaraskan kartu layanan, tombol CTA, dan filter interaktif mengikuti gaya Editorial Warm & Aesthetic secara responsif.
+- Backend: Simpan pembaruan paletteId (sunset), colorMode (warm), dan fontPair ke PostgreSQL (POST /api/sites) & sinkronkan AGENTS.md/PRD.md."
+- **Perubahan Diterapkan:**
+  - Ubah palet warna ke oranye sunset hangat (#EA580C) dan nuansa krem editorial (#FDFBF7)
+  - Terapkan tipografi Playfair Display & DM Sans
+  - Perbarui struktur Hero menjadi Centered Editorial yang lega dan elegan
 
 ### Revisi #3 — 21.26 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Terapkan gaya referensi Industrial Sharp Studio untuk Kopi Senja & Matcha Bar: gunakan tema warna merah crimson kontras tinggi dengan aksen tegas, hero full-bleed banner yang kuat, tipografi industrial Space Grotesk & Mono untuk angka/spesifikasi, serta ritme section presisi dan menonjol.
