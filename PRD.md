@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Sistem Kasir POS & Kitchen Display Terintegrasi untuk Kuliner Modern |
 | **Slug URL** | `restopos-kds` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 23.25.01 |
+| **Total Revisi Final** | 1 revisi |
+| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 23.29.27 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -116,7 +116,16 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
+1. **[23.29]** "Implementasikan Web Bluetooth API pada tombol 'Cetak' di modal 'Transaksi Berhasil!'. Tambahkan indikator status printer thermal di UI modal, dan pastikan data struk terformat ESC/POS dikirim langsung ke printer saat tombol ditekan tanpa dialog browser.
+
+Rencana Teknis 3 Lapis:
+- UI/UX: Menambahkan indikator status koneksi printer (ikon bluetooth hijau/merah) di sebelah tombol 'Cetak' pada modal sukses transaksi.
+- Frontend: Mengimplementasikan Web Bluetooth API untuk mengirimkan raw command ESC/POS langsung ke printer thermal yang terpairing dengan perangkat.
+- Backend: Menyimpan log transaksi dan riwayat cetak ke tabel public.business_orders dengan nomor referensi format INV-XXXX lewat endpoint POST /api/orders.
+
+Permintaan Asli Klien: buatkan di tombol Cetak bisa langsung mencetak Struck
+
+Lampiran Visual Referensi: Screenshot 2026-12-29 232653.png (100 KB)" → Implementasi Web Bluetooth API pada tombol Cetak modal transaksi; Tambah indikator status printer thermal (ikon bluetooth hijau/merah) di sebelah tombol Cetak; Integrasi simpan log transaksi via POST /api/orders ke tabel public.business_orders dengan format INV-XXXX
 
 ---
 
