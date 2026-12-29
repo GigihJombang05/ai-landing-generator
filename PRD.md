@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Sinkronisasi Sempurna Kasir dan Dapur untuk Restoran Modern |
 | **Slug URL** | `restopos-kds` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 3 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 01.06.11 |
+| **Total Revisi Final** | 4 revisi |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 01.07.03 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -117,9 +117,10 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[01.06]** "buatkan halaman Daftar Menu dan Keranjang Pesanan jadi terpisah" → Pisahkan navigasi Daftar Menu (pos) dan Keranjang Pesanan (cart) menjadi halaman/tab terpisah; Perbarui fungsi switchTab dan render UI agar responsif terhadap tab baru
-2. **[01.05]** "pisahkan halaman Daftar Menu dan Keranjang Pesanan" → Pisahkan halaman Daftar Menu dan Keranjang Pesanan via switchTab; Perbarui handler DOM dan navigasi tab POS
-3. **[01.04]** "perbagus tampilan Kasir POS, Dapur KDS, dan Rekap Finansial, kemudian di halaman Dapur KDS dan Rekap Finansial buatkan kosong atau belum ada pesanan dan riwayat, kalau sudah ada pesanan di tombol Dapur KDS buatkan angka agar tau ada berapa pesanan" → Mempercantik UI POS, KDS & Finansial; Mengatur state awal KDS dan Riwayat Finansial kosong dengan badge angka dinamis
+1. **[01.07]** "buatkan bagian Keranjang Pesanan letaknya di bawah Daftar Menu" → Memindahkan bagian Keranjang Pesanan ke bawah Daftar Menu dengan merestrukturisasi grid POS dan menyesuaikan penempatan komponen JS terkait
+2. **[01.06]** "buatkan halaman Daftar Menu dan Keranjang Pesanan jadi terpisah" → Pisahkan navigasi Daftar Menu (pos) dan Keranjang Pesanan (cart) menjadi halaman/tab terpisah; Perbarui fungsi switchTab dan render UI agar responsif terhadap tab baru
+3. **[01.05]** "pisahkan halaman Daftar Menu dan Keranjang Pesanan" → Pisahkan halaman Daftar Menu dan Keranjang Pesanan via switchTab; Perbarui handler DOM dan navigasi tab POS
+4. **[01.04]** "perbagus tampilan Kasir POS, Dapur KDS, dan Rekap Finansial, kemudian di halaman Dapur KDS dan Rekap Finansial buatkan kosong atau belum ada pesanan dan riwayat, kalau sudah ada pesanan di tombol Dapur KDS buatkan angka agar tau ada berapa pesanan" → Mempercantik UI POS, KDS & Finansial; Mengatur state awal KDS dan Riwayat Finansial kosong dengan badge angka dinamis
 
 ---
 
