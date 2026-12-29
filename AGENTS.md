@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 01.46.16 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 01.50.06 |
 | **Brand / Produk Klien** | RestoPOS & KDS |
 | **Slug Proyek** | `restopos-kds` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 12 revisi |
+| **Total Revisi** | 13 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -77,7 +77,18 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (12)
+## 5. Riwayat Revisi Klien Terkini (13)
+
+### Revisi #13 — 01.50 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Perbaikan Layout Thermal 58mm Standard & Auto-Wrap):
+- Update template struk cetak POS untuk thermal 58mm.
+- Ubah CSS print preview dan @media print agar lebar kontainer tepat 384px, padding kiri-kanan 4mm, aktifkan text-wrap otomatis…
+- UI/UX: Menyesuaikan lebar kontainer cetak ke 384px (thermal 58mm), padding 4mm, serta mengubah hierarki font nama menu…
+- Frontend: Menambahkan CSS @media print dengan properti @page { size: 58mm auto; margin: 0; } dan flexbox wrapping pada…
+- Backend: Memperbarui template payload JSON di public.business_orders dengan menyertakan parameter ukuran kertas…
+- Lampiran visual: struk-ORD-999812.png (42 KB)"
+- **Perubahan Diterapkan:**
+  - Optimasi template thermal 58mm dengan kontainer persis 384px, padding 4mm, auto-wrap nama menu/catatan, serta update payload public.business_orders
 
 ### Revisi #12 — 01.46 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Perbaiki hanya modal **Struk Transaksi Sukses** dan fungsi cetak di `<script>` (jangan ubah bagian katalog menu & KDS):
