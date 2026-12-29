@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Membangun Generasi Salaf yang Berilmu, Berakhlak, dan Mandiri |
 | **Slug URL** | `pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 8 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 03.08.04 |
+| **Total Revisi Final** | 9 revisi |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 03.10.23 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta&mode=live |
 
@@ -122,15 +122,16 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[03.08]** "buatkan agar isi detail dari setiap buku atau kitab benar benar isi detail lengkapnya bukan hanya awal nya saja, masak AI bisa kamu tidak bisa" → Menyediakan isi lengkap teks kitab tanpa potongan; Menambahkan data detail ayat & pasal komprehensif pada semua koleksi kitab
-2. **[02.57]** "Fokus Revisi (Tabbed Chapters Reader dengan Pencarian Teks & Audio Sync):
+1. **[03.10]** "hasil isi detail nya yang lengkap mulai dari awal sampai akhir, bukan hanya awal nya saja dan juga tidak di singkat, dan juga buatkan di halaman Pembayaran Syahriyah bisa berbayar online pakai transfer bank ataupun qris" → Menambahkan fitur pembayaran online Bank Transfer & QRIS pada halaman Syahriyah; Menyempurnakan logika render dan interaksi secara lengkap
+2. **[03.08]** "buatkan agar isi detail dari setiap buku atau kitab benar benar isi detail lengkapnya bukan hanya awal nya saja, masak AI bisa kamu tidak bisa" → Menyediakan isi lengkap teks kitab tanpa potongan; Menambahkan data detail ayat & pasal komprehensif pada semua koleksi kitab
+3. **[02.57]** "Fokus Revisi (Tabbed Chapters Reader dengan Pencarian Teks & Audio Sync):
 - Perbarui website Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang pada modul Digital Reader.
 - Sediakan isi teks lengkap Yasin dan Tahlil tanpa potongan, lengkapi dengan search bar di sidebar kiri untuk mencari teks/ayat di…
 - UI/UX: Mendesain ulang sidebar kiri dengan card bab yang dapat dilipat (accordion) dan search bar real-time di atas…
 - Frontend: Menambahkan fitur live-search filtering pada teks kitab yang sedang dibaca dan modal pop-up indeks halaman untuk…
 - Backend: Mengoptimalkan query PostgreSQL dengan full-text search indexing pada kolom isi kitab di tabel…
 - Lampiran visual: Screenshot 2026-12-30 025440.png (115 KB)" → Integrasi Digital Reader dengan Tabbed Chapters Reader, live-search sidebar real-time, audio sync player, modul Yasin & Tahlil lengkap, serta modal indeks halaman
-3. **[02.56]** "Fokus Revisi (Full-Text Render dengan Multi-Bab & Bookmark State):
+4. **[02.56]** "Fokus Revisi (Full-Text Render dengan Multi-Bab & Bookmark State):
 - Update website Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang.
 - Pada section Digital Reader, pastikan isi kitab 'Yasin & Tahlil Lengkap' merender seluruh teks Arab dari ayat 1 sampai 83 beserta…
 - Tambahkan state penyimpanan teks lengkap di PostgreSQL dan tombol pengatur ukuran teks interaktif (A-, Normal, A+) pada…
@@ -138,26 +139,19 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 - Frontend: Mengimplementasikan komponen scrollable container dengan state localstorage untuk 'Bookmark Bab' dan dynamic text…
 - Backend: Menyimpan seluruh teks kitab/buku ke tabel PostgreSQL public.digital_books dengan format JSONB…
 Lampiran visual: Screenshot 2026-12…" → Full-text render Yasin ayat 1-83; PostgreSQL digital_books JSONB schema & Bookmark localstorage state; Font size controls (A-, Normal, A+) dengan area baca optimal
-4. **[02.44]** "Fokus Revisi (Full-Text Interactive Reader dengan Modal Tabbed Navigation):
+5. **[02.44]** "Fokus Revisi (Full-Text Interactive Reader dengan Modal Tabbed Navigation):
 - Update website Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang: Tambahkan data isi detail lengkap untuk…
 - Buat modal reader interaktif yang memuat teks lengkap Arab dan terjemahan, dilengkapi fitur font-size adjustment, pencarian…
 - UI/UX: Layout grid 4 kolom untuk direktori kitab di halaman utama dengan badge kategori. Modal reader menggunakan desain…
 - Frontend: Implementasi state untuk activeBookId, currentChapter, searchFilter teks kitab, dan local storage untuk menyimpan…
 - Backend: Penyimpanan data teks kitab lengkap di PostgreSQL tabel public.book_chapters (id, book_id,…" → Implementasi Dedicated Reader & Tabbed Navigation Kitab Kuning Lengkap dengan PostgreSQL Sync; Penambahan fitur pencarian bab, font-size adjustment, dan local storage bookmark
-5. **[02.40]** "Fokus Revisi (Halaman Dedicated Reader & Daftar Isi Kitab Interaktif):
+6. **[02.40]** "Fokus Revisi (Halaman Dedicated Reader & Daftar Isi Kitab Interaktif):
 - Implementasikan Opsi 2 untuk modul Digital Kitab Tambakberas.
 - Buat layout dedicated reader page dengan sidebar daftar isi untuk Buku Panduan, Yasin Tahlil, Diba', dan Manaqib.
 - Terapkan palet matcha, font sans, fitur pencarian teks per bab, serta integrasikan API backend PostgreSQL tabel…
 - UI/UX: Desain halaman terpisah (dedicated page) dengan sidebar daftar isi di sebelah kiri dan area teks bacaan utama di…
 - Frontend: State routing internal untuk perpindahan bab, pencarian teks instan di dalam kitab, serta tombol bookmark halaman…
 - Backend: Struktur tabel relasional di PostgreSQL untuk bab/sub-bab kitab (public.kitab_chapters), endpoint GET…" → Implementasi Dedicated Reader Kitab dengan sidebar daftar isi, pencarian teks per bab, bookmark halaman, dan palet matcha font sans; Integrasi PostgreSQL backend sync dan state routing internal kitab
-6. **[02.39]** "Fokus Revisi (Grid Katalog Interaktif & Reader Modal Kitab Pesantren):
-- Ganti total modul perpustakaan menjadi Direktori Digital Kitab dan Buku Panduan Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah…
-- Gunakan palet matcha (#2D5A27) dengan mode light dan font sans.
-- Buat section katalog yang menampilkan kategori: Buku Panduan Santri, Yasin & Tahlil, Diba', dan Manaqib.
-- UI/UX: Layout menggunakan warna tema matcha (#2D5A27), font sans modern, dengan section filter kategori kitab di atas…
-- Frontend: Komponen React untuk filter kategori dinamis, state modal reader interaktif dengan kontrol zoom font Arab/Latin,…
-- Backend: Penyimpanan data katalog kitab di PostgreSQL tabel public.kitab_directory dengan kolom id, title,…" → Modifikasi Direktori Kitab dengan Kategori Buku Panduan Santri, Yasin & Tahlil, Diba', dan Manaqib; Palet matcha #2D5A27 dengan Reader Modal Kitab Interaktif
 
 ---
 
