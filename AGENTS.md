@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 02.01.14 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 02.03.52 |
 | **Brand / Produk Klien** | RestoPOS & KDS |
 | **Slug Proyek** | `restopos-kds` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 18 revisi |
+| **Total Revisi** | 19 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -77,7 +77,19 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (18)
+## 5. Riwayat Revisi Klien Terkini (19)
+
+### Revisi #19 — 02.03 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Modul HTML2Canvas Export Struk Tengah):
+- Hapus fitur cetak PDF pada modul keranjang RestoPOS, ganti dengan tombol 'Cetak Gambar' menggunakan HTML2Canvas.
+- Buat tampilan struk di dalam canvas berukuran tetap 1 halaman dengan perataan teks rata tengah halaman dan justify untuk item…
+- UI/UX: Mengganti tombol PDF di area action cart/checkout dengan tombol 'Cetak Gambar' (ikon kamera/gambar). Tampilan…
+- Frontend: Integrasi library html2canvas pada komponen struk. Menambahkan state loading saat gambar dirender, tombol…
+- Backend: Menyesuaikan payload API public.business_orders dengan kode transaksi ORD- untuk mencatat log cetak…
+- Lampiran visual: TerasTech _ AI Landing Page Generator.pdf (44 KB)"
+- **Perubahan Diterapkan:**
+  - Integrasi html2canvas untuk export struk cetak gambar 80mm
+  - Penyesuaian payload API public.business_orders dengan kode transaksi ORD- dan status log
 
 ### Revisi #18 — 02.01 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Fokus Revisi (A4/Letter Centered Receipt Box with Scale-to-Fit):
