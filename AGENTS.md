@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 02.07.10 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 02.13.48 |
 | **Brand / Produk Klien** | RestoPOS & KDS |
 | **Slug Proyek** | `restopos-kds` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 20 revisi |
+| **Total Revisi** | 21 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -77,7 +77,21 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (20)
+## 5. Riwayat Revisi Klien Terkini (21)
+
+### Revisi #21 — 02.13 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Aesthetic Thermal Card & Direct Share):
+- Ganti modal struk menjadi pop-up kartu digital bergaya modern dengan efek backdrop blur dan bayangan card yang mendalam.
+- Hilangkan label ukuran 80mm.
+- Sediakan tombol aksi 'Unduh Gambar' beresolusi tinggi dan tombol 'Bagikan' dengan optimasi fungsi render canvas agar gambar…
+- UI/UX: Desain popup menggunakan gaya kartu struk digital (digital receipt card) dengan latar belakang blur transparan…
+- Frontend: Menambahkan state toggle untuk format tampilan struk serta integrasi library canvas dengan penanganan error CORS…
+- Backend: Menambahkan endpoint log ekspor gambar /api/receipt-logs untuk merekam frekuensi unduh struk oleh kasir…
+- Lampiran visual: Screenshot 2026-12-30 021209.png (211 KB)"
+- **Perubahan Diterapkan:**
+  - Desain ulang modal struk menjadi pop-up kartu digital modern dengan efek backdrop blur dan bayangan card mendalam
+  - Menghilangkan label ukuran 80mm dan mengganti teks tombol menjadi Unduh Gambar & Bagikan
+  - Menambahkan fitur direct share dan backend endpoint /api/receipt-logs untuk pencatatan ekspor
 
 ### Revisi #20 — 02.07 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Fokus Revisi (Perbaikan Native HTML Canvas API):
