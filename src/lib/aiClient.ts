@@ -467,6 +467,41 @@ async function callGeminiJson<T>(
   );
 }
 
+function mergeHtmlContinuation(existing: string, continuation: string): string {
+  const cleanChunk = continuation
+    .replace(/^```(?:html|javascript|js)?\s*\r?\n?/i, "")
+    .replace(/\r?\n?```\s*$/i, "");
+
+  if (!cleanChunk) {
+    return existing;
+  }
+
+  // Deteksi dan hapus overlap jika model mengulang beberapa karakter/baris akhir dari chunk sebelumnya
+  const maxOverlap = Math.min(400, existing.length, cleanChunk.length);
+  for (let len = maxOverlap; len >= 12; len -= 1) {
+    if (existing.endsWith(cleanChunk.slice(0, len))) {
+      return existing + cleanChunk.slice(len);
+    }
+  }
+
+  // Cek juga overlap setelah trim spasi awal pada chunk lanjutan
+  const trimmedChunk = cleanChunk.replace(/^\s+/, "");
+  const maxTrimOverlap = Math.min(300, existing.length, trimmedChunk.length);
+  for (let len = maxTrimOverlap; len >= 16; len -= 1) {
+    if (existing.endsWith(trimmedChunk.slice(0, len))) {
+      return existing + trimmedChunk.slice(len);
+    }
+  }
+
+  return existing + cleanChunk;
+}
+
+function hasCompleteHtmlAndScripts(text: string): boolean {
+  const openScripts = (text.match(/<script\b[^>]*>/gi) || []).length;
+  const closeScripts = (text.match(/<\/script>/gi) || []).length;
+  return /<\/html>\s*$/i.test(text.trim()) && openScripts === closeScripts;
+}
+
 async function callGeminiText(
   systemPrompt: string,
   userPrompt: string,
@@ -477,12 +512,25 @@ async function callGeminiText(
     temperature?: number;
     topP?: number;
     timeoutMs?: number;
+    autoContinueOnMaxTokens?: boolean;
+    maxContinuations?: number;
+    onContinuation?: (turn: number) => void;
   }
-): Promise<{ text: string; modelUsed: string; finishReason?: string }> {
+): Promise<{
+  text: string;
+  modelUsed: string;
+  finishReason?: string;
+  continuedCount: number;
+}> {
   const cleanKey = apiKey.trim();
   if (!cleanKey) {
     throw new Error("Gemini API Key kosong.");
   }
+
+  const maxOutputTokens = options?.maxOutputTokens ?? 16384;
+  const timeoutMs = options?.timeoutMs ?? 90000;
+  const shouldAutoContinue = options?.autoContinueOnMaxTokens !== false;
+  const maxContinuations = Math.max(0, options?.maxContinuations ?? 2);
 
   // Plain HTML / text output — JANGAN memaksa responseMimeType: "application/json"
   const requestBody = {
@@ -498,7 +546,7 @@ async function callGeminiText(
     generationConfig: {
       temperature: options?.temperature ?? 0.7,
       topP: options?.topP ?? 0.9,
-      maxOutputTokens: options?.maxOutputTokens ?? 16384,
+      maxOutputTokens,
     },
   };
 
@@ -511,7 +559,7 @@ async function callGeminiText(
         modelId,
         requestBody,
         cleanKey,
-        options?.timeoutMs ?? 90000
+        timeoutMs
       );
     } catch (err) {
       lastError = err instanceof Error ? err : new Error(String(err));
@@ -525,28 +573,140 @@ async function callGeminiText(
 
     if (result.ok && result.payload) {
       const candidate = result.payload.candidates?.[0];
-      const finishReason = candidate?.finishReason;
-      const rawText = candidate?.content?.parts
-        ?.map((p) => p.text || "")
-        .join("")
-        .trim();
-      if (!rawText) {
+      let finalFinishReason = candidate?.finishReason;
+      let combinedText = (
+        candidate?.content?.parts?.map((p) => p.text || "").join("") || ""
+      ).trim();
+
+      if (!combinedText) {
         lastError = new Error(
-          `Model ${modelId} mengembalikan respons kosong (finishReason: ${finishReason || "UNKNOWN"}).`
+          `Model ${modelId} mengembalikan respons kosong (finishReason: ${finalFinishReason || "UNKNOWN"}).`
         );
         console.warn(`[TerasTech Gemini Text] ${lastError.message}`);
         continue;
       }
-      if (finishReason && finishReason !== "STOP") {
+
+      let continuedCount = 0;
+
+      // Auto-Continuation saat terpotong MAX_TOKENS agar kode HTML & <script> selesai utuh 100%
+      if (
+        shouldAutoContinue &&
+        finalFinishReason === "MAX_TOKENS" &&
+        !hasCompleteHtmlAndScripts(combinedText)
+      ) {
+        for (let turn = 1; turn <= maxContinuations; turn += 1) {
+          if (
+            finalFinishReason !== "MAX_TOKENS" ||
+            hasCompleteHtmlAndScripts(combinedText)
+          ) {
+            break;
+          }
+
+          options?.onContinuation?.(turn);
+          const tailContext = combinedText.slice(-1500);
+          console.warn(
+            `[TerasTech Gemini Text] MAX_TOKENS terdeteksi — menjalankan auto-continuation ke-${turn}`,
+            {
+              modelId,
+              currentLength: combinedText.length,
+              tailPreview: tailContext.slice(-200),
+            }
+          );
+
+          const continuationPrompt = `Kode HTML sebelumnya terpotong karena batas token (MAX_TOKENS). Berikut 1500 karakter terakhir yang sudah kamu tulis:
+
+${tailContext}
+
+Lanjutkan tepat dari karakter terakhir tanpa mengulang kode sebelumnya hingga </script></body></html>.
+ATURAN:
+- Mulai LANGSUNG dari kelanjutan karakter terakhir (JANGAN tulis ulang <!DOCTYPE html>, JANGAN bungkus dengan \`\`\`html atau \`\`\`).
+- Pastikan seluruh fungsi JavaScript, kurung kurawal, dan penutup </script></body></html> selesai 100% secara ringkas, bersih, dan efisien.`;
+
+          const contBody = {
+            systemInstruction: {
+              parts: [{ text: systemPrompt }],
+            },
+            contents: [
+              {
+                role: "user",
+                parts: [{ text: continuationPrompt }],
+              },
+            ],
+            generationConfig: {
+              temperature: Math.min(options?.temperature ?? 0.5, 0.45),
+              topP: options?.topP ?? 0.9,
+              maxOutputTokens,
+            },
+          };
+
+          try {
+            const contResult = await postGeminiModelWithRetry(
+              modelId,
+              contBody,
+              cleanKey,
+              timeoutMs
+            );
+
+            if (!contResult.ok || !contResult.payload) {
+              console.warn(
+                `[TerasTech Gemini Text] Auto-continuation ke-${turn} gagal: HTTP ${contResult.status}${contResult.apiDetail}`
+              );
+              break;
+            }
+
+            const contCandidate = contResult.payload.candidates?.[0];
+            const contText =
+              contCandidate?.content?.parts
+                ?.map((p) => p.text || "")
+                .join("") || "";
+
+            if (!contText.trim()) {
+              console.warn(
+                `[TerasTech Gemini Text] Auto-continuation ke-${turn} mengembalikan teks kosong.`
+              );
+              break;
+            }
+
+            combinedText = mergeHtmlContinuation(combinedText, contText);
+            finalFinishReason = contCandidate?.finishReason;
+            continuedCount += 1;
+
+            console.info(
+              `[TerasTech Gemini Text] Auto-continuation ke-${turn} selesai:`,
+              {
+                modelId,
+                addedChars: contText.length,
+                totalChars: combinedText.length,
+                finishReason: finalFinishReason,
+              }
+            );
+          } catch (contErr) {
+            console.warn(
+              `[TerasTech Gemini Text] Auto-continuation ke-${turn} error:`,
+              contErr instanceof Error ? contErr.message : contErr
+            );
+            break;
+          }
+        }
+      }
+
+      if (finalFinishReason && finalFinishReason !== "STOP") {
         console.warn("[TerasTech Gemini Text] Non-STOP finishReason:", {
           modelId,
-          finishReason,
-          length: rawText.length,
-          head: rawText.slice(0, 200),
-          tail: rawText.slice(-200),
+          finishReason: finalFinishReason,
+          continuedCount,
+          length: combinedText.length,
+          head: combinedText.slice(0, 200),
+          tail: combinedText.slice(-200),
         });
       }
-      return { text: rawText, modelUsed: modelId, finishReason };
+
+      return {
+        text: combinedText,
+        modelUsed: modelId,
+        finishReason: finalFinishReason,
+        continuedCount,
+      };
     }
 
     lastError = new Error(
@@ -571,6 +731,46 @@ async function callGeminiText(
   );
 }
 
+function validateInlineScriptsSyntax(html: string): {
+  valid: boolean;
+  reason?: string;
+} {
+  const openScripts = (html.match(/<script\b[^>]*>/gi) || []).length;
+  const closeScripts = (html.match(/<\/script>/gi) || []).length;
+  if (openScripts > closeScripts) {
+    return {
+      valid: false,
+      reason:
+        "Tag <script> belum tertutup (kode JavaScript terpotong sebelum </script>).",
+    };
+  }
+
+  const scriptRegex = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+  let match: RegExpExecArray | null;
+  while ((match = scriptRegex.exec(html)) !== null) {
+    const attrs = match[1] || "";
+    const code = (match[2] || "").trim();
+    if (!code) continue;
+    if (/\bsrc\s*=/i.test(attrs)) continue;
+    if (/\btype\s*=\s*["']?module["']?/i.test(attrs)) continue;
+    if (/\btype\s*=\s*["']?(application\/|importmap|text\/(?!javascript))/i.test(attrs)) {
+      continue;
+    }
+    try {
+      // Hanya mem-parse sintaks JS tanpa mengeksekusi kode
+      new Function(code);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "SyntaxError";
+      return {
+        valid: false,
+        reason: `Sintaks JavaScript tidak lengkap / terpotong (${msg}).`,
+      };
+    }
+  }
+
+  return { valid: true };
+}
+
 function cleanAndRepairGeneratedHtml(
   raw: string,
   options?: {
@@ -583,6 +783,8 @@ function cleanAndRepairGeneratedHtml(
   isValid: boolean;
   repaired: boolean;
   repairNotes: string[];
+  scriptIncomplete: boolean;
+  scriptError?: string;
 } {
   const repairNotes: string[] = [];
   let cleaned = raw
@@ -616,6 +818,7 @@ function cleanAndRepairGeneratedHtml(
       isValid: false,
       repaired: false,
       repairNotes: ["Respons tidak mengandung struktur HTML yang memadai."],
+      scriptIncomplete: false,
     };
   }
 
@@ -664,23 +867,22 @@ function cleanAndRepairGeneratedHtml(
     repairNotes.push("Tag <body> ditambahkan otomatis.");
   }
 
-  // Auto-repair truncated trailing <script> only if main content is substantial
-  const openScripts = (cleaned.match(/<script\b[^>]*>/gi) || []).length;
-  const closeScripts = (cleaned.match(/<\/script>/gi) || []).length;
-  if (openScripts > closeScripts) {
-    const lastScriptStart = cleaned.toLowerCase().lastIndexOf("<script");
-    if (lastScriptStart >= 0) {
-      const beforeScript = cleaned.slice(0, lastScriptStart);
-      let scriptTail = cleaned.slice(lastScriptStart);
-      const lastNewline = scriptTail.lastIndexOf("\n");
-      if (lastNewline > 30 && !/[;})]\s*$/.test(scriptTail.slice(lastNewline))) {
-        scriptTail = scriptTail.slice(0, lastNewline);
-      }
-      cleaned = `${beforeScript}${scriptTail}\n</script>`;
-    } else {
-      cleaned = `${cleaned}\n</script>`;
-    }
-    repairNotes.push("Tag </script> yang terpotong di ujung ditutup otomatis.");
+  // JANGAN lakukan auto-close buta pada <script> yang terpotong!
+  // Validasi kelengkapan tag </script> dan sintaks JS (tangkap Unexpected end of input)
+  const scriptValidation = validateInlineScriptsSyntax(cleaned);
+  if (!scriptValidation.valid) {
+    const scriptErrMsg =
+      scriptValidation.reason ||
+      "Kode JavaScript terpotong (Unexpected end of input).";
+    repairNotes.push(scriptErrMsg);
+    return {
+      html: cleaned.trim(),
+      isValid: false,
+      repaired: false,
+      repairNotes,
+      scriptIncomplete: true,
+      scriptError: scriptErrMsg,
+    };
   }
 
   if (!/<\/body>/i.test(cleaned)) {
@@ -742,6 +944,7 @@ function cleanAndRepairGeneratedHtml(
     isValid: cleaned.trim().length >= 300,
     repaired: repairNotes.length > 0,
     repairNotes,
+    scriptIncomplete: false,
   };
 }
 
@@ -858,6 +1061,8 @@ function extractCleanHtmlDocument(
   isValid: boolean;
   repaired: boolean;
   repairNotes: string[];
+  scriptIncomplete: boolean;
+  scriptError?: string;
   changes: string[];
   reply: string;
 } {
@@ -2255,9 +2460,10 @@ export async function applyRevisionWithAI(
 ATURAN WAJIB:
 1. Terima kode HTML saat ini dan instruksi revisi klien (bisa berupa perubahan desain/warna/tipografi, tata letak, teks, harga, atau penambahan fitur interaktif baru).
 2. Terapkan SEMUA perubahan yang diminta dengan kualitas agensi premium tanpa merusak fitur interaktif yang sudah bekerja maupun pemanggilan \`window.submitOrderToBackend(payload)\`.
-3. **ATURAN JAVASCRIPT ANTI-ERROR (WAJIB DIPATUHI 100%):**
+3. **ATURAN JAVASCRIPT ANTI-ERROR & EFISIENSI TOKEN (WAJIB DIPATUHI 100%):**
    - SETIAP fungsi yang dipanggil melalui \`onclick="..."\`, \`oninput="..."\`, atau \`onchange="..."\` di HTML WAJIB dideklarasikan lengkap di **global scope** (top-level \`function namaFungsi(...)\` atau \`window.namaFungsi = function(...)\`, BUKAN tersembunyi di dalam IIFE) — dilarang ada satu pun handler yang terlewat atau \`undefined\`.
    - WAJIB gunakan \`addEventListener\` (\`document.addEventListener('DOMContentLoaded', initApp)\` + fallback langsung \`if (document.readyState !== 'loading') initApp();\`) agar seluruh array data (menu, katalog, meja, jadwal) selalu langsung ter-render saat \`about:srcdoc\` dimuat.
+   - Tulis kode HTML, Tailwind, dan JS secara ringkas, bersih, dan efisien (tanpa komentar panjang atau spasi/baris kosong berlebihan) agar tidak melebihi batas token.
    - Jangan biarkan kode terpotong — wajib selesai utuh hingga penutup \`</script></body></html>\`.
 4. ${hasUploadedImage ? `Klien melampirkan gambar (${attachment!.name}). Analisis warna/gaya visual dari gambar tersebut; jika klien meminta memasang foto/logo yang di-upload ke website, gunakan string persis \`{{UPLOADED_IMAGE}}\` pada atribut src="\`{{UPLOADED_IMAGE}}\`" (JANGAN tulis base64 mentah).` : "Gunakan gambar yang sudah ada atau URL gambar valid yang tersedia."}
 5. FORMAT OUTPUT KETAT:
@@ -2286,21 +2492,31 @@ ${cleanSourceHtml}`;
           temperature: 0.55,
           topP: 0.9,
           timeoutMs: 90000,
+          autoContinueOnMaxTokens: true,
+          maxContinuations: 2,
         }
       );
 
       const extracted = extractCleanHtmlDocument(revRes.text, {
         title: currentSite.brandName,
       });
-      if (extracted.repaired || !extracted.isValid) {
+      if (extracted.repaired || !extracted.isValid || extracted.scriptIncomplete) {
         console.warn("[TerasTech AI Revisi customHtml]", {
           modelUsed: revRes.modelUsed,
           finishReason: revRes.finishReason,
+          continuedCount: revRes.continuedCount,
           repaired: extracted.repaired,
+          scriptIncomplete: extracted.scriptIncomplete,
+          scriptError: extracted.scriptError,
           repairNotes: extracted.repairNotes,
           head: revRes.text.slice(0, 200),
           tail: revRes.text.slice(-200),
         });
+      }
+      if (extracted.scriptIncomplete) {
+        throw new Error(
+          `Kode JavaScript hasil revisi masih terpotong setelah sambung otomatis (${extracted.scriptError || "Unexpected end of input"}). Silakan klik Coba Lagi atau kirim instruksi revisi lebih ringkas.`
+        );
       }
       if (!extracted.isValid || extracted.html.length < 250) {
         throw new Error(
@@ -4816,8 +5032,9 @@ ${curatedImagesList.map((u, idx) => `   ${idx + 1}. ${u}`).join("\n")}
    - Saat submit/checkout/booking/order, WAJIB panggil \`const res = await window.submitOrderToBackend({ customerName, customerPhone, itemName, totalAmount, tableNumber, paymentMethod, date, slotTime, cartItems, notes });\` lalu tampilkan modal/kartu konfirmasi berisi kode transaksi \`res.code\` dan tombol WhatsApp \`res.whatsappUrl\`.
 5. RESPONSIF PENUH:
    - \`overflow-x-hidden\` pada \`<body>\`, grid adaptif (\`grid-cols-1 md:grid-cols-2 lg:grid-cols-3\`), \`overflow-x-auto\` untuk tabel, dan menu hamburger mobile berfungsi penuh.
-6. OUTPUT KETAT (DILARANG TERPOTONG):
-   - Jaga kode tetap efisien agar seluruh dokumen **WAJIB selesai utuh** dari \`<!DOCTYPE html>\` hingga penutup \`</script></body></html>\` — **JANGAN pernah memotong kode** sebelum \`</script></body></html>\`, tanpa wrapper markdown dan tanpa teks penjelasan di luar HTML.`;
+6. OUTPUT KETAT & EFISIENSI TOKEN (DILARANG TERPOTONG):
+   - Tulis kode HTML, Tailwind, dan JS secara ringkas, bersih, dan efisien (tanpa komentar panjang atau spasi/baris kosong berlebihan) agar tidak melebihi batas token.
+   - Seluruh dokumen **WAJIB selesai utuh** dari \`<!DOCTYPE html>\` hingga penutup \`</script></body></html>\` — **JANGAN pernah memotong kode** sebelum \`</script></body></html>\`, tanpa wrapper markdown dan tanpa teks penjelasan di luar HTML.`;
 
   const customAppUserPrompt = `Permintaan Klien: "${options?.rawUserPrompt || `${aiBrandName} — ${brief.businessChallenge}. Target: ${brief.targetAudience}. Kebutuhan: ${brief.primaryGoal}`}"${consultantContextBlock}${attachmentHint}
 
@@ -4845,11 +5062,12 @@ Data Item: ${JSON.stringify(
 
 BackendSpec: ${JSON.stringify(backendSpec)}
 
-Tulis kode HTML5 + Tailwind CSS + Lucide Icons + Google Fonts + Vanilla JS yang ringkas, lengkap hingga </script></body></html>, seluruh fungsi onclick/oninput/onchange dideklarasikan di global scope, dan inisialisasi data awal memakai addEventListener DOMContentLoaded + fallback langsung.`;
+Tulis kode HTML, Tailwind, dan JS secara ringkas, bersih, dan efisien (tanpa komentar panjang atau spasi/baris kosong berlebihan) agar tidak melebihi batas token. Pastikan selesai utuh hingga </script></body></html>, seluruh fungsi onclick/oninput/onchange dideklarasikan di global scope, dan inisialisasi data awal memakai addEventListener DOMContentLoaded + fallback langsung.`;
 
   let generatedCustomHtml: string | undefined;
   let customCodeModelUsed = GEMINI_MODEL_ID;
   let htmlRepairWarning: string | null = null;
+  let lastScriptIncompleteError: string | null = null;
   try {
     let lastInvalidDetail = "";
 
@@ -4857,7 +5075,7 @@ Tulis kode HTML5 + Tailwind CSS + Lucide Icons + Google Fonts + Vanilla JS yang 
       if (attempt === 2) {
         callbacks?.onStageProgress?.(
           "frontend",
-          `Percobaan ke-2 — Agent Frontend (${GEMINI_MODEL_ID}) sedang merapikan & melengkapi customHtml...`,
+          `Percobaan ke-2 — Agent Frontend (${GEMINI_MODEL_ID}) sedang menyusun ulang customHtml lebih ringkas agar script lengkap 100%...`,
           { uiux: uiuxLog }
         );
       }
@@ -4865,7 +5083,7 @@ Tulis kode HTML5 + Tailwind CSS + Lucide Icons + Google Fonts + Vanilla JS yang 
       const attemptPrompt =
         attempt === 1
           ? customAppUserPrompt
-          : `${customAppUserPrompt}\n\nPENTING (PERCOBAAN ULANG): Kembalikan LANGSUNG kode HTML5 murni mulai dari <!DOCTYPE html> hingga </script></body></html> secara ringkas dan utuh tanpa terpotong!`;
+          : `${customAppUserPrompt}\n\nPENTING (PERCOBAAN ULANG — KODE SEBELUMNYA TERPOTONG): Tulis kode HTML, Tailwind, dan JS jauh lebih RINGKAS, PADAT, dan EFISIEN (tanpa komentar, tanpa spasi/baris kosong berlebihan) agar 100% selesai utuh dari <!DOCTYPE html> hingga </script></body></html> tanpa melebihi batas token!`;
 
       const htmlRes = await callGeminiText(
         customAppSystemPrompt,
@@ -4874,9 +5092,18 @@ Tulis kode HTML5 + Tailwind CSS + Lucide Icons + Google Fonts + Vanilla JS yang 
         {
           attachment: options?.attachment,
           maxOutputTokens: 16384,
-          temperature: attempt === 1 ? 0.7 : 0.5,
+          temperature: attempt === 1 ? 0.7 : 0.45,
           topP: 0.9,
           timeoutMs: 90000,
+          autoContinueOnMaxTokens: true,
+          maxContinuations: 2,
+          onContinuation: (turn) => {
+            callbacks?.onStageProgress?.(
+              "frontend",
+              `Agent Frontend (${GEMINI_MODEL_ID}) menyambung otomatis bagian akhir script (lanjutan #${turn}) hingga </script></body></html>...`,
+              { uiux: uiuxLog }
+            );
+          },
         }
       );
       customCodeModelUsed = htmlRes.modelUsed;
@@ -4889,13 +5116,17 @@ Tulis kode HTML5 + Tailwind CSS + Lucide Icons + Google Fonts + Vanilla JS yang 
       if (
         !parsedHtml.isValid ||
         parsedHtml.repaired ||
+        parsedHtml.scriptIncomplete ||
         (htmlRes.finishReason && htmlRes.finishReason !== "STOP")
       ) {
         console.warn("[TerasTech Frontend Agent customHtml]", {
           attempt,
           modelUsed: htmlRes.modelUsed,
           finishReason: htmlRes.finishReason,
+          continuedCount: htmlRes.continuedCount,
           isValid: parsedHtml.isValid,
+          scriptIncomplete: parsedHtml.scriptIncomplete,
+          scriptError: parsedHtml.scriptError,
           repaired: parsedHtml.repaired,
           repairNotes: parsedHtml.repairNotes,
           length: htmlRes.text.length,
@@ -4904,9 +5135,20 @@ Tulis kode HTML5 + Tailwind CSS + Lucide Icons + Google Fonts + Vanilla JS yang 
         });
       }
 
+      if (parsedHtml.scriptIncomplete) {
+        lastScriptIncompleteError =
+          parsedHtml.scriptError ||
+          "Tag <script> belum tertutup / Unexpected end of input.";
+        lastInvalidDetail = `${lastScriptIncompleteError} (finishReason=${htmlRes.finishReason || "UNKNOWN"}, lanjutan=${htmlRes.continuedCount}x)`;
+        continue;
+      }
+
       if (parsedHtml.isValid && parsedHtml.html.length >= 300) {
+        lastScriptIncompleteError = null;
         if (parsedHtml.repaired) {
           htmlRepairWarning = `Auto-repair HTML5: ${parsedHtml.repairNotes.join(" ")}`;
+        } else if (htmlRes.continuedCount > 0) {
+          htmlRepairWarning = `Auto-continuation aktif (${htmlRes.continuedCount}x sambung otomatis) — seluruh script selesai utuh 100%.`;
         }
 
         callbacks?.onStageProgress?.(
@@ -4954,8 +5196,13 @@ Tulis kode HTML5 + Tailwind CSS + Lucide Icons + Google Fonts + Vanilla JS yang 
     }
 
     if (!generatedCustomHtml) {
+      if (lastScriptIncompleteError) {
+        throw new Error(
+          `Kode JavaScript hasil generate masih terpotong setelah sambung otomatis (${lastScriptIncompleteError}). Silakan klik tombol "Coba Lagi" untuk melanjutkan langsung dari Tahap 02.`
+        );
+      }
       throw new Error(
-        `Output customHtml dari Gemini tetap kosong/tidak memuat struktur HTML valid setelah 2 percobaan (${lastInvalidDetail}).`
+        `Output customHtml dari Gemini tetap kosong/tidak memuat struktur HTML valid setelah 2 percobaan (${lastInvalidDetail}). Silakan klik "Coba Lagi".`
       );
     }
   } catch (error) {
