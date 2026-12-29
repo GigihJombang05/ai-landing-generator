@@ -56,16 +56,19 @@ export function AiRevisionBar({
       const cleaned = transcript.trim();
       if (!cleaned) return;
       setLastCapturedVoice(cleaned);
-      setInputText("");
-      if (!disabled) {
-        onApplyRevision(cleaned, "voice");
-      }
+      // Append into input box so client can review/edit before pressing Terapkan Revisi
+      setInputText((prev) => {
+        const base = prev.trim();
+        return base ? `${base} ${cleaned}` : cleaned;
+      });
     },
   });
 
   const effectiveInput =
     speech.isListening && speech.interimTranscript
-      ? speech.interimTranscript
+      ? inputText.trim()
+        ? `${inputText.trim()} ${speech.interimTranscript}`
+        : speech.interimTranscript
       : inputText;
 
   const handleSubmit = (event: React.FormEvent) => {
@@ -198,20 +201,30 @@ export function AiRevisionBar({
                 {disabled
                   ? "Generate landing page dulu untuk revisi suara"
                   : speech.isListening
-                    ? "Mendengarkan instruksi revisi (id-ID)..."
+                    ? "Mendengarkan... silakan lanjut bicara, tekan Selesai jika sudah"
                     : isAiSpeaking
                       ? "AI Mengonfirmasi Revisi via Suara..."
-                      : "Ketuk Orb Mikrofon & Ucapkan Revisi"}
+                      : "Ketuk Mulai Bicara & Ucapkan Revisi"}
               </div>
               <div className="mt-0.5 text-[11px] text-slate-300">
                 {speech.isListening && speech.interimTranscript
                   ? `"${speech.interimTranscript}"`
                   : lastCapturedVoice
-                    ? `Terakhir diucapkan: "${lastCapturedVoice}"`
+                    ? `Teks suara siap dicek di kolom bawah: "${lastCapturedVoice}"`
                     : 'Coba ucapkan: "ubah warna jadi hijau matcha" atau "tambahkan promo diskon 30%"'}
               </div>
             </div>
           </div>
+
+          {speech.isListening && (
+            <button
+              type="button"
+              onClick={speech.stopListening}
+              className="inline-flex items-center gap-1 rounded-lg bg-rose-500 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm hover:bg-rose-600"
+            >
+              <span>Selesai</span>
+            </button>
+          )}
 
           {isAiSpeaking && (
             <button

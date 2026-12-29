@@ -168,6 +168,11 @@ export function VoiceChatInput({
     isProcessingRef.current = isProcessing;
   }, [isProcessing]);
 
+  const textValueRef = useRef(textValue);
+  useEffect(() => {
+    textValueRef.current = textValue;
+  }, [textValue]);
+
   const speech = useSpeechRecognition({
     lang: "id-ID",
     onResult: (transcript) => {
@@ -177,15 +182,16 @@ export function VoiceChatInput({
       const now = Date.now();
       if (
         lastVoiceSentRef.current.text.toLowerCase() === cleaned.toLowerCase() &&
-        now - lastVoiceSentRef.current.at < 2000
+        now - lastVoiceSentRef.current.at < 1500
       ) {
         return;
       }
 
       lastVoiceSentRef.current = { text: cleaned, at: now };
       setLastVoiceUtterance(cleaned);
-      setTextValue("");
-      onSubmit(cleaned, "voice");
+      // Place into editable input box instead of auto-sending so client can review/edit first
+      const existing = textValueRef.current.trim();
+      setTextValue(existing ? `${existing} ${cleaned}` : cleaned);
     },
   });
 
@@ -269,7 +275,7 @@ export function VoiceChatInput({
             <>
               <span className="h-2 w-2 animate-ping rounded-full bg-rose-500" />
               <span className="text-rose-500 dark:text-rose-300">
-                Mendengarkan (id-ID)...
+                Mendengarkan... silakan lanjut bicara, tekan Selesai jika sudah
               </span>
             </>
           ) : isProcessing ? (
@@ -365,24 +371,69 @@ export function VoiceChatInput({
           })}
         </div>
 
-        {/* Live Transcript / Caption */}
-        <p
-          className={`mt-3 max-w-sm text-xs leading-relaxed ${
-            isDarkSurface
-              ? "text-slate-300"
-              : "text-slate-600 dark:text-slate-300"
-          }`}
-        >
-          {speech.isListening
-            ? speech.interimTranscript
-              ? `"${speech.interimTranscript}"`
-              : voicePromptHint
-            : isAiSpeaking && lastAiCaption
-              ? lastAiCaption
-              : lastVoiceUtterance
-                ? `Suara Anda: "${lastVoiceUtterance}"`
-                : voicePromptHint}
-        </p>
+        {/* Clear Mobile-Friendly Start / Stop + Editable Review Box */}
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+          <button
+            type="button"
+            disabled={isProcessing || !speech.isSupported}
+            onClick={handleVoiceOrbClick}
+            className={`rounded-xl px-4 py-2 text-xs font-bold shadow-sm transition active:scale-95 disabled:opacity-45 ${
+              speech.isListening
+                ? "bg-rose-500 text-white hover:bg-rose-600"
+                : "bg-gradient-to-r from-cyan-500 to-indigo-600 text-white hover:brightness-110"
+            }`}
+          >
+            {speech.isListening ? "Selesai Bicara" : "Mulai Bicara"}
+          </button>
+
+          {!speech.isListening && textValue.trim().length > 0 && (
+            <button
+              type="button"
+              disabled={isProcessing}
+              onClick={() => {
+                const trimmed = textValue.trim();
+                if (!trimmed) return;
+                onSubmit(trimmed, "voice");
+                setTextValue("");
+              }}
+              className="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-600 active:scale-95 disabled:opacity-45"
+            >
+              {sendLabel}
+            </button>
+          )}
+        </div>
+
+        {/* Live Transcript / Editable Draft Review */}
+        {!speech.isListening && textValue.trim().length > 0 ? (
+          <textarea
+            rows={2}
+            value={textValue}
+            onChange={(e) => setTextValue(e.target.value)}
+            className={`mt-3 w-full max-w-md resize-none rounded-xl border px-3 py-2 text-left text-xs leading-relaxed outline-none focus:border-cyan-400 ${
+              isDarkSurface
+                ? "border-slate-700 bg-slate-900/90 text-slate-100"
+                : "border-slate-200 bg-white text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+            }`}
+          />
+        ) : (
+          <p
+            className={`mt-3 max-w-sm text-xs leading-relaxed ${
+              isDarkSurface
+                ? "text-slate-300"
+                : "text-slate-600 dark:text-slate-300"
+            }`}
+          >
+            {speech.isListening
+              ? speech.interimTranscript
+                ? `"${speech.interimTranscript}"`
+                : voicePromptHint
+              : isAiSpeaking && lastAiCaption
+                ? lastAiCaption
+                : lastVoiceUtterance
+                  ? `Suara Anda: "${lastVoiceUtterance}"`
+                  : voicePromptHint}
+          </p>
+        )}
 
         {isAiSpeaking && onStopAiSpeaking && (
           <button

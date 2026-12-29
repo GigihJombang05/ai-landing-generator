@@ -62,6 +62,8 @@ export function AIComposerBar({
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const baseDraftBeforeVoiceRef = useRef<string>("");
+  const suppressNextVoiceCommitRef = useRef<boolean>(false);
   const lastTranscriptRef = useRef<{ text: string; at: number }>({
     text: "",
     at: 0,
@@ -84,23 +86,41 @@ export function AIComposerBar({
   const speech = useSpeechRecognition({
     lang: "id-ID",
     onResult: (transcript) => {
+      if (suppressNextVoiceCommitRef.current) {
+        suppressNextVoiceCommitRef.current = false;
+        return;
+      }
       const cleaned = transcript.trim();
       if (!cleaned) return;
       const now = Date.now();
       if (
         lastTranscriptRef.current.text.toLowerCase() ===
           cleaned.toLowerCase() &&
-        now - lastTranscriptRef.current.at < 1800
+        now - lastTranscriptRef.current.at < 1500
       ) {
         return;
       }
       lastTranscriptRef.current = { text: cleaned, at: now };
-      const existing = textValueRef.current.trim();
+      const existing = baseDraftBeforeVoiceRef.current.trim();
       const combined = existing ? `${existing} ${cleaned}` : cleaned;
       setTextValue(combined);
       setUsedVoiceForDraft(true);
+      // Focus textarea so client can review/edit transcript before clicking Send/Generate
+      window.setTimeout(() => {
+        textareaRef.current?.focus();
+      }, 60);
     },
   });
+
+  const handleToggleMic = () => {
+    if (speech.isListening) {
+      speech.stopListening();
+    } else {
+      suppressNextVoiceCommitRef.current = false;
+      baseDraftBeforeVoiceRef.current = textValueRef.current.trim();
+      speech.startListening();
+    }
+  };
 
   const stopListeningRef = useRef(speech.stopListening);
   const clearSpeechErrorRef = useRef(speech.clearError);
@@ -125,8 +145,8 @@ export function AIComposerBar({
 
   const effectiveDisplayValue =
     speech.isListening && speech.interimTranscript
-      ? textValue.trim()
-        ? `${textValue.trim()} ${speech.interimTranscript}`
+      ? baseDraftBeforeVoiceRef.current
+        ? `${baseDraftBeforeVoiceRef.current} ${speech.interimTranscript}`
         : speech.interimTranscript
       : textValue;
 
@@ -189,7 +209,10 @@ export function AIComposerBar({
   const triggerSubmit = () => {
     const finalText = effectiveDisplayValue.trim();
     if ((!finalText && !attachment) || isProcessing) return;
-    if (speech.isListening) {
+    const wasListening = speech.isListening;
+    if (wasListening) {
+      suppressNextVoiceCommitRef.current = true;
+      baseDraftBeforeVoiceRef.current = "";
       speech.stopListening();
     }
     const payloadText =
@@ -199,7 +222,7 @@ export function AIComposerBar({
         : "");
     onSubmit(
       payloadText,
-      usedVoiceForDraft ? "voice" : "chat",
+      usedVoiceForDraft || wasListening ? "voice" : "chat",
       allowUpload && attachment ? attachment : undefined
     );
     setTextValue("");
@@ -226,19 +249,23 @@ export function AIComposerBar({
 
   return (
     <div className="space-y-2">
-      {/* Live Voice Listening Pill */}
+      {/* Live Voice Listening Pill — Friendly for Slow/Paused Speech + Easy Mobile Tap */}
       {speech.isListening && (
-        <div className="flex items-center justify-between gap-2 rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-[11px] font-semibold text-rose-500 dark:text-rose-300">
-          <div className="flex min-w-0 items-center gap-2">
-            <span className="h-2 w-2 shrink-0 animate-ping rounded-full bg-rose-500" />
-            <span className="truncate">
-              Mendengarkan suara Anda (id-ID)...
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-[11px] font-semibold text-rose-600 dark:text-rose-200">
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <span className="relative flex h-2.5 w-2.5 shrink-0">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-500 opacity-75" />
+              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-rose-500" />
+            </span>
+            <span className="leading-snug">
+              Mendengarkan... silakan lanjut bicara, tekan{" "}
+              <strong className="font-extrabold">Selesai</strong> jika sudah
             </span>
           </div>
           <button
             type="button"
             onClick={speech.stopListening}
-            className="shrink-0 text-[10px] font-bold underline"
+            className="shrink-0 rounded-lg bg-rose-500 px-3 py-1.5 text-[11px] font-extrabold text-white shadow-sm shadow-rose-500/25 transition hover:bg-rose-600 active:scale-95"
           >
             Selesai
           </button>
@@ -339,32 +366,37 @@ export function AIComposerBar({
         <button
           type="button"
           disabled={isProcessing || !speech.isSupported}
-          onClick={speech.toggleListening}
+          onClick={handleToggleMic}
           title={
             !speech.isSupported
               ? "Browser belum mendukung Web Speech API"
               : speech.isListening
-                ? "Hentikan input suara"
-                : "Bicara dengan suara (Bahasa Indonesia)"
+                ? "Selesai Bicara (hentikan mikrofon)"
+                : "Mulai Bicara (Bahasa Indonesia)"
           }
           aria-label={
             speech.isListening
-              ? "Hentikan mendengarkan suara"
-              : "Mulai input suara"
+              ? "Selesai bicara dan hentikan mikrofon"
+              : "Mulai bicara dengan suara"
           }
-          className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-all duration-200 active:scale-95 disabled:opacity-40 ${
+          className={`relative flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border transition-all duration-200 active:scale-95 disabled:opacity-40 ${
             speech.isListening
-              ? "border-rose-400 bg-rose-500 text-white shadow-md shadow-rose-500/35"
+              ? "border-rose-400 bg-rose-500 px-2.5 text-white shadow-md shadow-rose-500/35"
               : isDarkSurface
-                ? "border-slate-700/80 bg-slate-800/80 text-cyan-300 hover:border-cyan-400/60 hover:bg-slate-800"
-                : "border-slate-200 bg-slate-50 text-cyan-600 hover:border-cyan-400 hover:bg-cyan-50/70 dark:border-slate-800 dark:bg-slate-900 dark:text-cyan-400 dark:hover:border-cyan-400/60"
+                ? "w-9 border-slate-700/80 bg-slate-800/80 text-cyan-300 hover:border-cyan-400/60 hover:bg-slate-800"
+                : "w-9 border-slate-200 bg-slate-50 text-cyan-600 hover:border-cyan-400 hover:bg-cyan-50/70 dark:border-slate-800 dark:bg-slate-900 dark:text-cyan-400 dark:hover:border-cyan-400/60"
           }`}
         >
           {speech.isListening && (
-            <span className="pointer-events-none absolute inset-0 animate-ping rounded-xl bg-rose-500 opacity-35" />
+            <span className="pointer-events-none absolute inset-0 animate-ping rounded-xl bg-rose-500 opacity-30" />
           )}
           {speech.isListening ? (
-            <MicOff className="relative z-10 h-4 w-4" />
+            <>
+              <MicOff className="relative z-10 h-4 w-4" />
+              <span className="relative z-10 text-[11px] font-extrabold">
+                Selesai
+              </span>
+            </>
           ) : (
             <Mic className="relative z-10 h-4 w-4" />
           )}
@@ -374,8 +406,10 @@ export function AIComposerBar({
         <textarea
           ref={textareaRef}
           rows={1}
+          readOnly={speech.isListening}
           value={effectiveDisplayValue}
           onChange={(e) => {
+            if (speech.isListening) return;
             setUsedVoiceForDraft(false);
             setTextValue(e.target.value);
           }}
