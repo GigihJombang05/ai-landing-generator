@@ -825,16 +825,16 @@ export function PortalInstitusiTemplate({
               className="group flex h-full flex-col overflow-hidden rounded-2xl border text-center shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
               style={{ backgroundColor: bgSoft, borderColor: borderCol }}
             >
-              <div className="relative aspect-[16/10] w-full overflow-hidden">
+              <div className="relative aspect-[4/3] w-full overflow-hidden">
                 <SmartImage
                   src={visuals.getPortalServiceImage(card.id)}
-                  backupSrc={visuals.heroImage}
+                  backupSrc=""
                   alt={card.title}
                   fallbackLabel={card.title}
                   primaryColor={primary}
                   secondaryColor={secondary}
                   loading="lazy"
-                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                  className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
               </div>
@@ -906,16 +906,16 @@ export function PortalInstitusiTemplate({
                   style={{ backgroundColor: bgMain, borderColor: borderCol }}
                 >
                   <div>
-                    <div className="relative aspect-[16/10] w-full overflow-hidden">
+                    <div className="relative aspect-[4/3] w-full overflow-hidden">
                       <SmartImage
                         src={visuals.getItemImage(item, idx)}
-                        backupSrc={visuals.heroImage}
+                        backupSrc=""
                         alt={item.name}
                         fallbackLabel={item.name}
                         primaryColor={primary}
                         secondaryColor={secondary}
                         loading="lazy"
-                        className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                        className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
                       <div className="absolute left-3 top-3 flex items-center gap-2">

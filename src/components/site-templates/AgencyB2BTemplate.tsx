@@ -519,20 +519,20 @@ export function AgencyB2BTemplate({
                 style={{ backgroundColor: bgCard, borderColor: borderHairline }}
               >
                 <div>
-                  <div className="relative aspect-[16/9] w-full overflow-hidden">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden">
                     <SmartImage
                       src={
                         matchedItem
                           ? visuals.getItemImage(matchedItem, idx)
-                          : visuals.bannerImage
+                          : ""
                       }
-                      backupSrc={visuals.heroImage}
+                      backupSrc=""
                       alt={cs.title}
                       fallbackLabel={cs.title}
                       primaryColor={primary}
                       secondaryColor="#060913"
                       loading="lazy"
-                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                      className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#0D1324] via-[#0D1324]/30 to-transparent" />
                     <div className="absolute left-4 top-4 flex items-center gap-2">

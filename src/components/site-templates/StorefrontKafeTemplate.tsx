@@ -587,13 +587,13 @@ export function StorefrontKafeTemplate({
                 <div className="relative aspect-[4/3] w-full overflow-hidden text-white">
                   <SmartImage
                     src={visuals.getItemImage(item, idx)}
-                    backupSrc={visuals.heroImage}
+                    backupSrc=""
                     alt={item.name}
                     fallbackLabel={item.name}
                     primaryColor={primary}
                     secondaryColor="#3B2314"
                     loading="lazy"
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-black/25" />
                   <div className="relative flex h-full flex-col justify-between p-4">

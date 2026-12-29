@@ -359,7 +359,7 @@ export function BookingKlinikTemplate({
 
           {/* Clean Hygienic Interior Showcase Banner */}
           <div
-            className="relative mx-auto mt-10 aspect-[21/9] max-w-4xl overflow-hidden rounded-2xl border shadow-md"
+            className="relative mx-auto mt-10 aspect-[16/9] max-w-4xl overflow-hidden rounded-2xl border shadow-md md:aspect-[21/9]"
             style={{ borderColor: borderCol }}
           >
             <SmartImage
@@ -370,7 +370,7 @@ export function BookingKlinikTemplate({
               primaryColor={primary}
               secondaryColor="#0F172A"
               loading="eager"
-              className="h-full w-full object-cover"
+              className="h-full w-full object-cover object-center"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
             <div className="absolute bottom-3 left-4 flex items-center gap-2 rounded-lg bg-black/55 px-3 py-1.5 text-[11px] font-semibold text-white backdrop-blur-sm">
@@ -511,16 +511,16 @@ export function BookingKlinikTemplate({
                               borderColor: picked ? primary : borderCol,
                             }}
                           >
-                            <div className="relative aspect-[16/9] w-full overflow-hidden">
+                            <div className="relative aspect-[4/3] w-full overflow-hidden">
                               <SmartImage
                                 src={visuals.getItemImage(item, idx)}
-                                backupSrc={visuals.heroImage}
+                                backupSrc=""
                                 alt={item.name}
                                 fallbackLabel={item.name}
                                 primaryColor={primary}
                                 secondaryColor="#1E293B"
                                 loading="lazy"
-                                className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                                className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
                               />
                               {picked && (
                                 <span
@@ -824,16 +824,20 @@ export function BookingKlinikTemplate({
                   style={{ backgroundColor: bgCanvas, borderColor: borderCol }}
                 >
                   <div className="flex items-center gap-3.5">
-                    <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border" style={{ borderColor: borderCol }}>
+                    <div
+                      className="aspect-square h-14 w-14 shrink-0 overflow-hidden rounded-full border"
+                      style={{ borderColor: borderCol }}
+                    >
                       <SmartImage
                         src={visuals.getTeamPortrait(idx, isClinic)}
-                        backupSrc={visuals.heroImage}
+                        backupSrc=""
+                        variant="portrait"
                         alt={p.name}
                         fallbackLabel={p.name}
                         primaryColor={primary}
                         secondaryColor="#0F172A"
                         loading="lazy"
-                        className="h-full w-full object-cover"
+                        className="h-full w-full object-cover object-top"
                       />
                     </div>
                     <div>

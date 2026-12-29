@@ -981,7 +981,7 @@ export function DynamicBlockRenderer({
                     </a>
                   </div>
                   <div
-                    className={`group relative mx-auto mt-11 aspect-[21/9] max-w-4xl overflow-hidden border shadow-[0_28px_72px_rgba(0,0,0,0.20)] ${corners.card}`}
+                    className={`group relative mx-auto mt-11 aspect-[16/9] max-w-4xl overflow-hidden border shadow-[0_28px_72px_rgba(0,0,0,0.20)] md:aspect-[21/9] ${corners.card}`}
                     style={{ borderColor: design.border }}
                   >
                     <SmartImage
@@ -992,7 +992,7 @@ export function DynamicBlockRenderer({
                       primaryColor={design.primary}
                       secondaryColor={design.secondary}
                       loading="eager"
-                      className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                      className="h-full w-full object-cover object-center transition duration-700 group-hover:scale-105"
                     />
                   </div>
                 </div>
@@ -1318,13 +1318,13 @@ export function DynamicBlockRenderer({
                           <div className="relative aspect-[4/3] w-full overflow-hidden">
                             <SmartImage
                               src={visuals.getItemImage(item, idx)}
-                              backupSrc={visuals.heroImage}
+                              backupSrc=""
                               alt={item.name}
                               fallbackLabel={item.name}
                               primaryColor={design.primary}
                               secondaryColor={design.secondary}
                               loading="lazy"
-                              className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                              className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
                             />
                             <span
                               className={`absolute right-3 bottom-3 bg-white/95 px-2.5 py-1 font-mono text-xs font-extrabold text-slate-900 shadow ${corners.badge}`}
@@ -1510,16 +1510,16 @@ export function DynamicBlockRenderer({
                                       : design.border,
                                   }}
                                 >
-                                  <div className="aspect-[16/9] w-full overflow-hidden">
+                                  <div className="aspect-[4/3] w-full overflow-hidden">
                                     <SmartImage
                                       src={visuals.getItemImage(it, idx)}
-                                      backupSrc={visuals.heroImage}
+                                      backupSrc=""
                                       alt={it.name}
                                       fallbackLabel={it.name}
                                       primaryColor={design.primary}
                                       secondaryColor={design.secondary}
                                       loading="lazy"
-                                      className="h-full w-full object-cover"
+                                      className="h-full w-full object-cover object-center"
                                     />
                                   </div>
                                   <div className="flex flex-1 flex-col p-4">
@@ -1774,17 +1774,17 @@ export function DynamicBlockRenderer({
                           borderColor: design.border,
                         }}
                       >
-                        {item.image && (
-                          <div className="relative aspect-[16/10] w-full overflow-hidden">
+                        {item.image !== undefined && (
+                          <div className="relative aspect-[4/3] w-full overflow-hidden">
                             <SmartImage
                               src={item.image}
-                              backupSrc={visuals.heroImage}
+                              backupSrc=""
                               alt={item.title}
                               fallbackLabel={item.title}
                               primaryColor={design.primary}
                               secondaryColor={design.secondary}
                               loading="lazy"
-                              className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                              className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
                             />
                             {item.badge && (
                               <span
@@ -2022,14 +2022,14 @@ export function DynamicBlockRenderer({
                       >
                         <div className="relative aspect-[4/3] w-full overflow-hidden">
                           <SmartImage
-                            src={item.image || visuals.heroImage}
-                            backupSrc={visuals.heroImage}
+                            src={item.image || ""}
+                            backupSrc=""
                             alt={item.title}
                             fallbackLabel={item.title}
                             primaryColor={design.primary}
                             secondaryColor={design.secondary}
                             loading="lazy"
-                            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                            className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
                           />
                         </div>
                         <div className="flex flex-1 flex-col p-5">
@@ -2263,16 +2263,20 @@ export function DynamicBlockRenderer({
                           borderColor: design.border,
                         }}
                       >
-                        <div className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl border" style={{ borderColor: design.border }}>
+                        <div
+                          className="aspect-square h-16 w-16 shrink-0 overflow-hidden rounded-full border"
+                          style={{ borderColor: design.border }}
+                        >
                           <SmartImage
                             src={m.image || visuals.getTeamPortrait(idx, false)}
-                            backupSrc={visuals.heroImage}
+                            backupSrc=""
+                            variant="portrait"
                             alt={m.title}
                             fallbackLabel={m.title}
                             primaryColor={design.primary}
                             secondaryColor={design.secondary}
                             loading="lazy"
-                            className="h-full w-full object-cover"
+                            className="h-full w-full object-cover object-top"
                           />
                         </div>
                         <div>
