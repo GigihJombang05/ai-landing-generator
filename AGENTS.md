@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 01.51.26 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 01.55.07 |
 | **Brand / Produk Klien** | RestoPOS & KDS |
 | **Slug Proyek** | `restopos-kds` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 14 revisi |
+| **Total Revisi** | 15 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -77,7 +77,19 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (14)
+## 5. Riwayat Revisi Klien Terkini (15)
+
+### Revisi #15 — 01.55 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Layout PDF Centered dengan Flexbox & Margin Otomatis):
+- Perbarui generator PDF struk pada sistem RestoPOS & KDS untuk membuat hasil cetak PDF tampil tepat di tengah halaman (centered)…
+- Terapkan container flexbox pada struktur HTML cetak, ukuran font item yang proporsional, serta pastikan endpoint POST /api/orders…
+- UI/UX: Gunakan layout container terpusat (margin: 0 auto) dengan lebar kanvas PDF disesuaikan ukuran thermal…
+- Frontend: Update komponen generate PDF React/Vue untuk menerapkan wrapper cetak CSS @media print dengan properti flexbox…
+- Backend: Perbarui payload data cetak pada endpoint /api/orders dan pastikan record public.business_orders dengan…
+- Lampiran visual: TerasTech _ AI Landing Page Generator.pdf (44 KB)"
+- **Perubahan Diterapkan:**
+  - Optimasi layout PDF/cetak thermal berpusat (centered) dengan flexbox wrapper dan margin otomatis
+  - Penyempurnaan endpoint POST /api/orders dan payload business_orders
 
 ### Revisi #14 — 01.51 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Fokus Revisi (Format Struk Thermal 80mm Lebar & Kolom Grid Rapi):
