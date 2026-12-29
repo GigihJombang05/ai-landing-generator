@@ -9,12 +9,12 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | Field | Spesifikasi Final |
 | :--- | :--- |
 | **Nama Brand / Produk** | RestoPOS & KDS |
-| **Kategori Industri** | Sistem POS Kasir & Dapur Restoran |
-| **Tagline** | Sinkronisasi Pesanan Kasir ke Dapur dan Rekap Keuangan Real-Time |
+| **Kategori Industri** | Sistem Kasir & Dapur Restoran |
+| **Tagline** | Sinkronisasi Sempurna Kasir dan Dapur untuk Restoran Modern |
 | **Slug URL** | `restopos-kds` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 8 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 00.55.53 |
+| **Total Revisi Final** | 0 revisi |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 01.01.52 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -22,39 +22,39 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buatkan aplikasi web Single Page **RestoPOS & KDS** (POS Kasir Restoran, Dapur KDS, dan Rekap Finansial) dalam 1 file HTML5 + Tailwind CSS CDN + Lucide Icons CDN + Vanilla JS yang **ringkas, bersih, dan bebas komentar panjang** agar kode selesai penuh sampai `</script></body></html>`.
+- **Prompt Acuan Klien:** Buatkan aplikasi web Single Page **RestoPOS & KDS** (Kasir Restoran, Dapur KDS, dan Rekap Finansial) dalam 1 file HTML5 menggunakan Tailwind CSS CDN, Lucide Icons CDN, dan Vanilla JavaScript. Tulis kode yang ringkas, rapi, dan tanpa komentar panjang agar tuntas hingga `</script></body></html>`.
 
-### Desain & Navigasi:
-- Gaya modern clean SaaS, font `Plus Jakarta Sans`, warna utama emerald (`#059669`) + slate bersih (`#F8FAFC`).
-- Header sticky: logo **RestoPOS & KDS**, 3 tab (**Kasir POS**, **Dapur KDS** dengan badge jumlah invoice aktif, **Rekap Finansial**), dan jam digital real-time.
-- Responsif penuh untuk desktop kasir maupun smartphone.
+### Desain & Navigasi
+- Gaya SaaS modern dan bersih dengan font `Plus Jakarta Sans`, warna utama emerald (`#059669`), serta latar slate terang (`#F8FAFC`).
+- Header sticky berisi logo **RestoPOS & KDS**, 3 tab navigasi (**Kasir POS**, **Dapur KDS** dengan badge jumlah invoice aktif, dan **Rekap Finansial**), serta jam digital real-time.
+- Responsif penuh untuk layar desktop kasir maupun smartphone.
 
-### 1. Kasir POS (FOH):
+### 1. Modul Kasir POS (FOH)
 - Layout 2 kolom: katalog menu di kiri, keranjang sticky di kanan.
-- Tampilkan 10 menu (`Makanan`, `Minuman`, `Paket`): Lele Goreng Kriuk, Ayam Bakar Madu, Nasi Goreng Spesial, Tahu & Tempe Goreng, Es Teh Manis Jumbo, Es Jeruk Segar, Kopi Susu Gula Aren, Air Mineral, Paket Lele + Es Teh, Paket Ayam + Es Jeruk.
-- Pencarian real-time & filter kategori (**Semua, Makanan, Minuman, Paket**).
-- Keranjang dinamis: multi-menu, tombol qty `-`/`+`, hapus item, catatan singkat per item, tombol **Reset**, serta kalkulasi otomatis Subtotal, Pajak Resto 10%, dan Total Bayar.
-- Pilihan **Nomor Meja** (Meja 01–12 / Takeaway) & metode bayar (**Tunai, Transfer, QRIS**).
-- Khusus **Tunai**: tombol nominal cepat (**Uang Pas, 10rb, 20rb, 50rb, 100rb**), input nominal manual, dan hitung **kembalian otomatis**.
-- Tombol **Selesai & Cetak Struk**: buat invoice unik (`INV-XXXX`), tampilkan modal **preview struk thermal 58mm/80mm** dengan tombol `window.print()`, lalu otomatis kirim ke **Dapur KDS** dan **Rekap Finansial**.
+- Tampilkan 10 menu dalam kategori `Makanan`, `Minuman`, dan `Paket`: Lele Goreng Kriuk, Ayam Bakar Madu, Nasi Goreng Spesial, Tahu & Tempe Goreng, Es Teh Manis Jumbo, Es Jeruk Segar, Kopi Susu Gula Aren, Air Mineral, Paket Lele + Es Teh, dan Paket Ayam + Es Jeruk.
+- Sediakan pencarian real-time dan filter kategori (**Semua**, **Makanan**, **Minuman**, **Paket**).
+- Keranjang mendukung multi-menu, kontrol qty (`-`/`+`), hapus item, catatan singkat per item, tombol **Reset**, serta perhitungan otomatis **Subtotal**, **Pajak Resto (10%)**, dan **Total Bayar**.
+- Sediakan pilihan **Nomor Meja** (Meja 01–12 / Takeaway) dan metode bayar (**Tunai**, **Transfer**, **QRIS**).
+- Khusus **Tunai**, tampilkan tombol nominal cepat (**Uang Pas**, **10rb**, **20rb**, **50rb**, **100rb**), input nominal manual, dan perhitungan **kembalian otomatis**.
+- Saat **Selesai & Cetak Struk** diklik, buat nomor invoice unik (`INV-XXXX`), tampilkan modal **preview struk thermal 58mm/80mm** dengan tombol `window.print()`, lalu otomatis masukkan transaksi ke **Dapur KDS** dan **Rekap Finansial**.
 
-### 2. Dapur KDS (Batch Cooking):
-- **Rekap Produksi Massal Otomatis:** jumlahkan otomatis seluruh item dari semua invoice berstatus `Antre` & `Dimasak` (misal: *"Lele Goreng Kriuk: 17 porsi perlu digoreng"*).
-- **Antrean Per Invoice/Meja:** kartu tiap invoice menampilkan nomor meja, waktu, daftar menu + catatan, dan tombol ubah status (**Antre → Dimasak → Siap Antar → Selesai**). Saat status menjadi `Siap Antar`/`Selesai`, angka Batch Summary otomatis berkurang.
-- Sertakan 3 invoice contoh awal berstatus `Antre`/`Dimasak` agar agregasi langsung terlihat saat halaman dibuka.
+### 2. Modul Dapur KDS (Batch Cooking)
+- **Rekap Produksi Massal Otomatis:** jumlahkan otomatis seluruh item dari semua invoice berstatus `Antre` dan `Dimasak` (contoh: *"Lele Goreng Kriuk: 17 porsi perlu dimasak"*).
+- **Antrean Per Invoice/Meja:** tampilkan kartu tiap invoice berisi nomor meja, waktu masuk, daftar menu beserta catatan, dan tombol ubah status (**Antre → Dimasak → Siap Antar → Selesai**). Saat status berubah menjadi `Siap Antar` atau `Selesai`, angka pada Rekap Produksi otomatis berkurang.
+- Sertakan 3 invoice contoh awal berstatus `Antre` atau `Dimasak` agar fitur agregasi langsung terlihat saat halaman dibuka.
 
-### 3. Rekap Finansial:
-- KPI ringkasan otomatis: **Total Omzet**, **Total Transaksi**, **Menu Terlaris**.
-- Rincian pemasukan per metode bayar (**Tunai, Transfer, QRIS**).
-- Tabel riwayat invoice lengkap (`overflow-x-auto`).
+### 3. Modul Rekap Finansial
+- Kartu ringkasan otomatis: **Total Omzet**, **Total Transaksi**, dan **Menu Terlaris**.
+- Rincian pemasukan berdasarkan metode pembayaran (**Tunai**, **Transfer**, **QRIS**).
+- Tabel riwayat invoice lengkap yang responsif (`overflow-x-auto`).
 
-### Aturan Teknis Wajib:
-- Tulis HTML, CSS, dan JS secara ringkas dan efisien (tanpa komentar panjang atau spasi berlebih) agar tidak terpotong batas token.
-- Deklarasikan semua fungsi (`switchTab`, `renderMenu`, `filterCategory`, `addToCart`, `updateQty`, `removeItem`, `clearCart`, `setPaymentMethod`, `setQuickCash`, `calculateChange`, `checkoutOrder`, `closeReceiptModal`, `updateOrderStatus`, `renderKDS`, `renderFinancials`) secara global (`window.*`).
-- Panggil fungsi inisialisasi (`renderMenu`, `renderKDS`, `renderFinancials`, `updateClock`, `lucide.createIcons()`) langsung di akhir `<script>` dengan penutup lengkap `</script></body></html>`.
-- **Masalah / Tantangan yang Diselesaikan:** Restoran sering mengalami kesulitan dalam sinkronisasi pesanan kasir ke dapur dan rekapitulasi keuangan harian yang lambat serta rentan salah.
-- **Target Pasar Utama:** Pemilik restoran, manajer operasional F&B, kasir, dan chef dapur yang membutuhkan sistem POS serta Kitchen Display System yang cepat dan terintegrasi.
-- **Tujuan & Konversi Utama:** Sistem POS Kasir, KDS Dapur real-time, manajemen pesanan meja, cetak struk thermal, rekap omzet, dan laporan metode pembayaran.
+### Aturan Teknis Wajib
+- Tulis HTML, CSS, dan JS secara efisien tanpa komentar panjang atau baris kosong berlebih.
+- Deklarasikan seluruh fungsi secara global (`window.*`): `switchTab`, `renderMenu`, `filterCategory`, `addToCart`, `updateQty`, `removeItem`, `clearCart`, `setPaymentMethod`, `setQuickCash`, `calculateChange`, `checkoutOrder`, `closeReceiptModal`, `updateOrderStatus`, `renderKDS`, dan `renderFinancials`.
+- Jalankan inisialisasi (`renderMenu()`, `renderKDS()`, `renderFinancials()`, `updateClock()`, `lucide.createIcons()`) langsung di akhir `<script>` dan tutup dengan `</script></body></html>`.
+- **Masalah / Tantangan yang Diselesaikan:** Restoran sering mengalami kesulitan dalam sinkronisasi pesanan antara kasir (FOH) dan dapur (BOH), menyebabkan antrean lama dan kesalahan pencatatan.
+- **Target Pasar Utama:** Pemilik restoran, kafe, rumah makan, dan kasir profesional yang membutuhkan sistem POS dan KDS terintegrasi.
+- **Tujuan & Konversi Utama:** Kasir POS multi-kategori, Dapur KDS rekap produksi massal, cetak struk thermal, dan rekap finansial otomatis.
 
 ---
 
@@ -62,34 +62,35 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 - **Palet Warna:** Hijau Matcha Organik (`matcha`) — Hangat, Natural & Artisanal
   - Primary: `#2F6B4F` | Secondary: `#5B8E70` | Accent: `#C89B54`
-- **Gaya Tata Letak & Tone:** `standard` — Profesional, Cepat, dan Efisien
-- **Hero Badge:** Sistem Restoran Terintegrasi
-- **Hero Headline:** Kelola Kasir POS dan Dapur KDS dalam Satu Layar
-- **Hero Subheadline:** Tingkatkan kecepatan operasional restoran dari pemesanan meja hingga laporan keuangan harian tanpa selisih.
+- **Gaya Tata Letak & Tone:** `standard` — Profesional, Cepat, Efisien
+- **Hero Badge:** Solusi Restoran All-in-One
+- **Hero Headline:** Sinkronisasi Kasir FOH dan Dapur KDS Tanpa Hambatan
+- **Hero Subheadline:** Kelola pesanan dari meja hingga dapur secara real-time dengan rekap finansial otomatis dan cetak struk instan.
 - **Metrik Social Proof:** **4.9/5** (Rating Pelanggan Lokal) • **< 5 Mnt** (Siap Ambil Pre-Order) • **100%** (Bahan Premium Pilihan)
-- **CTA WhatsApp Aktif:** `Buka Kasir POS` → `https://wa.me/6281234567890?text=Halo%20RestoPOS%20%26%20KDS%2C%20saya%20tertarik%20dengan%20sistem%20pos%20kasir%2C%20kds%20dapur%20real-time%2C%20manajemen%20pesanan%20meja%2C%20cetak%20struk%20thermal%2C%20rekap%20omzet%2C%20dan%20laporan%20metode%20pembayaran.%20Boleh%20minta%20informasi%20lengkapnya%3F`
+- **CTA WhatsApp Aktif:** `Buka Kasir POS` → `https://wa.me/6281234567890?text=Halo%20RestoPOS%20%26%20KDS%2C%20saya%20tertarik%20dengan%20kasir%20pos%20multi-kategori%2C%20dapur%20kds%20rekap%20produksi%20massal%2C%20cetak%20struk%20thermal%2C%20dan%20rekap%20finansial%20otomatis.%20Boleh%20minta%20informasi%20lengkapnya%3F`
 
 ---
 
 ## 4. Alur Bisnis Fungsional Produksi (`catalog_cart`)
 
-- **Judul Modul:** Kalkulator Custom Order & Produksi RestoPOS & KDS
-- **Deskripsi Modul:** Pilih produk cetak/manufaktur, atur spesifikasi ukuran, bahan, dan jumlah untuk melihat estimasi harga instan lalu konfirmasi order.
+- **Judul Modul:** Jadwalkan Survei Lokasi & Cek Tipe Unit
+- **Deskripsi Modul:** Pilih tipe unit di RestoPOS & KDS dan atur jadwal kunjungan langsung bersama konsultan resmi kami.
+- **Slot Jam Operasional:** `09:00`, `11:00`, `13:30`, `15:00`, `16:30`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih Produk Custom
-2. Atur Ukuran, Bahan & Jumlah
-3. Cek Estimasi Harga Otomatis
-4. Konfirmasi Order & Kirim WA
+1. Pilih Tipe Unit / Cluster
+2. Pilih Tanggal & Jam Survei
+3. Isi Nama & Nomor WhatsApp
+4. Terima Konfirmasi Jadwal Survei
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Nasi Goreng Spesial** | Makanan | Rp 25.000 porsi | Tersedia |
-| 2 | **Ayam Bakar Madu** | Makanan | Rp 30.000 porsi | Tersedia |
-| 3 | **Es Teh Manis Jumbo** | Minuman | Rp 5.000 gelas | Tersedia |
-| 4 | **Paket Lele + Es Teh** | Paket | Rp 22.000 paket | Tersedia |
+| 1 | **Lele Goreng Kriuk** | Makanan | Rp 22.000 / porsi | Tersedia |
+| 2 | **Ayam Bakar Madu** | Makanan | Rp 30.000 / porsi | Tersedia |
+| 3 | **Es Teh Manis Jumbo** | Minuman | Rp 5.000 / gelas | Tersedia |
+| 4 | **Paket Lele + Es Teh** | Paket | Rp 25.000 / paket | Tersedia |
 
 ---
 
@@ -107,8 +108,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **POS Kasir** (Prioritas Utama) — Dirancang khusus di RestoPOS & KDS untuk mendukung pos kasir secara cepat, rapi, dan nyaman bagi pemilik restoran.
-2. **KDS Dapur real-time** (Siap Pakai) — Dirancang khusus di RestoPOS & KDS untuk mendukung kds dapur real-time secara cepat, rapi, dan nyaman bagi pemilik restoran.
+1. **Kasir POS multi-kategori** (Prioritas Utama) — Dirancang khusus di RestoPOS & KDS untuk mendukung kasir pos multi-kategori secara cepat, rapi, dan nyaman bagi pemilik restoran.
+2. **Dapur KDS rekap produksi massal** (Siap Pakai) — Dirancang khusus di RestoPOS & KDS untuk mendukung dapur kds rekap produksi massal secara cepat, rapi, dan nyaman bagi pemilik restoran.
 3. **Signature Artisanal Recipe** (Fresh Brewed) — Menggunakan bahan pilihan yang diseduh fresh per pesanan untuk menjaga aroma dan tekstur terbaik.
 4. **Express Pre-Order Tanpa Antre** (Hemat 15 Menit) — Pesan sebelum berangkat dan langsung ambil di kasir tanpa perlu menunggu lama di jam sibuk.
 
@@ -116,41 +117,18 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[00.55]** "pisahkan bagian Daftar Menu dan Keranjang Pesanan" → Memisahkan Daftar Menu dan Keranjang Pesanan menjadi dua view POS dengan subnavigasi tombol Daftar Menu dan Keranjang Pesanan; Menambahkan badge jumlah item pada tab Keranjang Pesanan
-2. **[00.54]** "Tambahkan promo diskon 20%, tampilkan section FAQ, tampilkan section Tentang Kami, dan ganti tombol WA jadi Pesan & Konsultasi via WA
-
-Rencana Teknis 3 Lapis:
-- UI/UX: Tambahkan banner promo kontras di atas navbar, aktifkan section Tentang Kami & FAQ accordion, rapikan kontras tombol CTA utama pada layar HP & Desktop.
-- Frontend: Tambahkan validasi form real-time pada modul Kalkulator Custom Order & Produksi RestoPOS & KDS, badge promo interaktif, dan sinkronisasi tombol WhatsApp dengan pesan pre-filled.
-- Backend: Simpan pembaruan konfigurasi ke POST /api/sites (public.sites), catat transaksi berkode INV- ke POST /api/orders (public.business_orders), dan sinkronkan AGENTS.md/PRD.md.
-
-Permintaan Asli Klien: buatkan di bagian Keranjang Pesanan ini terlihat full dan tidak terpotong untuk hasil menu yang dimasukan ke keranjang | buatkan ketika tombol Cetak Struk diklik maka struk akan langsung terunduh di perangkat yang sedang membuka atau mengakses website nya, misal nya laptop maka langsung ke unduh di file manajer, dan bisa dilihat hasil struk nya tersebut
-
-Lampiran Visual Referensi: Screenshot 2026-12-30 005131.png (500 KB)" → Banner promo diskon 20%; Section Tentang Kami & FAQ accordion; Tombol Pesan & Konsultasi via WA; Perbaikan tampilan keranjang pesanan penuh tanpa terpotong & Unduh Struk file manager
-3. **[00.50]** "pisahkan bagian Daftar Menu dan Keranjang Pesanan" → Pisahkan Daftar Menu dan Keranjang Pesanan dengan tab/view terpisah; Perbarui grid POS menjadi full-width dan modal/view keranjang terpisah
-4. **[00.48]** "buatkan di bagian Keranjang Pesanan letaknya di bawah Daftar Menu" → Menyesuaikan tata letak POS menjadi 1 kolom vertikal agar Keranjang Pesanan berada di bawah Daftar Menu
-5. **[00.47]** "Perbaiki komponen Keranjang Pesanan pada section POS. Ubah container daftar menu menjadi max-height 192px dengan overflow-y-auto agar item tidak terpotong, rapikan padding, dan pastikan tombol Selesai & Cetak Struk tetap melekat di bawah.
-
-Rencana Teknis 3 Lapis:
-- UI/UX: Ubah container list item keranjang menjadi flex-1 dengan kelas 'max-h-48 overflow-y-auto pr-1'. Letakkan elemen pembayaran tunai dan tombol 'Selesai & Cetak Struk' di dalam sticky footer agar selalu terlihat di bawah.
-- Frontend: Perbarui komponen React CartDrawer/CartSection agar list item menggunakan state array dinamis dengan custom scrollbar halus bernuansa matcha (#2E7D32).
-- Backend: Pastikan payload POST /api/orders dan public.business_orders dengan kode ORD- memvalidasi array items tanpa mengubah struktur skema database PostgreSQL.
-
-Permintaan Asli Klien: buatkan di bagian Keranjang Pesanan ini terlihat full dan tidak terpotong untuk hasil menu yang dimasukan ke keranjang
-
-Lampiran Visual Referensi: Screenshot 2026-12-30 004542.png (66 KB)" → Optimasi Container Keranjang POS; Penyesuaian max-h-48 overflow-y-auto; Sticky Footer Tombol Selesai & Cetak Struk
-6. **[00.45]** "buatkan di setiap menu ada tombol Tambah yang langsung masuk ke keranjang, bukan cukup di klik menu nya kemudian masuk ke keranjang" → Menambahkan tombol Tambah pada kartu menu agar item langsung masuk ke keranjang saat diklik; Mencegah event bubbling ganda pada kartu menu
+- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
 
 ---
 
 ## 7. Integrasi Backend PostgreSQL & Arsitektur Teknis
 
-- **Engine Arsitektur AI:** Gemini AI (`gemini-3.5-flash-lite`) • Visual Tone: **clean corporate**
+- **Engine Arsitektur AI:** Gemini AI (`gemini-3.5-flash-lite`) • Visual Tone: **emerald prestige**
 - **Spesifikasi Backend Website (`backendSpec`):**
   - **Entity Type:** `order`
   - **Prefix Kode Transaksi:** `ORD-`
   - **API Endpoint Transaksi:** `https://terastech-api.vercel.app/api/orders`
-  - **Field Form Dinamis:** Nomor Meja (`tablenumber`, `select`, wajib), Metode Pembayaran (`paymentmethod`, `select`, wajib)
+  - **Field Form Dinamis:** Nomor Meja (`table_number`, `select`, wajib), Metode Pembayaran (`payment_method`, `select`, wajib)
 - **Frontend:** Next.js App Router + TypeScript + Tailwind CSS (Static Export: `output: 'export'`, `basePath: '/ai-landing-generator'`).
 - **Backend REST API:** `NEXT_PUBLIC_API_URL` (lokal `http://localhost:4000` atau production Vercel) terhubung ke PostgreSQL (`terastech_db`).
 - **Endpoint Aktif:**
