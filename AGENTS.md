@@ -8,11 +8,11 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 29 Desember 2026 pukul 10.03.59 |
+| **Terakhir Diperbarui** | 29 Desember 2026 pukul 10.04.39 |
 | **Brand / Produk Klien** | Kopi Nalar |
 | **Slug Proyek** | `kopi-nalar` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
-| **Status Publikasi** | Draft / Preview |
+| **Status Publikasi** | Published (Siap Live) |
 | **Total Revisi** | 1 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-nalar |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-nalar&mode=live |
