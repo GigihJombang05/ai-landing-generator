@@ -925,9 +925,9 @@ export function LiveSiteExperience() {
         <div className="flex items-center gap-3 rounded-2xl border border-slate-800 bg-slate-900/90 px-5 py-4 text-sm font-semibold">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/ai-landing-generator/logo-terastech.png"
-            alt="Logo TerasTech"
-            className="h-6 w-6 animate-pulse rounded-md object-contain"
+            src={`${(process.env.NEXT_PUBLIC_BASE_PATH || "/ai-landing-generator").replace(/\/+$/, "")}/logo-terastech.png`}
+            alt="TerasTech Software House"
+            className="h-7 w-auto animate-pulse rounded-md object-contain"
           />
           <span>Memuat website hasil generate...</span>
         </div>

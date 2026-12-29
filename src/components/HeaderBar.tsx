@@ -50,26 +50,18 @@ export function HeaderBar({
   return (
     <div className="sticky top-0 z-30 w-full px-4 pt-3 sm:px-6 lg:px-10 xl:px-14">
       <header className="w-full max-w-none rounded-2xl border border-slate-200/80 bg-white/80 shadow-lg shadow-slate-900/[0.04] backdrop-blur-xl transition-colors duration-300 dark:border-white/10 dark:bg-white/[0.03] dark:shadow-[0_12px_40px_rgba(0,0,0,0.45)]">
-        <div className="flex h-14 items-center justify-between gap-3 px-4 sm:px-6">
+        <div className="flex min-h-14 items-center justify-between gap-3 px-4 py-1.5 sm:px-6">
           {/* Brand Identity */}
-          <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex min-w-0 items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/ai-landing-generator/logo-terastech.png"
-              alt="Logo TerasTech"
-              className="h-9 w-9 shrink-0 rounded-lg object-contain shadow-sm ring-1 ring-slate-200/80 dark:ring-white/15"
+              src={`${(process.env.NEXT_PUBLIC_BASE_PATH || "/ai-landing-generator").replace(/\/+$/, "")}/logo-terastech.png`}
+              alt="TerasTech Software House"
+              className="h-9 w-auto shrink-0 rounded-md object-contain sm:h-10"
             />
-            <div className="flex min-w-0 items-center gap-2.5">
-              <span className="truncate text-[15px] font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-base">
-                Teras
-                <span className="bg-gradient-to-r from-cyan-500 to-blue-500 bg-clip-text text-transparent dark:from-cyan-300 dark:to-cyan-500">
-                  Tech
-                </span>
-              </span>
-              <span className="hidden items-center gap-1 rounded-full border border-slate-200/80 bg-slate-100/80 px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-slate-600 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-300 sm:inline-flex">
-                AI Website Builder
-              </span>
-            </div>
+            <span className="hidden items-center gap-1 rounded-full border border-slate-200/80 bg-slate-100/80 px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-slate-600 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-300 md:inline-flex">
+              AI Website Builder
+            </span>
           </div>
 
           {/* Action Cluster */}
