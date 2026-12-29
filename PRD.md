@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (Jombang Drive Rental)
+# PRD.md — Spesifikasi Hasil Akhir Produk (SenyumRapi Dental Care)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,74 +8,74 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | Jombang Drive Rental |
-| **Kategori Industri** | Rental Kendaraan & Transportasi |
-| **Tagline** | Solusi Transportasi Fleksibel dan Terpercaya di Jombang |
-| **Slug URL** | `jombang-drive-rental` |
+| **Nama Brand / Produk** | SenyumRapi Dental Care |
+| **Kategori Industri** | Klinik Gigi & Estetika Medis |
+| **Tagline** | Senyum Sehat dan Percaya Diri Dimulai dari Sini |
+| **Slug URL** | `senyumrapi-dental-care` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
 | **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 10.14.32 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=jombang-drive-rental |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=jombang-drive-rental&mode=live |
+| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 10.15.53 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=senyumrapi-dental-care |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=senyumrapi-dental-care&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buatkan website untuk usaha penyewaan sepeda motor dan mobil bernama "Jombang Drive Rental" yang berlokasi di Jombang, Jawa Timur.
+- **Prompt Acuan Klien:** Buatkan website untuk klinik gigi modern bernama "SenyumRapi Dental Care".
 
-Tampilan yang diinginkan: bersih, modern, profesional dengan nuansa warna biru navy, putih, dan aksen kuning emas.
+Nuansa visual: terang, higienis, ramah, dan menenangkan dengan kombinasi warna putih bersih, hijau mint/teal lembut, dan abu-abu gelap untuk teks.
 
 Fitur dan alur bisnis utama:
-1. Hero dengan headline "Sewa Motor & Mobil Mudah, Bersih, dan Siap Jalan di Jombang" dan tombol aksi cepat ke katalog armada.
-2. Pilihan Armada & Tarif Sewa (dipisah antara kategori Motor Matic dan Mobil):
-   - Honda Vario 160 (Rp 120.000 / 24 jam, lepas kunci)
-   - Yamaha NMAX 155 (Rp 150.000 / 24 jam, lepas kunci)
-   - Honda Scoopy Prestige (Rp 100.000 / 24 jam, lepas kunci)
-   - Toyota Avanza All New (Rp 350.000 / 24 jam, lepas kunci / + sopir)
-   - Toyota Innova Zenix (Rp 650.000 / 24 jam, termasuk sopir)
-   - Toyota Hiace Commuter (Rp 1.200.000 / hari, cocok rombongan)
-3. Form pemesanan jadwal sewa interaktif: pilih unit, tanggal mulai, durasi sewa (hari), opsi Lepas Kunci atau Dengan Sopir, lalu langsung bisa konfirmasi via WhatsApp.
-4. Section Syarat Sewa (KTP, SIM C/A aktif, jaminan ringan), Keunggulan (antar-jemput stasiun/terminal, unit terawat, helm bersih & jas hujan gratis), serta Cek Status Pesanan.
-- **Masalah / Tantangan yang Diselesaikan:** Menyediakan layanan sewa motor dan mobil harian yang tepercaya, bersih, dan mudah diakses bagi pendatang maupun warga lokal di Jombang yang membutuhkan kendaraan siap jalan.
-- **Target Pasar Utama:** Wisatawan, pebisnis, perantau, dan keluarga di Jombang serta sekitarnya yang membutuhkan transportasi fleksibel untuk mobilitas harian maupun perjalanan ke luar kota.
-- **Tujuan & Konversi Utama:** Katalog armada terpisah (motor dan mobil), form pemesanan interaktif dengan durasi dan opsi sopir/lepas kunci, integrasi konfirmasi WhatsApp, serta informasi syarat sewa dan layanan antar-jemput stasiun.
+1. Hero bersih dengan judul "Perawatan Gigi Nyaman & Modern untuk Seluruh Keluarga" dan indikator "Buka Hari Ini: 09.00 - 21.00 WIB".
+2. Daftar layanan beserta estimasi durasi dan harga:
+   - Scaling & Pembersihan Karang Gigi (45 menit - Rp 250.000)
+   - Tambal Gigi Estetik (45 menit - Rp 300.000)
+   - Bleaching / Pemutihan Gigi (60 menit - Rp 1.500.000)
+   - Konsultasi & Pemasangan Behel (60 menit - mulai Rp 4.500.000)
+3. Fitur Booking Jadwal 3 langkah: pilih layanan, pilih tanggal & slot jam tersedia, lalu isi nama dan nomor WhatsApp untuk mendapatkan kode booking.
+4. Profil singkat tim dokter gigi (3 dokter), testimoni pasien, FAQ singkat, dan lokasi klinik lengkap dengan tombol arah peta.
+- **Masalah / Tantangan yang Diselesaikan:** Memberikan kemudahan bagi pasien dalam mengakses informasi layanan kesehatan gigi yang transparan, melihat estimasi harga dan durasi, serta melakukan booking jadwal secara online tanpa antre.
+- **Target Pasar Utama:** Keluarga modern, pekerja profesional, dan masyarakat umum yang mengutamakan kesehatan dan estetika gigi dengan pelayanan yang nyaman serta higienis.
+- **Tujuan & Konversi Utama:** Fitur booking jadwal 3 langkah (pilih layanan, tanggal/slot jam, konfirmasi WhatsApp), katalog layanan lengkap dengan harga dan durasi, profil dokter gigi, testimoni pasien, serta informasi lokasi klinik.
 
 ---
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Biru Ocean Modern (`ocean`) — Bersih, Profesional & Terpercaya
-  - Primary: `#0F62FE` | Secondary: `#0EA5E9` | Accent: `#14B8A6`
-- **Gaya Tata Letak & Tone:** `standard` — Profesional, tepercaya, ramah, dan sigap
-- **Hero Badge:** Buka Setiap Hari • Antar Jemput Stasiun
-- **Hero Headline:** Sewa Motor & Mobil Harian Tepercaya di Jombang
-- **Hero Subheadline:** Armada bersih, terawat, dan siap jalan untuk mobilitas harian, wisata, maupun perjalanan bisnis Anda.
-- **Metrik Social Proof:** **100+** (Armada Siap Pakai) • **24/7** (Layanan Pelanggan) • **15 Menit** (Proses Booking Cepat)
-- **CTA WhatsApp Aktif:** `Chat WhatsApp Admin` → `https://wa.me/6281234567890?text=Halo%20Jombang%20Drive%20Rental%2C%20saya%20ingin%20memesan%20kendaraan%20untuk%20tanggal%20...%20dengan%20durasi%20...%20hari.%20Mohon%20info%20ketersediaan%20unitnya.`
+- **Palet Warna:** Hijau Matcha Organik (`matcha`) — Hangat, Natural & Artisanal
+  - Primary: `#2F6B4F` | Secondary: `#5B8E70` | Accent: `#C89B54`
+- **Gaya Tata Letak & Tone:** `standard` — Profesional, higienis, ramah, dan menenangkan
+- **Hero Badge:** Buka Hari Ini • Booking Jadwal Tanpa Antre
+- **Hero Headline:** Senyum Sehat dan Percaya Diri Dimulai dari Sini
+- **Hero Subheadline:** Klinik gigi modern dengan peralatan steril higienis, dokter spesialis berpengalaman, dan layanan perawatan gigi tanpa rasa sakit.
+- **Metrik Social Proof:** **15+** (Tahun Pengalaman) • **10.000+** (Pasien Senyum Puas) • **100%** (Steril & Higienis)
+- **CTA WhatsApp Aktif:** `Booking Jadwal via WhatsApp` → `https://wa.me/6281234567890?text=Halo%20SenyumRapi%20Dental%20Care%2C%20saya%20ingin%20melakukan%20booking%20jadwal%20konsultasi%2Fperawatan%20gigi.`
 
 ---
 
-## 4. Alur Bisnis Fungsional Produksi (`booking_schedule`)
+## 4. Alur Bisnis Fungsional Produksi (`appointment`)
 
-- **Judul Modul:** Katalog Armada & Booking Online
-- **Deskripsi Modul:** Pilih unit motor atau mobil favorit Anda, tentukan durasi sewa, dan konfirmasi pemesanan via WhatsApp.
-- **Slot Jam Operasional:** `07:00 - 10:00 (Pagi)`, `10:00 - 13:00 (Siang)`, `13:00 - 16:00 (Sore)`, `16:00 - 19:00 (Malam)`
+- **Judul Modul:** Pilih Layanan & Jadwal Kunjungan Anda
+- **Deskripsi Modul:** Pilih tindakan perawatan gigi, tentukan jadwal kunjungan bersama dokter gigi berpengalaman tanpa antre.
+- **Slot Jam Operasional:** `09:00 - 10:00 WIB`, `11:00 - 12:00 WIB`, `13:00 - 14:00 WIB`, `15:00 - 16:00 WIB`, `17:00 - 18:00 WIB`, `19:00 - 20:00 WIB`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih unit motor atau mobil sesuai kebutuhan
-2. Tentukan durasi sewa (harian) dan opsi sopir/lepas kunci
-3. Isi data pemesanan dan kirim via WhatsApp
-4. Admin mengonfirmasi ketersediaan dan unit siap diantar
+1. Pilih jenis layanan perawatan gigi yang Anda butuhkan
+2. Tentukan tanggal dan slot jam kedatangan yang tersedia
+3. Klik tombol booking untuk konfirmasi instan via WhatsApp
+4. Datang ke klinik sesuai jadwal tanpa perlu antre lama
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Honda Vario 125/150** | Rental Motor | Rp 75.000 / hari | Termasuk 2 Helm & Jas Hujan |
-| 2 | **Yamaha NMAX 155** | Rental Motor | Rp 110.000 / hari | Termasuk 2 Helm Standar SNI |
-| 3 | **Toyota Avanza Grand** | Rental Mobil | Rp 350.000 / hari | Lepas Kunci / Dengan Sopir |
-| 4 | **Honda Brio Satya** | Rental Mobil | Rp 300.000 / hari | Lepas Kunci / Dengan Sopir |
+| 1 | **Pembersihan Karang Gigi (Scaling)** | Perawatan Preventif | Rp 250.000 / sesi | Durasi: 45 Menit |
+| 2 | **Pemasangan Behel / Orthodontic** | Estetika Gigi | Rp 4.500.000 / paket awal | Durasi: 60 Menit |
+| 3 | **Pemutihan Gigi (Teeth Bleaching)** | Estetika Gigi | Rp 1.800.000 / sesi | Durasi: 60 Menit |
+| 4 | **Penambalan Gigi Estetik (Composite Filling)** | Konservasi Gigi | Rp 350.000 / gigi | Durasi: 45 Menit |
+| 5 | **Pencabutan Gigi (Tooth Extraction)** | Bedah Minor | Rp 300.000 / gigi | Durasi: 30 Menit |
+| 6 | **Konsultasi Dokter Gigi Umum & Spesialis** | Konsultasi | Rp 100.000 / sesi | Durasi: 30 Menit |
 
 ---
 
@@ -84,18 +84,19 @@ Fitur dan alur bisnis utama:
 ### Section Aktif
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
-3. Modul Alur Bisnis Produksi (#layanan — booking_schedule)
-4. Tentang Kami / About (#about — Tentang Jombang Drive Rental)
+3. Modul Alur Bisnis Produksi (#layanan — appointment)
+4. Tentang Kami / About (#about — Tentang SenyumRapi Dental Care)
 5. Tantangan & Solusi (#tentang)
-6. Fitur Unggulan Bento Grid (#fitur — 3 kartu)
+6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
 7. Testimoni Editorial 5-Bintang (#testimoni — 3 ulasan)
 8. Tanya Jawab / FAQ Accordion (#faq — 4 pertanyaan)
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Armada Prima & Legal** (100% Terawat) — Kendaraan tahun muda, surat-surat lengkap, dan selalu dalam kondisi prima.
-2. **Lepas Kunci / Dengan Sopir** (Fleksibel) — Pilih kebebasan berkendara sendiri atau nikmati perjalanan santai bersama sopir berpengalaman.
-3. **Antar Jemput Gratis** (Praktis & Cepat) — Layanan pengantaran dan pengambilan kendaraan langsung ke stasiun, hotel, atau rumah Anda di Jombang.
+1. **Sterilisasi Medis Ketat** (Standar Medis) — Protokol higienis berstandar internasional untuk menjamin keamanan setiap pasien.
+2. **Dokter Spesialis Ramah** (Dokter Profesional) — Ditangani langsung oleh dokter gigi berpengalaman yang sabar dan komunikatif.
+3. **Booking Tanpa Antre** (Hemat Waktu) — Pilih jadwal kunjungan Anda dengan mudah melalui sistem online instan.
+4. **Peralatan Canggih** (Teknologi Modern) — Teknologi dental terkini untuk hasil perawatan yang akurat dan estetik maksimal.
 
 ---
 
