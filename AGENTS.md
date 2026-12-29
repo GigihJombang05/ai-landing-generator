@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 29 Desember 2026 pukul 23.32.17 |
+| **Terakhir Diperbarui** | 29 Desember 2026 pukul 23.36.04 |
 | **Brand / Produk Klien** | RestoPOS & KDS |
 | **Slug Proyek** | `restopos-kds` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 2 revisi |
+| **Total Revisi** | 3 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -77,7 +77,23 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (2)
+## 5. Riwayat Revisi Klien Terkini (3)
+
+### Revisi #3 — 23.36 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Update modal 'Transaksi Berhasil!' pada komponen checkout. Pada tombol 'Cetak' (bg matcha), tambahkan fungsi ganda: 1. Eksekusi window.print() dengan CSS media print untuk format struk thermal 58mm. 2. Otomatis buat Blob download file teks dengan nama 'Struk-INV-6938.txt' agar masuk ke folder download perangkat user.
+
+Rencana Teknis 3 Lapis:
+- UI/UX: Menambahkan indikator visual loading/toast sukses kecil bertuliskan 'Struk berhasil dicetak & file diunduh' pada area modal sukses.
+- Frontend: Mengimplementasikan fungsi ganda pada onClick tombol 'Cetak': menjalankan window.print() serta membuat Blob object untuk mendownload file teks struk (INV-6938.txt) secara otomatis.
+- Backend: Mencatat log cetak transaksi pada public.business_orders dengan parameter print_status = 'printed_and_downloaded' melalui endpoint POST /api/orders.
+
+Permintaan Asli Klien: buatkan di tombol Cetak bisa langsung mencetak Struck | Terkait Opsi 1 (Direct Print via Browser window.print()), saya ingin mematangkan detail berikut: untuk hasil cetak nya buatkan agar benar benar tercetak dan masuk ke file download
+
+Lampiran Visual Referensi: Screenshot 2026-12-29 232653.png (100 KB)"
+- **Perubahan Diterapkan:**
+  - Menambahkan fungsi ganda pada tombol Cetak (window.print() + otomatis buat Blob download file teks struk 'Struk-INV-6938.txt')
+  - Menambahkan indikator visual toast sukses 'Struk berhasil dicetak & file diunduh'
+  - Mengintegrasikan pencatatan log print_status = 'printed_and_downloaded' ke endpoint /api/orders
 
 ### Revisi #2 — 23.32 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Update modal 'Transaksi Berhasil!' pada komponen Checkout. Tambahkan event onClick pada tombol 'Cetak' yang menjalankan window.print(). Tambahkan styling CSS @media print khusus untuk area preview struk berformat monospace agar hanya area struk saja yang tercetak oleh printer thermal.
