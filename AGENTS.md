@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 29 Desember 2026 pukul 22.44.32 |
+| **Terakhir Diperbarui** | 29 Desember 2026 pukul 22.48.21 |
 | **Brand / Produk Klien** | RestoPOS KDS Pro |
 | **Slug Proyek** | `restopos-kds-pro` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 0 revisi |
+| **Total Revisi** | 2 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds-pro |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds-pro&mode=live |
 
@@ -68,10 +68,35 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
-- **Status Penyimpanan:** Metadata SEO tervalidasi, tersimpan di PostgreSQL (terastech_db), dan link Preview + Website Asli aktif.
+- **Status Penyimpanan:** Bridge submitOrderToBackend() (ORD-) & sinkronisasi PostgreSQL + WhatsApp siap.
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (0)
+## 5. Riwayat Revisi Klien Terkini (2)
 
-_Belum ada revisi tambahan dari klien. Website menggunakan hasil generate awal 3 AI Agent._
+### Revisi #2 — 22.48 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Area daftar menu layanan di bawah kotak pencarian dan filter kategori (Semua, Makanan, Minuman, Paket) saat ini masih kosong/tidak tampil.
+
+Tolong perbaiki dengan langkah berikut:
+1. Pastikan terdapat data array menu restoran lengkap (minimal 8-12 item) yang mencakup kategori Makanan (contoh: Lele Goreng Krispi, Ayam Bakar, Nasi Goreng, Tahu/Tempe Goreng), Minuman (contoh: Es Teh Manis, Es Jeruk, Kopi Susu), dan Paket (contoh: Paket Lele + Es Teh).
+2. Pastikan fungsi `renderMenu()` langsung dipanggil saat halaman selesai dimuat (gunakan pengecekan `if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();`) agar kartu-kartu menu langsung muncul di dalam iframe.
+3. Pastikan setiap kartu menu menampilkan foto/ikon, nama menu, kategori, harga Rupiah, dan tombol **+ Tambah** yang terhubung langsung ke panel **Keranjang Pesanan** di sebelah kanan.
+4. Pastikan kotak pencarian dan tombol filter kategori (**Semua, Makanan, Minuman, Paket**) langsung memfilter daftar menu tersebut secara real-time tanpa error JavaScript."
+- **Perubahan Diterapkan:**
+  - Menambahkan data array menu lengkap (12 item) dengan kategori Makanan, Minuman, dan Paket
+  - Memastikan renderMenu langsung dieksekusi saat DOM siap via event listener & init
+  - Menghubungkan setiap kartu menu dengan tombol Tambah dan Keranjang Pesanan
+  - Mengaktifkan kotak pencarian dan tombol filter kategori secara real-time tanpa error JS
+
+### Revisi #1 — 22.47 (Mode Chat • Fallback Lokal)
+- **Instruksi Klien:** "Area daftar menu layanan di bawah kotak pencarian dan filter kategori (Semua, Makanan, Minuman, Paket) saat ini masih kosong/tidak tampil.
+
+Tolong perbaiki dengan langkah berikut:
+1. Pastikan terdapat data array menu restoran lengkap (minimal 8-12 item) yang mencakup kategori Makanan (contoh: Lele Goreng Krispi, Ayam Bakar, Nasi Goreng, Tahu/Tempe Goreng), Minuman (contoh: Es Teh Manis, Es Jeruk, Kopi Susu), dan Paket (contoh: Paket Lele + Es Teh).
+2. Pastikan fungsi `renderMenu()` langsung dipanggil saat halaman selesai dimuat (gunakan pengecekan `if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();`) agar kartu-kartu menu langsung muncul di dalam iframe.
+3. Pastikan setiap kartu menu menampilkan foto/ikon, nama menu, kategori, harga Rupiah, dan tombol **+ Tambah** yang terhubung langsung ke panel **Keranjang Pesanan** di sebelah kanan.
+4. Pastikan kotak pencarian dan tombol filter kategori (**Semua, Makanan, Minuman, Paket**) langsung memfilter daftar menu tersebut secara real-time tanpa error JavaScript."
+- **Perubahan Diterapkan:**
+  - Gagal merevisi customHtml via gemini-3.5-flash-lite: Kuota / rate limit Gemini API terlampaui (Gemini API (gemini-3.8-flash) HTTP 429 — You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.
+Please retry in 16h12m13.610055677s.). Tunggu sebentar atau ganti API Key.. Silakan coba kirim ulang.
