@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 02.00.15 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 02.01.14 |
 | **Brand / Produk Klien** | RestoPOS & KDS |
 | **Slug Proyek** | `restopos-kds` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 17 revisi |
+| **Total Revisi** | 18 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -77,7 +77,18 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (17)
+## 5. Riwayat Revisi Klien Terkini (18)
+
+### Revisi #18 — 02.01 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (A4/Letter Centered Receipt Box with Scale-to-Fit):
+- Revisi tampilan cetak PDF menggunakan kontainer terpusat dengan transform translate agar struk tercetak di tengah halaman kertas…
+- UI/UX: Membuat preview dokumen A4/Letter di layar dengan kartu struk fisik di tengah layar berlatar belakang kontras,…
+- Frontend: Mengimplementasikan script JS window.print() yang memanggil stylesheet khusus `@media print { body * {…
+- Backend: Menyesuaikan payload API `/api/payment-proofs` dan `/api/orders` agar merender data order ke dalam…
+- Lampiran visual: TerasTech _ AI Landing Page Generator.pdf (44 KB)"
+- **Perubahan Diterapkan:**
+  - Implementasi cetak struk A4/Letter berpusat dengan transform scale-to-fit & update payload backend /api/payment-proofs dan /api/orders
+  - Perbaikan styling CSS media print dan preview dokumen struk terpusat
 
 ### Revisi #17 — 02.00 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Fokus Revisi (Thermal CSS Centered & Strict Single-Page):
