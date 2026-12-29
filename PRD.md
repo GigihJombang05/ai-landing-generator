@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Sinkronisasi Pesanan Kasir ke Dapur dan Rekap Keuangan Real-Time |
 | **Slug URL** | `restopos-kds` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 7 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 00.54.18 |
+| **Total Revisi Final** | 8 revisi |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 00.55.53 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -116,7 +116,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[00.54]** "Tambahkan promo diskon 20%, tampilkan section FAQ, tampilkan section Tentang Kami, dan ganti tombol WA jadi Pesan & Konsultasi via WA
+1. **[00.55]** "pisahkan bagian Daftar Menu dan Keranjang Pesanan" → Memisahkan Daftar Menu dan Keranjang Pesanan menjadi dua view POS dengan subnavigasi tombol Daftar Menu dan Keranjang Pesanan; Menambahkan badge jumlah item pada tab Keranjang Pesanan
+2. **[00.54]** "Tambahkan promo diskon 20%, tampilkan section FAQ, tampilkan section Tentang Kami, dan ganti tombol WA jadi Pesan & Konsultasi via WA
 
 Rencana Teknis 3 Lapis:
 - UI/UX: Tambahkan banner promo kontras di atas navbar, aktifkan section Tentang Kami & FAQ accordion, rapikan kontras tombol CTA utama pada layar HP & Desktop.
@@ -126,9 +127,9 @@ Rencana Teknis 3 Lapis:
 Permintaan Asli Klien: buatkan di bagian Keranjang Pesanan ini terlihat full dan tidak terpotong untuk hasil menu yang dimasukan ke keranjang | buatkan ketika tombol Cetak Struk diklik maka struk akan langsung terunduh di perangkat yang sedang membuka atau mengakses website nya, misal nya laptop maka langsung ke unduh di file manajer, dan bisa dilihat hasil struk nya tersebut
 
 Lampiran Visual Referensi: Screenshot 2026-12-30 005131.png (500 KB)" → Banner promo diskon 20%; Section Tentang Kami & FAQ accordion; Tombol Pesan & Konsultasi via WA; Perbaikan tampilan keranjang pesanan penuh tanpa terpotong & Unduh Struk file manager
-2. **[00.50]** "pisahkan bagian Daftar Menu dan Keranjang Pesanan" → Pisahkan Daftar Menu dan Keranjang Pesanan dengan tab/view terpisah; Perbarui grid POS menjadi full-width dan modal/view keranjang terpisah
-3. **[00.48]** "buatkan di bagian Keranjang Pesanan letaknya di bawah Daftar Menu" → Menyesuaikan tata letak POS menjadi 1 kolom vertikal agar Keranjang Pesanan berada di bawah Daftar Menu
-4. **[00.47]** "Perbaiki komponen Keranjang Pesanan pada section POS. Ubah container daftar menu menjadi max-height 192px dengan overflow-y-auto agar item tidak terpotong, rapikan padding, dan pastikan tombol Selesai & Cetak Struk tetap melekat di bawah.
+3. **[00.50]** "pisahkan bagian Daftar Menu dan Keranjang Pesanan" → Pisahkan Daftar Menu dan Keranjang Pesanan dengan tab/view terpisah; Perbarui grid POS menjadi full-width dan modal/view keranjang terpisah
+4. **[00.48]** "buatkan di bagian Keranjang Pesanan letaknya di bawah Daftar Menu" → Menyesuaikan tata letak POS menjadi 1 kolom vertikal agar Keranjang Pesanan berada di bawah Daftar Menu
+5. **[00.47]** "Perbaiki komponen Keranjang Pesanan pada section POS. Ubah container daftar menu menjadi max-height 192px dengan overflow-y-auto agar item tidak terpotong, rapikan padding, dan pastikan tombol Selesai & Cetak Struk tetap melekat di bawah.
 
 Rencana Teknis 3 Lapis:
 - UI/UX: Ubah container list item keranjang menjadi flex-1 dengan kelas 'max-h-48 overflow-y-auto pr-1'. Letakkan elemen pembayaran tunai dan tombol 'Selesai & Cetak Struk' di dalam sticky footer agar selalu terlihat di bawah.
@@ -138,8 +139,7 @@ Rencana Teknis 3 Lapis:
 Permintaan Asli Klien: buatkan di bagian Keranjang Pesanan ini terlihat full dan tidak terpotong untuk hasil menu yang dimasukan ke keranjang
 
 Lampiran Visual Referensi: Screenshot 2026-12-30 004542.png (66 KB)" → Optimasi Container Keranjang POS; Penyesuaian max-h-48 overflow-y-auto; Sticky Footer Tombol Selesai & Cetak Struk
-5. **[00.45]** "buatkan di setiap menu ada tombol Tambah yang langsung masuk ke keranjang, bukan cukup di klik menu nya kemudian masuk ke keranjang" → Menambahkan tombol Tambah pada kartu menu agar item langsung masuk ke keranjang saat diklik; Mencegah event bubbling ganda pada kartu menu
-6. **[00.44]** "perbagus tampilan di halaman Kasir POS dan di bagian Keranjang Pesanan buatkan full agar tidak terpotong" → Perbaikan layout Kasir POS & perluasan area Keranjang Pesanan full tinggi layar; Optimalisasi tampilan responsif dan pembaruan fungsi render cart
+6. **[00.45]** "buatkan di setiap menu ada tombol Tambah yang langsung masuk ke keranjang, bukan cukup di klik menu nya kemudian masuk ke keranjang" → Menambahkan tombol Tambah pada kartu menu agar item langsung masuk ke keranjang saat diklik; Mencegah event bubbling ganda pada kartu menu
 
 ---
 
