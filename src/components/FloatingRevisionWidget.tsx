@@ -367,26 +367,70 @@ export function FloatingRevisionWidget({
               </div>
             ))}
 
-            {/* Gemini API Error Alert */}
-            {lastErrorNotice && (
-              <div className="flex items-start gap-2 rounded-xl border border-rose-500/40 bg-rose-500/10 p-2.5 text-[11px] leading-relaxed text-rose-200">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
-                <div className="min-w-0 flex-1">
-                  <div className="font-bold text-rose-300">
-                    Kendala Koneksi Gemini AI
+            {/* Revision Error Alert — Pisahkan error sintaks/token dari error API Key */}
+            {lastErrorNotice && (() => {
+              const isSyntaxOrTokenError =
+                /(sintaks|terpotong|unexpected token|unexpected end|invalid or unexpected|script_only|tag <script>|html valid|sambung otomatis|instruksi.*ringkas|validasi pasca-patch)/i.test(
+                  lastErrorNotice
+                );
+              const isBusyOrRateLimitError =
+                !isSyntaxOrTokenError &&
+                /(429|503|cooldown|kuota|rate limit|padat|sibuk|timeout)/i.test(
+                  lastErrorNotice
+                );
+              const showApiKeyAction =
+                !isSyntaxOrTokenError &&
+                /(api key|400|401|403|permission_denied|belum diatur|kosong|tidak valid|429)/i.test(
+                  lastErrorNotice
+                );
+
+              return (
+                <div
+                  className={`flex items-start gap-2 overflow-hidden break-words rounded-xl border p-2.5 text-[11px] leading-relaxed ${
+                    isSyntaxOrTokenError
+                      ? "border-amber-500/40 bg-amber-500/10 text-amber-100"
+                      : "border-rose-500/40 bg-rose-500/10 text-rose-200"
+                  }`}
+                >
+                  <AlertTriangle
+                    className={`mt-0.5 h-4 w-4 shrink-0 ${
+                      isSyntaxOrTokenError ? "text-amber-400" : "text-rose-400"
+                    }`}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div
+                      className={`font-bold ${
+                        isSyntaxOrTokenError ? "text-amber-300" : "text-rose-300"
+                      }`}
+                    >
+                      {isSyntaxOrTokenError
+                        ? "Revisi Perlu Instruksi Lebih Spesifik"
+                        : isBusyOrRateLimitError
+                          ? "Server / Kuota Gemini Sedang Sibuk"
+                          : "Kendala Koneksi Gemini AI"}
+                    </div>
+                    <p className="mt-0.5 break-words [overflow-wrap:anywhere]">
+                      {lastErrorNotice}
+                    </p>
+                    {isSyntaxOrTokenError && (
+                      <p className="mt-1 text-[10px] text-amber-200/85">
+                        Tips: Fokuskan 1 perubahan per pesan (mis. &ldquo;perbaiki tombol download struk PNG&rdquo; atau &ldquo;perbaiki filter menu&rdquo;) agar patch selesai 100% tanpa terpotong.
+                      </p>
+                    )}
+                    {showApiKeyAction && (
+                      <button
+                        type="button"
+                        onClick={onOpenAiSettings}
+                        className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-rose-500/20 px-2 py-0.5 text-[10px] font-bold text-rose-100 hover:bg-rose-500/30"
+                      >
+                        <KeyRound className="h-3 w-3" />
+                        <span>Periksa / Atur API Key</span>
+                      </button>
+                    )}
                   </div>
-                  <p className="mt-0.5">{lastErrorNotice}</p>
-                  <button
-                    type="button"
-                    onClick={onOpenAiSettings}
-                    className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-rose-500/20 px-2 py-0.5 text-[10px] font-bold text-rose-100 hover:bg-rose-500/30"
-                  >
-                    <KeyRound className="h-3 w-3" />
-                    <span>Periksa / Atur API Key</span>
-                  </button>
                 </div>
-              </div>
-            )}
+              );
+            })()}
 
             {/* Live Build Execution Pipeline */}
             {(isRevising ||

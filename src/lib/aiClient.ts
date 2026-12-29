@@ -967,85 +967,134 @@ function stripMarkdownFencesFromChunk(raw: string): string {
   return text;
 }
 
-function mergeContinuationChunk(existing: string, continuation: string): string {
+function extractTopLevelDeclKey(line: string): string | null {
+  const trimmed = line.trim();
+  const fnMatch = trimmed.match(/^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/);
+  if (fnMatch) return `fn:${fnMatch[1]}`;
+  const varMatch = trimmed.match(/^(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=/);
+  if (varMatch) return `var:${varMatch[1]}`;
+  const winMatch = trimmed.match(/^window\.([A-Za-z_$][\w$]*)\s*=/);
+  if (winMatch) return `win:${winMatch[1]}`;
+  return null;
+}
+
+function mergeContinuationChunk(prev: string, next: string): string {
   // Bersihkan stray fence di ujung potongan sebelumnya jika sempat muncul
-  const base = existing.replace(/\r?\n?\s*```\s*$/, "");
-  const cleanChunk = stripMarkdownFencesFromChunk(continuation);
+  const base = prev.replace(/\r?\n?\s*```\s*$/, "");
+  let cleanChunk = stripMarkdownFencesFromChunk(next);
 
   if (!cleanChunk.trim()) {
     return base;
   }
 
-  // 1. Cek exact character suffix/prefix overlap (panjang 6..500 karakter)
-  const maxOverlap = Math.min(500, base.length, cleanChunk.length);
-  for (let len = maxOverlap; len >= 6; len -= 1) {
+  // 0. Jika ujung prev berakhir dengan '{' dan awal next juga diawali '{' ganda -> buang '{' duplikat
+  if (base.trimEnd().endsWith("{") && cleanChunk.trimStart().startsWith("{")) {
+    cleanChunk = cleanChunk.replace(/^\s*\{/, "");
+  }
+
+  // 1. Cek exact character suffix/prefix overlap (panjang 200 turun ke 10 karakter)
+  const maxOverlap = Math.min(200, base.length, cleanChunk.length);
+  for (let len = maxOverlap; len >= 10; len -= 1) {
     if (base.endsWith(cleanChunk.slice(0, len))) {
       return base + cleanChunk.slice(len);
     }
   }
 
-  // 2. Cek overlap setelah trim whitespace awal pada chunk lanjutan
+  // 2. Cek overlap setelah trim whitespace awal pada chunk lanjutan (200 turun ke 10 karakter)
   const trimmedChunk = cleanChunk.replace(/^[ \t\r\n]+/, "");
-  const maxTrimOverlap = Math.min(400, base.length, trimmedChunk.length);
+  const maxTrimOverlap = Math.min(200, base.length, trimmedChunk.length);
   for (let len = maxTrimOverlap; len >= 10; len -= 1) {
     if (base.endsWith(trimmedChunk.slice(0, len))) {
       return base + trimmedChunk.slice(len);
     }
   }
 
-  // 3. Cek overlap 1-4 baris terakhir yang diulang utuh dengan indentasi berbeda
   const baseLines = base.split(/\r?\n/);
   const chunkLines = cleanChunk.split(/\r?\n/);
-  const baseNonEmpty: string[] = [];
-  for (let i = baseLines.length - 1; i >= 0 && baseNonEmpty.length < 4; i -= 1) {
-    const t = baseLines[i].trim();
-    if (t.length > 0) baseNonEmpty.unshift(t);
-  }
   const firstNonEmptyIdx = chunkLines.findIndex((l) => l.trim().length > 0);
-  if (firstNonEmptyIdx >= 0 && baseNonEmpty.length > 0) {
-    const chunkNonEmptyIndices: number[] = [];
-    for (
-      let i = firstNonEmptyIdx;
-      i < chunkLines.length && chunkNonEmptyIndices.length < 4;
-      i += 1
-    ) {
-      if (chunkLines[i].trim().length > 0) chunkNonEmptyIndices.push(i);
-    }
 
-    for (
-      let k = Math.min(baseNonEmpty.length, chunkNonEmptyIndices.length);
-      k >= 1;
-      k -= 1
-    ) {
-      let matched = true;
-      for (let j = 0; j < k; j += 1) {
-        const expected = baseNonEmpty[baseNonEmpty.length - k + j];
-        const actual = chunkLines[chunkNonEmptyIndices[j]].trim();
-        if (expected !== actual) {
-          matched = false;
+  if (firstNonEmptyIdx >= 0) {
+    const firstChunkLine = chunkLines[firstNonEmptyIdx];
+    const firstChunkTrim = firstChunkLine.trim();
+
+    // 3. Cek overlap deklarasi function/const/let/var/window yang terulang di akhir prev
+    const chunkDeclKey = extractTopLevelDeclKey(firstChunkTrim);
+    if (chunkDeclKey) {
+      const scanStart = Math.max(0, baseLines.length - 40);
+      let matchingBaseIdx = -1;
+      for (let i = baseLines.length - 1; i >= scanStart; i -= 1) {
+        if (extractTopLevelDeclKey(baseLines[i]) === chunkDeclKey) {
+          matchingBaseIdx = i;
           break;
         }
       }
-      if (matched) {
-        const cutAfterIdx = chunkNonEmptyIndices[k - 1];
-        const rest = chunkLines.slice(cutAfterIdx + 1).join("\n");
-        return rest ? `${base}\n${rest}` : base;
+      if (matchingBaseIdx >= 0) {
+        const linesAfterMatch = baseLines
+          .slice(matchingBaseIdx + 1)
+          .filter((l) => l.trim().length > 0);
+        if (linesAfterMatch.length === 0) {
+          // Deklarasi ada tepat di baris terakhir prev -> buang baris duplikatnya di next
+          const rest = chunkLines.slice(firstNonEmptyIdx + 1).join("\n");
+          return rest ? `${base}\n${rest}` : base;
+        }
+        // Prev terpotong di tengah body deklarasi yang sama dan next mengulangnya utuh dari awal ->
+        // potong potongan tak selesai di prev lalu sambungkan versi lengkap dari next (hindari '{' ganda!)
+        const rolledBackBase = baseLines.slice(0, matchingBaseIdx).join("\n");
+        const cleanRestart = chunkLines.slice(firstNonEmptyIdx).join("\n");
+        return rolledBackBase ? `${rolledBackBase}\n${cleanRestart}` : cleanRestart;
       }
     }
 
-    // 4. Cek jika potongan sebelumnya terpotong di tengah baris dan chunk baru mengulang awal baris tersebut
-    const lastBaseLine = baseLines[baseLines.length - 1] || "";
-    const lastBaseTrim = lastBaseLine.trim();
-    const firstChunkLine = chunkLines[firstNonEmptyIdx] || "";
-    const firstChunkTrim = firstChunkLine.trim();
-    if (
-      lastBaseTrim.length >= 8 &&
-      firstChunkTrim.startsWith(lastBaseTrim) &&
-      firstChunkTrim.length > lastBaseTrim.length
-    ) {
-      const remainingFirstLine = firstChunkTrim.slice(lastBaseTrim.length);
-      const restLines = chunkLines.slice(firstNonEmptyIdx + 1);
-      return [base + remainingFirstLine, ...restLines].join("\n");
+    // 4. Cek overlap 1-4 baris terakhir yang diulang utuh dengan indentasi berbeda
+    const baseNonEmpty: string[] = [];
+    for (let i = baseLines.length - 1; i >= 0 && baseNonEmpty.length < 4; i -= 1) {
+      const t = baseLines[i].trim();
+      if (t.length > 0) baseNonEmpty.unshift(t);
+    }
+
+    if (baseNonEmpty.length > 0) {
+      const chunkNonEmptyIndices: number[] = [];
+      for (
+        let i = firstNonEmptyIdx;
+        i < chunkLines.length && chunkNonEmptyIndices.length < 4;
+        i += 1
+      ) {
+        if (chunkLines[i].trim().length > 0) chunkNonEmptyIndices.push(i);
+      }
+
+      for (
+        let k = Math.min(baseNonEmpty.length, chunkNonEmptyIndices.length);
+        k >= 1;
+        k -= 1
+      ) {
+        let matched = true;
+        for (let j = 0; j < k; j += 1) {
+          const expected = baseNonEmpty[baseNonEmpty.length - k + j];
+          const actual = chunkLines[chunkNonEmptyIndices[j]].trim();
+          if (expected !== actual) {
+            matched = false;
+            break;
+          }
+        }
+        if (matched) {
+          const cutAfterIdx = chunkNonEmptyIndices[k - 1];
+          const rest = chunkLines.slice(cutAfterIdx + 1).join("\n");
+          return rest ? `${base}\n${rest}` : base;
+        }
+      }
+
+      // 5. Cek jika potongan sebelumnya terpotong di tengah baris dan chunk baru mengulang awal baris tersebut
+      const lastBaseLine = baseLines[baseLines.length - 1] || "";
+      const lastBaseTrim = lastBaseLine.trim();
+      if (
+        lastBaseTrim.length >= 6 &&
+        firstChunkTrim.startsWith(lastBaseTrim) &&
+        firstChunkTrim.length > lastBaseTrim.length
+      ) {
+        const remainingFirstLine = firstChunkTrim.slice(lastBaseTrim.length);
+        const restLines = chunkLines.slice(firstNonEmptyIdx + 1);
+        return [base + remainingFirstLine, ...restLines].join("\n");
+      }
     }
   }
 
@@ -3167,13 +3216,13 @@ function shouldUseScriptOnlyRevisionMode(
 
   const lower = instruction.toLowerCase();
 
-  // Kata kunci eksplisit bug/logika/menu/fungsi JS -> prioritaskan mode patch SCRIPT_ONLY
+  // Kata kunci eksplisit bug/logika/fitur/tombol/fungsi JS -> langsung prioritaskan mode patch SCRIPT_ONLY
   const hasStrongScriptBugSignal =
-    /(script|javascript|\bjs\b|referenceerror|syntaxerror|typeerror|unexpected\s+end|undefined|tidak\s+jalan|tidak\s+berfungsi|tidak\s+bisa\s+diklik|tidak\s+muncul|fungsi|error|tombol|kosong|onclick|oninput|onchange|switchtab|filtercategory|setpaymentmethod)/i.test(
+    /(script|javascript|\bjs\b|referenceerror|syntaxerror|typeerror|unexpected\s+(?:end|token)|undefined|tidak\s+jalan|tidak\s+berfungsi|tidak\s+bisa\s+diklik|tidak\s+muncul|tambah(?:kan)?\s+(?:fungsi|fitur|tombol|aksi|logika)|perbaiki\s+(?:tombol|bug|fungsi|fitur|error|script)|fungsi|error|tombol|kosong|onclick|oninput|onchange|switchtab|filtercategory|setpaymentmethod)/i.test(
       lower
     );
-  const hasLogicOrMenuSignal =
-    /(menu|filter|pencarian|search|keranjang|cart|checkout|split\s*bill|struk|kalkulator|hitung|modal|tab\b|kds|dapur|meja|slot|jadwal|render|klik|bug|perbaiki|fix|order|submit)/i.test(
+  const hasLogicOrFeatureSignal =
+    /(menu|filter|pencarian|search|keranjang|cart|checkout|split\s*bill|struk|download|unduh|cetak|print|\.png|kalkulator|hitung|modal|popup|pop-up|tab\b|kds|dapur|meja|slot|jadwal|render|klik|bug|perbaiki|fix|order|submit|fitur|logika|validasi|diskon|voucher|promo|pajak|ppn|total|pembayaran|qris|tunai|kasir|stok|kuota|antrian|status|riwayat|simpan|hapus|edit|notifikasi|toast|otomatis)/i.test(
       lower
     );
 
@@ -3186,7 +3235,7 @@ function shouldUseScriptOnlyRevisionMode(
   if (hasStrongScriptBugSignal && !hasMajorVisualOverhaul) {
     return true;
   }
-  if (hasLogicOrMenuSignal && !hasMajorVisualOverhaul) {
+  if (hasLogicOrFeatureSignal && !hasMajorVisualOverhaul) {
     return true;
   }
   return false;
@@ -3497,9 +3546,9 @@ Tulis JavaScript seefisien mungkin (ringkas, tanpa komentar panjang, tanpa data 
           });
           throw new Error(
             extractedScript.scriptIncomplete
-              ? `Kode JavaScript hasil patch SCRIPT_ONLY masih terpotong setelah ${scriptRes.continuedCount}x sambung otomatis (${extractedScript.scriptError || "Tag <script> belum tertutup"}). Silakan klik Coba Lagi.`
+              ? `Validasi sintaks JavaScript belum lolos setelah ${scriptRes.continuedCount}x sambung otomatis (${extractedScript.scriptError || "Tag <script> belum tertutup"}). Coba kirim instruksi revisi yang lebih ringkas & spesifik untuk 1 bagian/fitur dulu.`
               : extractedScript.scriptError ||
-                  "Output patch SCRIPT_ONLY tidak memuat blok <script> yang valid."
+                  "Output patch SCRIPT_ONLY tidak memuat blok <script> yang valid. Coba kirim instruksi lebih ringkas untuk 1 fitur."
           );
         }
 
@@ -3624,7 +3673,7 @@ ${cleanSourceHtml}`;
       }
       if (extracted.scriptIncomplete) {
         throw new Error(
-          `Kode JavaScript hasil revisi masih terpotong setelah sambung otomatis (${extracted.scriptError || "Unexpected end of input"}). Silakan klik Coba Lagi atau kirim instruksi revisi lebih ringkas.`
+          `Validasi sintaks JavaScript hasil revisi belum lolos setelah sambung otomatis (${extracted.scriptError || "Unexpected end of input"}). Coba kirim instruksi yang lebih ringkas & spesifik untuk 1 bagian/fitur terlebih dahulu.`
         );
       }
       if (!extracted.isValid || extracted.html.length < 250) {
