@@ -50,15 +50,17 @@ export function HeaderBar({
   return (
     <div className="sticky top-0 z-30 w-full px-4 pt-3 sm:px-6 lg:px-10 xl:px-14">
       <header className="w-full max-w-none rounded-2xl border border-slate-200/80 bg-white/80 shadow-lg shadow-slate-900/[0.04] backdrop-blur-xl transition-colors duration-300 dark:border-white/10 dark:bg-white/[0.03] dark:shadow-[0_12px_40px_rgba(0,0,0,0.45)]">
-        <div className="flex min-h-16 items-center justify-between gap-3 px-4 py-2 sm:px-6">
+        <div className="flex min-h-[72px] items-center justify-between gap-3 px-4 py-2 sm:px-6">
           {/* Brand Identity */}
           <div className="flex min-w-0 items-center gap-3.5">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={`${(process.env.NEXT_PUBLIC_BASE_PATH || "/ai-landing-generator").replace(/\/+$/, "")}/logo-terastech.png`}
-              alt="TerasTech Software House"
-              className="h-11 w-auto shrink-0 rounded-lg object-contain sm:h-12"
-            />
+            <div className="flex shrink-0 items-center rounded-xl bg-slate-900 px-3 py-1.5 dark:rounded-none dark:bg-transparent dark:p-0">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`${(process.env.NEXT_PUBLIC_BASE_PATH || "/ai-landing-generator").replace(/\/+$/, "")}/logo-terastech.png`}
+                alt="TerasTech Software House"
+                className="h-12 w-auto shrink-0 object-contain sm:h-14"
+              />
+            </div>
             <span className="hidden items-center gap-1 rounded-full border border-slate-200/80 bg-slate-100/80 px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-slate-600 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-300 md:inline-flex">
               AI Website Builder
             </span>
