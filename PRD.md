@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Membangun Generasi Salaf yang Berilmu, Berakhlak, dan Mandiri |
 | **Slug URL** | `pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 2 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 02.37.25 |
+| **Total Revisi Final** | 3 revisi |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 02.39.35 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta&mode=live |
 
@@ -122,13 +122,20 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[02.37]** "Fokus Revisi (Digital Kitab & Kitab Kuning Reader (Mode Grid & Modal…):
+1. **[02.39]** "Fokus Revisi (Grid Katalog Interaktif & Reader Modal Kitab Pesantren):
+- Ganti total modul perpustakaan menjadi Direktori Digital Kitab dan Buku Panduan Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah…
+- Gunakan palet matcha (#2D5A27) dengan mode light dan font sans.
+- Buat section katalog yang menampilkan kategori: Buku Panduan Santri, Yasin & Tahlil, Diba', dan Manaqib.
+- UI/UX: Layout menggunakan warna tema matcha (#2D5A27), font sans modern, dengan section filter kategori kitab di atas…
+- Frontend: Komponen React untuk filter kategori dinamis, state modal reader interaktif dengan kontrol zoom font Arab/Latin,…
+- Backend: Penyimpanan data katalog kitab di PostgreSQL tabel public.kitab_directory dengan kolom id, title,…" → Modifikasi Direktori Kitab dengan Kategori Buku Panduan Santri, Yasin & Tahlil, Diba', dan Manaqib; Palet matcha #2D5A27 dengan Reader Modal Kitab Interaktif
+2. **[02.37]** "Fokus Revisi (Digital Kitab & Kitab Kuning Reader (Mode Grid & Modal…):
 - Ubah total section perpustakaan pada website Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang menjadi…
 - Terapkan palet matcha (#2D5A27 & #F4F7F2), buat grid card kitab dengan informasi judul, pengarang, kategori, dan tombol 'Lihat…
 - UI/UX: Ganti section perpustakaan dengan layout Grid Card Kitab (cover, judul Arab/Latin, penulis, kategori…
 - Frontend: Implementasikan state pencarian real-time berdasarkan kategori dan judul kitab. Tambahkan komponen PDF/Text…
 - Backend: Perbarui payload PostgreSQL di tabel public.sites dan buat endpoint baru /api/kitab-details untuk…" → Ubah section perpustakaan menjadi Mode Grid Card Kitab dengan palet matcha (#2D5A27 & #F4F7F2) serta integrasi modal pembaca PDF/Text interaktif dan state pencarian real-time; Perbarui payload database sites dan endpoint /api/kitab-details
-2. **[02.26]** "Fokus Revisi (Tabel Interaktif Kitab Amalan dengan Sistem Filter Kategori):
+3. **[02.26]** "Fokus Revisi (Tabel Interaktif Kitab Amalan dengan Sistem Filter Kategori):
 - Ubah tampilan halaman Kitab & Panduan Perpustakaan menjadi tabel interaktif lengkap dengan fitur pencarian dan filter kategori…
 - Pastikan tidak ada data 'undefined' pada kolom judul dan penulis, serta aktifkan tombol 'Pinjam Buku' yang terintegrasi dengan…
 - UI/UX: Menggunakan layout tabel responsif (Desktop) yang bertransisi menjadi card list (Mobile), dilengkapi bar…
