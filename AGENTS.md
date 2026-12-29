@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 01.30.42 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 01.46.16 |
 | **Brand / Produk Klien** | RestoPOS & KDS |
 | **Slug Proyek** | `restopos-kds` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 11 revisi |
+| **Total Revisi** | 12 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -77,7 +77,18 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (11)
+## 5. Riwayat Revisi Klien Terkini (12)
+
+### Revisi #12 — 01.46 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Perbaiki hanya modal **Struk Transaksi Sukses** dan fungsi cetak di `<script>` (jangan ubah bagian katalog menu & KDS):
+1. Pastikan di bagian bawah modal struk **hanya ada 2 tombol**: **Cetak Struk** dan **Tutup**.
+2. Ubah fungsi tombol **Cetak Struk** agar menggunakan **HTML5 `<canvas>`** (tanpa library eksternal) untuk:
+   - Menggambar ulang seluruh isi struk saat ini (nama toko, alamat, No. Transaksi, waktu, meja, kasir, daftar item + qty + harga, subtotal, pajak, TOTAL, metode bayar, dan footer) menjadi gambar `.png` yang tajam dan rapi.
+   - Otomatis **mengunduh file gambar tersebut** (`struk-${orderId}.png`) ke folder Downloads / File Manager laptop maupun HP.
+   - Sekaligus memicu `window.print()` jika browser mengizinkannya."
+- **Perubahan Diterapkan:**
+  - Menyederhanakan tombol modal struk menjadi 2 (Cetak Struk & Tutup)
+  - Menambahkan fungsi Cetak Struk berbasis HTML5 canvas untuk export PNG otomatis dan window.print
 
 ### Revisi #11 — 01.30 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Fokus Revisi (Minimalist Receipt Modal (Cetak & Tutup Saja)):
