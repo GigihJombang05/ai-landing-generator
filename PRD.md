@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Sistem Kasir Pintar & Dapur Terintegrasi Real-Time |
 | **Slug URL** | `restopos-kds` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 23.14.38 |
+| **Total Revisi Final** | 1 revisi |
+| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 23.16.53 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -125,7 +125,17 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
+1. **[23.16]** "Tampilan HTML dan CSS (Tailwind) halaman **RestoPOS & KDS** ini sudah sangat bagus, jangan ubah desainnya.
+
+Masalahnya: seluruh JavaScript saat ini tidak berjalan (jam masih 00:00:00, badge Dapur KDS masih 0, daftar menu kosong, dan tombol tidak merespons).
+
+Tolong perbaiki dengan cara menulis ulang blok `<script>...</script>` secara LENGKAP, RINGKAS, dan BEBAS ERROR sebelum `</body>`:
+1. Pastikan array `menuItems` berisi 10 menu restoran (Lele Goreng Kriuk, Ayam Bakar Madu, Nasi Goreng Spesial, Tahu & Tempe Goreng, Es Teh Manis Jumbo, Es Jeruk Segar, Kopi Susu Gula Aren, Air Mineral, Paket Lele + Es Teh, Paket Ayam + Es Jeruk).
+2. Pastikan array `orders` berisi 3 invoice awal berstatus `Antre` / `Dimasak` agar badge Dapur KDS langsung terisi dan fitur rekap produksi massal (batch cooking) langsung terlihat.
+3. Jalankan `setInterval` untuk jam digital real-time di header (`00:00:00` → jam saat ini).
+4. Deklarasikan semua fungsi di global scope (`window`): `switchTab`, `renderMenu`, `filterCategory`, `addToCart`, `updateQty`, `removeItem`, `clearCart`, `setPaymentMethod`, `setQuickCash`, `calculateChange`, `checkoutOrder`, `closeReceiptModal`, `updateOrderStatus`, `renderKDS`, dan `renderFinancials`.
+5. Pastikan elemen DOM target (`id`) yang dipanggil di JS benar-benar cocok dengan `id` elemen yang ada di HTML di atasnya.
+6. Panggil semua fungsi inisialisasi (`renderMenu()`, `renderKDS()`, `renderFinancials()`, `updateClock()`) di baris terakhir script dan bungkus dengan `try { ... } catch(e) { console.error(e); }` agar aman." → Melengkapi seluruh blok JavaScript di global scope; Memperbaiki fungsi render menu, KDS, dan rekap finansial; Mengaktifkan jam real-time dan interaksi kasir
 
 ---
 
