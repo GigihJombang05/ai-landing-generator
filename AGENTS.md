@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 02.40.45 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 02.44.55 |
 | **Brand / Produk Klien** | Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang |
 | **Slug Proyek** | `pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta` |
 | **Jenis Alur Bisnis** | Pendaftaran Paket & Kuota Seat (`package_registration`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 4 revisi |
+| **Total Revisi** | 5 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta&mode=live |
 
@@ -82,7 +82,18 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (4)
+## 5. Riwayat Revisi Klien Terkini (5)
+
+### Revisi #5 — 02.44 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Full-Text Interactive Reader dengan Modal Tabbed Navigation):
+- Update website Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang: Tambahkan data isi detail lengkap untuk…
+- Buat modal reader interaktif yang memuat teks lengkap Arab dan terjemahan, dilengkapi fitur font-size adjustment, pencarian…
+- UI/UX: Layout grid 4 kolom untuk direktori kitab di halaman utama dengan badge kategori. Modal reader menggunakan desain…
+- Frontend: Implementasi state untuk activeBookId, currentChapter, searchFilter teks kitab, dan local storage untuk menyimpan…
+- Backend: Penyimpanan data teks kitab lengkap di PostgreSQL tabel public.book_chapters (id, book_id,…"
+- **Perubahan Diterapkan:**
+  - Implementasi Dedicated Reader & Tabbed Navigation Kitab Kuning Lengkap dengan PostgreSQL Sync
+  - Penambahan fitur pencarian bab, font-size adjustment, dan local storage bookmark
 
 ### Revisi #4 — 02.40 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Fokus Revisi (Halaman Dedicated Reader & Daftar Isi Kitab Interaktif):
