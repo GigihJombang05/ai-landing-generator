@@ -951,33 +951,105 @@ async function callGeminiJson<T>(
   );
 }
 
-function mergeHtmlContinuation(existing: string, continuation: string): string {
-  const cleanChunk = continuation
-    .replace(/^```(?:html|javascript|js)?\s*\r?\n?/i, "")
-    .replace(/\r?\n?```\s*$/i, "");
+function stripMarkdownFencesFromChunk(raw: string): string {
+  let text = raw
+    // Hapus baris markdown fence penuh di awal, tengah, maupun akhir potongan
+    .replace(/^\s*```(?:javascript|js|html|htm|ts|css)?\s*$/gim, "")
+    .replace(/^```(?:javascript|js|html|htm|ts|css)?\s*/i, "")
+    .replace(/\s*```$/i, "");
 
-  if (!cleanChunk) {
-    return existing;
+  // Buang kalimat basa-basi 1 baris jika model sempat menyapa sebelum kode lanjutan
+  text = text.replace(
+    /^\s*(?:berikut(?:\s+adalah)?\s+lanjutan[^:\n]*:|lanjutan(?:\s+kode)?[^:\n]*:|tentu[,.]?\s+berikut[^:\n]*:)\s*\r?\n/i,
+    ""
+  );
+
+  return text;
+}
+
+function mergeContinuationChunk(existing: string, continuation: string): string {
+  // Bersihkan stray fence di ujung potongan sebelumnya jika sempat muncul
+  const base = existing.replace(/\r?\n?\s*```\s*$/, "");
+  const cleanChunk = stripMarkdownFencesFromChunk(continuation);
+
+  if (!cleanChunk.trim()) {
+    return base;
   }
 
-  // Deteksi dan hapus overlap jika model mengulang beberapa karakter/baris akhir dari chunk sebelumnya
-  const maxOverlap = Math.min(400, existing.length, cleanChunk.length);
-  for (let len = maxOverlap; len >= 12; len -= 1) {
-    if (existing.endsWith(cleanChunk.slice(0, len))) {
-      return existing + cleanChunk.slice(len);
+  // 1. Cek exact character suffix/prefix overlap (panjang 6..500 karakter)
+  const maxOverlap = Math.min(500, base.length, cleanChunk.length);
+  for (let len = maxOverlap; len >= 6; len -= 1) {
+    if (base.endsWith(cleanChunk.slice(0, len))) {
+      return base + cleanChunk.slice(len);
     }
   }
 
-  // Cek juga overlap setelah trim spasi awal pada chunk lanjutan
-  const trimmedChunk = cleanChunk.replace(/^\s+/, "");
-  const maxTrimOverlap = Math.min(300, existing.length, trimmedChunk.length);
-  for (let len = maxTrimOverlap; len >= 16; len -= 1) {
-    if (existing.endsWith(trimmedChunk.slice(0, len))) {
-      return existing + trimmedChunk.slice(len);
+  // 2. Cek overlap setelah trim whitespace awal pada chunk lanjutan
+  const trimmedChunk = cleanChunk.replace(/^[ \t\r\n]+/, "");
+  const maxTrimOverlap = Math.min(400, base.length, trimmedChunk.length);
+  for (let len = maxTrimOverlap; len >= 10; len -= 1) {
+    if (base.endsWith(trimmedChunk.slice(0, len))) {
+      return base + trimmedChunk.slice(len);
     }
   }
 
-  return existing + cleanChunk;
+  // 3. Cek overlap 1-4 baris terakhir yang diulang utuh dengan indentasi berbeda
+  const baseLines = base.split(/\r?\n/);
+  const chunkLines = cleanChunk.split(/\r?\n/);
+  const baseNonEmpty: string[] = [];
+  for (let i = baseLines.length - 1; i >= 0 && baseNonEmpty.length < 4; i -= 1) {
+    const t = baseLines[i].trim();
+    if (t.length > 0) baseNonEmpty.unshift(t);
+  }
+  const firstNonEmptyIdx = chunkLines.findIndex((l) => l.trim().length > 0);
+  if (firstNonEmptyIdx >= 0 && baseNonEmpty.length > 0) {
+    const chunkNonEmptyIndices: number[] = [];
+    for (
+      let i = firstNonEmptyIdx;
+      i < chunkLines.length && chunkNonEmptyIndices.length < 4;
+      i += 1
+    ) {
+      if (chunkLines[i].trim().length > 0) chunkNonEmptyIndices.push(i);
+    }
+
+    for (
+      let k = Math.min(baseNonEmpty.length, chunkNonEmptyIndices.length);
+      k >= 1;
+      k -= 1
+    ) {
+      let matched = true;
+      for (let j = 0; j < k; j += 1) {
+        const expected = baseNonEmpty[baseNonEmpty.length - k + j];
+        const actual = chunkLines[chunkNonEmptyIndices[j]].trim();
+        if (expected !== actual) {
+          matched = false;
+          break;
+        }
+      }
+      if (matched) {
+        const cutAfterIdx = chunkNonEmptyIndices[k - 1];
+        const rest = chunkLines.slice(cutAfterIdx + 1).join("\n");
+        return rest ? `${base}\n${rest}` : base;
+      }
+    }
+
+    // 4. Cek jika potongan sebelumnya terpotong di tengah baris dan chunk baru mengulang awal baris tersebut
+    const lastBaseLine = baseLines[baseLines.length - 1] || "";
+    const lastBaseTrim = lastBaseLine.trim();
+    const firstChunkLine = chunkLines[firstNonEmptyIdx] || "";
+    const firstChunkTrim = firstChunkLine.trim();
+    if (
+      lastBaseTrim.length >= 8 &&
+      firstChunkTrim.startsWith(lastBaseTrim) &&
+      firstChunkTrim.length > lastBaseTrim.length
+    ) {
+      const remainingFirstLine = firstChunkTrim.slice(lastBaseTrim.length);
+      const restLines = chunkLines.slice(firstNonEmptyIdx + 1);
+      return [base + remainingFirstLine, ...restLines].join("\n");
+    }
+  }
+
+  return base + cleanChunk;
 }
 
 function hasUnclosedScriptTag(text: string): boolean {
@@ -992,24 +1064,15 @@ function hasCompleteHtmlAndScripts(text: string): boolean {
   return /<\/html>\s*$/i.test(text.trim()) && openScripts === closeScripts;
 }
 
-function hasCompleteScriptOnlyBlock(text: string): boolean {
-  const openScripts = (text.match(/<script\b[^>]*>/gi) || []).length;
-  const closeScripts = (text.match(/<\/script>/gi) || []).length;
-  if (openScripts === 0 || openScripts !== closeScripts) {
-    return false;
-  }
-  return validateInlineScriptsSyntax(text).valid;
-}
-
 function needsAutoContinuation(
   text: string,
   finishReason: string | undefined,
   mode: "html" | "script"
 ): boolean {
   if (mode === "script") {
-    if (finishReason === "MAX_TOKENS") return true;
+    const hasCloseTag = /<\/script>/i.test(text);
     if (hasUnclosedScriptTag(text)) return true;
-    if (/<script\b/i.test(text) && !hasCompleteScriptOnlyBlock(text)) return true;
+    if (finishReason === "MAX_TOKENS" && !hasCloseTag) return true;
     return false;
   }
   if (finishReason === "MAX_TOKENS" && !hasCompleteHtmlAndScripts(text)) {
@@ -1095,7 +1158,7 @@ async function callGeminiText(
     if (result.ok && result.payload) {
       const candidate = result.payload.candidates?.[0];
       let finalFinishReason = candidate?.finishReason;
-      let combinedText = (
+      let combinedText = stripMarkdownFencesFromChunk(
         candidate?.content?.parts?.map((p) => p.text || "").join("") || ""
       ).trim();
 
@@ -1127,13 +1190,8 @@ async function callGeminiText(
           }
 
           options?.onContinuation?.(turn);
-          // Minify ringan potongan akhir agar input token continuation sehemat mungkin
-          const compactedTail = compactContextForGemini(
-            combinedText.slice(-1900),
-            undefined,
-            { preserveDataImages: false }
-          ).html;
-          const tailContext = (compactedTail || combinedText).slice(-1500);
+          // Gunakan 1500 karakter terakhir PERSIS (tanpa mengubah spasi/baris) agar penyambungan karakter akurat 100%
+          const tailContext = combinedText.slice(-1500);
           console.warn(
             `[TerasTech Gemini Text] ${finalFinishReason === "MAX_TOKENS" ? "MAX_TOKENS" : "Tag <script> belum tertutup"} terdeteksi — menjalankan auto-continuation ke-${turn}/${maxContinuations} (mode=${continuationMode})`,
             {
@@ -1144,19 +1202,18 @@ async function callGeminiText(
             }
           );
 
-          const targetClosing =
+          const continuationPrompt =
             continuationMode === "script"
-              ? "</script>"
-              : "</script></body></html>";
-
-          const continuationPrompt = `Kode sebelumnya terpotong sebelum selesai (${finalFinishReason || "incomplete script"}). Berikut 1500 karakter terakhir yang sudah kamu tulis:
+              ? `Potongan terakhir kode JavaScript yang sudah kamu tulis (1500 karakter terakhir):
 
 ${tailContext}
 
-Lanjutkan tepat dari karakter terakhir TANPA mengulang teks/kode sebelumnya hingga ${targetClosing}.
-ATURAN KETAT:
-- Mulai LANGSUNG dari kelanjutan karakter terakhir (DILARANG mengulang kode sebelumnya, DILARANG tulis ulang <!DOCTYPE html> atau <script> pembuka, DILARANG bungkus dengan \`\`\`).
-- Fokus menutup seluruh fungsi JavaScript, kurung kurawal, dan akhiri persis dengan ${targetClosing} secara ringkas dan efisien.`;
+Lanjutkan kode JavaScript TEPAT dari karakter terakhir tanpa menulis ulang baris sebelumnya, tanpa markdown fence \`\`\`, dan tutup sampai </script>.`
+              : `Potongan terakhir kode HTML/JS yang sudah kamu tulis (1500 karakter terakhir):
+
+${tailContext}
+
+Lanjutkan TEPAT dari karakter terakhir tanpa menulis ulang baris sebelumnya, tanpa markdown fence \`\`\`, dan tutup sampai </script></body></html>.`;
 
           const contBody = {
             systemInstruction: {
@@ -1164,8 +1221,8 @@ ATURAN KETAT:
                 {
                   text:
                     continuationMode === "script"
-                      ? "Kamu adalah Frontend Engineer yang melanjutkan penulisan blok JavaScript tepat dari karakter terakhir tanpa mengulang teks sebelumnya hingga tag penutup </script> selesai 100%."
-                      : "Kamu adalah Frontend Engineer yang melanjutkan penulisan kode HTML5 + Tailwind + Vanilla JS tepat dari karakter terakhir tanpa mengulang teks sebelumnya hingga </script></body></html> selesai 100%.",
+                      ? "Kamu melanjutkan kode JavaScript TEPAT dari karakter terakhir tanpa mengulang baris sebelumnya, tanpa basa-basi, tanpa markdown fence ```, dan menutup sampai </script>."
+                      : "Kamu melanjutkan kode HTML5 + Tailwind + Vanilla JS TEPAT dari karakter terakhir tanpa mengulang baris sebelumnya, tanpa basa-basi, tanpa markdown fence ```, dan menutup sampai </script></body></html>.",
                 },
               ],
             },
@@ -1176,7 +1233,7 @@ ATURAN KETAT:
               },
             ],
             generationConfig: {
-              temperature: Math.min(options?.temperature ?? 0.5, 0.4),
+              temperature: Math.min(options?.temperature ?? 0.5, 0.35),
               topP: options?.topP ?? 0.9,
               maxOutputTokens,
             },
@@ -1210,7 +1267,7 @@ ATURAN KETAT:
               break;
             }
 
-            combinedText = mergeHtmlContinuation(combinedText, contText);
+            combinedText = mergeContinuationChunk(combinedText, contText);
             finalFinishReason = contCandidate?.finishReason;
             continuedCount += 1;
 
@@ -1274,9 +1331,63 @@ ATURAN KETAT:
   );
 }
 
+function locateJsSyntaxErrorSnippet(code: string): {
+  errorLine: number;
+  errorSnippet: string;
+} {
+  const lines = code.split(/\r?\n/);
+  // 1. Cek cepat apakah ada baris markdown fence atau token backtick triple terselip
+  const fenceLineIdx = lines.findIndex((l) => /```/.test(l));
+  if (fenceLineIdx >= 0) {
+    const start = Math.max(0, fenceLineIdx - 2);
+    const end = Math.min(lines.length, fenceLineIdx + 3);
+    return {
+      errorLine: fenceLineIdx + 1,
+      errorSnippet: lines
+        .slice(start, end)
+        .map((l, idx) => `${start + idx + 1}: ${l}`)
+        .join("\n"),
+    };
+  }
+
+  // 2. Binary search prefix baris untuk melokalisasi baris pertama yang memicu Invalid/Unexpected token
+  let lo = 1;
+  let hi = lines.length;
+  let badLine = lines.length;
+  while (lo <= hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    const prefix = lines.slice(0, mid).join("\n");
+    try {
+      new Function(prefix);
+      lo = mid + 1;
+    } catch (err) {
+      const m = err instanceof Error ? err.message : "";
+      if (/Unexpected end of input/i.test(m)) {
+        // Prefix belum tertutup bloknya -> lanjut ke bawah
+        lo = mid + 1;
+      } else {
+        badLine = mid;
+        hi = mid - 1;
+      }
+    }
+  }
+
+  const start = Math.max(0, badLine - 3);
+  const end = Math.min(lines.length, badLine + 2);
+  return {
+    errorLine: badLine,
+    errorSnippet: lines
+      .slice(start, end)
+      .map((l, idx) => `${start + idx + 1}: ${l}`)
+      .join("\n"),
+  };
+}
+
 function validateInlineScriptsSyntax(html: string): {
   valid: boolean;
   reason?: string;
+  errorLine?: number;
+  errorSnippet?: string;
 } {
   const openScripts = (html.match(/<script\b[^>]*>/gi) || []).length;
   const closeScripts = (html.match(/<\/script>/gi) || []).length;
@@ -1304,9 +1415,12 @@ function validateInlineScriptsSyntax(html: string): {
       new Function(code);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "SyntaxError";
+      const located = locateJsSyntaxErrorSnippet(code);
       return {
         valid: false,
         reason: `Sintaks JavaScript tidak lengkap / terpotong (${msg}).`,
+        errorLine: located.errorLine,
+        errorSnippet: located.errorSnippet,
       };
     }
   }
@@ -3083,6 +3197,8 @@ function extractInlineScriptReplacement(rawText: string): {
   isValid: boolean;
   scriptIncomplete: boolean;
   scriptError?: string;
+  errorLine?: number;
+  errorSnippet?: string;
   changes: string[];
   reply: string;
 } {
@@ -3097,21 +3213,11 @@ function extractInlineScriptReplacement(rawText: string): {
     : [];
   const reply = replyMatch ? replyMatch[1].trim() : "";
 
-  let cleaned = rawText
-    .replace(/<!--\s*TERASTECH_CHANGES:[\s\S]*?-->/gi, "")
-    .replace(/<!--\s*TERASTECH_REPLY:[\s\S]*?-->/gi, "")
-    .trim();
-
-  // Strip ```html / ```js / ``` fences
-  const fenceMatch = cleaned.match(/```(?:html|javascript|js)?\s*([\s\S]*?)```/i);
-  if (fenceMatch && fenceMatch[1].trim().length > 20) {
-    cleaned = fenceMatch[1].trim();
-  } else {
-    cleaned = cleaned
-      .replace(/^```(?:html|javascript|js)?\s*/i, "")
-      .replace(/\s*```$/i, "")
-      .trim();
-  }
+  let cleaned = stripMarkdownFencesFromChunk(
+    rawText
+      .replace(/<!--\s*TERASTECH_CHANGES:[\s\S]*?-->/gi, "")
+      .replace(/<!--\s*TERASTECH_REPLY:[\s\S]*?-->/gi, "")
+  ).trim();
 
   // Jika ada tag <script pembuka namun belum tertutup </script>, langsung tandai scriptIncomplete
   if (hasUnclosedScriptTag(cleaned)) {
@@ -3134,7 +3240,7 @@ function extractInlineScriptReplacement(rawText: string): {
   let scriptTag = "";
   if (scriptMatches.length > 0) {
     const mergedCode = scriptMatches
-      .map((m) => (m[2] || "").trim())
+      .map((m) => stripMarkdownFencesFromChunk(m[2] || "").trim())
       .filter(Boolean)
       .join("\n\n");
     scriptTag = `<script>\n${mergedCode}\n</script>`;
@@ -3164,6 +3270,8 @@ function extractInlineScriptReplacement(rawText: string): {
       isValid: false,
       scriptIncomplete: true,
       scriptError: validation.reason,
+      errorLine: validation.errorLine,
+      errorSnippet: validation.errorSnippet,
       changes,
       reply,
     };
@@ -3344,7 +3452,7 @@ ATURAN WAJIB MODE SCRIPT_ONLY:
      sehingga data array (menu, katalog, meja, jadwal, KDS, keranjang) langsung ter-render dan tidak kosong saat halaman dibuka.
    - Panggil \`if (window.lucide) lucide.createIcons();\` setelah render awal dan setelah update DOM.
    - Pertahankan pemanggilan \`window.submitOrderToBackend(payload)\` saat checkout/booking/order.
-3. Tulis kode JavaScript secara ringkas, bersih, dan efisien (tanpa komentar panjang atau baris kosong berlebihan) agar tidak melebihi batas token.
+3. Tulis JavaScript seefisien mungkin (ringkas, tanpa komentar panjang, tanpa data dummy berlebih yang tidak diminta) agar seluruh \`<script>...</script>\` selesai dalam 1 kali respons.
 4. FORMAT OUTPUT KETAT:
    Baris 1: <!-- TERASTECH_CHANGES: Perubahan JS 1 | Perubahan JS 2 -->
    Baris 2: <!-- TERASTECH_REPLY: Konfirmasi singkat ramah dalam Bahasa Indonesia (1-2 kalimat) -->
@@ -3356,7 +3464,7 @@ ATURAN WAJIB MODE SCRIPT_ONLY:
 Referensi struktur HTML & script saat ini untuk website "${currentSite.brandName}" (gunakan ID DOM & nama handler onclick/oninput/onchange yang persis sama):
 ${cleanSourceHtml}
 
-Kembalikan HANYA blok <script>...</script> terbaru yang lengkap, ringkas, bebas error, dan selesai 100% hingga </script>.`;
+Tulis JavaScript seefisien mungkin (ringkas, tanpa komentar panjang, tanpa data dummy berlebih yang tidak diminta) agar seluruh <script>...</script> selesai dalam 1 kali respons tanpa markdown fence \`\`\`.`;
 
       try {
         const scriptRes = await runWithGlobalGeminiLock(
@@ -3375,13 +3483,15 @@ Kembalikan HANYA blok <script>...</script> terbaru yang lengkap, ringkas, bebas 
 
         const extractedScript = extractInlineScriptReplacement(scriptRes.text);
         if (!extractedScript.isValid || extractedScript.scriptIncomplete) {
-          console.warn("[TerasTech AI Revisi SCRIPT_ONLY]", {
+          console.warn("[TerasTech AI Revisi SCRIPT_ONLY] Validasi sintaks JS gagal:", {
             modelUsed: scriptRes.modelUsed,
             finishReason: scriptRes.finishReason,
             continuedCount: scriptRes.continuedCount,
             savedInputChars: compactedRevisionSource.savedChars,
             scriptIncomplete: extractedScript.scriptIncomplete,
             scriptError: extractedScript.scriptError,
+            errorLine: extractedScript.errorLine,
+            errorSnippet: extractedScript.errorSnippet,
             head: scriptRes.text.slice(0, 200),
             tail: scriptRes.text.slice(-200),
           });
