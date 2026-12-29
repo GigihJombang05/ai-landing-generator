@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Ruang Nyaman untuk Ide Cemerlang dan Kopi Terbaik di Jombang |
 | **Slug URL** | `kopi-nalar` |
 | **Status Publikasi** | Published (10.04) |
-| **Total Revisi Final** | 4 revisi |
-| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 10.10.01 |
+| **Total Revisi Final** | 5 revisi |
+| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 10.11.48 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-nalar |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-nalar&mode=live |
 
@@ -93,7 +93,7 @@ Ringkas dan bersih berwarna cokelat espresso gelap (#3E2723) dengan teks krem, m
 - **Hero Headline:** Ruang Nyaman untuk Ide Cemerlang dan Kopi Terbaik di Jombang
 - **Hero Subheadline:** Nikmati racikan Kopi Susu Nalar dan suasana tenang yang dirancang khusus untuk menemani produktivitas mahasiswa serta pekerja remote.
 - **Metrik Social Proof:** **100%** (Wi-Fi Super Cepat) • **15+** (Pilihan Kopi Signature) • **4.9** (Rating Kepuasan Pelanggan)
-- **CTA WhatsApp Aktif:** `Reservasi Meja & Pesan Menu` → `https://wa.me/6281234567890?text=Halo%20Admin%20Kopi%20Nalar%2C%20saya%20ingin%20mengambil%20promo%20diskon%2020%25%20Matcha%20Latte%20dan%20reservasi%20meja%20untuk%20hari%20ini.`
+- **CTA WhatsApp Aktif:** `Reservasi Meja & Pesan Menu` → `https://wa.me/6282179783208?text=Halo%20Admin%20Kopi%20Nalar%2C%20saya%20ingin%20mengambil%20promo%20diskon%2020%25%20Matcha%20Latte%20dan%20reservasi%20meja%20untuk%20hari%20ini.`
 
 ---
 
@@ -146,10 +146,11 @@ Ringkas dan bersih berwarna cokelat espresso gelap (#3E2723) dengan teks krem, m
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[10.09]** "Ganti alur setelah checkout dengan menampilkan step-by-step payment gateway interface bernuansa warna matcha, tambahkan tab pilihan metode pembayaran (BCA, QRIS, GoPay, OVO), tampilkan nomor rekening/virtual account dengan tombol 'Salin' (copy-to-clipboard), serta sediakan form upload bukti transfer langsung di bawah instruksi pembayaran." → Section ditambahkan: Modul Transaksi / Pendaftaran
-2. **[10.07]** "Ganti warna aksen latar belakang tombol dan border menjadi hijau matcha gelap (#2C5E3B); ubah layout kartu produk katalog menjadi 3 kolom dengan efek hover zoom; perbesar ukuran font judul hero menjadi 42px dengan tebal bold; tambahkan section galeri foto co-working space di atas footer." → Primary Color: #2F6B4F → #2C5E3B; Accent Color: → #2C5E3B; Gaya Tata Letak: standard → bold; Section ditambahkan: Galeri Produksi
-3. **[10.06]** "Tambahkan section Banner Promo Diskon 20% khusus Matcha Latte di bagian atas tepat di bawah header; ubah teks tombol utama hero menjadi 'Ambil Promo Sekarang'; tambahkan label badge 'Diskon Hari Ini' pada kartu produk Matcha Latte; aktifkan pop-up WhatsApp otomatis saat tombol reservasi diklik." → Banner Promo aktif: "PROMO DISKON 20% — Nikmati diskon khusus 20% untuk semua menu Matcha Latte hari ini di Kopi Nalar!"; Pesan otomatis WhatsApp diperbarui; Section ditambahkan: Statistik Mengambang; Daftar pertanyaan FAQ diperbarui; Daftar Keunggulan / Fitur diperbarui (4 item)
-4. **[10.03]** "ubah warna nya jadi warna hijau" → Primary Color: #6D28D9 → #2F6B4F; Accent Color: → #EAB308; Daftar pertanyaan FAQ diperbarui; Daftar Keunggulan / Fitur diperbarui (4 item)
+1. **[10.11]** "ubah nomor whatsapp nya jadi nomor 082179783208, ubah semua yang bersangkutan dengan whatsapp" → Nomor WhatsApp: 6281234567890 → 6282179783208
+2. **[10.09]** "Ganti alur setelah checkout dengan menampilkan step-by-step payment gateway interface bernuansa warna matcha, tambahkan tab pilihan metode pembayaran (BCA, QRIS, GoPay, OVO), tampilkan nomor rekening/virtual account dengan tombol 'Salin' (copy-to-clipboard), serta sediakan form upload bukti transfer langsung di bawah instruksi pembayaran." → Section ditambahkan: Modul Transaksi / Pendaftaran
+3. **[10.07]** "Ganti warna aksen latar belakang tombol dan border menjadi hijau matcha gelap (#2C5E3B); ubah layout kartu produk katalog menjadi 3 kolom dengan efek hover zoom; perbesar ukuran font judul hero menjadi 42px dengan tebal bold; tambahkan section galeri foto co-working space di atas footer." → Primary Color: #2F6B4F → #2C5E3B; Accent Color: → #2C5E3B; Gaya Tata Letak: standard → bold; Section ditambahkan: Galeri Produksi
+4. **[10.06]** "Tambahkan section Banner Promo Diskon 20% khusus Matcha Latte di bagian atas tepat di bawah header; ubah teks tombol utama hero menjadi 'Ambil Promo Sekarang'; tambahkan label badge 'Diskon Hari Ini' pada kartu produk Matcha Latte; aktifkan pop-up WhatsApp otomatis saat tombol reservasi diklik." → Banner Promo aktif: "PROMO DISKON 20% — Nikmati diskon khusus 20% untuk semua menu Matcha Latte hari ini di Kopi Nalar!"; Pesan otomatis WhatsApp diperbarui; Section ditambahkan: Statistik Mengambang; Daftar pertanyaan FAQ diperbarui; Daftar Keunggulan / Fitur diperbarui (4 item)
+5. **[10.03]** "ubah warna nya jadi warna hijau" → Primary Color: #6D28D9 → #2F6B4F; Accent Color: → #EAB308; Daftar pertanyaan FAQ diperbarui; Daftar Keunggulan / Fitur diperbarui (4 item)
 
 ---
 
