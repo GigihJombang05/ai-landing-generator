@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 00.21.56 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 00.38.11 |
 | **Brand / Produk Klien** | RestoPOS & KDS |
 | **Slug Proyek** | `restopos-kds` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 4 revisi |
+| **Total Revisi** | 5 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -77,7 +77,13 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (4)
+## 5. Riwayat Revisi Klien Terkini (5)
+
+### Revisi #5 — 00.38 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "di bagian Preview Struk Pesanan tombol Cetak tidak berfungsi, buatkan agar tombol tersebut bisa berfungsi dan hasil cetak nya langsung terunduh di semua perangkat (laptop, hp, dll), yang ketika di cetak ada loading langsung terunduh, kalau di laptop terlihat di pojok kanan atas icon unduh"
+- **Perubahan Diterapkan:**
+  - Memperbaiki fungsi Cetak struk dengan simulasi loading dan auto-download file struk berbasis Blob di semua perangkat
+  - Menjamin fungsi global terdaftar rapi tanpa error
 
 ### Revisi #4 — 00.21 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "perkecil tampilan Keranjang Pesanan dan buatkan tombol Tambah di setiap menu jadi bukan mengklik menu nya lalu masuk ke keranjang tapi mengklik tombol tambah"
