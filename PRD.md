@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Sinkronisasi Kasir dan Dapur Restoran Secara Real-Time |
 | **Slug URL** | `restopos-kds` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 00.13.35 |
+| **Total Revisi Final** | 1 revisi |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 00.15.56 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -117,7 +117,7 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
+1. **[00.15]** "buatkan kosong atau belum ada pesanan atau apalah itu di halaman Dapur KDS dan Rekap Finansial apabila belum ada pesanan dan riwayat pesanan" → Ubah data awal pesanan (orders) menjadi kosong ([]) agar halaman Dapur KDS dan Rekap Finansial menampilkan state kosong (belum ada pesanan / riwayat) saat aplikasi pertama kali dimuat.; Tambahkan tampilan state kosong yang rapi, profesional, dan informatif menggunakan ikon dan teks panduan pada grid KDS, rangkuman batch produksi, tabel riwayat transaksi finansial, serta rekap metode pembayaran.
 
 ---
 
