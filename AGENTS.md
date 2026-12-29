@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 29 Desember 2026 pukul 21.24.02 |
+| **Terakhir Diperbarui** | 29 Desember 2026 pukul 21.26.45 |
 | **Brand / Produk Klien** | Kopi Senja & Matcha Bar |
 | **Slug Proyek** | `kopi-senja-matcha-bar` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 2 revisi |
+| **Total Revisi** | 3 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja-matcha-bar |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja-matcha-bar&mode=live |
 
@@ -53,7 +53,19 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (2)
+## 5. Riwayat Revisi Klien Terkini (3)
+
+### Revisi #3 — 21.26 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Terapkan gaya referensi Industrial Sharp Studio untuk Kopi Senja & Matcha Bar: gunakan tema warna merah crimson kontras tinggi dengan aksen tegas, hero full-bleed banner yang kuat, tipografi industrial Space Grotesk & Mono untuk angka/spesifikasi, serta ritme section presisi dan menonjol.
+
+Rencana Teknis 3 Lapis:
+- UI/UX: Gaya Industrial Sharp Studio: High-Contrast, komposisi Full-Bleed Banner, tipografi Space Grotesk + Mono.
+- Frontend: Selaraskan kartu layanan, tombol CTA, dan filter interaktif mengikuti gaya Industrial Sharp Studio secara responsif.
+- Backend: Simpan pembaruan paletteId (crimson), colorMode (light), dan fontPair ke PostgreSQL (POST /api/sites) & sinkronkan AGENTS.md/PRD.md."
+- **Perubahan Diterapkan:**
+  - Terapkan gaya Industrial Sharp Studio dengan tema crimson kontras tinggi, tipografi Space Grotesk & Mono, serta full-bleed hero banner presisi
+  - Perbarui palet warna backend paletteId ke crimson
+  - Sinkronisasi PRD.md & AGENTS.md
 
 ### Revisi #2 — 21.24 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "buatkan bagian Keranjang Pre-Order berbentuk modal pop up yang tampil di tengah tengah website"
