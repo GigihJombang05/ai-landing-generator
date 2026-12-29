@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 29 Desember 2026 pukul 13.36.27 |
+| **Terakhir Diperbarui** | 29 Desember 2026 pukul 13.50.13 |
 | **Brand / Produk Klien** | DapurKilat POS & Kitchen |
 | **Slug Proyek** | `dapurkilat-pos-kitchen` |
 | **Jenis Alur Bisnis** | Spesifikasi Custom Order & Estimasi Harga (`custom_order`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 0 revisi |
+| **Total Revisi** | 1 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=dapurkilat-pos-kitchen |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=dapurkilat-pos-kitchen&mode=live |
 
@@ -44,7 +44,7 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 ## 4. Alur Kerja & Instruksi Teknis 3 AI Agent
 
 ### 1. UI/UX Agent (Arsitek Visual & Copywriting)
-- **Fokus:** Menjaga keselarasan visual brand **DapurKilat POS & Kitchen** dengan palet **Merah Crimson Bold** (`crimson` — Primary `#DC2626`, Secondary `#EF4444`) dan nuansa *Nuansa merah crimson dan oranye sunset yang tegas, energik, dan kontras tinggi khas operasional dapur cepat.*.
+- **Fokus:** Menjaga keselarasan visual brand **DapurKilat POS & Kitchen** dengan palet **Hijau Matcha Organik** (`matcha` — Primary `#2F6B4F`, Secondary `#5B8E70`) dan nuansa *Nuansa merah crimson dan oranye sunset yang tegas, energik, dan kontras tinggi khas operasional dapur cepat.*.
 - **Target Audiens:** Pemilik restoran, kafe, dan bisnis kuliner yang membutuhkan sistem POS kasir cepat dengan integrasi cetak struk dapur dan manajemen rekap finansial..
 - **Keputusan Terakhir:** Palet "Hijau Matcha Organik" dan tone "Hangat, Menggugah & Dekat dengan Pelanggan" ditetapkan sesuai industri DapurKilat POS & Kitchen.
 
@@ -55,10 +55,29 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
-- **Status Penyimpanan:** Metadata SEO tervalidasi, tersimpan di PostgreSQL (terastech_db), dan link Preview + Website Asli aktif.
+- **Status Penyimpanan:** Metadata SEO tervalidasi, tersimpan di ai_lp_sites, dan link Preview + Website Asli aktif.
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (0)
+## 5. Riwayat Revisi Klien Terkini (1)
 
-_Belum ada revisi tambahan dari klien. Website menggunakan hasil generate awal 3 AI Agent._
+### Revisi #1 — 13.50 (Mode Chat • Gemini AI (`gemini-3.8-flash`))
+- **Instruksi Klien:** "Terapkan gaya referensi Emerald Prestige & Trust untuk DapurKilat POS & Kitchen: ubah tema warna ke hijau matcha/zamrud dengan aksen emas lembut (mode heritage terang), gunakan hero full-bleed berwibawa dengan tipografi Playfair Serif & Sans yang elegan serta section statistik kepercayaan yang rapi.
+
+Rencana Teknis 3 Lapis:
+- UI/UX: Gaya Emerald Prestige & Trust: Emerald Heritage, komposisi Full-Bleed + Stats, tipografi Playfair Serif + Sans.
+- Frontend: Selaraskan kartu layanan, tombol CTA, dan filter interaktif mengikuti gaya Emerald Prestige & Trust secara responsif.
+- Backend: Simpan pembaruan paletteId (matcha), colorMode (heritage), dan fontPair ke PostgreSQL (POST /api/sites) & sinkronkan AGENTS.md/PRD.md."
+- **Perubahan Diterapkan:**
+  - Primary Color: #991B1B → #2F6B4F
+  - Accent Color: → #EAB308
+  - Subheadline Hero diperbarui
+  - Badge Hero: "Freshly Crafted Every Day" → "Emerald Prestige & Trust"
+  - Kuota "Cetak Stiker Kemasan Vinyl (per 100 pcs)": - → 12 seat
+  - Kuota "Spanduk / Roll Banner HD": - → 10 seat
+  - Kuota "Standing Pouch / Box Custom (per 250 pcs)": - → 8 seat
+  - Kuota "Seragam / Kaos Sablon Custom (per 12 pcs)": - → 5 seat
+  - Section ditambahkan: Statistik Mengambang
+  - Konten Tentang Kami (About) diperbarui
+  - Daftar pertanyaan FAQ diperbarui
+  - Daftar Keunggulan / Fitur diperbarui (4 item)
