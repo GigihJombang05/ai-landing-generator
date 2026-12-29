@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Sinkronisasi Sempurna Kasir dan Dapur untuk Restoran Modern |
 | **Slug URL** | `restopos-kds` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 8 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 01.13.24 |
+| **Total Revisi Final** | 10 revisi |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 01.20.22 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -117,7 +117,18 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[01.13]** "Ubah struktur website RestoPOS & KDS menjadi halaman terpisah antara Katalog Menu dan Keranjang Pesanan. Buat tombol navigasi khusus ('Daftar Menu' dan 'Keranjang' dengan badge counter). Perkecil ukuran tampilan komponen Keranjang Pesanan menjadi ringkas dan letakkan pada view terpisah. Gunakan tema matcha (#2E5A44), font sans, dan pastikan alur checkout 'Jadwalkan Survei Lokasi' terhubung ke public.business_orders dengan kode ORD-.
+1. **[01.20]** "buatkan agar Cetak Struk nya benar benar bisa di cetak dan di  unduh di perangkat yang membuka atau mengakses website tersebut, terserah unduh otomatis atau unduh manual yang penting terunduh" → Menambahkan fungsi unduh struk via Blob text/HTML dan meningkatkan fungsi Cetak & Unduh Struk
+2. **[01.16]** "Ubah fungsionalitas tombol pada modal Preview Struk Thermal agar mengekspor struk menjadi file PDF menggunakan library jsPDF/html2pdf, simpan status order ke public.business_orders melalui POST /api/orders, dan tampilkan notifikasi unduh sukses.
+
+Rencana Teknis 3 Lapis:
+- UI/UX: Menambahkan ikon unduh dan teks 'Simpan PDF' berdampingan dengan tombol cetak di modal, memberikan opsi ganda bagi kasir.
+- Frontend: Mengintegrasikan library client-side PDF generator untuk mengubah tampilan preview struk menjadi file .pdf dan memicu unduhan otomatis ke perangkat.
+- Backend: Menyimpan file log transaksi struk ke server, mencatat status cetak pada tabel `public.business_orders`, dan memperbarui status pembayaran di endpoint `/api/orders`.
+
+Permintaan Asli Klien: saya ingin bagian Keranjang Pesanan letaknya di bawah bagian Daftar Menu | perkecil tampilan Keranjang Pesanan, dan buatkan halaman terpisah antara Daftar Menu dan Keranjang Pesanan, ada tombol Daftar Menu yang menampilkan menu menu nya, dan ada tombol Keranjang yang menampilkan keranjang pesanan | di bagian ini untuk Cetak Struk nya masih belum berfungsi dan belum bisa mencetak struk
+
+Lampiran Visual Referensi: Screenshot 2026-12-30 011509.png (115 KB)" → Gagal merevisi customHtml via gemini-3.5-flash-lite: Server Gemini API sedang sibuk sementara (Gemini API (gemini-3.5-flash-lite) HTTP 503 — This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.). Sistem sudah mencoba retry otomatis.. Silakan coba kirim ulang.
+3. **[01.13]** "Ubah struktur website RestoPOS & KDS menjadi halaman terpisah antara Katalog Menu dan Keranjang Pesanan. Buat tombol navigasi khusus ('Daftar Menu' dan 'Keranjang' dengan badge counter). Perkecil ukuran tampilan komponen Keranjang Pesanan menjadi ringkas dan letakkan pada view terpisah. Gunakan tema matcha (#2E5A44), font sans, dan pastikan alur checkout 'Jadwalkan Survei Lokasi' terhubung ke public.business_orders dengan kode ORD-.
 
 Rencana Teknis 3 Lapis:
 - UI/UX: Membuat 2 view terpisah ('view-menu' dan 'view-cart'). Di view-menu, tampilkan 4 paket RestoPOS & KDS dengan layout grid 2 kolom di HP. Tambahkan bottom navigation bar sticky dengan tombol 'Daftar Menu' dan badge counter 'Keranjang Pesanan' yang diperkecil (compact summary card). Palet warna matcha (#2E5A44).
@@ -125,9 +136,9 @@ Rencana Teknis 3 Lapis:
 - Backend: Payload POST /api/sites diperbarui dengan struktur navigasi SPA multi-view. Transaksi checkout mengirim data order ke public.business_orders dengan kode prefiks ORD- dan payload JSON item keranjang yang divalidasi sebelum disimpan ke PostgreSQL.
 
 Permintaan Asli Klien: saya ingin bagian Keranjang Pesanan letaknya di bawah bagian Daftar Menu | perkecil tampilan Keranjang Pesanan, dan buatkan halaman terpisah antara Daftar Menu dan Keranjang Pesanan, ada tombol Daftar Menu yang menampilkan menu menu nya, dan ada tombol Keranjang yang menampilkan keranjang pesanan" → Ubah struktur SPA menjadi halaman terpisah antara Katalog Menu dan Keranjang Pesanan; Tambah tombol navigasi khusus 'Daftar Menu' dan 'Keranjang' dengan badge counter; Terapkan palet warna matcha (#2E5A44) dan perkecil komponen Keranjang Pesanan, serta hubungkan aksi 'Jadwalkan Survei Lokasi' ke public.business_orders dengan prefiks ORD-
-2. **[01.12]** "maksudnya di tombol Daftar Menu hanya menampilkan Daftar daftar Menu nya saja, dan untuk bagian Keranjang Pesanan ada di dalaman halaman tombol Keranjang" → Memisahkan Daftar Menu dan Keranjang Pesanan dengan tombol tab navigasi sub-menu POS yang interaktif dan responsif; Memperbarui inisialisasi aplikasi agar tab default Daftar Menu tampil dengan benar
-3. **[01.10]** "perkecil tampilan Keranjang Pesanan, dan buatkan halaman terpisah antara Daftar Menu dan Keranjang Pesanan, ada tombol Daftar Menu yang menampilkan menu menu nya, dan ada tombol Keranjang yang menampilkan keranjang pesanan" → Pisahkan halaman Daftar Menu dan Keranjang Pesanan di tab POS; Perkecil tampilan dan rapikan layout Keranjang Pesanan
-4. **[01.08]** "Geser komponen Keranjang Pesanan ke bawah section Daftar Menu dengan latar belakang #F1F8F5, tambahkan animasi smooth scroll saat item ditambahkan, dan gunakan kode transaksi BKG-POS pada endpoint /api/orders.
+4. **[01.12]** "maksudnya di tombol Daftar Menu hanya menampilkan Daftar daftar Menu nya saja, dan untuk bagian Keranjang Pesanan ada di dalaman halaman tombol Keranjang" → Memisahkan Daftar Menu dan Keranjang Pesanan dengan tombol tab navigasi sub-menu POS yang interaktif dan responsif; Memperbarui inisialisasi aplikasi agar tab default Daftar Menu tampil dengan benar
+5. **[01.10]** "perkecil tampilan Keranjang Pesanan, dan buatkan halaman terpisah antara Daftar Menu dan Keranjang Pesanan, ada tombol Daftar Menu yang menampilkan menu menu nya, dan ada tombol Keranjang yang menampilkan keranjang pesanan" → Pisahkan halaman Daftar Menu dan Keranjang Pesanan di tab POS; Perkecil tampilan dan rapikan layout Keranjang Pesanan
+6. **[01.08]** "Geser komponen Keranjang Pesanan ke bawah section Daftar Menu dengan latar belakang #F1F8F5, tambahkan animasi smooth scroll saat item ditambahkan, dan gunakan kode transaksi BKG-POS pada endpoint /api/orders.
 
 Rencana Teknis 3 Lapis:
 - UI/UX: Pindahkan DOM container keranjang (#cart-section) dari sidebar kanan ke bawah grid daftar menu (#menu-grid) dengan padding y-12. Terapkan latar belakang #F1F8F5 (matcha-light) untuk membedakan area checkout.
@@ -135,8 +146,6 @@ Rencana Teknis 3 Lapis:
 - Backend: Simpan payload order ke tabel public.business_orders dengan format kode transaksi BKG-POS-[timestamp] via POST /api/orders dan pastikan PRD.md diperbarui.
 
 Permintaan Asli Klien: saya ingin bagian Keranjang Pesanan letaknya di bawah bagian Daftar Menu" → Pindahkan DOM keranjang ke bawah menu grid dengan bg #F1F8F5; Implementasi smooth scroll & endpoint /api/orders dengan format BKG-POS
-5. **[01.07]** "buatkan bagian Keranjang Pesanan letaknya di bawah Daftar Menu" → Memindahkan bagian Keranjang Pesanan ke bawah Daftar Menu dengan merestrukturisasi grid POS dan menyesuaikan penempatan komponen JS terkait
-6. **[01.06]** "buatkan halaman Daftar Menu dan Keranjang Pesanan jadi terpisah" → Pisahkan navigasi Daftar Menu (pos) dan Keranjang Pesanan (cart) menjadi halaman/tab terpisah; Perbarui fungsi switchTab dan render UI agar responsif terhadap tab baru
 
 ---
 
