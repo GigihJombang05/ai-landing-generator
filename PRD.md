@@ -12,9 +12,9 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Kategori Industri** | Kafe & Co-working Space |
 | **Tagline** | Ruang Nyaman untuk Ide Cemerlang dan Kopi Terbaik di Jombang |
 | **Slug URL** | `kopi-nalar` |
-| **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
+| **Status Publikasi** | Published (10.04) |
 | **Total Revisi Final** | 1 revisi |
-| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 10.04.01 |
+| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 10.04.39 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-nalar |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-nalar&mode=live |
 
