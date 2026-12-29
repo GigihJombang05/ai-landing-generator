@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Harmoni Rasa Kopi Senja dan Kelembutan Matcha Ceremonial Pilihan. |
 | **Slug URL** | `kopi-senja-matcha-bar` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 21.15.48 |
+| **Total Revisi Final** | 2 revisi |
+| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 21.24.05 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja-matcha-bar |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja-matcha-bar&mode=live |
 
@@ -22,7 +22,7 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buatkan website Kopi Senja & Matcha Bar — Banyak pelanggan di sekitar kota belum tahu menu signature ceremonial matcha dan kopi susu gula aren kami, serta masih sering antre lama saat jam pulang kerja karena belum ada sistem pre-order cepat lewat WhatsApp.
+- **Prompt Acuan Klien:** Website Kopi Senja & Matcha Bar — Banyak pelanggan di sekitar kota belum tahu menu signature ceremonial matcha dan kopi susu gula aren kami, serta masih sering antre lama saat jam pulang kerja karena belum ada sistem pre-order cepat lewat WhatsApp.
 - **Masalah / Tantangan yang Diselesaikan:** Banyak pelanggan di sekitar kota belum tahu menu signature ceremonial matcha dan kopi susu gula aren kami, serta masih sering antre lama saat jam pulang kerja karena belum ada sistem pre-order cepat lewat WhatsApp.
 - **Target Pasar Utama:** Anak muda, pekerja remote, mahasiswa, dan pecinta kopi-matcha usia 19–35 tahun
 - **Tujuan & Konversi Utama:** Meningkatkan pesanan pre-order WhatsApp dan kunjungan dine-in akhir pekan
@@ -87,7 +87,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
+1. **[21.24]** "buatkan bagian Keranjang Pre-Order berbentuk modal pop up yang tampil di tengah tengah website" → Mengubah keranjang pre-order dari slide-over drawer menjadi modal pop-up interaktif yang tampil tepat di tengah layar dengan backdrop blur
+2. **[21.22]** "buatkan bagian Keranjang Pre-Order berbentuk modal pop up yang tampil di tengah tengah website" → Gagal merevisi customHtml via gemini-3.5-flash-lite: Waktu tunggu ke Gemini API habis (timeout). Periksa koneksi internet Anda.. Silakan coba kirim ulang.
 
 ---
 
