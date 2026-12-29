@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 02.26.52 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 02.37.21 |
 | **Brand / Produk Klien** | Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang |
 | **Slug Proyek** | `pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta` |
 | **Jenis Alur Bisnis** | Pendaftaran Paket & Kuota Seat (`package_registration`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 1 revisi |
+| **Total Revisi** | 2 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta&mode=live |
 
@@ -82,7 +82,18 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (1)
+## 5. Riwayat Revisi Klien Terkini (2)
+
+### Revisi #2 — 02.37 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Digital Kitab & Kitab Kuning Reader (Mode Grid & Modal…):
+- Ubah total section perpustakaan pada website Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang menjadi…
+- Terapkan palet matcha (#2D5A27 & #F4F7F2), buat grid card kitab dengan informasi judul, pengarang, kategori, dan tombol 'Lihat…
+- UI/UX: Ganti section perpustakaan dengan layout Grid Card Kitab (cover, judul Arab/Latin, penulis, kategori…
+- Frontend: Implementasikan state pencarian real-time berdasarkan kategori dan judul kitab. Tambahkan komponen PDF/Text…
+- Backend: Perbarui payload PostgreSQL di tabel public.sites dan buat endpoint baru /api/kitab-details untuk…"
+- **Perubahan Diterapkan:**
+  - Ubah section perpustakaan menjadi Mode Grid Card Kitab dengan palet matcha (#2D5A27 & #F4F7F2) serta integrasi modal pembaca PDF/Text interaktif dan state pencarian real-time
+  - Perbarui payload database sites dan endpoint /api/kitab-details
 
 ### Revisi #1 — 02.26 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Fokus Revisi (Tabel Interaktif Kitab Amalan dengan Sistem Filter Kategori):
