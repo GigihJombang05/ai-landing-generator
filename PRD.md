@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Booking Lapangan Bulu Tangkis Real-Time Tanpa Ribet |
 | **Slug URL** | `smasharena-badminton` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 14.26.59 |
+| **Total Revisi Final** | 1 revisi |
+| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 14.30.30 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=smasharena-badminton |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=smasharena-badminton&mode=live |
 
@@ -31,9 +31,9 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Hijau Matcha Organik (`matcha`) — Hangat, Natural & Artisanal
-  - Primary: `#2F6B4F` | Secondary: `#5B8E70` | Accent: `#C89B54`
-- **Gaya Tata Letak & Tone:** `standard` — Enerjik, Modern, Sporty, dan Cepat
+- **Palet Warna:** Obsidian Gold Luxury (`obsidian`) — Mewah, Gelap & Eksekutif
+  - Primary: `#D9A441` | Secondary: `#F5D07E` | Accent: `#38BDF8`
+- **Gaya Tata Letak & Tone:** `bold` — Enerjik, Modern, Sporty, dan Cepat
 - **Hero Badge:** Arena Bulu Tangkis Premium #1
 - **Hero Headline:** Booking Lapangan Bulu Tangkis Real-Time Tanpa Ribet
 - **Hero Subheadline:** Nikmati fasilitas lapangan standar internasional dengan lantai matras sintetis terbaik, pencahayaan LED anti-silau, dan sistem booking instan langsung via WhatsApp.
@@ -86,7 +86,14 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
+1. **[14.30]** "Ubah tema jadi mode gelap (dark mode), gunakan tipografi bold Space Grotesk, ubah tampilan lebih modern editorial, dan buat CTA lebih menonjol
+
+Rencana Teknis 3 Lapis:
+- UI/UX: Ubah tema ke mode gelap obsidian dengan aksen cyan/emas, terapkan tipografi bold Space Grotesk, dan komposisi hero menonjol yang responsif.
+- Frontend: Perbarui state tema kartu Alur Sewa Lapangan Sangat Mudah dengan efek hover halus, filter kategori cepat, dan penyesuaian gambar visual relevan.
+- Backend: Persist perubahan paletteId, colorMode, dan fontPair ke PostgreSQL (POST /api/sites), simpan log revisi ke POST /api/history, dan pertahankan endpoint /api/orders (BKG-) & /api/payment-proofs.
+
+Permintaan Asli Klien: untuk aplikasi websitenya jangan buatkan tampilan UU x-nya saja tetapi buatkan juga front and back end nya" → Primary Color: #1E3A8A → #06B6D4; Accent Color: → #F59E0B; Mode Tema: Terang → Gelap; Gaya Tata Letak: standard → bold; Tombol Masuk Portal ditambahkan ke Navbar; Daftar pertanyaan FAQ diperbarui; Daftar Keunggulan / Fitur diperbarui (3 item)
 
 ---
 
