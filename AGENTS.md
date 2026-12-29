@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 03.08.01 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 03.10.21 |
 | **Brand / Produk Klien** | Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang |
 | **Slug Proyek** | `pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta` |
 | **Jenis Alur Bisnis** | Pendaftaran Paket & Kuota Seat (`package_registration`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 8 revisi |
+| **Total Revisi** | 9 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta&mode=live |
 
@@ -82,7 +82,13 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (8)
+## 5. Riwayat Revisi Klien Terkini (9)
+
+### Revisi #9 — 03.10 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "hasil isi detail nya yang lengkap mulai dari awal sampai akhir, bukan hanya awal nya saja dan juga tidak di singkat, dan juga buatkan di halaman Pembayaran Syahriyah bisa berbayar online pakai transfer bank ataupun qris"
+- **Perubahan Diterapkan:**
+  - Menambahkan fitur pembayaran online Bank Transfer & QRIS pada halaman Syahriyah
+  - Menyempurnakan logika render dan interaksi secara lengkap
 
 ### Revisi #8 — 03.08 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "buatkan agar isi detail dari setiap buku atau kitab benar benar isi detail lengkapnya bukan hanya awal nya saja, masak AI bisa kamu tidak bisa"
