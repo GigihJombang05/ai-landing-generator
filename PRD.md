@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Sinkronisasi Pesanan Kasir ke Dapur dan Rekap Keuangan Real-Time |
 | **Slug URL** | `restopos-kds` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 3 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 00.45.03 |
+| **Total Revisi Final** | 5 revisi |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 00.48.55 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -116,9 +116,20 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[00.45]** "buatkan di setiap menu ada tombol Tambah yang langsung masuk ke keranjang, bukan cukup di klik menu nya kemudian masuk ke keranjang" → Menambahkan tombol Tambah pada kartu menu agar item langsung masuk ke keranjang saat diklik; Mencegah event bubbling ganda pada kartu menu
-2. **[00.44]** "perbagus tampilan di halaman Kasir POS dan di bagian Keranjang Pesanan buatkan full agar tidak terpotong" → Perbaikan layout Kasir POS & perluasan area Keranjang Pesanan full tinggi layar; Optimalisasi tampilan responsif dan pembaruan fungsi render cart
-3. **[00.42]** "buatkan kosong atau belum ada pesanan dan riwayat di halaman Dapur KDS dan Rekap Finansial" → Mengosongkan data array orders pada inisialisasi awal agar halaman Dapur KDS dan Rekap Finansial kosong / belum ada pesanan; Memperbarui fungsi renderKDS dan renderFinancials agar menampilkan state kosong dengan benar saat tidak ada pesanan
+1. **[00.48]** "buatkan di bagian Keranjang Pesanan letaknya di bawah Daftar Menu" → Menyesuaikan tata letak POS menjadi 1 kolom vertikal agar Keranjang Pesanan berada di bawah Daftar Menu
+2. **[00.47]** "Perbaiki komponen Keranjang Pesanan pada section POS. Ubah container daftar menu menjadi max-height 192px dengan overflow-y-auto agar item tidak terpotong, rapikan padding, dan pastikan tombol Selesai & Cetak Struk tetap melekat di bawah.
+
+Rencana Teknis 3 Lapis:
+- UI/UX: Ubah container list item keranjang menjadi flex-1 dengan kelas 'max-h-48 overflow-y-auto pr-1'. Letakkan elemen pembayaran tunai dan tombol 'Selesai & Cetak Struk' di dalam sticky footer agar selalu terlihat di bawah.
+- Frontend: Perbarui komponen React CartDrawer/CartSection agar list item menggunakan state array dinamis dengan custom scrollbar halus bernuansa matcha (#2E7D32).
+- Backend: Pastikan payload POST /api/orders dan public.business_orders dengan kode ORD- memvalidasi array items tanpa mengubah struktur skema database PostgreSQL.
+
+Permintaan Asli Klien: buatkan di bagian Keranjang Pesanan ini terlihat full dan tidak terpotong untuk hasil menu yang dimasukan ke keranjang
+
+Lampiran Visual Referensi: Screenshot 2026-12-30 004542.png (66 KB)" → Optimasi Container Keranjang POS; Penyesuaian max-h-48 overflow-y-auto; Sticky Footer Tombol Selesai & Cetak Struk
+3. **[00.45]** "buatkan di setiap menu ada tombol Tambah yang langsung masuk ke keranjang, bukan cukup di klik menu nya kemudian masuk ke keranjang" → Menambahkan tombol Tambah pada kartu menu agar item langsung masuk ke keranjang saat diklik; Mencegah event bubbling ganda pada kartu menu
+4. **[00.44]** "perbagus tampilan di halaman Kasir POS dan di bagian Keranjang Pesanan buatkan full agar tidak terpotong" → Perbaikan layout Kasir POS & perluasan area Keranjang Pesanan full tinggi layar; Optimalisasi tampilan responsif dan pembaruan fungsi render cart
+5. **[00.42]** "buatkan kosong atau belum ada pesanan dan riwayat di halaman Dapur KDS dan Rekap Finansial" → Mengosongkan data array orders pada inisialisasi awal agar halaman Dapur KDS dan Rekap Finansial kosong / belum ada pesanan; Memperbarui fungsi renderKDS dan renderFinancials agar menampilkan state kosong dengan benar saat tidak ada pesanan
 
 ---
 
