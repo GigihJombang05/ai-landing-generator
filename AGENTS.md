@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 00.19.40 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 00.21.56 |
 | **Brand / Produk Klien** | RestoPOS & KDS |
 | **Slug Proyek** | `restopos-kds` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 3 revisi |
+| **Total Revisi** | 4 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -77,7 +77,14 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (3)
+## 5. Riwayat Revisi Klien Terkini (4)
+
+### Revisi #4 — 00.21 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "perkecil tampilan Keranjang Pesanan dan buatkan tombol Tambah di setiap menu jadi bukan mengklik menu nya lalu masuk ke keranjang tapi mengklik tombol tambah"
+- **Perubahan Diterapkan:**
+  - Perkecil keranjang pesanan dan buat tombol Tambah eksklusif pada setiap menu katalog
+  - Hapus aksi klik kartu menu masuk keranjang langsung agar lebih presisi
+  - Sempurnakan tata letak UI POS dengan grid responsif
 
 ### Revisi #3 — 00.19 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "buatkan bagian Keranjang Pesanan berada di bawah daftar menu jadi tampilan nya tidak terpotong"
