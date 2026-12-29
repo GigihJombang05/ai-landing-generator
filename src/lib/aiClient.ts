@@ -45,16 +45,16 @@ import type {
 } from "@/types/generator";
 
 export const GEMINI_API_KEY_STORAGE = "ai_lp_gemini_key";
-const ENV_GEMINI_MODEL = (process.env.NEXT_PUBLIC_GEMINI_MODEL || "").trim();
-export const GEMINI_MODEL_ID = ENV_GEMINI_MODEL || "gemini-2.5-flash";
+const ENV_GEMINI_MODEL = (
+  process.env.NEXT_PUBLIC_GEMINI_MODEL ||
+  process.env.GEMINI_MODEL ||
+  ""
+)
+  .trim()
+  .replace(/^models\//i, "");
+export const GEMINI_MODEL_ID = ENV_GEMINI_MODEL || "gemini-3.8-flash";
 export const GEMINI_MODEL_FALLBACK_CHAIN = Array.from(
-  new Set([
-    GEMINI_MODEL_ID,
-    "gemini-2.5-flash",
-    "gemini-2.5-pro",
-    "gemini-2.5-flash-lite",
-    "gemini-2.0-flash",
-  ])
+  new Set([GEMINI_MODEL_ID, "gemini-3.8-flash", "gemini-3.5-flash-lite"])
 );
 
 export interface ConsultantAttachmentMeta {
@@ -589,7 +589,7 @@ export async function extractBriefWithAI(
       shouldGenerate: local.shouldGenerate,
       usedGemini: false,
       errorMessage:
-        "Gemini API Key belum diatur (Mode Lokal aktif). Isi API Key di menu AI Key untuk ekstraksi Gemini 2.5 Flash.",
+        `Gemini API Key belum diatur (Mode Lokal aktif). Isi API Key di menu AI Key untuk ekstraksi ${GEMINI_MODEL_ID}.`,
     };
   }
 
@@ -1585,7 +1585,7 @@ export async function applyRevisionWithAI(
       usedGemini: false,
       engineUsed: "local",
       errorMessage:
-        "Gemini API Key belum diatur — revisi dijalankan dengan Mode Lokal. Klik 'Atur API Key' untuk mengaktifkan Gemini 2.5 Flash multimodal.",
+        `Gemini API Key belum diatur — revisi dijalankan dengan Mode Lokal. Klik 'Atur API Key' untuk mengaktifkan ${GEMINI_MODEL_ID} multimodal.`,
     };
   }
 
@@ -2859,7 +2859,7 @@ export async function consultWithAI(
   const apiKey = getGeminiApiKey();
   if (!apiKey) {
     const notice =
-      "Gemini API Key belum diatur di browser — saat ini menggunakan Mode Lokal. Klik tombol 'API Key' untuk mengaktifkan analisis multimodal Gemini 2.5 Flash.";
+      `Gemini API Key belum diatur di browser — saat ini menggunakan Mode Lokal. Klik tombol 'API Key' untuk mengaktifkan analisis multimodal ${GEMINI_MODEL_ID}.`;
     console.warn(`[TerasTech AI Consultant] ${notice}`);
     return buildLocalConsultantFallback(input, notice);
   }
