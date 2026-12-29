@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 02.37.21 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 02.39.32 |
 | **Brand / Produk Klien** | Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang |
 | **Slug Proyek** | `pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta` |
 | **Jenis Alur Bisnis** | Pendaftaran Paket & Kuota Seat (`package_registration`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 2 revisi |
+| **Total Revisi** | 3 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta&mode=live |
 
@@ -82,7 +82,19 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (2)
+## 5. Riwayat Revisi Klien Terkini (3)
+
+### Revisi #3 — 02.39 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Grid Katalog Interaktif & Reader Modal Kitab Pesantren):
+- Ganti total modul perpustakaan menjadi Direktori Digital Kitab dan Buku Panduan Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah…
+- Gunakan palet matcha (#2D5A27) dengan mode light dan font sans.
+- Buat section katalog yang menampilkan kategori: Buku Panduan Santri, Yasin & Tahlil, Diba', dan Manaqib.
+- UI/UX: Layout menggunakan warna tema matcha (#2D5A27), font sans modern, dengan section filter kategori kitab di atas…
+- Frontend: Komponen React untuk filter kategori dinamis, state modal reader interaktif dengan kontrol zoom font Arab/Latin,…
+- Backend: Penyimpanan data katalog kitab di PostgreSQL tabel public.kitab_directory dengan kolom id, title,…"
+- **Perubahan Diterapkan:**
+  - Modifikasi Direktori Kitab dengan Kategori Buku Panduan Santri, Yasin & Tahlil, Diba', dan Manaqib
+  - Palet matcha #2D5A27 dengan Reader Modal Kitab Interaktif
 
 ### Revisi #2 — 02.37 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Fokus Revisi (Digital Kitab & Kitab Kuning Reader (Mode Grid & Modal…):
