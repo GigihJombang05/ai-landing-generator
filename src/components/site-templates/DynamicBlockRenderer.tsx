@@ -48,7 +48,10 @@ import {
   searchOrdersAsync,
   syncBusinessOrders,
 } from "@/lib/orderStorage";
-import { resolveSiteVisuals } from "@/lib/siteImages";
+import {
+  isSavedImageValidForDomain,
+  resolveSiteVisuals,
+} from "@/lib/siteImages";
 import { savePaymentProofAsync } from "@/lib/siteStorage";
 import type {
   AppArchetype,
@@ -123,6 +126,10 @@ export function DynamicBlockRenderer({
   const ctaHref = resolveCtaHref(page);
   const slug = page.seo.slug || "custom-site";
   const isDark = design.colorMode === "dark";
+  const safeBlockImg = (url: string | undefined, fallback: string): string =>
+    isSavedImageValidForDomain(url, visuals.strictDomain)
+      ? (url || "").trim()
+      : fallback;
 
   // Interactive Simulator State
   const simulatorSection = sections.find((s) => s.type === "interactive_simulator");
@@ -704,7 +711,7 @@ export function DynamicBlockRenderer({
                 className="relative overflow-hidden text-white"
               >
                 <SmartImage
-                  src={block.image || visuals.heroImage}
+                  src={safeBlockImg(block.image, visuals.heroImage)}
                   backupSrc={visuals.backupHeroImage}
                   alt={block.title}
                   fallbackLabel={page.brandName}
@@ -891,7 +898,7 @@ export function DynamicBlockRenderer({
                       style={{ borderColor: design.border }}
                     >
                       <SmartImage
-                        src={block.image || visuals.heroImage}
+                        src={safeBlockImg(block.image, visuals.heroImage)}
                         backupSrc={visuals.backupHeroImage}
                         alt={block.title}
                         fallbackLabel={page.brandName}
@@ -1001,7 +1008,7 @@ export function DynamicBlockRenderer({
                     style={{ borderColor: design.border }}
                   >
                     <SmartImage
-                      src={block.image || visuals.heroImage}
+                      src={safeBlockImg(block.image, visuals.heroImage)}
                       backupSrc={visuals.backupHeroImage}
                       alt={block.title}
                       fallbackLabel={page.brandName}
@@ -1793,10 +1800,11 @@ export function DynamicBlockRenderer({
                         {item.image !== undefined && (
                           <div className="relative aspect-[4/3] w-full overflow-hidden">
                             <SmartImage
-                              src={item.image}
+                              src={safeBlockImg(item.image, "")}
                               backupSrc=""
                               alt={item.title}
                               fallbackLabel={item.title}
+                              categoryLabel={item.subtitle || item.badge}
                               primaryColor={design.primary}
                               secondaryColor={design.secondary}
                               loading="lazy"
@@ -2038,10 +2046,11 @@ export function DynamicBlockRenderer({
                       >
                         <div className="relative aspect-[4/3] w-full overflow-hidden">
                           <SmartImage
-                            src={item.image || ""}
+                            src={safeBlockImg(item.image, "")}
                             backupSrc=""
                             alt={item.title}
                             fallbackLabel={item.title}
+                            categoryLabel={item.subtitle}
                             primaryColor={design.primary}
                             secondaryColor={design.secondary}
                             loading="lazy"
