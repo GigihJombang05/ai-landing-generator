@@ -254,7 +254,8 @@ export default function HomePage() {
     async (
       targetBrief: ClientBrief,
       consultantHandoff?: ConsultantHandoffPayload | null,
-      rawUserPrompt?: string
+      rawUserPrompt?: string,
+      resumeFromStage2 = false
     ) => {
       if (isGeneratingRef.current) return;
 
@@ -273,19 +274,23 @@ export default function HomePage() {
       const geminiActive = hasGeminiApiKey();
       setHasGeminiKey(geminiActive);
       const baseLogs = createIdleAgentLogs();
-      let currentStage: "uiux" | "frontend" | "backend" = "uiux";
+      let currentStage: "uiux" | "frontend" | "backend" = resumeFromStage2
+        ? "frontend"
+        : "uiux";
 
       try {
-        setAgentLogs([
-          {
-            ...baseLogs[0],
-            status: "running",
-            summary:
-              "Agent UI/UX sedang merancang design system & layout...",
-          },
-          baseLogs[1],
-          baseLogs[2],
-        ]);
+        if (!resumeFromStage2) {
+          setAgentLogs([
+            {
+              ...baseLogs[0],
+              status: "running",
+              summary:
+                "Agent UI/UX sedang merancang design system & layout...",
+            },
+            baseLogs[1],
+            baseLogs[2],
+          ]);
+        }
 
         const threeAgentResult = await runThreeAgentGenerationWithAI(
           targetBrief,
@@ -297,6 +302,7 @@ export default function HomePage() {
                 .find((m) => m.sender === "client")?.text,
             attachment: consultantHandoff?.attachment,
             technicalPlan: consultantHandoff?.technicalPlan,
+            resumeFromStage2,
             callbacks: {
               onStageProgress: (stage, message, completedLogs) => {
                 if (runIdRef.current !== currentRun) return;
@@ -610,6 +616,20 @@ export default function HomePage() {
     },
     [runGenerationPipeline, tts]
   );
+
+  const handleRetryGeneration = useCallback(() => {
+    const current = briefRef.current;
+    if (!current.brandName.trim() && !current.businessChallenge.trim()) {
+      void handleGenerate();
+      return;
+    }
+    void runGenerationPipeline(
+      current,
+      lastHandoffRef.current,
+      lastRawPromptRef.current,
+      true
+    );
+  }, [handleGenerate, runGenerationPipeline]);
 
   const handleChangeBrief = (next: ClientBrief) => {
     const nextBrief = { ...next };
@@ -1008,7 +1028,7 @@ export default function HomePage() {
               isGenerating={isGenerating}
               pipelineError={pipelineError}
               layout="sidebar"
-              onRetry={handleGenerate}
+              onRetry={handleRetryGeneration}
             />
           </div>
         </div>

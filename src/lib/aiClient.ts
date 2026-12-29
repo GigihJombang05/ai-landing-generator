@@ -385,7 +385,8 @@ async function callGeminiJson<T>(
   systemPrompt: string,
   userPrompt: string,
   apiKey: string,
-  attachment?: ConsultantAttachmentMeta
+  attachment?: ConsultantAttachmentMeta,
+  timeoutMs = 30000
 ): Promise<T> {
   const cleanKey = apiKey.trim();
   if (!cleanKey) {
@@ -411,12 +412,21 @@ async function callGeminiJson<T>(
   let lastError: Error | null = null;
 
   for (const modelId of GEMINI_MODEL_FALLBACK_CHAIN) {
-    const result = await postGeminiModelWithRetry(
-      modelId,
-      requestBody,
-      cleanKey,
-      60000
-    );
+    let result: Awaited<ReturnType<typeof postGeminiModelWithRetry>>;
+    try {
+      result = await postGeminiModelWithRetry(
+        modelId,
+        requestBody,
+        cleanKey,
+        timeoutMs
+      );
+    } catch (err) {
+      // Jangan lakukan auto-cancel / timeout ganda pada model cadangan jika sudah timeout
+      if (err instanceof DOMException && err.name === "AbortError") {
+        throw err;
+      }
+      throw err;
+    }
 
     if (result.ok && result.payload) {
       const rawText = result.payload.candidates?.[0]?.content?.parts?.[0]?.text;
@@ -481,8 +491,8 @@ async function callGeminiText(
       },
     ],
     generationConfig: {
-      temperature: options?.temperature ?? 0.45,
-      maxOutputTokens: options?.maxOutputTokens ?? 16384,
+      temperature: options?.temperature ?? 0.4,
+      maxOutputTokens: options?.maxOutputTokens ?? 12288,
     },
   };
 
@@ -495,11 +505,15 @@ async function callGeminiText(
         modelId,
         requestBody,
         cleanKey,
-        options?.timeoutMs ?? 60000
+        options?.timeoutMs ?? 90000
       );
     } catch (err) {
       lastError = err instanceof Error ? err : new Error(String(err));
       console.warn(`[TerasTech Gemini Text] (${modelId}) ${lastError.message}`);
+      // Jangan memicu timeout ganda di model cadangan jika batas waktu 90 detik sudah terpakai penuh
+      if (err instanceof DOMException && err.name === "AbortError") {
+        throw err;
+      }
       continue;
     }
 
@@ -1989,9 +2003,9 @@ ${cleanSourceHtml}`;
         apiKey,
         {
           attachment,
-          maxOutputTokens: 16384,
+          maxOutputTokens: 12288,
           temperature: 0.35,
-          timeoutMs: 60000,
+          timeoutMs: 90000,
         }
       );
 
@@ -2198,7 +2212,8 @@ Instruksi revisi klien:
       systemPrompt,
       userPrompt,
       apiKey,
-      attachment
+      attachment,
+      90000
     );
 
     const incomingSite = aiRes.updatedSite ?? aiRes.patch;
@@ -3745,6 +3760,12 @@ interface Stage1UiUxArchitectJson {
   tagline?: string;
   businessFlowType?: string;
   visualTone?: string;
+  hero?: {
+    badge?: string;
+    headline?: string;
+    subheadline?: string;
+    primaryCta?: string;
+  };
   designSystem?: {
     paletteId?: string;
     colorMode?: "light" | "warm" | "dark";
@@ -3763,55 +3784,14 @@ interface Stage1UiUxArchitectJson {
     navbarStyle?: "minimal" | "centered_links" | "floating_glass" | "institutional";
   };
   sectionPlan?: string[];
-  imageQueries?: {
-    hero?: string;
-    banner?: string;
-    items?: string[];
-  };
-  uxNotes?: string[];
-}
-
-interface Stage2FrontendBackendJson {
-  frontend?: GeminiFrontendJson & {
-    sections?: Array<{
-      id?: string;
-      type?: string;
-      eyebrow?: string;
-      title?: string;
-      subtitle?: string;
-      layout?: string;
-      columns?: number;
-      accentTone?: string;
-      ctaLabel?: string;
-      ctaHref?: string;
-      items?: Array<{
-        id?: string;
-        title?: string;
-        subtitle?: string;
-        description?: string;
-        price?: number;
-        priceLabel?: string;
-        badge?: string;
-        meta?: string;
-        imageQuery?: string;
-        beforeLabel?: string;
-        afterLabel?: string;
-        highlights?: string[];
-      }>;
-      simulatorConfig?: {
-        mode?: "loan_installment" | "roi_savings" | "custom_quote" | "package_budget";
-        unitLabel?: string;
-        min?: number;
-        max?: number;
-        step?: number;
-        defaultValue?: number;
-        baseRate?: number;
-        secondaryLabel?: string;
-        secondaryOptions?: Array<{ label?: string; multiplier?: number }>;
-        resultLabel?: string;
-      };
-    }>;
-  };
+  items?: Array<{
+    name?: string;
+    category?: string;
+    price?: number;
+    unitLabel?: string;
+    description?: string;
+    badge?: string;
+  }>;
   backendSpec?: {
     entityType?: string;
     codePrefix?: string;
@@ -3823,10 +3803,44 @@ interface Stage2FrontendBackendJson {
       placeholder?: string;
       options?: string[];
     }>;
-    apiEndpoint?: string;
     whatsappTemplate?: string;
     summaryNote?: string;
   };
+  imageQueries?: {
+    hero?: string;
+    banner?: string;
+    items?: string[];
+  };
+  uxNotes?: string[];
+}
+
+interface CachedStage1UiUxResult {
+  cacheKey: string;
+  stage1: Stage1UiUxArchitectJson;
+  uiuxLog: AgentLogEntry;
+  dynamicDesign: DynamicSiteDesign;
+  sanitizedPlan: DynamicBlockType[];
+  aiBrandName: string;
+  aiCategoryLabel: string;
+  aiToneLabel: string;
+  aiVisualTone: string;
+  aiTagline: string;
+  resolvedPaletteId: PaletteId;
+  resolvedColorMode: "light" | "warm" | "dark";
+  resolvedFontPair: "serif" | "sans" | "grotesk_mono";
+  resolvedFlowType: BusinessFlowType;
+  uiuxNotes: string[];
+}
+
+let lastCompletedStage1Cache: CachedStage1UiUxResult | null = null;
+
+function buildStage1CacheKey(brief: ClientBrief, rawPrompt?: string): string {
+  return [
+    brief.brandName.trim().toLowerCase(),
+    brief.businessChallenge.trim().toLowerCase().slice(0, 120),
+    brief.primaryGoal.trim().toLowerCase().slice(0, 120),
+    (rawPrompt || "").trim().toLowerCase().slice(0, 160),
+  ].join("|");
 }
 
 export interface ThreeAgentGenerationCallbacks {
@@ -3851,6 +3865,7 @@ export async function runThreeAgentGenerationWithAI(
     rawUserPrompt?: string;
     attachment?: ConsultantAttachmentMeta;
     technicalPlan?: ConsultantTechnicalPlan;
+    resumeFromStage2?: boolean;
     callbacks?: ThreeAgentGenerationCallbacks;
   }
 ): Promise<ThreeAgentGenerationResult> {
@@ -3941,35 +3956,41 @@ export async function runThreeAgentGenerationWithAI(
     ? `\nLampiran Visual Referensi Klien: ${options.attachment.name} (${options.attachment.sizeKb} KB). Wajib analisis nuansa warna, kontras, dan layout gambar terlampir!\n`
     : "";
 
-  // ----- CALL 1: AGENT 1 — UI/UX ARCHITECT -----
-  const stage1Started = Date.now();
-  callbacks?.onStageProgress?.(
-    "uiux",
-    `Agent UI/UX (${GEMINI_MODEL_ID}) sedang merancang design system & layout...`
-  );
+  // ----- CALL 1: AGENT 1 — UI/UX ARCHITECT & BACKEND SPEC (30s timeout, cached for Stage 2 retry!) -----
+  const stage1CacheKey = buildStage1CacheKey(brief, options?.rawUserPrompt);
+  const canResumeStage1 =
+    Boolean(options?.resumeFromStage2) &&
+    lastCompletedStage1Cache !== null &&
+    lastCompletedStage1Cache.cacheKey === stage1CacheKey;
 
-  const stage1SystemPrompt = `Kamu adalah Agent 1 — Principal UI/UX Architect dari TerasTech.
-Tugasmu: merancang Design System unik, urutan section dinamis, dan strategi gambar bahasa Inggris yang 100% spesifik untuk bisnis klien — BUKAN template generik!
+  let stage1Data: CachedStage1UiUxResult;
+
+  if (canResumeStage1 && lastCompletedStage1Cache) {
+    stage1Data = lastCompletedStage1Cache;
+    callbacks?.onStageProgress?.(
+      "frontend",
+      `Melanjutkan langsung ke Tahap 02 — Agent Frontend (${GEMINI_MODEL_ID}) sedang menulis customHtml...`,
+      { uiux: stage1Data.uiuxLog }
+    );
+  } else {
+    const stage1Started = Date.now();
+    callbacks?.onStageProgress?.(
+      "uiux",
+      `Agent UI/UX (${GEMINI_MODEL_ID}) sedang merancang design system & layout...`
+    );
+
+    const stage1SystemPrompt = `Kamu adalah Agent 1 — UI/UX & Backend Spec Architect dari TerasTech.
+Rancang Design System unik, urutan section, 4 item layanan/produk/menu realistis, dan backendSpec ringkas untuk bisnis klien.
 DOMAIN TERDETEKSI: "${intentResult.domainCategory}" (${intentResult.domainLabel}).
-
-PILIHAN TIPE SECTION VALID (sectionPlan):
-- Hero (wajib di index 0, pilih 1): "hero_split" | "hero_centered" | "hero_fullbleed"
-- Konten & Interaktif (pilih 5–8 section paling relevan, jangan seragam!):
-  "stats_ribbon", "bento_features", "catalog_cart_section", "booking_calendar_section", "interactive_simulator", "pricing_table", "comparison_table", "timeline_schedule", "before_after_gallery", "team_profiles", "location_map", "testimonials_grid", "faq_accordion", "quote_spotlight", "interactive_order_form", "status_tracker", "payment_proof_upload", "cta_banner"
-ATURAN WAJIB:
-1. Jika klien minta kalkulator/simulasi/percetakan custom: wajib sertakan "interactive_simulator" dan "interactive_order_form".
-2. Jika klien minta kafe/resto/toko/katalog/keranjang: wajib sertakan "catalog_cart_section".
-3. Jika klien minta booking lapangan/klinik/rental/jadwal: wajib sertakan "booking_calendar_section" atau "interactive_order_form".
-4. Jika klien minta pendaftaran/pesantren/umroh/kursus: wajib sertakan "pricing_table", "timeline_schedule", "interactive_order_form", dan "status_tracker".
-5. Seluruh warna hex (primary, secondary, accent, background, surface, subtle, border, headingText, bodyText, mutedText) WAJIB memiliki kontras baca tinggi (WCAG AA)!
-6. Keluarkan HANYA 1 objek JSON valid:
+Keluarkan HANYA 1 objek JSON valid ringkas:
 {
   "brandName": "string",
   "categoryLabel": "string kategori spesifik",
   "toneLabel": "string karakter komunikasi",
   "tagline": "string tagline tajam",
   "businessFlowType": "booking_schedule | catalog_cart | package_registration | appointment | custom_order | lead_consultation",
-  "visualTone": "contoh: sharp industrial | warm editorial | dark bold | clean corporate | emerald prestige",
+  "visualTone": "sharp industrial | warm editorial | dark bold | clean corporate | emerald prestige",
+  "hero": { "badge": "string", "headline": "7-12 kata tajam", "subheadline": "1-2 kalimat konkret", "primaryCta": "string" },
   "designSystem": {
     "paletteId": "matcha | ocean | royal | sunset | rose | crimson | obsidian | monochrome",
     "colorMode": "light | warm | dark",
@@ -3987,16 +4008,22 @@ ATURAN WAJIB:
     "cornerStyle": "sharp | rounded | pill",
     "navbarStyle": "minimal | centered_links | floating_glass | institutional"
   },
-  "sectionPlan": ["hero_split", "stats_ribbon", "... 5-8 section relevan ...", "cta_banner"],
-  "imageQueries": {
-    "hero": "english photography query describing the exact business hero visual",
-    "banner": "english photography query for mid-page banner",
-    "items": ["english query item 1", "english query item 2", "english query item 3", "english query item 4"]
+  "sectionPlan": ["hero_split | hero_centered | hero_fullbleed", "4-6 section relevan", "cta_banner"],
+  "items": [
+    { "name": "nama layanan/produk/menu spesifik", "category": "kategori", "price": 75000, "unitLabel": "/ item", "description": "deskripsi 1 kalimat", "badge": "Favorit" }
+  ],
+  "backendSpec": {
+    "entityType": "order | booking | registration | inquiry | custom_quote",
+    "codePrefix": "ORD- | BKG- | REG- | INQ- | CQT-",
+    "formFields": [{ "name": "field_key", "label": "Label Indonesia", "type": "text | number | date | select | textarea", "required": true, "placeholder": "Contoh...", "options": [] }],
+    "whatsappTemplate": "Halo {{brandName}}, konfirmasi {{code}} a.n. {{customerName}} ({{customerPhone}}) untuk {{item}} ({{total}}):\\n{{details}}",
+    "summaryNote": "Ringkasan 1 kalimat"
   },
+  "imageQueries": { "hero": "english photo query", "banner": "english photo query", "items": ["query 1", "query 2", "query 3", "query 4"] },
   "uxNotes": ["3 keputusan desain UI/UX konkret dalam Bahasa Indonesia"]
 }`;
 
-  const stage1UserPrompt = `Brief Klien:
+    const stage1UserPrompt = `Brief Klien:
 ${JSON.stringify({
   brandName: brief.brandName,
   businessChallenge: brief.businessChallenge,
@@ -4006,301 +4033,213 @@ ${JSON.stringify({
   rawUserPrompt: options?.rawUserPrompt || undefined,
 })}${consultantContextBlock}${attachmentHint}`;
 
-  let stage1: Stage1UiUxArchitectJson;
-  try {
-    stage1 = await callGeminiJson<Stage1UiUxArchitectJson>(
-      stage1SystemPrompt,
-      stage1UserPrompt,
-      apiKey,
-      options?.attachment
+    let stage1: Stage1UiUxArchitectJson;
+    try {
+      stage1 = await callGeminiJson<Stage1UiUxArchitectJson>(
+        stage1SystemPrompt,
+        stage1UserPrompt,
+        apiKey,
+        options?.attachment,
+        30000
+      );
+    } catch (error) {
+      throw new Error(
+        `Agent UI/UX (${GEMINI_MODEL_ID}) gagal: ${formatGeminiError(error)}`
+      );
+    }
+
+    const resolvedPaletteId = resolveValidPalette(
+      stage1.designSystem?.paletteId,
+      `${brief.colorMood} ${stage1.visualTone || ""} ${fullContextText}`,
+      promptCustomTheme.paletteHint ??
+        detectPaletteFromText(fullContextText, brief.paletteId)
     );
-  } catch (error) {
-    throw new Error(`Agent UI/UX (${GEMINI_MODEL_ID}) gagal: ${formatGeminiError(error)}`);
-  }
+    const basePalette = THEME_PALETTES[resolvedPaletteId];
+    const rawColorMode = stage1.designSystem?.colorMode;
+    const resolvedColorMode: "light" | "warm" | "dark" =
+      rawColorMode === "dark" ||
+      rawColorMode === "warm" ||
+      rawColorMode === "light"
+        ? rawColorMode
+        : basePalette.isDark
+          ? "dark"
+          : "light";
+    const resolvedFontPair: "serif" | "sans" | "grotesk_mono" =
+      stage1.designSystem?.fontPair === "serif" ||
+      stage1.designSystem?.fontPair === "grotesk_mono" ||
+      stage1.designSystem?.fontPair === "sans"
+        ? stage1.designSystem.fontPair
+        : "sans";
+    const resolvedCornerStyle: "sharp" | "rounded" | "pill" =
+      stage1.designSystem?.cornerStyle === "sharp" ||
+      stage1.designSystem?.cornerStyle === "pill" ||
+      stage1.designSystem?.cornerStyle === "rounded"
+        ? stage1.designSystem.cornerStyle
+        : "rounded";
+    const resolvedNavbarStyle: DynamicSiteDesign["navbarStyle"] =
+      stage1.designSystem?.navbarStyle === "minimal" ||
+      stage1.designSystem?.navbarStyle === "centered_links" ||
+      stage1.designSystem?.navbarStyle === "floating_glass" ||
+      stage1.designSystem?.navbarStyle === "institutional"
+        ? stage1.designSystem.navbarStyle
+        : "floating_glass";
 
-  const resolvedPaletteId = resolveValidPalette(
-    stage1.designSystem?.paletteId,
-    `${brief.colorMood} ${stage1.visualTone || ""} ${fullContextText}`,
-    promptCustomTheme.paletteHint ??
-      detectPaletteFromText(fullContextText, brief.paletteId)
-  );
-  const basePalette = THEME_PALETTES[resolvedPaletteId];
-  const rawColorMode = stage1.designSystem?.colorMode;
-  const resolvedColorMode: "light" | "warm" | "dark" =
-    rawColorMode === "dark" || rawColorMode === "warm" || rawColorMode === "light"
-      ? rawColorMode
-      : basePalette.isDark
-        ? "dark"
-        : "light";
-  const resolvedFontPair: "serif" | "sans" | "grotesk_mono" =
-    stage1.designSystem?.fontPair === "serif" ||
-    stage1.designSystem?.fontPair === "grotesk_mono" ||
-    stage1.designSystem?.fontPair === "sans"
-      ? stage1.designSystem.fontPair
-      : "sans";
-  const resolvedCornerStyle: "sharp" | "rounded" | "pill" =
-    stage1.designSystem?.cornerStyle === "sharp" ||
-    stage1.designSystem?.cornerStyle === "pill" ||
-    stage1.designSystem?.cornerStyle === "rounded"
-      ? stage1.designSystem.cornerStyle
-      : "rounded";
-  const resolvedNavbarStyle: DynamicSiteDesign["navbarStyle"] =
-    stage1.designSystem?.navbarStyle === "minimal" ||
-    stage1.designSystem?.navbarStyle === "centered_links" ||
-    stage1.designSystem?.navbarStyle === "floating_glass" ||
-    stage1.designSystem?.navbarStyle === "institutional"
-      ? stage1.designSystem.navbarStyle
-      : "floating_glass";
+    const dynamicDesign: DynamicSiteDesign = {
+      colorMode: resolvedColorMode,
+      fontPair: resolvedFontPair,
+      cornerStyle: resolvedCornerStyle,
+      navbarStyle: resolvedNavbarStyle,
+      primary:
+        promptCustomTheme.customTheme?.primary ||
+        (isHexColor(stage1.designSystem?.primary)
+          ? stage1.designSystem!.primary.trim()
+          : basePalette.primary),
+      secondary:
+        promptCustomTheme.customTheme?.secondary ||
+        (isHexColor(stage1.designSystem?.secondary)
+          ? stage1.designSystem!.secondary.trim()
+          : basePalette.secondary),
+      accent:
+        promptCustomTheme.customTheme?.accent ||
+        (isHexColor(stage1.designSystem?.accent)
+          ? stage1.designSystem!.accent.trim()
+          : basePalette.accent),
+      background: isHexColor(stage1.designSystem?.background)
+        ? stage1.designSystem!.background.trim()
+        : resolvedColorMode === "dark"
+          ? "#090d16"
+          : resolvedColorMode === "warm"
+            ? "#fffaf5"
+            : basePalette.pageBg,
+      surface: isHexColor(stage1.designSystem?.surface)
+        ? stage1.designSystem!.surface.trim()
+        : resolvedColorMode === "dark"
+          ? "#111827"
+          : basePalette.surfaceBg,
+      subtle: isHexColor(stage1.designSystem?.subtle)
+        ? stage1.designSystem!.subtle.trim()
+        : resolvedColorMode === "dark"
+          ? "#162033"
+          : basePalette.subtleBg,
+      border: isHexColor(stage1.designSystem?.border)
+        ? stage1.designSystem!.border.trim()
+        : resolvedColorMode === "dark"
+          ? "#1f2937"
+          : basePalette.borderColor,
+      headingText: isHexColor(stage1.designSystem?.headingText)
+        ? stage1.designSystem!.headingText.trim()
+        : resolvedColorMode === "dark"
+          ? "#f8fafc"
+          : basePalette.headingText,
+      bodyText: isHexColor(stage1.designSystem?.bodyText)
+        ? stage1.designSystem!.bodyText.trim()
+        : resolvedColorMode === "dark"
+          ? "#e2e8f0"
+          : basePalette.bodyText,
+      mutedText: isHexColor(stage1.designSystem?.mutedText)
+        ? stage1.designSystem!.mutedText.trim()
+        : resolvedColorMode === "dark"
+          ? "#94a3b8"
+          : basePalette.mutedText,
+    };
 
-  const dynamicDesign: DynamicSiteDesign = {
-    colorMode: resolvedColorMode,
-    fontPair: resolvedFontPair,
-    cornerStyle: resolvedCornerStyle,
-    navbarStyle: resolvedNavbarStyle,
-    primary:
-      promptCustomTheme.customTheme?.primary ||
-      (isHexColor(stage1.designSystem?.primary)
-        ? stage1.designSystem!.primary.trim()
-        : basePalette.primary),
-    secondary:
-      promptCustomTheme.customTheme?.secondary ||
-      (isHexColor(stage1.designSystem?.secondary)
-        ? stage1.designSystem!.secondary.trim()
-        : basePalette.secondary),
-    accent:
-      promptCustomTheme.customTheme?.accent ||
-      (isHexColor(stage1.designSystem?.accent)
-        ? stage1.designSystem!.accent.trim()
-        : basePalette.accent),
-    background: isHexColor(stage1.designSystem?.background)
-      ? stage1.designSystem!.background.trim()
-      : resolvedColorMode === "dark"
-        ? "#090d16"
-        : resolvedColorMode === "warm"
-          ? "#fffaf5"
-          : basePalette.pageBg,
-    surface: isHexColor(stage1.designSystem?.surface)
-      ? stage1.designSystem!.surface.trim()
-      : resolvedColorMode === "dark"
-        ? "#111827"
-        : basePalette.surfaceBg,
-    subtle: isHexColor(stage1.designSystem?.subtle)
-      ? stage1.designSystem!.subtle.trim()
-      : resolvedColorMode === "dark"
-        ? "#162033"
-        : basePalette.subtleBg,
-    border: isHexColor(stage1.designSystem?.border)
-      ? stage1.designSystem!.border.trim()
-      : resolvedColorMode === "dark"
-        ? "#1f2937"
-        : basePalette.borderColor,
-    headingText: isHexColor(stage1.designSystem?.headingText)
-      ? stage1.designSystem!.headingText.trim()
-      : resolvedColorMode === "dark"
-        ? "#f8fafc"
-        : basePalette.headingText,
-    bodyText: isHexColor(stage1.designSystem?.bodyText)
-      ? stage1.designSystem!.bodyText.trim()
-      : resolvedColorMode === "dark"
-        ? "#e2e8f0"
-        : basePalette.bodyText,
-    mutedText: isHexColor(stage1.designSystem?.mutedText)
-      ? stage1.designSystem!.mutedText.trim()
-      : resolvedColorMode === "dark"
-        ? "#94a3b8"
-        : basePalette.mutedText,
-  };
-
-  const sanitizedPlan: DynamicBlockType[] = Array.isArray(stage1.sectionPlan)
-    ? stage1.sectionPlan.filter((s): s is DynamicBlockType =>
-        VALID_DYNAMIC_BLOCK_TYPES.has(s as DynamicBlockType)
-      )
-    : [];
-  const hasHeroInPlan = sanitizedPlan.some(
-    (t) => t === "hero_split" || t === "hero_centered" || t === "hero_fullbleed"
-  );
-  if (!hasHeroInPlan) {
-    sanitizedPlan.unshift("hero_split");
-  }
-  if (!sanitizedPlan.includes("cta_banner")) {
-    sanitizedPlan.push("cta_banner");
-  }
-
-  const aiBrandName =
-    asNonEmptyString(stage1.brandName) ||
-    asNonEmptyString(brief.brandName) ||
-    "Brand Klien";
-  const aiCategoryLabel =
-    asNonEmptyString(stage1.categoryLabel) || intentResult.domainLabel;
-  const aiToneLabel =
-    asNonEmptyString(stage1.toneLabel) || "Modern, Tajam & Profesional";
-  const aiVisualTone =
-    asNonEmptyString(stage1.visualTone) || `${resolvedColorMode} ${resolvedFontPair}`;
-  const aiTagline =
-    asNonEmptyString(stage1.tagline) || `${aiCategoryLabel} • ${aiVisualTone}`;
-  const rawFlowCandidate = stage1.businessFlowType as BusinessFlowType;
-  const resolvedFlowType: BusinessFlowType =
-    intentResult.topScore >= 6 && !intentResult.forceDynamicRenderer
-      ? intentResult.businessFlowType
-      : VALID_BUSINESS_FLOW_TYPES.has(rawFlowCandidate)
-        ? rawFlowCandidate
-        : intentResult.businessFlowType;
-
-  const uiuxNotes =
-    Array.isArray(stage1.uxNotes) && stage1.uxNotes.length > 0
-      ? stage1.uxNotes
-          .filter((n): n is string => typeof n === "string" && n.trim().length > 0)
-          .slice(0, 3)
-      : [
-          `Visual Tone: ${aiVisualTone} (${dynamicDesign.primary} / ${resolvedFontPair})`,
-          `Arsitektur ${sanitizedPlan.length} section dinamis: ${sanitizedPlan.slice(0, 5).join(" → ")}`,
-          `Strategi gambar bahasa Inggris disiapkan untuk hero & item layanan`,
-        ];
-
-  const uiuxLog: AgentLogEntry = {
-    id: "uiux",
-    name: "UI/UX Agent",
-    role: "Design System, Layout & Strategi Visual",
-    status: "completed",
-    engineLabel: "Gemini AI",
-    summary: `Design system "${aiVisualTone}" (${dynamicDesign.primary}) & ${sanitizedPlan.length} section dinamis dirancang oleh ${GEMINI_MODEL_ID}.`,
-    details: uiuxNotes,
-    durationMs: Math.max(400, Date.now() - stage1Started),
-  };
-
-  // ----- CALL 2: AGENT 2 (FRONTEND ENGINEER) + AGENT 3 (BACKEND ARCHITECT) -----
-  const stage2Started = Date.now();
-  callbacks?.onStageProgress?.(
-    "frontend",
-    `Agent Frontend (${GEMINI_MODEL_ID}) sedang menyusun konten & komponen interaktif...`,
-    { uiux: uiuxLog }
-  );
-
-  const stage2SystemPrompt = `Kamu adalah gabungan Agent 2 (Principal Frontend Engineer) dan Agent 3 (Principal Backend Architect) dari TerasTech.
-Berdasarkan Design System & sectionPlan dari Agent UI/UX, susun konten copywriting asli 100% Bahasa Indonesia yang tajam, komponen interaktif nyata, DAN spesifikasi backendSpec (skema form, prefix kode transaksi, API endpoint, & template WhatsApp).
-
-ATURAN WAJIB:
-1. Seluruh nama layanan/produk, harga Rupiah realistis, spesifikasi, testimoni, dan FAQ WAJIB 100% relevan dengan domain "${intentResult.domainCategory}" (${aiCategoryLabel}) & prompt klien — DILARANG ADA sisa teks domain lain atau placeholder!
-2. Pada "frontend.sections", hasilkan data lengkap untuk SETIAP tipe di sectionPlan: ${JSON.stringify(sanitizedPlan)}.
-   - Untuk "interactive_simulator": wajib isi "simulatorConfig" (mode, unitLabel, min, max, step, defaultValue, baseRate, secondaryLabel, secondaryOptions[{label, multiplier}], resultLabel) sesuai bisnis klien!
-   - Untuk "pricing_table", "comparison_table", "bento_features", "timeline_schedule", "team_profiles", "before_after_gallery": isi array "items" (3-6 item konkret dengan title, subtitle, description, price/priceLabel, badge, meta, imageQuery bahasa Inggris, highlights[]).
-   - Untuk "interactive_order_form": wajib cocok dengan "backendSpec.formFields".
-3. Pada "backendSpec":
-   - "entityType": salah satu dari "order" | "booking" | "registration" | "inquiry" | "custom_quote"
-   - "codePrefix": salah satu dari "ORD-" | "BKG-" | "REG-" | "INQ-" | "CQT-"
-   - "formFields": 2–5 field spesifik bisnis (name snake_case, label Indonesia, type: "text"|"tel"|"email"|"number"|"date"|"select"|"textarea", required boolean, placeholder, options[] bila select) — JANGAN mengulang field "nama" dan "whatsapp" karena sudah otomatis ada di atas form!
-   - "apiEndpoint": "${ORDERS_API_ENDPOINT}"
-   - "whatsappTemplate": template pesan WhatsApp otomatis yang WAJIB memuat {{code}}, {{customerName}}, {{customerPhone}}, {{item}}, {{total}}, dan {{details}}.
-
-Keluarkan HANYA 1 objek JSON valid:
-{
-  "frontend": {
-    "hero": {
-      "badge": "string",
-      "headline": "headline tajam 7-12 kata",
-      "subheadline": "1-2 kalimat manfaat konkret",
-      "primaryCta": "teks tombol aksi utama",
-      "secondaryCta": "teks tombol sekunder",
-      "stats": [{ "value": "string", "label": "string" }, { "value": "string", "label": "string" }, { "value": "string", "label": "string" }]
-    },
-    "challengeSolution": {
-      "sectionTitle": "string",
-      "challenges": ["3 kendala nyata"],
-      "solutions": ["3 solusi konkret"]
-    },
-    "features": {
-      "sectionTitle": "string",
-      "sectionSubtitle": "string",
-      "items": [{ "icon": "sparkles|zap|shield|heart|award|clock|check|trending", "title": "string", "description": "string", "metric": "string" }]
-    },
-    "testimonials": {
-      "sectionTitle": "string",
-      "items": [{ "name": "Nama Indonesia", "role": "Peran, Kota", "quote": "testimoni spesifik", "rating": 5 }]
-    },
-    "cta": {
-      "headline": "string",
-      "subheadline": "string",
-      "buttonText": "string",
-      "guaranteeText": "string"
-    },
-    "ctaWhatsappMessage": "string",
-    "aboutTitle": "Tentang ${aiBrandName}",
-    "aboutDescription": "2-3 kalimat kredibel",
-    "aboutHighlights": ["3 poin keunggulan"],
-    "faqTitle": "Pertanyaan Umum",
-    "faqItems": [{ "id": "faq-1", "question": "string", "answer": "string" }],
-    "businessFlow": {
-      "businessFlowType": "${resolvedFlowType}",
-      "businessFlowTitle": "string",
-      "businessFlowSubtitle": "string",
-      "businessFlowSteps": ["4 langkah alur transaksi"],
-      "availableSlots": ["09:00 - 10:00", "11:00 - 12:00", "14:00 - 15:00", "16:00 - 17:00"],
-      "businessFlowItems": [
-        { "id": "item-1", "name": "string", "category": "string", "price": 75000, "unitLabel": "/ item", "durationOrQuota": "string", "quotaRemaining": 12, "description": "string", "badge": "Best Seller", "imageQuery": "english photo query" }
-      ]
-    },
-    "sections": [
-      {
-        "id": "section-id",
-        "type": "salah satu tipe dari sectionPlan",
-        "eyebrow": "LABEL KECIL",
-        "title": "Judul Section",
-        "subtitle": "Subjudul section",
-        "layout": "split-left | centered | bento | cards",
-        "columns": 3,
-        "ctaLabel": "string opsional",
-        "items": [],
-        "simulatorConfig": null
-      }
-    ]
-  },
-  "backendSpec": {
-    "entityType": "order | booking | registration | inquiry | custom_quote",
-    "codePrefix": "ORD- | BKG- | REG- | INQ- | CQT-",
-    "formFields": [
-      { "name": "field_key", "label": "Label Field", "type": "text | number | date | select | textarea", "required": true, "placeholder": "Contoh...", "options": [] }
-    ],
-    "apiEndpoint": "${ORDERS_API_ENDPOINT}",
-    "whatsappTemplate": "Halo ${aiBrandName}, konfirmasi {{code}} atas nama {{customerName}} ({{customerPhone}}) untuk {{item}} ({{total}}):\n{{details}}",
-    "summaryNote": "Ringkasan singkat integrasi PostgreSQL & WhatsApp"
-  }
-}`;
-
-  const stage2UserPrompt = `Blueprint UI/UX dari Agent 1:
-${JSON.stringify({
-  brandName: aiBrandName,
-  categoryLabel: aiCategoryLabel,
-  toneLabel: aiToneLabel,
-  visualTone: aiVisualTone,
-  tagline: aiTagline,
-  businessFlowType: resolvedFlowType,
-  sectionPlan: sanitizedPlan,
-  imageQueries: stage1.imageQueries,
-})}
-
-Brief Klien Asli:
-${JSON.stringify({
-  ...brief,
-  rawUserPrompt: options?.rawUserPrompt || undefined,
-})}${consultantContextBlock}${attachmentHint}`;
-
-  let stage2: Stage2FrontendBackendJson;
-  try {
-    stage2 = await callGeminiJson<Stage2FrontendBackendJson>(
-      stage2SystemPrompt,
-      stage2UserPrompt,
-      apiKey,
-      options?.attachment
+    const sanitizedPlan: DynamicBlockType[] = Array.isArray(stage1.sectionPlan)
+      ? stage1.sectionPlan.filter((s): s is DynamicBlockType =>
+          VALID_DYNAMIC_BLOCK_TYPES.has(s as DynamicBlockType)
+        )
+      : [];
+    const hasHeroInPlan = sanitizedPlan.some(
+      (t) =>
+        t === "hero_split" || t === "hero_centered" || t === "hero_fullbleed"
     );
-  } catch (error) {
-    throw new Error(
-      `Agent Frontend/Backend (${GEMINI_MODEL_ID}) gagal: ${formatGeminiError(error)}`
-    );
+    if (!hasHeroInPlan) {
+      sanitizedPlan.unshift("hero_split");
+    }
+    if (!sanitizedPlan.includes("cta_banner")) {
+      sanitizedPlan.push("cta_banner");
+    }
+
+    const aiBrandName =
+      asNonEmptyString(stage1.brandName) ||
+      asNonEmptyString(brief.brandName) ||
+      "Brand Klien";
+    const aiCategoryLabel =
+      asNonEmptyString(stage1.categoryLabel) || intentResult.domainLabel;
+    const aiToneLabel =
+      asNonEmptyString(stage1.toneLabel) || "Modern, Tajam & Profesional";
+    const aiVisualTone =
+      asNonEmptyString(stage1.visualTone) ||
+      `${resolvedColorMode} ${resolvedFontPair}`;
+    const aiTagline =
+      asNonEmptyString(stage1.tagline) || `${aiCategoryLabel} • ${aiVisualTone}`;
+    const rawFlowCandidate = stage1.businessFlowType as BusinessFlowType;
+    const resolvedFlowType: BusinessFlowType =
+      intentResult.topScore >= 6 && !intentResult.forceDynamicRenderer
+        ? intentResult.businessFlowType
+        : VALID_BUSINESS_FLOW_TYPES.has(rawFlowCandidate)
+          ? rawFlowCandidate
+          : intentResult.businessFlowType;
+
+    const uiuxNotes =
+      Array.isArray(stage1.uxNotes) && stage1.uxNotes.length > 0
+        ? stage1.uxNotes
+            .filter((n): n is string => typeof n === "string" && n.trim().length > 0)
+            .slice(0, 3)
+        : [
+            `Visual Tone: ${aiVisualTone} (${dynamicDesign.primary} / ${resolvedFontPair})`,
+            `Arsitektur ${sanitizedPlan.length} section dinamis: ${sanitizedPlan.slice(0, 5).join(" → ")}`,
+            `Strategi gambar bahasa Inggris & skema backend disiapkan`,
+          ];
+
+    const uiuxLog: AgentLogEntry = {
+      id: "uiux",
+      name: "UI/UX Agent",
+      role: "Design System, Layout & Strategi Visual",
+      status: "completed",
+      engineLabel: "Gemini AI",
+      summary: `Design system "${aiVisualTone}" (${dynamicDesign.primary}) & ${sanitizedPlan.length} section dinamis dirancang oleh ${GEMINI_MODEL_ID}.`,
+      details: uiuxNotes,
+      durationMs: Math.max(400, Date.now() - stage1Started),
+    };
+
+    stage1Data = {
+      cacheKey: stage1CacheKey,
+      stage1,
+      uiuxLog,
+      dynamicDesign,
+      sanitizedPlan,
+      aiBrandName,
+      aiCategoryLabel,
+      aiToneLabel,
+      aiVisualTone,
+      aiTagline,
+      resolvedPaletteId,
+      resolvedColorMode,
+      resolvedFontPair,
+      resolvedFlowType,
+      uiuxNotes,
+    };
+    lastCompletedStage1Cache = stage1Data;
   }
 
-  const stage2Duration = Math.max(450, Date.now() - stage2Started);
+  const {
+    stage1,
+    uiuxLog,
+    dynamicDesign,
+    sanitizedPlan,
+    aiBrandName,
+    aiCategoryLabel,
+    aiToneLabel,
+    aiVisualTone,
+    aiTagline,
+    resolvedPaletteId,
+    resolvedColorMode,
+    resolvedFontPair,
+    resolvedFlowType,
+    uiuxNotes,
+  } = stage1Data;
 
-  // Build local structural baseline ONLY for safe fallback defaults on omitted nested subfields
+  // Build baseline metadata & backendSpec directly from Stage 1 (NO slow duplicate Stage 2 JSON call!)
   const localUxForBaseline = runUiUxAgent({
     ...brief,
     brandName: aiBrandName,
@@ -4317,9 +4256,8 @@ ${JSON.stringify({
     }
   ).pageData;
 
-  const fe = stage2.frontend ?? {};
   const fallbackSpec = buildDefaultBackendSpec(aiBrandName, resolvedFlowType);
-  const rawSpec = stage2.backendSpec;
+  const rawSpec = stage1.backendSpec;
 
   const parsedFormFields: BackendFormFieldSpec[] =
     Array.isArray(rawSpec?.formFields) && rawSpec!.formFields.length > 0
@@ -4386,13 +4324,34 @@ ${JSON.stringify({
       `Skema ${resolvedEntityType} (${resolvedCodePrefix}) terhubung ke PostgreSQL (${ORDERS_API_ENDPOINT}).`,
   };
 
-  const resolvedFlowBase = sanitizeBusinessFlow(
-    fe.businessFlow,
-    resolveBusinessFlow(basePage)
-  );
+  const baseFlow = resolveBusinessFlow(basePage);
+  const stage1Items =
+    Array.isArray(stage1.items) && stage1.items.length > 0
+      ? stage1.items
+          .filter((it) => it && asNonEmptyString(it.name))
+          .slice(0, 6)
+          .map((it, idx): BusinessFlowItem => ({
+            id: `item-${idx + 1}`,
+            name: (it.name || "").trim(),
+            category: asNonEmptyString(it.category) || "Pilihan Utama",
+            price:
+              typeof it.price === "number" && Number.isFinite(it.price) && it.price >= 0
+                ? Math.round(it.price)
+                : baseFlow.businessFlowItems[idx]?.price ?? 50000,
+            unitLabel: asNonEmptyString(it.unitLabel) || "/ item",
+            durationOrQuota: "Tersedia",
+            description:
+              asNonEmptyString(it.description) ||
+              "Layanan unggulan dengan detail transparan.",
+            badge: asNonEmptyString(it.badge) || undefined,
+            imageQuery: stage1.imageQueries?.items?.[idx] || undefined,
+          }))
+      : baseFlow.businessFlowItems;
+
   const resolvedFlow: BusinessFlowConfig = {
-    ...resolvedFlowBase,
+    ...baseFlow,
     businessFlowType: resolvedFlowType,
+    businessFlowItems: stage1Items,
   };
 
   const resolvedArchetype = resolveSiteArchetypeProfile({
@@ -4404,7 +4363,6 @@ ${JSON.stringify({
     hero: basePage.hero,
   });
 
-  // Combine Agent 1's English imageQueries with domain context so SmartImage picks laser-accurate photos!
   const heroQueryHint = [
     stage1.imageQueries?.hero || "",
     aiBrandName,
@@ -4422,11 +4380,7 @@ ${JSON.stringify({
   );
 
   const enrichedItems = enrichItemsWithImages(
-    resolvedFlow.businessFlowItems.map((it, idx) => ({
-      ...it,
-      imageQuery:
-        it.imageQuery || stage1.imageQueries?.items?.[idx] || undefined,
-    })),
+    resolvedFlow.businessFlowItems,
     resolvedArchetype.appArchetype,
     heroQueryHint,
     intentResult.domainCategory,
@@ -4440,20 +4394,7 @@ ${JSON.stringify({
   };
 
   const ctaText =
-    asNonEmptyString(fe.hero?.primaryCta) ||
-    asNonEmptyString(fe.cta?.buttonText) ||
-    basePage.ctaText;
-
-  const validStats =
-    Array.isArray(fe.hero?.stats) && fe.hero!.stats.length >= 2
-      ? fe.hero!.stats
-          .filter((s) => asNonEmptyString(s?.value) && asNonEmptyString(s?.label))
-          .slice(0, 3)
-          .map((s) => ({
-            value: (s.value || "").trim(),
-            label: (s.label || "").trim(),
-          }))
-      : basePage.hero.stats;
+    asNonEmptyString(stage1.hero?.primaryCta) || basePage.ctaText;
 
   const candidatePage: LandingPageData = {
     ...basePage,
@@ -4487,318 +4428,39 @@ ${JSON.stringify({
     showAbout: true,
     showFaq: true,
     hero: {
-      badge: asNonEmptyString(fe.hero?.badge) || basePage.hero.badge,
-      headline: asNonEmptyString(fe.hero?.headline) || basePage.hero.headline,
+      ...basePage.hero,
+      badge: asNonEmptyString(stage1.hero?.badge) || basePage.hero.badge,
+      headline:
+        asNonEmptyString(stage1.hero?.headline) || basePage.hero.headline,
       subheadline:
-        asNonEmptyString(fe.hero?.subheadline) || basePage.hero.subheadline,
+        asNonEmptyString(stage1.hero?.subheadline) || basePage.hero.subheadline,
       primaryCta: ctaText,
-      secondaryCta:
-        asNonEmptyString(fe.hero?.secondaryCta) || basePage.hero.secondaryCta,
-      stats: validStats,
-    },
-    challengeSolution: {
-      ...basePage.challengeSolution,
-      sectionTitle:
-        asNonEmptyString(fe.challengeSolution?.sectionTitle) ||
-        basePage.challengeSolution.sectionTitle,
-      challenges:
-        Array.isArray(fe.challengeSolution?.challenges) &&
-        fe.challengeSolution!.challenges.length > 0
-          ? fe.challengeSolution!.challenges.filter(
-              (c): c is string => typeof c === "string" && c.trim().length > 3
-            )
-          : basePage.challengeSolution.challenges,
-      solutions:
-        Array.isArray(fe.challengeSolution?.solutions) &&
-        fe.challengeSolution!.solutions.length > 0
-          ? fe.challengeSolution!.solutions.filter(
-              (s): s is string => typeof s === "string" && s.trim().length > 3
-            )
-          : basePage.challengeSolution.solutions,
-    },
-    features: {
-      ...basePage.features,
-      sectionTitle:
-        asNonEmptyString(fe.features?.sectionTitle) ||
-        basePage.features.sectionTitle,
-      sectionSubtitle:
-        asNonEmptyString(fe.features?.sectionSubtitle) ||
-        basePage.features.sectionSubtitle,
-      items: sanitizeFeatures(fe.features?.items, basePage.features.items),
-    },
-    testimonials: {
-      sectionTitle:
-        asNonEmptyString(fe.testimonials?.sectionTitle) ||
-        basePage.testimonials.sectionTitle,
-      items: sanitizeTestimonials(
-        fe.testimonials?.items,
-        basePage.testimonials.items
-      ),
     },
     cta: {
-      headline: asNonEmptyString(fe.cta?.headline) || basePage.cta.headline,
-      subheadline:
-        asNonEmptyString(fe.cta?.subheadline) || basePage.cta.subheadline,
+      ...basePage.cta,
       buttonText: ctaText,
-      guaranteeText:
-        asNonEmptyString(fe.cta?.guaranteeText) || basePage.cta.guaranteeText,
     },
     ctaText,
-    ctaWhatsappMessage:
-      asNonEmptyString(fe.ctaWhatsappMessage) || basePage.ctaWhatsappMessage,
-    aboutTitle: asNonEmptyString(fe.aboutTitle) || `Tentang ${aiBrandName}`,
-    aboutDescription:
-      asNonEmptyString(fe.aboutDescription) || basePage.aboutDescription,
-    aboutHighlights:
-      Array.isArray(fe.aboutHighlights) && fe.aboutHighlights.length > 0
-        ? fe.aboutHighlights.filter(
-            (s): s is string => typeof s === "string" && s.trim().length > 3
-          )
-        : basePage.aboutHighlights,
-    faqTitle: asNonEmptyString(fe.faqTitle) || basePage.faqTitle,
-    faqItems: sanitizeFaqItems(fe.faqItems, basePage.faqItems ?? []),
     businessFlow: enrichedFlow,
     backendSpec,
     renderMode: "dynamic",
     dynamicDesign,
   };
 
-  // Compose safe baseline sections then merge AI-authored custom sections & interactiveModules!
   const composedBaseline = composeDynamicSectionsForSite(
     candidatePage,
     fullContextText,
     resolvedArchetype.appArchetype,
     enrichedFlow
   );
+  const finalSections: DynamicSectionBlock[] = composedBaseline.sections;
+  const stage2Duration = 0;
 
-  const formExtraFields = backendSpec.formFields.map((f) => ({
-    key: f.name,
-    label: f.label,
-    placeholder: f.placeholder || f.label,
-    required: f.required,
-    type: f.type,
-    options: f.options,
-  }));
-
-  const rawAiSections = Array.isArray(fe.sections) ? fe.sections : [];
-  const validLayouts = new Set<DynamicLayoutVariant>([
-    "centered",
-    "split-left",
-    "split-right",
-    "bento",
-    "masonry",
-    "cards",
-  ]);
-
-  const builtSections: DynamicSectionBlock[] = [];
-  for (let i = 0; i < rawAiSections.length; i += 1) {
-    const rawSec = rawAiSections[i];
-    if (
-      !rawSec ||
-      !rawSec.type ||
-      !VALID_DYNAMIC_BLOCK_TYPES.has(rawSec.type as DynamicBlockType)
-    ) {
-      continue;
-    }
-    const secType = rawSec.type as DynamicBlockType;
-    const isOrderForm = secType === "interactive_order_form";
-    const secId =
-      isOrderForm
-        ? "formulir-aksi"
-        : secType === "catalog_cart_section"
-          ? "katalog-belanja"
-          : secType === "booking_calendar_section"
-            ? "booking-jadwal"
-            : asNonEmptyString(rawSec.id) || `sec-${secType}-${i}`;
-
-    const sanitizedItems: DynamicBlockItem[] | undefined = Array.isArray(
-      rawSec.items
-    )
-      ? rawSec.items
-          .filter((it) => it && asNonEmptyString(it.title))
-          .slice(0, 8)
-          .map((it, idx) => ({
-            id: asNonEmptyString(it.id) || `${secId}-item-${idx}`,
-            title: (it.title || "").trim(),
-            subtitle: asNonEmptyString(it.subtitle) || undefined,
-            description: asNonEmptyString(it.description) || undefined,
-            price:
-              typeof it.price === "number" && Number.isFinite(it.price)
-                ? Math.round(it.price)
-                : undefined,
-            priceLabel: asNonEmptyString(it.priceLabel) || undefined,
-            badge: asNonEmptyString(it.badge) || undefined,
-            meta: asNonEmptyString(it.meta) || undefined,
-            image: enrichedItems[idx % Math.max(1, enrichedItems.length)]?.image,
-            imageQuery: asNonEmptyString(it.imageQuery) || undefined,
-            beforeLabel: asNonEmptyString(it.beforeLabel) || undefined,
-            afterLabel: asNonEmptyString(it.afterLabel) || undefined,
-            highlights: Array.isArray(it.highlights)
-              ? it.highlights.filter(
-                  (h): h is string => typeof h === "string" && h.trim().length > 0
-                )
-              : undefined,
-          }))
-      : undefined;
-
-    const rawSim = rawSec.simulatorConfig;
-    const simMin =
-      typeof rawSim?.min === "number" && Number.isFinite(rawSim.min)
-        ? rawSim.min
-        : 1;
-    const simMax =
-      typeof rawSim?.max === "number" && Number.isFinite(rawSim.max)
-        ? Math.max(rawSim.max, simMin + 10)
-        : 500;
-    const simStep =
-      typeof rawSim?.step === "number" && rawSim.step > 0 ? rawSim.step : 10;
-    const simulatorConfig =
-      secType === "interactive_simulator" && rawSim && typeof rawSim === "object"
-        ? {
-            mode:
-              rawSim.mode === "loan_installment" ||
-              rawSim.mode === "roi_savings" ||
-              rawSim.mode === "package_budget"
-                ? rawSim.mode
-                : ("custom_quote" as const),
-            unitLabel: asNonEmptyString(rawSim.unitLabel) || "Jumlah / Unit",
-            minValue: simMin,
-            maxValue: simMax,
-            stepValue: simStep,
-            defaultValue:
-              typeof rawSim.defaultValue === "number" &&
-              Number.isFinite(rawSim.defaultValue)
-                ? rawSim.defaultValue
-                : Math.min(simMax, Math.max(simMin, 50)),
-            baseRate:
-              typeof rawSim.baseRate === "number" && rawSim.baseRate > 0
-                ? rawSim.baseRate
-                : 15000,
-            secondaryLabel:
-              asNonEmptyString(rawSim.secondaryLabel) || "Pilihan Paket / Bahan",
-            secondaryOptions:
-              Array.isArray(rawSim.secondaryOptions) &&
-              rawSim.secondaryOptions.length > 0
-                ? rawSim.secondaryOptions
-                    .filter((o) => o && asNonEmptyString(o.label))
-                    .map((o) => ({
-                      label: (o.label || "").trim(),
-                      multiplier:
-                        typeof o.multiplier === "number" && o.multiplier > 0
-                          ? o.multiplier
-                          : 1,
-                    }))
-                : [
-                    { label: "Standar", multiplier: 1 },
-                    { label: "Premium", multiplier: 1.35 },
-                  ],
-            resultLabel:
-              asNonEmptyString(rawSim.resultLabel) || "Estimasi Total Biaya",
-          }
-        : undefined;
-
-    builtSections.push({
-      id: secId,
-      type: secType,
-      eyebrow: asNonEmptyString(rawSec.eyebrow) || undefined,
-      title: asNonEmptyString(rawSec.title) || candidatePage.hero.headline,
-      subtitle: asNonEmptyString(rawSec.subtitle) || undefined,
-      layout:
-        rawSec.layout && validLayouts.has(rawSec.layout as DynamicLayoutVariant)
-          ? (rawSec.layout as DynamicLayoutVariant)
-          : undefined,
-      columns:
-        rawSec.columns === 2 || rawSec.columns === 3 || rawSec.columns === 4
-          ? rawSec.columns
-          : 3,
-      image:
-        secType === "hero_split" ||
-        secType === "hero_centered" ||
-        secType === "hero_fullbleed"
-          ? resolvedImgs.heroImage
-          : secType === "quote_spotlight"
-            ? resolvedImgs.bannerImage
-            : undefined,
-      ctaLabel: asNonEmptyString(rawSec.ctaLabel) || undefined,
-      ctaHref: asNonEmptyString(rawSec.ctaHref) || undefined,
-      items: sanitizedItems && sanitizedItems.length > 0 ? sanitizedItems : undefined,
-      simulatorConfig,
-      formConfig: isOrderForm
-        ? {
-            submitLabel:
-              asNonEmptyString(rawSec.ctaLabel) ||
-              `Kirim & Dapatkan Kode ${backendSpec.codePrefix.replace(/-$/, "")}`,
-            orderPrefix: backendSpec.codePrefix.replace(/-$/, "") as
-              | "ORD"
-              | "BKG"
-              | "REG"
-              | "INQ"
-              | "CQT",
-            flowType: resolvedFlowType,
-            extraFields: formExtraFields,
-          }
-        : undefined,
-    });
-  }
-
-  // Ensure hero + interactive form/cart/booking + CTA exist cleanly
-  const finalSections: DynamicSectionBlock[] =
-    builtSections.length >= 4
-      ? builtSections
-      : composedBaseline.sections.map((sec) =>
-          sec.type === "interactive_order_form"
-            ? {
-                ...sec,
-                formConfig: {
-                  submitLabel:
-                    sec.formConfig?.submitLabel ||
-                    `Kirim & Dapatkan Kode ${backendSpec.codePrefix.replace(/-$/, "")}`,
-                  orderPrefix: backendSpec.codePrefix.replace(/-$/, "") as
-                    | "ORD"
-                    | "BKG"
-                    | "REG"
-                    | "INQ"
-                    | "CQT",
-                  flowType: resolvedFlowType,
-                  extraFields: formExtraFields,
-                },
-              }
-            : sec
-        );
-
-  if (
-    !finalSections.some(
-      (s) =>
-        s.type === "interactive_order_form" ||
-        s.type === "catalog_cart_section" ||
-        s.type === "booking_calendar_section"
-    )
-  ) {
-    finalSections.splice(Math.max(1, finalSections.length - 1), 0, {
-      id: "formulir-aksi",
-      type: "interactive_order_form",
-      eyebrow: "FORMULIR ONLINE",
-      title: enrichedFlow.businessFlowTitle,
-      subtitle: enrichedFlow.businessFlowSubtitle,
-      formConfig: {
-        submitLabel: `Kirim & Dapatkan Kode ${backendSpec.codePrefix.replace(/-$/, "")}`,
-        orderPrefix: backendSpec.codePrefix.replace(/-$/, "") as
-          | "ORD"
-          | "BKG"
-          | "REG"
-          | "INQ"
-          | "CQT",
-        flowType: resolvedFlowType,
-        extraFields: formExtraFields,
-      },
-    });
-  }
-
-  // ===== STAGE 2 + 3: FULL CUSTOM HTML5 + TAILWIND + VANILLA JS APP GENERATION =====
+  // ===== STAGE 2: FRONTEND AGENT — SINGLE FAST CUSTOM HTML GENERATION (90s timeout!) =====
   const customCodeStarted = Date.now();
   callbacks?.onStageProgress?.(
     "frontend",
-    `Agent Frontend (${GEMINI_MODEL_ID}) sedang menulis aplikasi HTML + Tailwind + JS interaktif penuh...`,
+    `Agent Frontend (${GEMINI_MODEL_ID}) sedang menyusun aplikasi customHtml interaktif (maks. 90d)...`,
     { uiux: uiuxLog }
   );
 
@@ -4820,7 +4482,7 @@ ${JSON.stringify({
     ])
   )
     .filter(Boolean)
-    .slice(0, 8);
+    .slice(0, 6);
 
   const fontHeadingFamily =
     resolvedFontPair === "serif"
@@ -4831,69 +4493,56 @@ ${JSON.stringify({
   const fontBodyFamily =
     resolvedFontPair === "serif" ? "DM Sans" : "Plus Jakarta Sans";
 
-  const customAppSystemPrompt = `Kamu adalah Principal Frontend Engineer & UI/UX Designer kelas dunia (level v0.dev / Lovable / Framer) dari TerasTech.
-Tugasmu: membangun SATU aplikasi web / website produksi UTUH yang benar-benar memukau, responsif (HP & Desktop), dan 100% INTERAKTIF dalam 1 file HTML5 (Tailwind CSS CDN + Google Fonts + Lucide Icons + Vanilla JavaScript).
+  const customAppSystemPrompt = `Kamu adalah Frontend Engineer & UI/UX Designer senior dari TerasTech.
+Bangun SATU aplikasi web/website HTML5 + Tailwind CSS CDN + Vanilla JS utuh yang modern, responsif (HP & Desktop), dan 100% INTERAKTIF.
 
-STANDAR KUALITAS WAJIB:
-1. DESAIN VISUAL BERANI & SPESIFIK INDUSTRI (BUKAN TEMPLATE GENERIK!):
-   - Gunakan Google Fonts: "${fontHeadingFamily}" (heading) & "${fontBodyFamily}" (body) + Tailwind CSS CDN (\`https://cdn.tailwindcss.com\`).
-   - Ikuti Design System dari Agent UI/UX: visualTone="${aiVisualTone}", colorMode="${resolvedColorMode}", primary="${dynamicDesign.primary}", secondary="${dynamicDesign.secondary}", accent="${dynamicDesign.accent}", background="${dynamicDesign.background}", surface="${dynamicDesign.surface}", headingText="${dynamicDesign.headingText}".
-   - Gunakan komposisi modern: navbar sticky glassmorphism, hero sinematik/split/bento yang langsung memikat, spasi lega, kontras teks tajam (WCAG AA), hover micro-interactions, dan footer 3-4 kolom yang rapi.
-2. FITUR INTERAKTIF NYATA & 100% HIDUP (WAJIB BERFUNGSI PENUH DENGAN VANILLA JS!):
-   - Bangun fitur nyata yang benar-benar diminta klien (JANGAN tombol mati / dummy!):
-     * Jika POS / Kasir Resto / Kafe Dine-in: bangun antarmuka Kasir & Order Interaktif nyata — pilih Nomor Meja (grid meja tersedia/terisi), filter kategori menu + cari menu, tambah/kurangi item ke keranjang order aktif, pilihan pembayaran Tunai / QRIS / Split Bill (hitung kembalian/pembagian tagihan live!), dan preview **Struk Dapur & Kasir** real-time + tombol cetak/kirim!
-     * Jika Kalkulator / Percetakan / Custom Order: bangun kalkulator real-time dengan slider/input qty, pilihan bahan/ukuran/finishing, diskon grosir otomatis, dan ringkasan estimasi Rp yang langsung masuk ke form order!
-     * Jika Booking / Sewa Lapangan / Klinik / Rental: bangun pemilih unit/layanan, date picker, grid slot jam yang bisa diklik (tersedia/dipilih), kalkulasi total otomatis, dan kartu E-Tiket!
-     * Jika Katalog / Toko / E-commerce: bangun tab filter kategori, pencarian real-time, modal detail produk, dan slide-over keranjang belanja (+/- qty, subtotal, checkout)!
-     * Jika Portal / Pesantren / Travel / Event: bangun navbar portal formal, floating stats bar, kartu layanan interaktif, modal pendaftaran, cek status kode transaksi, dan rincian biaya transparan!
-   - Semua tab, filter, modal, drawer, kalkulator, tombol + / -, dan form WAJIB terikat event listener JS nyata dan responsif di layar HP maupun Desktop.
-3. INTEGRASI BACKEND POSTGRESQL + WHATSAPP (AGENT 3):
-   - Di dalam script JavaScript, saat pengguna menekan tombol submit/checkout/booking/bayar/kirim order, WAJIB panggil fungsi global yang sudah tersedia:
-     \`const res = await window.submitOrderToBackend({ customerName, customerPhone, itemName, totalAmount, tableNumber, paymentMethod, date, slotTime, cartItems, notes });\`
-   - Setelah \`res\` kembali, tampilkan kartu/modal konfirmasi elegan berisi **Kode Transaksi (\`res.code\`)**, status penyimpanan database (\`res.syncedToDb ? 'Tersimpan di PostgreSQL' : 'Tersimpan Lokal'\`), dan tombol hijau **Kirim Konfirmasi via WhatsApp** (\`<a href="\${res.whatsappUrl}" target="_blank" rel="noopener noreferrer">\`).
-4. GAMBAR TERVERIFIKASI (DILARANG BROKEN IMAGE!):
-   - Gunakan HANYA URL gambar terverifikasi berikut (atau SVG inline / CSS gradient) — DILARANG mengarang URL Unsplash lain atau \`source.unsplash.com\`:
-${curatedImagesList.map((u, idx) => `     ${idx + 1}. ${u}`).join("\n")}
-   - Sertakan \`onerror="this.style.display='none'"\` atau fallback background rapi pada \`<img>\`.
-5. OUTPUT KETAT:
-   - Kembalikan HANYA kode HTML5 lengkap mulai dari \`<!DOCTYPE html>\` hingga \`</html>\` (tanpa teks penjelasan di luar HTML, tanpa placeholder "...", tanpa kode terpotong).`;
+ATURAN EFISIENSI & KUALITAS WAJIB:
+1. KODE RINGKAS & BERSIH (HEMAT TOKEN, CEPAT SELESAI):
+   - Tulis HTML, Tailwind utility classes, dan Vanilla JS secara **ringkas, bersih, langsung ke inti, TANPA komentar panjang yang tidak perlu**.
+   - Jangan menulis CSS/JS bertele-tele atau blok duplikat — gunakan array data JS kecil + render DOM dinamis untuk kartu menu/produk/layanan/meja/slot agar kode singkat namun sangat kaya fitur!
+2. DESAIN VISUAL PREMIUM SPESIFIK INDUSTRI:
+   - Muat Tailwind CDN (\`https://cdn.tailwindcss.com\`) & Google Fonts "${fontHeadingFamily}" + "${fontBodyFamily}".
+   - Terapkan Design System: tone="${aiVisualTone}", mode="${resolvedColorMode}", primary="${dynamicDesign.primary}", secondary="${dynamicDesign.secondary}", accent="${dynamicDesign.accent}", bg="${dynamicDesign.background}", surface="${dynamicDesign.surface}", text="${dynamicDesign.headingText}".
+   - Navbar sticky bersih, Hero berdampak tinggi, section interaktif utama sesuai permintaan klien, testimoni/FAQ singkat, dan footer rapi.
+3. FITUR INTERAKTIF NYATA & 100% HIDUP (VANILLA JS):
+   - Bangun fitur nyata yang diminta klien:
+     * POS/Kasir Resto: pilih nomor meja, filter menu, tambah/hapus keranjang, split bill Tunai/QRIS, preview struk dapur/kasir live.
+     * Kalkulator/Custom Order: slider/dropdown bahan & qty, hitung estimasi Rp live.
+     * Booking/Jadwal: pilih layanan, tanggal, slot jam clickable, ringkasan booking.
+     * Katalog/E-commerce: tab kategori, pencarian, detail produk, keranjang drawer.
+4. BRIDGE BACKEND WAJIB:
+   - Saat submit/checkout/booking/bayar, panggil \`const res = await window.submitOrderToBackend({ customerName, customerPhone, itemName, totalAmount, tableNumber, paymentMethod, date, slotTime, cartItems, notes });\` lalu tampilkan modal/kartu konfirmasi berisi \`res.code\` dan tombol WhatsApp \`res.whatsappUrl\`.
+5. GAMBAR VALID (HANYA DARI DAFTAR INI, JANGAN MENGARANG URL):
+${curatedImagesList.map((u, idx) => `   ${idx + 1}. ${u}`).join("\n")}
+6. Kembalikan HANYA kode HTML5 valid dari \`<!DOCTYPE html>\` hingga \`</html>\`.`;
 
-  const customAppUserPrompt = `PERMINTAAN UTUH KLIEN (WAJIB DIPENUHI SELURUH FITUR & DETAILNYA):
-"${options?.rawUserPrompt || `${aiBrandName} — ${brief.businessChallenge}. Target: ${brief.targetAudience}. Kebutuhan: ${brief.primaryGoal}`}"
-${consultantContextBlock}${attachmentHint}
+  const customAppUserPrompt = `Permintaan Klien: "${options?.rawUserPrompt || `${aiBrandName} — ${brief.businessChallenge}. Target: ${brief.targetAudience}. Kebutuhan: ${brief.primaryGoal}`}"${consultantContextBlock}${attachmentHint}
 
-BLUEPRINT UI/UX (AGENT 1):
-${JSON.stringify({
-  brandName: aiBrandName,
-  categoryLabel: aiCategoryLabel,
-  tagline: aiTagline,
-  visualTone: aiVisualTone,
-  designSystem: dynamicDesign,
-  sectionPlan: sanitizedPlan,
-  hero: candidatePage.hero,
-  features: candidatePage.features.items.slice(0, 4),
-  testimonials: candidatePage.testimonials.items.slice(0, 3),
-  faq: (candidatePage.faqItems ?? []).slice(0, 4),
-})}
+Blueprint UI/UX: ${JSON.stringify({
+    brandName: aiBrandName,
+    categoryLabel: aiCategoryLabel,
+    tagline: aiTagline,
+    visualTone: aiVisualTone,
+    sectionPlan: sanitizedPlan,
+    hero: candidatePage.hero,
+  })}
 
-DATA LAYANAN / PRODUK / MENU REALISTIS (AGENT 2):
-${JSON.stringify(
-  enrichedFlow.businessFlowItems.map((it) => ({
-    id: it.id,
-    name: it.name,
-    category: it.category,
-    price: it.price,
-    unitLabel: it.unitLabel,
-    description: it.description,
-    badge: it.badge,
-    image: it.image,
-  }))
-)}
+Data Item: ${JSON.stringify(
+    enrichedFlow.businessFlowItems.map((it) => ({
+      id: it.id,
+      name: it.name,
+      category: it.category,
+      price: it.price,
+      unitLabel: it.unitLabel,
+      description: it.description,
+      badge: it.badge,
+      image: it.image,
+    }))
+  )}
 
-SPESIFIKASI BACKEND & FORM (AGENT 3):
-${JSON.stringify(backendSpec)}
+BackendSpec: ${JSON.stringify(backendSpec)}
 
-Bangun sekarang aplikasi/website HTML5 + Tailwind CSS + Vanilla JS yang utuh, visual premium, dan 100% interaktif!`;
+Tulis kode HTML5 + Tailwind + Vanilla JS yang ringkas, bersih, tanpa komentar panjang, dan 100% interaktif sekarang.`;
 
   let generatedCustomHtml: string | undefined;
   let customCodeModelUsed = GEMINI_MODEL_ID;
@@ -4904,14 +4553,18 @@ Bangun sekarang aplikasi/website HTML5 + Tailwind CSS + Vanilla JS yang utuh, vi
       apiKey,
       {
         attachment: options?.attachment,
-        maxOutputTokens: 16384,
-        temperature: 0.45,
-        timeoutMs: 60000,
+        maxOutputTokens: 12288,
+        temperature: 0.4,
+        timeoutMs: 90000,
       }
     );
     customCodeModelUsed = htmlRes.modelUsed;
     const parsedHtml = extractCleanHtmlDocument(htmlRes.text);
-    if (parsedHtml.html && parsedHtml.html.length >= 400 && /<body[\s>]/i.test(parsedHtml.html)) {
+    if (
+      parsedHtml.html &&
+      parsedHtml.html.length >= 400 &&
+      /<body[\s>]/i.test(parsedHtml.html)
+    ) {
       callbacks?.onStageProgress?.(
         "backend",
         "Agent Backend sedang menyuntikkan bridge API PostgreSQL & WhatsApp ke customHtml...",
@@ -4942,6 +4595,8 @@ Bangun sekarang aplikasi/website HTML5 + Tailwind CSS + Vanilla JS yang utuh, vi
         flowType: resolvedFlowType,
         apiEndpoint: backendSpec.apiEndpoint,
       });
+      // Bersihkan cache Stage 1 setelah Tahap 02 berhasil penuh
+      lastCompletedStage1Cache = null;
     } else {
       throw new Error(
         "Output customHtml dari Gemini tidak lengkap (tidak ditemukan struktur HTML5 valid)."
@@ -4949,7 +4604,7 @@ Bangun sekarang aplikasi/website HTML5 + Tailwind CSS + Vanilla JS yang utuh, vi
     }
   } catch (error) {
     throw new Error(
-      `Agent Frontend customHtml (${GEMINI_MODEL_ID}) gagal: ${formatGeminiError(error)}`
+      `Agent Frontend (${GEMINI_MODEL_ID}) gagal: ${formatGeminiError(error)}`
     );
   }
 
