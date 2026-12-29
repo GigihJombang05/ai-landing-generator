@@ -345,17 +345,20 @@ export function StorefrontKafeTemplate({
         </div>
       </header>
 
-      {/* 2. 50:50 Split Editorial Hero: Left Promo Copy, Right Featured Visual Product Card */}
+      {/* 2. 50:50 Split Editorial Hero with Ambient Tint & Floating Showcase */}
       <section
         id="top"
-        className="border-b"
-        style={{ borderColor: borderCol }}
+        className="relative overflow-hidden border-b"
+        style={{
+          borderColor: borderCol,
+          backgroundImage: `radial-gradient(circle at 80% 18%, ${primary}1A 0%, transparent 55%)`,
+        }}
       >
         <div
-          className={`mx-auto grid max-w-7xl items-center gap-10 px-5 sm:px-6 ${
+          className={`relative mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:px-8 ${
             isMobile
-              ? "grid-cols-1 py-10"
-              : "grid-cols-1 py-14 lg:grid-cols-2 lg:py-20"
+              ? "grid-cols-1 py-12"
+              : "grid-cols-1 py-16 lg:grid-cols-2 lg:py-24"
           }`}
         >
           {/* Left 50%: Sharp Promotional Copy (flips to right on variantIndex === 1) */}
@@ -580,7 +583,7 @@ export function StorefrontKafeTemplate({
             return (
               <div
                 key={item.id}
-                className="group flex h-full flex-col overflow-hidden rounded-3xl border shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+                className="group flex h-full flex-col overflow-hidden rounded-3xl border shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl"
                 style={{ backgroundColor: bgCard, borderColor: borderCol }}
               >
                 {/* 4:3 High-Resolution Product Photo Frame */}
@@ -777,34 +780,117 @@ export function StorefrontKafeTemplate({
         </div>
       </section>
 
-      {/* 5. Compact Warm Artisanal Retail Footer */}
+      {/* 5. Premium 4-Column Warm Artisanal Footer */}
       <footer
-        className="px-5 py-8 text-xs text-amber-100/80 sm:px-6"
-        style={{ backgroundColor: "#23170F" }}
+        className="border-t border-white/10 text-amber-100/80"
+        style={{ backgroundColor: "#1B120C" }}
       >
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 sm:flex-row">
-          <div className="flex items-center gap-3">
-            <span
-              className="text-base font-bold text-white"
-              style={{ fontFamily: headingFont }}
-            >
-              {page.brandName}
-            </span>
-            <span className="opacity-40">|</span>
-            <span>{page.tagline}</span>
-          </div>
-          <div className="flex items-center gap-4">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
+          <div className="space-y-4">
+            <div className="flex items-center gap-2.5">
+              <span
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-extrabold text-white"
+                style={{ backgroundColor: primary }}
+              >
+                {getBrandInitials(page.brandName)}
+              </span>
+              <span
+                className="text-base font-bold text-white"
+                style={{ fontFamily: headingFont }}
+              >
+                {page.brandName}
+              </span>
+            </div>
+            <p className="text-xs leading-relaxed text-amber-100/70">
+              {page.tagline || page.hero.subheadline}
+            </p>
             <a
               href={ctaHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-bold hover:underline"
-              style={{ color: accent }}
+              className="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-extrabold text-white transition hover:brightness-110"
+              style={{ backgroundColor: primary }}
             >
-              Order WhatsApp
+              <MessageCircle className="h-3.5 w-3.5" />
+              <span>Order via WhatsApp</span>
             </a>
-            <span>&copy; {new Date().getFullYear()}</span>
           </div>
+
+          <div>
+            <h4 className="text-xs font-bold uppercase tracking-widest text-white">
+              Navigasi
+            </h4>
+            <ul className="mt-4 space-y-2.5 text-xs text-amber-100/70">
+              <li>
+                <a href="#top" className="transition hover:text-white">
+                  Beranda
+                </a>
+              </li>
+              <li>
+                <a href="#katalog-produk" className="transition hover:text-white">
+                  Katalog &amp; Menu
+                </a>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDrawerTab("cart");
+                    setDrawerOpen(true);
+                  }}
+                  className="transition hover:text-white"
+                >
+                  Keranjang Belanja ({totalItems})
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="text-xs font-bold uppercase tracking-widest text-white">
+              Pilihan Favorit
+            </h4>
+            <ul className="mt-4 space-y-2.5 text-xs text-amber-100/70">
+              {flow.businessFlowItems.slice(0, 4).map((it) => (
+                <li key={`sf-ft-${it.id}`} className="truncate">
+                  <a href="#katalog-produk" className="transition hover:text-white">
+                    {it.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="text-xs font-bold uppercase tracking-widest text-white">
+              Outlet &amp; Kontak
+            </h4>
+            <ul className="mt-4 space-y-3 text-xs text-amber-100/70">
+              <li className="flex items-start gap-2">
+                <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" style={{ color: accent }} />
+                <span>{page.customHours || "Buka Setiap Hari • 08:00 – 22:00 WIB"}</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" style={{ color: accent }} />
+                <span>{page.customAddress || "Outlet Pusat • Dine-In, Pickup & Delivery"}</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <Phone className="h-3.5 w-3.5 shrink-0" style={{ color: accent }} />
+                <a
+                  href={ctaHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-bold text-white hover:underline"
+                >
+                  {formatWaDisplay(page.ctaWhatsappNumber)}
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="border-t border-white/10 px-4 py-5 text-center text-[11px] text-amber-100/50">
+          &copy; {new Date().getFullYear()} {page.brandName}. All rights reserved.
         </div>
       </footer>
 

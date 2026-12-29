@@ -719,7 +719,7 @@ export function EstimatorCetakTemplate({
           {flow.businessFlowItems.slice(0, 4).map((item, idx) => (
             <div
               key={`gal-${item.id}`}
-              className="group flex h-full flex-col justify-between overflow-hidden rounded-sm border transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+              className="group flex h-full flex-col justify-between overflow-hidden rounded-sm border transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl"
               style={{ backgroundColor: bgSurface, borderColor: borderCol }}
             >
               <div className="relative aspect-[4/3] w-full overflow-hidden text-white">
@@ -934,37 +934,103 @@ export function EstimatorCetakTemplate({
         </div>
       </section>
 
-      {/* 6. Industrial Dark-Slate Technical Footer */}
+      {/* 6. Premium 4-Column Industrial Dark-Slate Footer */}
       <footer
-        className="border-t-2 bg-slate-950 px-5 py-10 text-xs text-slate-400 sm:px-6"
+        className="border-t-2 bg-slate-950 text-xs text-slate-400"
         style={{ borderColor: primary }}
       >
-        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-6 px-4 sm:px-6 md:flex-row md:items-center lg:px-8">
-          <div>
-            <div className="font-mono text-sm font-extrabold uppercase text-white">
-              {page.brandName} // WORKSHOP
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
+          <div className="space-y-4">
+            <div className="font-mono text-base font-extrabold uppercase text-white">
+              {page.brandName} // STUDIO
             </div>
-            <div className="mt-2 flex flex-wrap gap-4 font-mono text-[11px]">
-              <span className="inline-flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5" style={{ color: accent }} />
-                {page.customHours || "Senin – Sabtu • 08:00 – 19:00 WIB"}
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <MapPin className="h-3.5 w-3.5" style={{ color: accent }} />
-                {page.customAddress || "Pengiriman Seluruh Indonesia"}
-              </span>
-            </div>
+            <p className="text-xs leading-relaxed text-slate-400">
+              {page.tagline || page.hero.subheadline}
+            </p>
+            <a
+              href={ctaHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-sm px-4 py-2.5 font-mono text-xs font-extrabold uppercase text-white transition hover:brightness-110"
+              style={{ backgroundColor: primary }}
+            >
+              <MessageCircle className="h-3.5 w-3.5" />
+              <span>Konsultasi Produksi</span>
+            </a>
           </div>
-          <a
-            href={ctaHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex w-fit items-center gap-2 rounded-sm px-4 py-2.5 font-mono text-xs font-extrabold uppercase text-white"
-            style={{ backgroundColor: primary }}
-          >
-            <Phone className="h-3.5 w-3.5" />
-            <span>{formatWaDisplay(page.ctaWhatsappNumber)}</span>
-          </a>
+
+          <div>
+            <h4 className="font-mono text-xs font-bold uppercase tracking-widest text-white">
+              Navigasi
+            </h4>
+            <ul className="mt-4 space-y-2.5 text-xs">
+              <li>
+                <a href="#top" className="transition hover:text-white">
+                  Kalkulator Estimasi
+                </a>
+              </li>
+              <li>
+                <a href="#katalog-bahan" className="transition hover:text-white">
+                  Spesifikasi Bahan
+                </a>
+              </li>
+              <li>
+                <a href="#galeri-produksi" className="transition hover:text-white">
+                  Galeri Produksi
+                </a>
+              </li>
+              <li>
+                <a href="#order-form" className="transition hover:text-white">
+                  Submit Order Custom
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="font-mono text-xs font-bold uppercase tracking-widest text-white">
+              Produk Custom
+            </h4>
+            <ul className="mt-4 space-y-2.5 text-xs">
+              {flow.businessFlowItems.slice(0, 4).map((it) => (
+                <li key={`est-ft-${it.id}`} className="truncate">
+                  <a href="#top" className="transition hover:text-white">
+                    {it.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="font-mono text-xs font-bold uppercase tracking-widest text-white">
+              Workshop &amp; Kontak
+            </h4>
+            <ul className="mt-4 space-y-3 text-xs">
+              <li className="flex items-start gap-2">
+                <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" style={{ color: accent }} />
+                <span>{page.customHours || "Senin – Sabtu • 08:00 – 19:00 WIB"}</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" style={{ color: accent }} />
+                <span>{page.customAddress || "Pengiriman Aman ke Seluruh Indonesia"}</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <Phone className="h-3.5 w-3.5 shrink-0" style={{ color: accent }} />
+                <a
+                  href={ctaHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-mono font-bold text-white hover:underline"
+                >
+                  {formatWaDisplay(page.ctaWhatsappNumber)}
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div className="border-t border-white/10 px-4 py-5 text-center font-mono text-[11px] text-slate-500">
+          &copy; {new Date().getFullYear()} {page.brandName.toUpperCase()} — HIGH PRECISION PRODUCTION.
         </div>
       </footer>
     </div>

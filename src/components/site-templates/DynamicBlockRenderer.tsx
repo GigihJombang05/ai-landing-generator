@@ -769,6 +769,22 @@ export function DynamicBlockRenderer({
                       <span>Konsultasi WhatsApp</span>
                     </a>
                   </div>
+
+                  {/* Floating Glass Stats Strip anchored cleanly at bottom of cinematic hero */}
+                  {block.items && block.items.length >= 2 && (
+                    <div className="mx-auto mt-12 grid max-w-3xl grid-cols-2 gap-3 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-xl sm:grid-cols-3">
+                      {block.items.slice(0, 3).map((st, idx) => (
+                        <div key={`hf-st-${idx}`} className="px-2 py-1 text-center">
+                          <div className="font-mono text-xl font-extrabold text-white sm:text-2xl">
+                            {st.title}
+                          </div>
+                          <div className="mt-0.5 text-[11px] font-medium text-white/75">
+                            {st.subtitle}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </section>
             );
@@ -3330,38 +3346,105 @@ export function DynamicBlockRenderer({
         </div>
       )}
 
-      {/* Authentic Dynamic Footer */}
-      <footer
-        className="border-t px-4 py-12 text-xs sm:px-6 lg:px-8"
-        style={{
-          backgroundColor: design.surface,
-          borderColor: design.border,
-          color: design.mutedText,
-        }}
-      >
-        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-6 md:flex-row md:items-center">
-          <div>
-            <div
-              className="text-base font-extrabold"
-              style={{ color: design.headingText, fontFamily: fonts.heading }}
-            >
-              {page.brandName}
+      {/* Premium 4-Column Authentic Dynamic Footer */}
+      <footer className="border-t border-white/10 bg-[#050810] text-xs text-slate-300">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
+          <div className="space-y-4">
+            <div className="flex items-center gap-2.5">
+              <span
+                className={`flex h-9 w-9 shrink-0 items-center justify-center text-xs font-extrabold text-white ${corners.btn}`}
+                style={{
+                  background: `linear-gradient(135deg, ${design.primary}, ${design.secondary})`,
+                }}
+              >
+                {getBrandInitials(page.brandName)}
+              </span>
+              <div
+                className="text-base font-extrabold text-white"
+                style={{ fontFamily: fonts.heading }}
+              >
+                {page.brandName}
+              </div>
             </div>
-            <p className="mt-1 max-w-md">{page.tagline}</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-4">
+            <p className="text-xs leading-relaxed text-slate-400">
+              {page.tagline || page.hero.subheadline}
+            </p>
             <a
               href={ctaHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 font-bold hover:underline"
-              style={{ color: design.primary }}
+              className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-extrabold text-white transition hover:brightness-110 ${corners.btn}`}
+              style={{ backgroundColor: design.primary }}
             >
-              <Phone className="h-3.5 w-3.5" />
-              <span>{formatWaDisplay(page.ctaWhatsappNumber)}</span>
+              <MessageCircle className="h-3.5 w-3.5" />
+              <span>Hubungi via WhatsApp</span>
             </a>
-            <span>&copy; {new Date().getFullYear()} {page.brandName}</span>
           </div>
+
+          <div>
+            <h4 className="text-xs font-bold uppercase tracking-widest text-white">
+              Navigasi
+            </h4>
+            <ul className="mt-4 space-y-2.5 text-xs text-slate-400">
+              <li>
+                <a href="#top" className="transition hover:text-white">
+                  Beranda
+                </a>
+              </li>
+              {navItems.slice(0, 4).map((nav) => (
+                <li key={`dyn-ft-${nav.href}`}>
+                  <a href={nav.href} className="transition hover:text-white">
+                    {nav.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="text-xs font-bold uppercase tracking-widest text-white">
+              Layanan &amp; Produk
+            </h4>
+            <ul className="mt-4 space-y-2.5 text-xs text-slate-400">
+              {flow.businessFlowItems.slice(0, 4).map((it) => (
+                <li key={`dyn-it-${it.id}`} className="truncate">
+                  <a href={primaryActionAnchor} className="transition hover:text-white">
+                    {it.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="text-xs font-bold uppercase tracking-widest text-white">
+              Kontak &amp; Operasional
+            </h4>
+            <ul className="mt-4 space-y-3 text-xs text-slate-400">
+              <li className="flex items-start gap-2">
+                <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" style={{ color: design.primary }} />
+                <span>{page.customHours || "Setiap Hari • 08:00 – 21:00 WIB"}</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" style={{ color: design.primary }} />
+                <span>{page.customAddress || "Layanan Resmi Online & Kunjungan Lokasi"}</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <Phone className="h-3.5 w-3.5 shrink-0" style={{ color: design.primary }} />
+                <a
+                  href={ctaHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-bold text-white hover:underline"
+                >
+                  {formatWaDisplay(page.ctaWhatsappNumber)}
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div className="border-t border-white/10 px-4 py-5 text-center text-[11px] text-slate-500">
+          &copy; {new Date().getFullYear()} {page.brandName}. Seluruh hak cipta dilindungi.
         </div>
       </footer>
     </div>

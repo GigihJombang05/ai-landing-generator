@@ -515,7 +515,7 @@ export function AgencyB2BTemplate({
             return (
               <div
                 key={cs.id}
-                className={`group flex h-full flex-col justify-between overflow-hidden rounded-3xl border transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg ${colSpan}`}
+                className={`group flex h-full flex-col justify-between overflow-hidden rounded-3xl border transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl ${colSpan}`}
                 style={{ backgroundColor: bgCard, borderColor: borderHairline }}
               >
                 <div>
@@ -861,19 +861,105 @@ export function AgencyB2BTemplate({
         </div>
       </section>
 
-      {/* 6. Bold Dark Editorial Footer */}
+      {/* 6. Premium 4-Column Bold Editorial Agency Footer */}
       <footer
-        className="border-t px-5 py-10 font-mono text-xs sm:px-6"
-        style={{ borderColor: borderHairline, color: textMuted }}
+        className="border-t text-xs"
+        style={{
+          backgroundColor: useDark ? "#040710" : "#0F172A",
+          borderColor: "rgba(255,255,255,0.08)",
+          color: "#94A3B8",
+        }}
       >
-        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
-          <div>
-            <span className="text-base font-extrabold" style={{ color: textMain }}>
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
+          <div className="space-y-4">
+            <div className="text-base font-extrabold tracking-tight text-white">
               {page.brandName.toUpperCase()}
-            </span>{" "}
-            — {page.tagline}
+            </div>
+            <p className="text-xs leading-relaxed text-slate-400">
+              {page.tagline || page.hero.subheadline}
+            </p>
+            <a
+              href={ctaHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold transition hover:brightness-110"
+              style={{ backgroundColor: primary, color: "#04121F" }}
+            >
+              <MessageCircle className="h-3.5 w-3.5" />
+              <span>Diskusi Proyek</span>
+            </a>
           </div>
-          <div>&copy; {new Date().getFullYear()} {page.brandName}</div>
+
+          <div>
+            <h4 className="font-mono text-[11px] font-bold uppercase tracking-widest text-white">
+              Navigasi
+            </h4>
+            <ul className="mt-4 space-y-2.5 text-xs">
+              <li>
+                <a href="#top" className="transition hover:text-white">
+                  Overview
+                </a>
+              </li>
+              <li>
+                <a href="#studi-kasus" className="transition hover:text-white">
+                  Studi Kasus &amp; Layanan
+                </a>
+              </li>
+              <li>
+                <a href="#proses-kerja" className="transition hover:text-white">
+                  Alur Pengerjaan
+                </a>
+              </li>
+              <li>
+                <a href="#request-proposal" className="transition hover:text-white">
+                  Request Proposal
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="font-mono text-[11px] font-bold uppercase tracking-widest text-white">
+              Kapabilitas
+            </h4>
+            <ul className="mt-4 space-y-2.5 text-xs">
+              {flow.businessFlowItems.slice(0, 4).map((it) => (
+                <li key={`ag-ft-${it.id}`} className="truncate">
+                  <a href="#request-proposal" className="transition hover:text-white">
+                    {it.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="font-mono text-[11px] font-bold uppercase tracking-widest text-white">
+              Kontak Langsung
+            </h4>
+            <ul className="mt-4 space-y-3 text-xs">
+              <li className="flex items-center gap-2">
+                <Phone className="h-3.5 w-3.5 shrink-0" style={{ color: primary }} />
+                <a
+                  href={ctaHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-mono font-bold text-white hover:underline"
+                >
+                  {formatWaDisplay(page.ctaWhatsappNumber)}
+                </a>
+              </li>
+              <li className="text-slate-400">
+                {page.customHours || "Senin – Jumat • 09:00 – 18:00 WIB"}
+              </li>
+              <li className="text-slate-400">
+                {page.customAddress || "Konsultasi Remote & On-Site Seluruh Indonesia"}
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div className="border-t border-white/10 px-4 py-5 text-center font-mono text-[11px] text-slate-500">
+          &copy; {new Date().getFullYear()} {page.brandName}. All rights reserved.
         </div>
       </footer>
     </div>

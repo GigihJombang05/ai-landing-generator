@@ -822,7 +822,7 @@ export function PortalInstitusiTemplate({
               key={card.id}
               type="button"
               onClick={() => setActiveModal(card.id)}
-              className="group flex h-full flex-col overflow-hidden rounded-2xl border text-center shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+              className="group flex h-full flex-col overflow-hidden rounded-2xl border text-center shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl"
               style={{ backgroundColor: bgSoft, borderColor: borderCol }}
             >
               <div className="relative aspect-[4/3] w-full overflow-hidden">
@@ -902,7 +902,7 @@ export function PortalInstitusiTemplate({
               return (
                 <div
                   key={item.id}
-                  className="group flex h-full flex-col justify-between overflow-hidden rounded-2xl border shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+                  className="group flex h-full flex-col justify-between overflow-hidden rounded-2xl border shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl"
                   style={{ backgroundColor: bgMain, borderColor: borderCol }}
                 >
                   <div>
