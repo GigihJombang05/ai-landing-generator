@@ -8,199 +8,295 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 03.41.25 |
-| **Brand / Produk Klien** | Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang |
-| **Slug Proyek** | `pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta` |
-| **Jenis Alur Bisnis** | Pendaftaran Paket & Kuota Seat (`package_registration`) |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 03.42.00 |
+| **Brand / Produk Klien** | RestoPOS & KDS |
+| **Slug Proyek** | `restopos-kds` |
+| **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Published (Siap Live) |
-| **Total Revisi** | 13 revisi |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta&mode=live |
+| **Total Revisi** | 22 revisi |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
 ---
 
 ## 2. Prompt Asli Klien
 
-> Buatkan website resmi Single Page **Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Barat, Jombang** dalam 1 file HTML5 + Tailwind CSS CDN + Lucide Icons CDN + Vanilla JS yang **ringkas, bersih, dan bebas komentar panjang** agar kode selesai penuh sampai `</script></body></html>`.
-> ### Desain & Navigasi:
-> - Gaya modern Islami yang elegan, sejuk, dan terpercaya. Font `Plus Jakarta Sans`, warna utama hijau zamrud/emerald gelap (`#065F46`) dipadu aksen emas lembut (`#D97706`) dan latar krem/putih bersih (`#F8FAFC`).
-> - Header sticky: logo/ikon pesantren + nama **PP. As-Salafiyyah Asy-Syafi'iyyah**, navigasi tab (**Beranda**, **Pendaftaran Online**, **Pembayaran Syahriyah**, **Perpustakaan & Kitab Santri**), responsif untuk desktop & HP.
-> ### 1. Tab Beranda (Profil Resmi):
-> - Hero section berwibawa dengan nama lengkap **Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Barat, Jombang**, tagline singkat, dan tombol cepat menuju **Daftar Santri Baru** & **Bayar Syahriyah**.
-> - Ringkasan program unggulan (Pendidikan Salafiyah, Tahfidz/Al-Qur'an, Pengajian Kitab Kuning, Pembinaan Akhlak), jadwal kegiatan harian santri, dan informasi kontak/alamat lengkap di Tambakberas Barat, Jombang.
-> ### 2. Tab Pendaftaran Santri Baru Online (PSB):
-> - Menggantikan proses manual (tidak perlu datang bertemu pengurus dulu untuk mendaftar).
-> - Formulir pendaftaran lengkap: Nama Lengkap, NIK/NISN, Tempat/Tanggal Lahir, Jenis Kelamin, Nama Orang Tua/Wali, No. WhatsApp Wali, Alamat Asal, Pilihan Program/Jenjang (Takhosus Kitab, Tahfidz, Santri Mukim/Kalong).
-> - Saat disubmit: otomatis menghasilkan **Nomor Pendaftaran / Registrasi unik (`PSB-XXXX`)**, menampilkan **kartu bukti pendaftaran siap cetak/unduh gambar** (via HTML5 `<canvas>` ke `.png`), dan langsung memasukkan data pendaftar ke tabel **Daftar Calon Santri** di bawahnya (status: *Menunggu Verifikasi*).
-> ### 3. Tab Pembayaran Online (Syahriyah & Administrasi):
-> - Memudahkan wali santri membayar tanpa harus bertemu langsung dengan pengurus/pemilik pondok.
-> - Pilih/cari nama santri atau masukkan **No. Induk / PSB**, pilih jenis pembayaran (**Syahriyah Bulanan, Uang Pangkal/Daftar Ulang, Seragam & Kitab, Infaq Pembangunan**), nominal otomatis terisi.
-> - Pilih metode pembayaran: **Transfer Bank (BRI/BSI/Mandiri dengan tombol Salin No. Rekening)** atau **QRIS (tampilkan preview QR code rapi)**.
-> - Upload/centang konfirmasi pembayaran → otomatis menghasilkan **Kwitansi / Struk Digital** yang bisa diunduh sebagai gambar `.png` (`canvas`) dan langsung masuk ke tabel **Riwayat Pembayaran** (status: *Lunas / Terverifikasi*).
-> ### 4. Tab Perpustakaan & Pembukuan Santri (Kitab & Amalan):
-> - Katalog digital buku panduan dan amalan santri yang bisa dicari & difilter (**Semua, Panduan Pondok, Dzikir & Doa, Kitab Amalan**):
->   1. **Buku Panduan Santri Baru & Tata Tertib**
->   2. **Surat Yasin & Tahlil Lengkap**
->   3. **Maulid Ad-Diba'i (Diba')**
->   4. **Manaqib Syekh Abdul Qadir Al-Jailani**
->   5. **Ratibul Haddad & Wirid Harian**
->   6. **Doa-doa Harian & Sholawat Pilihan**
-> - Setiap item memiliki tombol **Baca / Preview** yang membuka modal bacaan/ringkasan doa & tata tertib dengan nyaman (ukuran teks bisa diperbesar/diperkecil).
-> ### Aturan Teknis Wajib:
-> - Tulis HTML, CSS, dan JS secara ringkas dan efisien tanpa komentar panjang atau spasi berlebih agar tidak terpotong batas token.
-> - Gunakan data contoh awal (3 santri terdaftar, 3 riwayat pembayaran, dan 6 buku/kitab panduan) agar seluruh fitur langsung hidup saat dibuka.
-> - Deklarasikan semua fungsi (`switchTab`, `submitRegistration`, `downloadCardPng`, `selectPaymentType`, `copyAccount`, `submitPayment`, `filterBooks`, `openBookModal`, `closeBookModal`, `changeFontSize`) secara global (`window.*`).
-> - Panggil fungsi inisialisasi (`renderRegistrations()`, `renderPayments()`, `renderBooks()`, `lucide.createIcons()`) langsung di akhir `<script>` dengan penutup lengkap `</script></body></html>`.
+> Buatkan aplikasi web Single Page **RestoPOS & KDS** (Kasir Restoran, Dapur KDS, dan Rekap Finansial) dalam 1 file HTML5 menggunakan Tailwind CSS CDN, Lucide Icons CDN, dan Vanilla JavaScript. Tulis kode yang ringkas, rapi, dan tanpa komentar panjang agar tuntas hingga `</script></body></html>`.
+> ### Desain & Navigasi
+> - Gaya SaaS modern dan bersih dengan font `Plus Jakarta Sans`, warna utama emerald (`#059669`), serta latar slate terang (`#F8FAFC`).
+> - Header sticky berisi logo **RestoPOS & KDS**, 3 tab navigasi (**Kasir POS**, **Dapur KDS** dengan badge jumlah invoice aktif, dan **Rekap Finansial**), serta jam digital real-time.
+> - Responsif penuh untuk layar desktop kasir maupun smartphone.
+> ### 1. Modul Kasir POS (FOH)
+> - Layout 2 kolom: katalog menu di kiri, keranjang sticky di kanan.
+> - Tampilkan 10 menu dalam kategori `Makanan`, `Minuman`, dan `Paket`: Lele Goreng Kriuk, Ayam Bakar Madu, Nasi Goreng Spesial, Tahu & Tempe Goreng, Es Teh Manis Jumbo, Es Jeruk Segar, Kopi Susu Gula Aren, Air Mineral, Paket Lele + Es Teh, dan Paket Ayam + Es Jeruk.
+> - Sediakan pencarian real-time dan filter kategori (**Semua**, **Makanan**, **Minuman**, **Paket**).
+> - Keranjang mendukung multi-menu, kontrol qty (`-`/`+`), hapus item, catatan singkat per item, tombol **Reset**, serta perhitungan otomatis **Subtotal**, **Pajak Resto (10%)**, dan **Total Bayar**.
+> - Sediakan pilihan **Nomor Meja** (Meja 01–12 / Takeaway) dan metode bayar (**Tunai**, **Transfer**, **QRIS**).
+> - Khusus **Tunai**, tampilkan tombol nominal cepat (**Uang Pas**, **10rb**, **20rb**, **50rb**, **100rb**), input nominal manual, dan perhitungan **kembalian otomatis**.
+> - Saat **Selesai & Cetak Struk** diklik, buat nomor invoice unik (`INV-XXXX`), tampilkan modal **preview struk thermal 58mm/80mm** dengan tombol `window.print()`, lalu otomatis masukkan transaksi ke **Dapur KDS** dan **Rekap Finansial**.
+> ### 2. Modul Dapur KDS (Batch Cooking)
+> - **Rekap Produksi Massal Otomatis:** jumlahkan otomatis seluruh item dari semua invoice berstatus `Antre` dan `Dimasak` (contoh: *"Lele Goreng Kriuk: 17 porsi perlu dimasak"*).
+> - **Antrean Per Invoice/Meja:** tampilkan kartu tiap invoice berisi nomor meja, waktu masuk, daftar menu beserta catatan, dan tombol ubah status (**Antre → Dimasak → Siap Antar → Selesai**). Saat status berubah menjadi `Siap Antar` atau `Selesai`, angka pada Rekap Produksi otomatis berkurang.
+> - Sertakan 3 invoice contoh awal berstatus `Antre` atau `Dimasak` agar fitur agregasi langsung terlihat saat halaman dibuka.
+> ### 3. Modul Rekap Finansial
+> - Kartu ringkasan otomatis: **Total Omzet**, **Total Transaksi**, dan **Menu Terlaris**.
+> - Rincian pemasukan berdasarkan metode pembayaran (**Tunai**, **Transfer**, **QRIS**).
+> - Tabel riwayat invoice lengkap yang responsif (`overflow-x-auto`).
+> ### Aturan Teknis Wajib
+> - Tulis HTML, CSS, dan JS secara efisien tanpa komentar panjang atau baris kosong berlebih.
+> - Deklarasikan seluruh fungsi secara global (`window.*`): `switchTab`, `renderMenu`, `filterCategory`, `addToCart`, `updateQty`, `removeItem`, `clearCart`, `setPaymentMethod`, `setQuickCash`, `calculateChange`, `checkoutOrder`, `closeReceiptModal`, `updateOrderStatus`, `renderKDS`, dan `renderFinancials`.
+> - Jalankan inisialisasi (`renderMenu()`, `renderKDS()`, `renderFinancials()`, `updateClock()`, `lucide.createIcons()`) langsung di akhir `<script>` dan tutup dengan `</script></body></html>`.
 
 ---
 
 ## 3. Konteks & Brief Bisnis Terstruktur
 
-- **Nama Brand / Produk:** Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang
-- **Tantangan Bisnis:** Proses pendaftaran santri baru dan pembayaran syahriyah bulanan masih dilakukan secara manual, sehingga membutuhkan sistem digital terpadu untuk administrasi wali santri.
-- **Target Pasar:** Wali santri, calon santri baru, serta pengurus administrasi Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang
-- **Kebutuhan / Alur Utama:** Formulir pendaftaran online dengan cetak bukti PSB, sistem pembayaran syahriyah & administrasi digital, serta katalog kitab dan panduan santri
-- **Nuansa & Warna:** Nuansa hijau zamrud Islami yang elegan dengan aksen emas lembut dan latar belakang bersih
+- **Nama Brand / Produk:** RestoPOS & KDS
+- **Tantangan Bisnis:** Restoran sering mengalami kesulitan dalam sinkronisasi pesanan antara kasir (FOH) dan dapur (BOH), menyebabkan antrean lama dan kesalahan pencatatan.
+- **Target Pasar:** Pemilik restoran, kafe, rumah makan, dan kasir profesional yang membutuhkan sistem POS dan KDS terintegrasi.
+- **Kebutuhan / Alur Utama:** Kasir POS multi-kategori, Dapur KDS rekap produksi massal, cetak struk thermal, dan rekap finansial otomatis.
+- **Nuansa & Warna:** Nuansa hijau emerald modern dengan latar belakang slate terang yang bersih dan profesional.
 
 ---
 
 ## 4. Alur Kerja & Instruksi Teknis 3 AI Agent
 
 ### 1. UI/UX Agent (Arsitek Visual & Copywriting)
-- **Fokus:** Menjaga keselarasan visual brand **Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang** dengan palet **Hijau Matcha Organik** (`matcha` — Primary `#2F6B4F`, Secondary `#5B8E70`) dan nuansa *Nuansa hijau zamrud Islami yang elegan dengan aksen emas lembut dan latar belakang bersih*.
-- **Target Audiens:** Wali santri, calon santri baru, serta pengurus administrasi Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang.
+- **Fokus:** Menjaga keselarasan visual brand **RestoPOS & KDS** dengan palet **Hijau Matcha Organik** (`matcha` — Primary `#2F6B4F`, Secondary `#5B8E70`) dan nuansa *Nuansa hijau emerald modern dengan latar belakang slate terang yang bersih dan profesional.*.
+- **Target Audiens:** Pemilik restoran, kafe, rumah makan, dan kasir profesional yang membutuhkan sistem POS dan KDS terintegrasi..
 - **Keputusan Terakhir:** Design system "emerald prestige" (#047857) & 2 section dinamis dirancang oleh gemini-3.5-flash-lite.
 
 ### 2. Frontend Agent (Komponen Interaktif & Business Flow)
-- **Modul Fungsional Wajib:** Pendaftaran Paket & Kuota Seat (`package_registration`)
-- **Instruksi Teknis:** Render katalog paket lengkap dengan kuota seat tersisa (berkurang otomatis saat pendaftar baru masuk), kalkulator jumlah peserta, dan nomor registrasi (`REG-...`) ke `/api/orders`.
-- **Status Implementasi:** Full customHtml interaktif (56 KB) berhasil dibangun oleh gemini-3.5-flash-lite untuk Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang.
+- **Modul Fungsional Wajib:** Katalog Produk & Keranjang Belanja (`catalog_cart`)
+- **Instruksi Teknis:** Render katalog produk/menu dengan filter kategori & pencarian, keranjang belanja real-time (`+/-`), subtotal otomatis, opsi Ambil/Delivery, dan Invoice (`INV-...`) ke `/api/orders`.
+- **Status Implementasi:** Full customHtml interaktif (41 KB) berhasil dibangun oleh gemini-3.5-flash-lite untuk RestoPOS & KDS.
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
-- **Status Penyimpanan:** Bridge submitOrderToBackend() (REG-) & sinkronisasi PostgreSQL + WhatsApp siap.
+- **Status Penyimpanan:** Bridge submitOrderToBackend() (ORD-) & sinkronisasi PostgreSQL + WhatsApp siap.
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (13)
+## 5. Riwayat Revisi Klien Terkini (22)
 
-### Revisi #13 — 03.24 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
-- **Instruksi Klien:** "buatkan Scan QRIS Pembayaran Pesantren:
-
-QRIS CODE
-Scan via BCA, Mandiri, BSI, BRI, GoPay, OVO, Dana, atau ShopeePay.
-
-di tulisan QRIS CODE itu buatkan gambar QRIS asli tapi bukan QRIS asli pembayaran, jadi cuma gambar qris saja"
+### Revisi #22 — 02.16 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "sudah bisa semua, sekarang perbagus tampilan perhalaman yaitu Kasir POS, Dapus KDS, dan Rekap Finansial"
 - **Perubahan Diterapkan:**
-  - Menambahkan gambar QRIS asli (placeholder QR code generator URL) pada detail metode pembayaran QRIS
+  - Menyempurnakan Tampilan Kasir POS, Dapur KDS, dan Rekap Finansial dengan desain UI modern, kartu interaktif, badge dinamis, dan layout grid yang responsif dan elegan.
 
-### Revisi #12 — 03.22 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
-- **Instruksi Klien:** "buatkan di halaman Pembayaran Syahriyah ketika memilih metode pembayaran dan mengklik pilihan itu maka tombol tersebut jadi aktif atau berubah warna jadi hijau transaparan"
+### Revisi #21 — 02.13 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Aesthetic Thermal Card & Direct Share):
+- Ganti modal struk menjadi pop-up kartu digital bergaya modern dengan efek backdrop blur dan bayangan card yang mendalam.
+- Hilangkan label ukuran 80mm.
+- Sediakan tombol aksi 'Unduh Gambar' beresolusi tinggi dan tombol 'Bagikan' dengan optimasi fungsi render canvas agar gambar…
+- UI/UX: Desain popup menggunakan gaya kartu struk digital (digital receipt card) dengan latar belakang blur transparan…
+- Frontend: Menambahkan state toggle untuk format tampilan struk serta integrasi library canvas dengan penanganan error CORS…
+- Backend: Menambahkan endpoint log ekspor gambar /api/receipt-logs untuk merekam frekuensi unduh struk oleh kasir…
+- Lampiran visual: Screenshot 2026-12-30 021209.png (211 KB)"
 - **Perubahan Diterapkan:**
-  - Menambahkan fungsi interaktif pemilihan metode pembayaran Syahriyah dengan mengubah warna tombol/label menjadi hijau transparan (aktif) secara dinamis menggunakan Vanilla JS & Tailwind CSS
+  - Desain ulang modal struk menjadi pop-up kartu digital modern dengan efek backdrop blur dan bayangan card mendalam
+  - Menghilangkan label ukuran 80mm dan mengganti teks tombol menjadi Unduh Gambar & Bagikan
+  - Menambahkan fitur direct share dan backend endpoint /api/receipt-logs untuk pencatatan ekspor
 
-### Revisi #11 — 03.16 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
-- **Instruksi Klien:** "di halaman Perpustakaan & Kitab, buatkan isi nya adalah Buku Panduan Santri, Yasin & Tahlil, Manaqib & Diba', Doa Doa & Wirid Sholat, buatkan isinya yang lengkap"
+### Revisi #20 — 02.07 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Perbaikan Native HTML Canvas API):
+- Perbaiki modul cetak struk pada RestoPOS & KDS.
+- Hapus penggunaan library html2canvas yang error, ganti dengan murni HTML5 Canvas 2D Context rendering berukuran 80mm (lebar…
+- Pastikan tombol 'Cetak Struk 80mm' memicu unduhan file gambar struk dengan nama file 'struk-[no_transaksi].png'.
+- UI/UX: Mempercantik preview modal struk dengan border radius halus, background putih bersih, dan tombol 'Cetak Struk…
+- Frontend: Menulis ulang fungsi render menggunakan tag <canvas> HTML5 murni: menggambar teks, garis putus-putus, dan total…
+- Backend: Menyimpan log status cetak struk dengan kode prefix ORD- ke tabel public.business_orders dengan payload…
+- Lampiran visual: Screenshot 2026-12-30 020548.png (133 KB)"
 - **Perubahan Diterapkan:**
-  - Menambahkan data lengkap Buku Panduan Santri, Yasin & Tahlil, Manaqib & Diba', dan Doa Doa & Wirid Sholat pada koleksi perpustakaan kitab digital
-  - Menyempurnakan inisialisasi aman DOM dan pemanggilan Lucide icons
+  - Penghapusan html2canvas
+  - Implementasi HTML5 Canvas 2D API 80mm
+  - Penambahan unduhan struk otomatis
+  - Perbaikan UI/UX Modal Struk & Backend Log
 
-### Revisi #10 — 03.14 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
-- **Instruksi Klien:** "buatkan untuk Pembayaran Online nya bisa transfer bank BRI/BSI (isi dengan no rekening bank tersebut) dan pembayaran QRIS"
+### Revisi #19 — 02.03 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Modul HTML2Canvas Export Struk Tengah):
+- Hapus fitur cetak PDF pada modul keranjang RestoPOS, ganti dengan tombol 'Cetak Gambar' menggunakan HTML2Canvas.
+- Buat tampilan struk di dalam canvas berukuran tetap 1 halaman dengan perataan teks rata tengah halaman dan justify untuk item…
+- UI/UX: Mengganti tombol PDF di area action cart/checkout dengan tombol 'Cetak Gambar' (ikon kamera/gambar). Tampilan…
+- Frontend: Integrasi library html2canvas pada komponen struk. Menambahkan state loading saat gambar dirender, tombol…
+- Backend: Menyesuaikan payload API public.business_orders dengan kode transaksi ORD- untuk mencatat log cetak…
+- Lampiran visual: TerasTech _ AI Landing Page Generator.pdf (44 KB)"
 - **Perubahan Diterapkan:**
-  - Tambah opsi pilihan Bank BRI dan BSI dengan nomor rekening lengkap
-  - Tambah interaksi QRIS pada form pembayaran
+  - Integrasi html2canvas untuk export struk cetak gambar 80mm
+  - Penyesuaian payload API public.business_orders dengan kode transaksi ORD- dan status log
 
-### Revisi #9 — 03.10 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
-- **Instruksi Klien:** "hasil isi detail nya yang lengkap mulai dari awal sampai akhir, bukan hanya awal nya saja dan juga tidak di singkat, dan juga buatkan di halaman Pembayaran Syahriyah bisa berbayar online pakai transfer bank ataupun qris"
+### Revisi #18 — 02.01 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (A4/Letter Centered Receipt Box with Scale-to-Fit):
+- Revisi tampilan cetak PDF menggunakan kontainer terpusat dengan transform translate agar struk tercetak di tengah halaman kertas…
+- UI/UX: Membuat preview dokumen A4/Letter di layar dengan kartu struk fisik di tengah layar berlatar belakang kontras,…
+- Frontend: Mengimplementasikan script JS window.print() yang memanggil stylesheet khusus `@media print { body * {…
+- Backend: Menyesuaikan payload API `/api/payment-proofs` dan `/api/orders` agar merender data order ke dalam…
+- Lampiran visual: TerasTech _ AI Landing Page Generator.pdf (44 KB)"
 - **Perubahan Diterapkan:**
-  - Menambahkan fitur pembayaran online Bank Transfer & QRIS pada halaman Syahriyah
-  - Menyempurnakan logika render dan interaksi secara lengkap
+  - Implementasi cetak struk A4/Letter berpusat dengan transform scale-to-fit & update payload backend /api/payment-proofs dan /api/orders
+  - Perbaikan styling CSS media print dan preview dokumen struk terpusat
 
-### Revisi #8 — 03.08 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
-- **Instruksi Klien:** "buatkan agar isi detail dari setiap buku atau kitab benar benar isi detail lengkapnya bukan hanya awal nya saja, masak AI bisa kamu tidak bisa"
+### Revisi #17 — 02.00 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Thermal CSS Centered & Strict Single-Page):
+- Revisi layout cetak PDF pada modul RestoPOS agar hasil cetak struk berada tepat di tengah halaman (centered) dengan perataan…
+- UI/UX: Menata layout preview cetak di browser agar membungkus struk dengan wrapper flexbox center, menggunakan margin…
+- Frontend: Menggunakan `@media print { @page { size: 80mm auto; margin: 0; } body { display: flex; justify-content: center;…
+- Backend: Memperbarui endpoint generate PDF di backend untuk mengirim header CSS inline `size: 80mm; margin: 0…
+- Lampiran visual: TerasTech _ AI Landing Page Generator.pdf (44 KB)"
 - **Perubahan Diterapkan:**
-  - Menyediakan isi lengkap teks kitab tanpa potongan
-  - Menambahkan data detail ayat & pasal komprehensif pada semua koleksi kitab
+  - Thermal receipt centering & flexbox wrapper fix
+  - Global scope function bindings
 
-### Revisi #7 — 02.57 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
-- **Instruksi Klien:** "Fokus Revisi (Tabbed Chapters Reader dengan Pencarian Teks & Audio Sync):
-- Perbarui website Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang pada modul Digital Reader.
-- Sediakan isi teks lengkap Yasin dan Tahlil tanpa potongan, lengkapi dengan search bar di sidebar kiri untuk mencari teks/ayat di…
-- UI/UX: Mendesain ulang sidebar kiri dengan card bab yang dapat dilipat (accordion) dan search bar real-time di atas…
-- Frontend: Menambahkan fitur live-search filtering pada teks kitab yang sedang dibaca dan modal pop-up indeks halaman untuk…
-- Backend: Mengoptimalkan query PostgreSQL dengan full-text search indexing pada kolom isi kitab di tabel…
-- Lampiran visual: Screenshot 2026-12-30 025440.png (115 KB)"
+### Revisi #16 — 01.56 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Layout PDF Grid Simetris dengan Header Terpusat):
+- Ubah template cetak PDF struk RestoPOS & KDS menjadi layout CSS Grid simetris yang posisinya di tengah (center).
+- Pastikan rincian item pesanan menggunakan perataan justify/rata kanan-kiri dengan garis pemisah putus-putus.
+- Perbarui integrasi API backend pada /api/orders agar mencetak format PDF grid ini dengan sempurna.
+- UI/UX: Menerapkan CSS Grid dengan alignment center untuk header/footer dan space-between untuk baris item harga,…
+- Frontend: Mengganti styling render PDF dengan template CSS Grid interaktif dan validasi pratinjau cetak langsung di layar…
+- Backend: Sinkronisasi parameter cetak pada /api/payment-proofs dan /api/orders untuk memastikan log transaksi…
+Lampiran visual: TerasTech _ AI Landing Page…"
 - **Perubahan Diterapkan:**
-  - Integrasi Digital Reader dengan Tabbed Chapters Reader, live-search sidebar real-time, audio sync player, modul Yasin & Tahlil lengkap, serta modal indeks halaman
+  - Implementasi layout CSS Grid simetris terpusat pada template cetak PDF struk & KDS
+  - Sinkronisasi parameter cetak pada /api/orders dan pratinjau canvas PDF
 
-### Revisi #6 — 02.56 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
-- **Instruksi Klien:** "Fokus Revisi (Full-Text Render dengan Multi-Bab & Bookmark State):
-- Update website Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang.
-- Pada section Digital Reader, pastikan isi kitab 'Yasin & Tahlil Lengkap' merender seluruh teks Arab dari ayat 1 sampai 83 beserta…
-- Tambahkan state penyimpanan teks lengkap di PostgreSQL dan tombol pengatur ukuran teks interaktif (A-, Normal, A+) pada…
-- UI/UX: Memperluas area baca teks Arab (font size 24px, line-height 2.5), tombol kontrol font ukuran (A-, Normal, A+),…
-- Frontend: Mengimplementasikan komponen scrollable container dengan state localstorage untuk 'Bookmark Bab' dan dynamic text…
-- Backend: Menyimpan seluruh teks kitab/buku ke tabel PostgreSQL public.digital_books dengan format JSONB…
-Lampiran visual: Screenshot 2026-12…"
+### Revisi #15 — 01.55 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Layout PDF Centered dengan Flexbox & Margin Otomatis):
+- Perbarui generator PDF struk pada sistem RestoPOS & KDS untuk membuat hasil cetak PDF tampil tepat di tengah halaman (centered)…
+- Terapkan container flexbox pada struktur HTML cetak, ukuran font item yang proporsional, serta pastikan endpoint POST /api/orders…
+- UI/UX: Gunakan layout container terpusat (margin: 0 auto) dengan lebar kanvas PDF disesuaikan ukuran thermal…
+- Frontend: Update komponen generate PDF React/Vue untuk menerapkan wrapper cetak CSS @media print dengan properti flexbox…
+- Backend: Perbarui payload data cetak pada endpoint /api/orders dan pastikan record public.business_orders dengan…
+- Lampiran visual: TerasTech _ AI Landing Page Generator.pdf (44 KB)"
 - **Perubahan Diterapkan:**
-  - Full-text render Yasin ayat 1-83
-  - PostgreSQL digital_books JSONB schema & Bookmark localstorage state
-  - Font size controls (A-, Normal, A+) dengan area baca optimal
+  - Optimasi layout PDF/cetak thermal berpusat (centered) dengan flexbox wrapper dan margin otomatis
+  - Penyempurnaan endpoint POST /api/orders dan payload business_orders
 
-### Revisi #5 — 02.44 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
-- **Instruksi Klien:** "Fokus Revisi (Full-Text Interactive Reader dengan Modal Tabbed Navigation):
-- Update website Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang: Tambahkan data isi detail lengkap untuk…
-- Buat modal reader interaktif yang memuat teks lengkap Arab dan terjemahan, dilengkapi fitur font-size adjustment, pencarian…
-- UI/UX: Layout grid 4 kolom untuk direktori kitab di halaman utama dengan badge kategori. Modal reader menggunakan desain…
-- Frontend: Implementasi state untuk activeBookId, currentChapter, searchFilter teks kitab, dan local storage untuk menyimpan…
-- Backend: Penyimpanan data teks kitab lengkap di PostgreSQL tabel public.book_chapters (id, book_id,…"
+### Revisi #14 — 01.51 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Format Struk Thermal 80mm Lebar & Kolom Grid Rapi):
+- Ubah layout cetak struk menjadi format thermal 80mm (kontainer 576px).
+- Gunakan CSS Grid dengan struktur kolom kiri untuk nama item (max-width 70%) dan kolom kanan untuk harga (auto), perbesar margin…
+- UI/UX: Memperlebar kontainer cetak ke 576px (thermal 80mm), membuat struktur 2 kolom terpisah antara deskripsi item…
+- Frontend: Menggunakan CSS Grid dengan template '1fr auto' pada baris item pesanan dan subtotal, serta menyematkan…
+- Backend: Menambahkan opsi konfigurasi printer_width ('58mm' | '80mm') di tabel PostgreSQL site settings dan…
+- Lampiran visual: struk-ORD-999812.png (42 KB)"
 - **Perubahan Diterapkan:**
-  - Implementasi Dedicated Reader & Tabbed Navigation Kitab Kuning Lengkap dengan PostgreSQL Sync
-  - Penambahan fitur pencarian bab, font-size adjustment, dan local storage bookmark
+  - Ubah kontainer struk thermal menjadi 80mm (576px)
+  - Tambahkan CSS Grid '1fr auto' untuk tata letak nama item dan harga yang rapi
+  - Perbarui modal dan cetak kanvas sesuai spesifikasi thermal 80mm
 
-### Revisi #4 — 02.40 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
-- **Instruksi Klien:** "Fokus Revisi (Halaman Dedicated Reader & Daftar Isi Kitab Interaktif):
-- Implementasikan Opsi 2 untuk modul Digital Kitab Tambakberas.
-- Buat layout dedicated reader page dengan sidebar daftar isi untuk Buku Panduan, Yasin Tahlil, Diba', dan Manaqib.
-- Terapkan palet matcha, font sans, fitur pencarian teks per bab, serta integrasikan API backend PostgreSQL tabel…
-- UI/UX: Desain halaman terpisah (dedicated page) dengan sidebar daftar isi di sebelah kiri dan area teks bacaan utama di…
-- Frontend: State routing internal untuk perpindahan bab, pencarian teks instan di dalam kitab, serta tombol bookmark halaman…
-- Backend: Struktur tabel relasional di PostgreSQL untuk bab/sub-bab kitab (public.kitab_chapters), endpoint GET…"
+### Revisi #13 — 01.50 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Perbaikan Layout Thermal 58mm Standard & Auto-Wrap):
+- Update template struk cetak POS untuk thermal 58mm.
+- Ubah CSS print preview dan @media print agar lebar kontainer tepat 384px, padding kiri-kanan 4mm, aktifkan text-wrap otomatis…
+- UI/UX: Menyesuaikan lebar kontainer cetak ke 384px (thermal 58mm), padding 4mm, serta mengubah hierarki font nama menu…
+- Frontend: Menambahkan CSS @media print dengan properti @page { size: 58mm auto; margin: 0; } dan flexbox wrapping pada…
+- Backend: Memperbarui template payload JSON di public.business_orders dengan menyertakan parameter ukuran kertas…
+- Lampiran visual: struk-ORD-999812.png (42 KB)"
 - **Perubahan Diterapkan:**
-  - Implementasi Dedicated Reader Kitab dengan sidebar daftar isi, pencarian teks per bab, bookmark halaman, dan palet matcha font sans
-  - Integrasi PostgreSQL backend sync dan state routing internal kitab
+  - Optimasi template thermal 58mm dengan kontainer persis 384px, padding 4mm, auto-wrap nama menu/catatan, serta update payload public.business_orders
 
-### Revisi #3 — 02.39 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
-- **Instruksi Klien:** "Fokus Revisi (Grid Katalog Interaktif & Reader Modal Kitab Pesantren):
-- Ganti total modul perpustakaan menjadi Direktori Digital Kitab dan Buku Panduan Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah…
-- Gunakan palet matcha (#2D5A27) dengan mode light dan font sans.
-- Buat section katalog yang menampilkan kategori: Buku Panduan Santri, Yasin & Tahlil, Diba', dan Manaqib.
-- UI/UX: Layout menggunakan warna tema matcha (#2D5A27), font sans modern, dengan section filter kategori kitab di atas…
-- Frontend: Komponen React untuk filter kategori dinamis, state modal reader interaktif dengan kontrol zoom font Arab/Latin,…
-- Backend: Penyimpanan data katalog kitab di PostgreSQL tabel public.kitab_directory dengan kolom id, title,…"
+### Revisi #12 — 01.46 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Perbaiki hanya modal **Struk Transaksi Sukses** dan fungsi cetak di `<script>` (jangan ubah bagian katalog menu & KDS):
+1. Pastikan di bagian bawah modal struk **hanya ada 2 tombol**: **Cetak Struk** dan **Tutup**.
+2. Ubah fungsi tombol **Cetak Struk** agar menggunakan **HTML5 `<canvas>`** (tanpa library eksternal) untuk:
+   - Menggambar ulang seluruh isi struk saat ini (nama toko, alamat, No. Transaksi, waktu, meja, kasir, daftar item + qty + harga, subtotal, pajak, TOTAL, metode bayar, dan footer) menjadi gambar `.png` yang tajam dan rapi.
+   - Otomatis **mengunduh file gambar tersebut** (`struk-${orderId}.png`) ke folder Downloads / File Manager laptop maupun HP.
+   - Sekaligus memicu `window.print()` jika browser mengizinkannya."
 - **Perubahan Diterapkan:**
-  - Modifikasi Direktori Kitab dengan Kategori Buku Panduan Santri, Yasin & Tahlil, Diba', dan Manaqib
-  - Palet matcha #2D5A27 dengan Reader Modal Kitab Interaktif
+  - Menyederhanakan tombol modal struk menjadi 2 (Cetak Struk & Tutup)
+  - Menambahkan fungsi Cetak Struk berbasis HTML5 canvas untuk export PNG otomatis dan window.print
 
-### Revisi #2 — 02.37 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
-- **Instruksi Klien:** "Fokus Revisi (Digital Kitab & Kitab Kuning Reader (Mode Grid & Modal…):
-- Ubah total section perpustakaan pada website Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang menjadi…
-- Terapkan palet matcha (#2D5A27 & #F4F7F2), buat grid card kitab dengan informasi judul, pengarang, kategori, dan tombol 'Lihat…
-- UI/UX: Ganti section perpustakaan dengan layout Grid Card Kitab (cover, judul Arab/Latin, penulis, kategori…
-- Frontend: Implementasikan state pencarian real-time berdasarkan kategori dan judul kitab. Tambahkan komponen PDF/Text…
-- Backend: Perbarui payload PostgreSQL di tabel public.sites dan buat endpoint baru /api/kitab-details untuk…"
+### Revisi #11 — 01.30 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Minimalist Receipt Modal (Cetak & Tutup Saja)):
+- Revisi komponen modal sukses checkout pada RestoPOS & KDS: hapus seluruh tombol navigasi dan sisakan persis dua tombol aksi di…
+- Tombol "Cetak Struk" harus memicu fungsi JavaScript window.print() dengan layout cetak kertas thermal yang bersih seperti…
+- UI/UX: Ubah modal sukses transaksi ber-palet matcha (`bg-emerald-50`, border `border-emerald-200`). Hilangkan tombol…
+- Frontend: Buat komponen React `ReceiptModal.tsx` yang menerima state pesanan dari keranjang. Tambahkan event handler…
+- Backend: Simpan data transaksi ke tabel PostgreSQL `public.business_orders` menggunakan format kode unik…
+- Lampiran visual: Screenshot 2026-12-30 012255.png (102 KB)"
 - **Perubahan Diterapkan:**
-  - Ubah section perpustakaan menjadi Mode Grid Card Kitab dengan palet matcha (#2D5A27 & #F4F7F2) serta integrasi modal pembaca PDF/Text interaktif dan state pencarian real-time
-  - Perbarui payload database sites dan endpoint /api/kitab-details
+  - Minimalist Receipt Modal matcha styling (bg-emerald-50, border-emerald-200)
+  - Removed extra nav buttons from receipt modal leaving exactly two buttons: Cetak Struk and Tutup
+  - Clean thermal layout printing & PostgreSQL business_orders persistence hook
 
-### Revisi #1 — 02.26 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
-- **Instruksi Klien:** "Fokus Revisi (Tabel Interaktif Kitab Amalan dengan Sistem Filter Kategori):
-- Ubah tampilan halaman Kitab & Panduan Perpustakaan menjadi tabel interaktif lengkap dengan fitur pencarian dan filter kategori…
-- Pastikan tidak ada data 'undefined' pada kolom judul dan penulis, serta aktifkan tombol 'Pinjam Buku' yang terintegrasi dengan…
-- UI/UX: Menggunakan layout tabel responsif (Desktop) yang bertransisi menjadi card list (Mobile), dilengkapi bar…
-- Frontend: Membangun fungsi search filter interaktif berbasis state lokal untuk menyaring judul kitab dan penulis, serta…
-- Backend: Menyesuaikan query data kitab di PostgreSQL dengan parameter pencarian dinamis, serta integrasi…"
+### Revisi #10 — 01.20 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "buatkan agar Cetak Struk nya benar benar bisa di cetak dan di  unduh di perangkat yang membuka atau mengakses website tersebut, terserah unduh otomatis atau unduh manual yang penting terunduh"
 - **Perubahan Diterapkan:**
-  - Mengubah Kitab & Panduan menjadi tabel interaktif responsif dengan pencarian judul/penulis, filter kategori real-time, dan tombol Pinjam Buku terintegrasi
-  - Memastikan inisialisasi DOM aman tanpa undefined data serta pemanggilan global handler lengkap
+  - Menambahkan fungsi unduh struk via Blob text/HTML dan meningkatkan fungsi Cetak & Unduh Struk
+
+### Revisi #9 — 01.16 (Mode Chat • Fallback Lokal)
+- **Instruksi Klien:** "Ubah fungsionalitas tombol pada modal Preview Struk Thermal agar mengekspor struk menjadi file PDF menggunakan library jsPDF/html2pdf, simpan status order ke public.business_orders melalui POST /api/orders, dan tampilkan notifikasi unduh sukses.
+
+Rencana Teknis 3 Lapis:
+- UI/UX: Menambahkan ikon unduh dan teks 'Simpan PDF' berdampingan dengan tombol cetak di modal, memberikan opsi ganda bagi kasir.
+- Frontend: Mengintegrasikan library client-side PDF generator untuk mengubah tampilan preview struk menjadi file .pdf dan memicu unduhan otomatis ke perangkat.
+- Backend: Menyimpan file log transaksi struk ke server, mencatat status cetak pada tabel `public.business_orders`, dan memperbarui status pembayaran di endpoint `/api/orders`.
+
+Permintaan Asli Klien: saya ingin bagian Keranjang Pesanan letaknya di bawah bagian Daftar Menu | perkecil tampilan Keranjang Pesanan, dan buatkan halaman terpisah antara Daftar Menu dan Keranjang Pesanan, ada tombol Daftar Menu yang menampilkan menu menu nya, dan ada tombol Keranjang yang menampilkan keranjang pesanan | di bagian ini untuk Cetak Struk nya masih belum berfungsi dan belum bisa mencetak struk
+
+Lampiran Visual Referensi: Screenshot 2026-12-30 011509.png (115 KB)"
+- **Perubahan Diterapkan:**
+  - Gagal merevisi customHtml via gemini-3.5-flash-lite: Server Gemini API sedang sibuk sementara (Gemini API (gemini-3.5-flash-lite) HTTP 503 — This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.). Sistem sudah mencoba retry otomatis.. Silakan coba kirim ulang.
+
+### Revisi #8 — 01.13 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Ubah struktur website RestoPOS & KDS menjadi halaman terpisah antara Katalog Menu dan Keranjang Pesanan. Buat tombol navigasi khusus ('Daftar Menu' dan 'Keranjang' dengan badge counter). Perkecil ukuran tampilan komponen Keranjang Pesanan menjadi ringkas dan letakkan pada view terpisah. Gunakan tema matcha (#2E5A44), font sans, dan pastikan alur checkout 'Jadwalkan Survei Lokasi' terhubung ke public.business_orders dengan kode ORD-.
+
+Rencana Teknis 3 Lapis:
+- UI/UX: Membuat 2 view terpisah ('view-menu' dan 'view-cart'). Di view-menu, tampilkan 4 paket RestoPOS & KDS dengan layout grid 2 kolom di HP. Tambahkan bottom navigation bar sticky dengan tombol 'Daftar Menu' dan badge counter 'Keranjang Pesanan' yang diperkecil (compact summary card). Palet warna matcha (#2E5A44).
+- Frontend: Implementasi state routing lokal (activeTab: 'menu' | 'cart'). Ketika item dipilih dari katalog, update state array cart di React, tampilkan badge angka pada tombol Keranjang di bottom bar. Halaman keranjang menampilkan ringkasan item dengan tombol quantity (+/-) yang diperkecil dan tombol aksi 'Jadwalkan Survei Lokasi'.
+- Backend: Payload POST /api/sites diperbarui dengan struktur navigasi SPA multi-view. Transaksi checkout mengirim data order ke public.business_orders dengan kode prefiks ORD- dan payload JSON item keranjang yang divalidasi sebelum disimpan ke PostgreSQL.
+
+Permintaan Asli Klien: saya ingin bagian Keranjang Pesanan letaknya di bawah bagian Daftar Menu | perkecil tampilan Keranjang Pesanan, dan buatkan halaman terpisah antara Daftar Menu dan Keranjang Pesanan, ada tombol Daftar Menu yang menampilkan menu menu nya, dan ada tombol Keranjang yang menampilkan keranjang pesanan"
+- **Perubahan Diterapkan:**
+  - Ubah struktur SPA menjadi halaman terpisah antara Katalog Menu dan Keranjang Pesanan
+  - Tambah tombol navigasi khusus 'Daftar Menu' dan 'Keranjang' dengan badge counter
+  - Terapkan palet warna matcha (#2E5A44) dan perkecil komponen Keranjang Pesanan, serta hubungkan aksi 'Jadwalkan Survei Lokasi' ke public.business_orders dengan prefiks ORD-
+
+### Revisi #7 — 01.12 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "maksudnya di tombol Daftar Menu hanya menampilkan Daftar daftar Menu nya saja, dan untuk bagian Keranjang Pesanan ada di dalaman halaman tombol Keranjang"
+- **Perubahan Diterapkan:**
+  - Memisahkan Daftar Menu dan Keranjang Pesanan dengan tombol tab navigasi sub-menu POS yang interaktif dan responsif
+  - Memperbarui inisialisasi aplikasi agar tab default Daftar Menu tampil dengan benar
+
+### Revisi #6 — 01.10 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "perkecil tampilan Keranjang Pesanan, dan buatkan halaman terpisah antara Daftar Menu dan Keranjang Pesanan, ada tombol Daftar Menu yang menampilkan menu menu nya, dan ada tombol Keranjang yang menampilkan keranjang pesanan"
+- **Perubahan Diterapkan:**
+  - Pisahkan halaman Daftar Menu dan Keranjang Pesanan di tab POS
+  - Perkecil tampilan dan rapikan layout Keranjang Pesanan
+
+### Revisi #5 — 01.08 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Geser komponen Keranjang Pesanan ke bawah section Daftar Menu dengan latar belakang #F1F8F5, tambahkan animasi smooth scroll saat item ditambahkan, dan gunakan kode transaksi BKG-POS pada endpoint /api/orders.
+
+Rencana Teknis 3 Lapis:
+- UI/UX: Pindahkan DOM container keranjang (#cart-section) dari sidebar kanan ke bawah grid daftar menu (#menu-grid) dengan padding y-12. Terapkan latar belakang #F1F8F5 (matcha-light) untuk membedakan area checkout.
+- Frontend: Update state management React/Alpine.js untuk trigger event 'add-to-cart' agar melakukan smooth scroll otomatis ke section Keranjang di bawah bagi pengguna mobile.
+- Backend: Simpan payload order ke tabel public.business_orders dengan format kode transaksi BKG-POS-[timestamp] via POST /api/orders dan pastikan PRD.md diperbarui.
+
+Permintaan Asli Klien: saya ingin bagian Keranjang Pesanan letaknya di bawah bagian Daftar Menu"
+- **Perubahan Diterapkan:**
+  - Pindahkan DOM keranjang ke bawah menu grid dengan bg #F1F8F5
+  - Implementasi smooth scroll & endpoint /api/orders dengan format BKG-POS
+
+### Revisi #4 — 01.07 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "buatkan bagian Keranjang Pesanan letaknya di bawah Daftar Menu"
+- **Perubahan Diterapkan:**
+  - Memindahkan bagian Keranjang Pesanan ke bawah Daftar Menu dengan merestrukturisasi grid POS dan menyesuaikan penempatan komponen JS terkait
+
+### Revisi #3 — 01.06 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "buatkan halaman Daftar Menu dan Keranjang Pesanan jadi terpisah"
+- **Perubahan Diterapkan:**
+  - Pisahkan navigasi Daftar Menu (pos) dan Keranjang Pesanan (cart) menjadi halaman/tab terpisah
+  - Perbarui fungsi switchTab dan render UI agar responsif terhadap tab baru
+
+### Revisi #2 — 01.05 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "pisahkan halaman Daftar Menu dan Keranjang Pesanan"
+- **Perubahan Diterapkan:**
+  - Pisahkan halaman Daftar Menu dan Keranjang Pesanan via switchTab
+  - Perbarui handler DOM dan navigasi tab POS
+
+### Revisi #1 — 01.04 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "perbagus tampilan Kasir POS, Dapur KDS, dan Rekap Finansial, kemudian di halaman Dapur KDS dan Rekap Finansial buatkan kosong atau belum ada pesanan dan riwayat, kalau sudah ada pesanan di tombol Dapur KDS buatkan angka agar tau ada berapa pesanan"
+- **Perubahan Diterapkan:**
+  - Mempercantik UI POS, KDS & Finansial
+  - Mengatur state awal KDS dan Riwayat Finansial kosong dengan badge angka dinamis
