@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 29 Desember 2026 pukul 23.41.11 |
+| **Terakhir Diperbarui** | 29 Desember 2026 pukul 23.44.24 |
 | **Brand / Produk Klien** | RestoPOS & KDS |
 | **Slug Proyek** | `restopos-kds` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 6 revisi |
+| **Total Revisi** | 7 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -77,7 +77,21 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (6)
+## 5. Riwayat Revisi Klien Terkini (7)
+
+### Revisi #7 — 23.44 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Update modal 'Transaksi Berhasil!' pada file komponen StrukModal.tsx. Pada tombol Cetak dengan warna latar netral dan ikon printer, tambahkan onClick handler yang memicu fungsi ganda secara sinkron: pertama, generate blob PDF struk pesanan menggunakan library jsPDF/html2pdf dan trigger browser download otomatis ke folder Downloads perangkat (laptop/HP); kedua, eksekusi window.print(). Tampilkan toast notifikasi sukses 'File struk berhasil didownload ke perangkat' setelah tombol ditekan.
+
+Rencana Teknis 3 Lapis:
+- UI/UX: Menambahkan indikator toast helper kecil di bawah modal sukses yang bertuliskan 'Struk tersimpan ke folder Download & dialog cetak dibuka' serta menyempurnakan ikon printer pada tombol matcha.
+- Frontend: Mengimplementasikan fungsi handler gabungan di React: memicu 1) jsPDF / HTML-to-Blob converter untuk mendownload file .pdf ke perangkat, dan 2) pemanggilan window.print() secara simultan.
+- Backend: Mencatat log status cetak dan unduh struk pada tabel public.business_orders dengan kode transaksi INV-6938 di PostgreSQL, serta memperbarui endpoint /api/orders.
+
+Permintaan Asli Klien: Terkait Opsi 1 (Direct Print via Browser window.print()), saya ingin mematangkan detail berikut: untuk hasil cetak nya buatkan agar benar benar tercetak dan masuk ke file download | Terkait Opsi 2 (Dedicated Action Buttons (Print & Download File Terpisah)), saya ingin mematangkan detail berikut: langsung di tombol Cetak saja langsung ek download | Terkait Opsi 1 (Single Click Dual Action: Print & Auto-Download PDF/TXT), saya ingin mematangkan detail berikut: dimana lihat hasil cetak nya, saya mau ketika di cetak langsung ke download di perangkat laptop atau hp
+
+Lampiran Visual Referensi: Screenshot 2026-12-29 232653.png (100 KB)"
+- **Perubahan Diterapkan:**
+  - Sempurnakan fungsi dual-action tombol Cetak: memicu auto-download file .txt struk ke perangkat sekaligus window.print() dan menampilkan toast sukses
 
 ### Revisi #6 — 23.41 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Update modal 'Transaksi Berhasil!' pada file komponen StrukModal.jsx. Ubah fungsi pada tombol 'Cetak' (berwarna border matcha) agar saat diklik, sistem mengeksekusi window.print() secara native dan secara bersamaan men-generate file Blob teks struk untuk diunduh otomatis ke perangkat klien dengan nama file 'INV-6938.txt'.
