@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 29 Desember 2026 pukul 21.15.46 |
+| **Terakhir Diperbarui** | 29 Desember 2026 pukul 21.24.02 |
 | **Brand / Produk Klien** | Kopi Senja & Matcha Bar |
 | **Slug Proyek** | `kopi-senja-matcha-bar` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 0 revisi |
+| **Total Revisi** | 2 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja-matcha-bar |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja-matcha-bar&mode=live |
 
@@ -21,7 +21,7 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ## 2. Prompt Asli Klien
 
-> Buatkan website Kopi Senja & Matcha Bar — Banyak pelanggan di sekitar kota belum tahu menu signature ceremonial matcha dan kopi susu gula aren kami, serta masih sering antre lama saat jam pulang kerja karena belum ada sistem pre-order cepat lewat WhatsApp.
+> Website Kopi Senja & Matcha Bar — Banyak pelanggan di sekitar kota belum tahu menu signature ceremonial matcha dan kopi susu gula aren kami, serta masih sering antre lama saat jam pulang kerja karena belum ada sistem pre-order cepat lewat WhatsApp.
 
 ---
 
@@ -49,10 +49,18 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
-- **Status Penyimpanan:** Metadata SEO tervalidasi, tersimpan di PostgreSQL (terastech_db), dan link Preview + Website Asli aktif.
+- **Status Penyimpanan:** Bridge submitOrderToBackend() (ORD-) & sinkronisasi PostgreSQL + WhatsApp siap.
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (0)
+## 5. Riwayat Revisi Klien Terkini (2)
 
-_Belum ada revisi tambahan dari klien. Website menggunakan hasil generate awal 3 AI Agent._
+### Revisi #2 — 21.24 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "buatkan bagian Keranjang Pre-Order berbentuk modal pop up yang tampil di tengah tengah website"
+- **Perubahan Diterapkan:**
+  - Mengubah keranjang pre-order dari slide-over drawer menjadi modal pop-up interaktif yang tampil tepat di tengah layar dengan backdrop blur
+
+### Revisi #1 — 21.22 (Mode Chat • Fallback Lokal)
+- **Instruksi Klien:** "buatkan bagian Keranjang Pre-Order berbentuk modal pop up yang tampil di tengah tengah website"
+- **Perubahan Diterapkan:**
+  - Gagal merevisi customHtml via gemini-3.5-flash-lite: Waktu tunggu ke Gemini API habis (timeout). Periksa koneksi internet Anda.. Silakan coba kirim ulang.
