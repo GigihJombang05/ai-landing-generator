@@ -8,7 +8,7 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 29 Desember 2026 pukul 10.00.56 |
+| **Terakhir Diperbarui** | 29 Desember 2026 pukul 10.02.27 |
 | **Brand / Produk Klien** | Kopi Nalar |
 | **Slug Proyek** | `kopi-nalar` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
@@ -62,25 +62,25 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 - **Tantangan Bisnis:** Menarik mahasiswa dan pekerja remote di pusat kota Jombang untuk menjadikan kedai kopi sebagai ruang produktif sekaligus tempat bersantai.
 - **Target Pasar:** Mahasiswa, pelajar, pekerja remote, freelancer, dan komunitas lokal di Jombang
 - **Kebutuhan / Alur Utama:** Katalog menu interaktif, informasi fasilitas, dan formulir reservasi meja online.
-- **Nuansa & Warna:** Warm cream dengan aksen cokelat espresso dan hijau sage/botanical yang hangat serta estetik.
+- **Nuansa & Warna:** Ungu Royal Tech — Inovatif, Futuristik & Eksklusif
 
 ---
 
 ## 4. Alur Kerja & Instruksi Teknis 3 AI Agent
 
 ### 1. UI/UX Agent (Arsitek Visual & Copywriting)
-- **Fokus:** Menjaga keselarasan visual brand **Kopi Nalar** dengan palet **Hijau Matcha Organik** (`matcha` — Primary `#2F6B4F`, Secondary `#5B8E70`) dan nuansa *Warm cream dengan aksen cokelat espresso dan hijau sage/botanical yang hangat serta estetik.*.
+- **Fokus:** Menjaga keselarasan visual brand **Kopi Nalar** dengan palet **Ungu Royal Tech** (`royal` — Primary `#6D28D9`, Secondary `#8B5CF6`) dan nuansa *Ungu Royal Tech — Inovatif, Futuristik & Eksklusif*.
 - **Target Audiens:** Mahasiswa, pelajar, pekerja remote, freelancer, dan komunitas lokal di Jombang.
-- **Keputusan Terakhir:** Palet "Hijau Matcha Organik" & arsitektur 8 section dirancang khusus untuk Kopi Nalar.
+- **Keputusan Terakhir:** Palet "Ungu Royal Tech" & arsitektur 8 section dirancang khusus untuk Kopi Nalar.
 
 ### 2. Frontend Agent (Komponen Interaktif & Business Flow)
 - **Modul Fungsional Wajib:** Katalog Produk & Keranjang Belanja (`catalog_cart`)
 - **Instruksi Teknis:** Render katalog produk/menu dengan filter kategori & pencarian, keranjang belanja real-time (`+/-`), subtotal otomatis, opsi Ambil/Delivery, dan Invoice (`INV-...`) ke `/api/orders`.
-- **Status Implementasi:** 5 blok komponen responsif (Desktop & Mobile) berhasil dirakit spesifik untuk Kopi Nalar.
+- **Status Implementasi:** Seluruh komponen responsif & copywriting spesifik berhasil dirakit untuk Kopi Nalar.
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
-- **Status Penyimpanan:** Metadata SEO tervalidasi, tersimpan di PostgreSQL (terastech_db), dan link Preview + Website Asli aktif.
+- **Status Penyimpanan:** Metadata SEO tervalidasi, tersimpan di localStorage (mode offline), dan link Preview + Website Asli aktif.
 
 ---
 
