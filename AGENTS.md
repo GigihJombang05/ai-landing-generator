@@ -8,51 +8,50 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 29 Desember 2026 pukul 10.18.48 |
-| **Brand / Produk Klien** | Ruang Seduh Kopi |
-| **Slug Proyek** | `ruang-seduh-kopi` |
-| **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
+| **Terakhir Diperbarui** | 29 Desember 2026 pukul 10.34.22 |
+| **Brand / Produk Klien** | CetakKilat Studio |
+| **Slug Proyek** | `cetakkilat-studio` |
+| **Jenis Alur Bisnis** | Reservasi & Janji Temu (`appointment`) |
 | **Status Publikasi** | Draft / Preview |
 | **Total Revisi** | 0 revisi |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=ruang-seduh-kopi |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=ruang-seduh-kopi&mode=live |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=cetakkilat-studio |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=cetakkilat-studio&mode=live |
 
 ---
 
 ## 2. Prompt Asli Klien
 
-> Buatkan website toko online dan profil untuk kafe lokal modern bernama "Ruang Seduh Kopi".
-> Nuansa visual: hangat, editorial, estetik dengan palet krem hangat, cokelat kopi tua, dan aksen hijau matcha.
+> Buatkan website untuk usaha percetakan digital dan cetak kemasan bernama "CetakKilat Studio".
+> Nuansa visual: tajam, modern, industrial bersih dengan warna putih, biru tua, dan aksen oranye hangat.
 > Fitur dan alur bisnis utama:
-> 1. Navbar minimalis dilengkapi kolom pencarian menu dan ikon keranjang belanja dengan badge jumlah item.
-> 2. Hero split layout: teks promosi hangat di kiri dan visual kopi susu signature di kanan.
-> 3. Katalog menu dengan filter kategori (Semua, Kopi, Non-Kopi, Pastry & Makanan) berisi minimal 8 item seperti Kopi Susu Gula Aren, Americano Dingin, Matcha Latte, Cokelat Klasik, Butter Croissant, dan Rice Bowl Ayam Sambal Matah.
-> 4. Setiap kartu menu punya foto relevan, deskripsi singkat, harga, dan tombol "+ Keranjang" yang langsung membuka slide-over Cart Drawer dengan pilihan Ambil di Tempat atau Delivery, catatan gula/es, dan checkout Invoice + WhatsApp.
-> 5. Informasi jam operasional, fasilitas workspace (WiFi kencang, colokan tiap meja, ruang diskusi), dan alamat lokasi.
+> 1. Hero yang langsung menonjolkan keunggulan "Cetak Cepat, Warna Tajam, Harga Transparan" beserta panel Kalkulator Estimasi Harga interaktif.
+> 2. Kalkulator harga real-time untuk produk custom: pilih jenis produk (Spanduk/Banner, Stiker Vinyl/Chromo, Brosur A5, Box Kemasan/Packaging, Kartu Nama), pilih ukuran/bahan, masukkan jumlah cetak (qty), pilih finishing (Laminasi Doff/Glossy/Potong Die-Cut), lalu tampilkan estimasi total harga otomatis.
+> 3. Form kirim order dengan kolom link file desain (Google Drive/Canva) dan tombol lanjut konfirmasi ke WhatsApp.
+> 4. Galeri hasil produksi/portofolio, tabel perbandingan bahan cetak, dan alur pemesanan 4 langkah (Hitung Harga → Kirim File → Proses Cetak → Ambil/Kirim).
 
 ---
 
 ## 3. Konteks & Brief Bisnis Terstruktur
 
-- **Nama Brand / Produk:** Ruang Seduh Kopi
-- **Tantangan Bisnis:** Menjangkau pelanggan lokal lebih luas secara digital dan memfasilitasi pemesanan menu serta reservasi meja secara online dengan praktis.
-- **Target Pasar:** Anak muda, pekerja kreatif, dan mahasiswa urban yang mencari kafe estetik untuk bekerja atau bersantai.
-- **Kebutuhan / Alur Utama:** Navbar minimalis, hero split layout, katalog menu interaktif dengan filter, keranjang belanja (cart drawer), opsi Ambil di Tempat/Delivery, kalkulasi harga, dan integrasi WhatsApp.
-- **Nuansa & Warna:** Hangat, editorial, estetik dengan palet krem hangat, cokelat kopi tua, dan aksen hijau matcha.
+- **Nama Brand / Produk:** CetakKilat Studio
+- **Tantangan Bisnis:** Kesulitan pelanggan dalam mendapatkan estimasi harga cetak digital dan kemasan secara instan dan transparan tanpa harus menunggu admin membalas chat satu per satu.
+- **Target Pasar:** Pelaku UMKM, pemilik brand lokal, event organizer, dan pebisnis kuliner yang membutuhkan jasa cetak kemasan dan promosi kilat berkualitas.
+- **Kebutuhan / Alur Utama:** Kalkulator estimasi harga interaktif real-time, form upload link file desain, tabel perbandingan bahan, dan integrasi tombol checkout langsung ke WhatsApp.
+- **Nuansa & Warna:** Industrial bersih dengan dominasi warna putih, biru tua, dan aksen oranye hangat yang tajam serta modern.
 
 ---
 
 ## 4. Alur Kerja & Instruksi Teknis 3 AI Agent
 
 ### 1. UI/UX Agent (Arsitek Visual & Copywriting)
-- **Fokus:** Menjaga keselarasan visual brand **Ruang Seduh Kopi** dengan palet **Hijau Matcha Organik** (`matcha` — Primary `#2F6B4F`, Secondary `#5B8E70`) dan nuansa *Hangat, editorial, estetik dengan palet krem hangat, cokelat kopi tua, dan aksen hijau matcha.*.
-- **Target Audiens:** Anak muda, pekerja kreatif, dan mahasiswa urban yang mencari kafe estetik untuk bekerja atau bersantai..
-- **Keputusan Terakhir:** Palet "Hijau Matcha Organik" & arsitektur 8 section dirancang khusus untuk Ruang Seduh Kopi.
+- **Fokus:** Menjaga keselarasan visual brand **CetakKilat Studio** dengan palet **Sunset Energetic** (`sunset` — Primary `#EA580C`, Secondary `#F59E0B`) dan nuansa *Industrial bersih dengan dominasi warna putih, biru tua, dan aksen oranye hangat yang tajam serta modern.*.
+- **Target Audiens:** Pelaku UMKM, pemilik brand lokal, event organizer, dan pebisnis kuliner yang membutuhkan jasa cetak kemasan dan promosi kilat berkualitas..
+- **Keputusan Terakhir:** Palet "Sunset Energetic" & arsitektur 8 section dirancang khusus untuk CetakKilat Studio.
 
 ### 2. Frontend Agent (Komponen Interaktif & Business Flow)
-- **Modul Fungsional Wajib:** Katalog Produk & Keranjang Belanja (`catalog_cart`)
-- **Instruksi Teknis:** Render katalog produk/menu dengan filter kategori & pencarian, keranjang belanja real-time (`+/-`), subtotal otomatis, opsi Ambil/Delivery, dan Invoice (`INV-...`) ke `/api/orders`.
-- **Status Implementasi:** Seluruh komponen responsif & copywriting spesifik berhasil dirakit untuk Ruang Seduh Kopi.
+- **Modul Fungsional Wajib:** Reservasi & Janji Temu (`appointment`)
+- **Instruksi Teknis:** Render pemilihan layanan/treatment, kalender tanggal & slot jam kedatangan, form keluhan/catatan, dan kartu reservasi (`APT-...`) ke `/api/orders`.
+- **Status Implementasi:** Seluruh komponen responsif & copywriting spesifik berhasil dirakit untuk CetakKilat Studio.
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
