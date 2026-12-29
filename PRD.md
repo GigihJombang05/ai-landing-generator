@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Sinkronisasi Sempurna Kasir dan Dapur untuk Restoran Modern |
 | **Slug URL** | `restopos-kds` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 5 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 01.08.36 |
+| **Total Revisi Final** | 6 revisi |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 01.10.35 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -117,7 +117,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[01.08]** "Geser komponen Keranjang Pesanan ke bawah section Daftar Menu dengan latar belakang #F1F8F5, tambahkan animasi smooth scroll saat item ditambahkan, dan gunakan kode transaksi BKG-POS pada endpoint /api/orders.
+1. **[01.10]** "perkecil tampilan Keranjang Pesanan, dan buatkan halaman terpisah antara Daftar Menu dan Keranjang Pesanan, ada tombol Daftar Menu yang menampilkan menu menu nya, dan ada tombol Keranjang yang menampilkan keranjang pesanan" → Pisahkan halaman Daftar Menu dan Keranjang Pesanan di tab POS; Perkecil tampilan dan rapikan layout Keranjang Pesanan
+2. **[01.08]** "Geser komponen Keranjang Pesanan ke bawah section Daftar Menu dengan latar belakang #F1F8F5, tambahkan animasi smooth scroll saat item ditambahkan, dan gunakan kode transaksi BKG-POS pada endpoint /api/orders.
 
 Rencana Teknis 3 Lapis:
 - UI/UX: Pindahkan DOM container keranjang (#cart-section) dari sidebar kanan ke bawah grid daftar menu (#menu-grid) dengan padding y-12. Terapkan latar belakang #F1F8F5 (matcha-light) untuk membedakan area checkout.
@@ -125,10 +126,10 @@ Rencana Teknis 3 Lapis:
 - Backend: Simpan payload order ke tabel public.business_orders dengan format kode transaksi BKG-POS-[timestamp] via POST /api/orders dan pastikan PRD.md diperbarui.
 
 Permintaan Asli Klien: saya ingin bagian Keranjang Pesanan letaknya di bawah bagian Daftar Menu" → Pindahkan DOM keranjang ke bawah menu grid dengan bg #F1F8F5; Implementasi smooth scroll & endpoint /api/orders dengan format BKG-POS
-2. **[01.07]** "buatkan bagian Keranjang Pesanan letaknya di bawah Daftar Menu" → Memindahkan bagian Keranjang Pesanan ke bawah Daftar Menu dengan merestrukturisasi grid POS dan menyesuaikan penempatan komponen JS terkait
-3. **[01.06]** "buatkan halaman Daftar Menu dan Keranjang Pesanan jadi terpisah" → Pisahkan navigasi Daftar Menu (pos) dan Keranjang Pesanan (cart) menjadi halaman/tab terpisah; Perbarui fungsi switchTab dan render UI agar responsif terhadap tab baru
-4. **[01.05]** "pisahkan halaman Daftar Menu dan Keranjang Pesanan" → Pisahkan halaman Daftar Menu dan Keranjang Pesanan via switchTab; Perbarui handler DOM dan navigasi tab POS
-5. **[01.04]** "perbagus tampilan Kasir POS, Dapur KDS, dan Rekap Finansial, kemudian di halaman Dapur KDS dan Rekap Finansial buatkan kosong atau belum ada pesanan dan riwayat, kalau sudah ada pesanan di tombol Dapur KDS buatkan angka agar tau ada berapa pesanan" → Mempercantik UI POS, KDS & Finansial; Mengatur state awal KDS dan Riwayat Finansial kosong dengan badge angka dinamis
+3. **[01.07]** "buatkan bagian Keranjang Pesanan letaknya di bawah Daftar Menu" → Memindahkan bagian Keranjang Pesanan ke bawah Daftar Menu dengan merestrukturisasi grid POS dan menyesuaikan penempatan komponen JS terkait
+4. **[01.06]** "buatkan halaman Daftar Menu dan Keranjang Pesanan jadi terpisah" → Pisahkan navigasi Daftar Menu (pos) dan Keranjang Pesanan (cart) menjadi halaman/tab terpisah; Perbarui fungsi switchTab dan render UI agar responsif terhadap tab baru
+5. **[01.05]** "pisahkan halaman Daftar Menu dan Keranjang Pesanan" → Pisahkan halaman Daftar Menu dan Keranjang Pesanan via switchTab; Perbarui handler DOM dan navigasi tab POS
+6. **[01.04]** "perbagus tampilan Kasir POS, Dapur KDS, dan Rekap Finansial, kemudian di halaman Dapur KDS dan Rekap Finansial buatkan kosong atau belum ada pesanan dan riwayat, kalau sudah ada pesanan di tombol Dapur KDS buatkan angka agar tau ada berapa pesanan" → Mempercantik UI POS, KDS & Finansial; Mengatur state awal KDS dan Riwayat Finansial kosong dengan badge angka dinamis
 
 ---
 
