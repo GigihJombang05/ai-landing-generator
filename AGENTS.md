@@ -8,11 +8,11 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 29 Desember 2026 pukul 21.02.22 |
+| **Terakhir Diperbarui** | 29 Desember 2026 pukul 21.07.14 |
 | **Brand / Produk Klien** | Aksara POS & Kitchen |
 | **Slug Proyek** | `aksara-pos-kitchen` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
-| **Status Publikasi** | Draft / Preview |
+| **Status Publikasi** | Published (Siap Live) |
 | **Total Revisi** | 0 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=aksara-pos-kitchen |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=aksara-pos-kitchen&mode=live |
@@ -49,7 +49,7 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
-- **Status Penyimpanan:** Metadata SEO tervalidasi, tersimpan di PostgreSQL (terastech_db), dan link Preview + Website Asli aktif.
+- **Status Penyimpanan:** Bridge submitOrderToBackend() (ORD-) & sinkronisasi PostgreSQL + WhatsApp siap.
 
 ---
 
