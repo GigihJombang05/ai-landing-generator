@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Ruang Nyaman untuk Ide Cemerlang dan Kopi Terbaik di Jombang |
 | **Slug URL** | `kopi-nalar` |
 | **Status Publikasi** | Published (10.04) |
-| **Total Revisi Final** | 1 revisi |
-| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 10.04.39 |
+| **Total Revisi Final** | 2 revisi |
+| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 10.06.45 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-nalar |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-nalar&mode=live |
 
@@ -93,7 +93,7 @@ Ringkas dan bersih berwarna cokelat espresso gelap (#3E2723) dengan teks krem, m
 - **Hero Headline:** Ruang Nyaman untuk Ide Cemerlang dan Kopi Terbaik di Jombang
 - **Hero Subheadline:** Nikmati racikan Kopi Susu Nalar dan suasana tenang yang dirancang khusus untuk menemani produktivitas mahasiswa serta pekerja remote.
 - **Metrik Social Proof:** **100%** (Wi-Fi Super Cepat) • **15+** (Pilihan Kopi Signature) • **4.9** (Rating Kepuasan Pelanggan)
-- **CTA WhatsApp Aktif:** `Reservasi Meja & Pesan Menu` → `https://wa.me/6281234567890?text=Halo%20Admin%20Kopi%20Nalar%2C%20saya%20ingin%20melakukan%20reservasi%20meja%20dan%20pesan%20menu%20untuk%20kedatangan%20hari%20ini.`
+- **CTA WhatsApp Aktif:** `Reservasi Meja & Pesan Menu` → `https://wa.me/6281234567890?text=Halo%20Admin%20Kopi%20Nalar%2C%20saya%20ingin%20mengambil%20promo%20diskon%2020%25%20Matcha%20Latte%20dan%20reservasi%20meja%20untuk%20hari%20ini.`
 
 ---
 
@@ -125,15 +125,16 @@ Ringkas dan bersih berwarna cokelat espresso gelap (#3E2723) dengan teks krem, m
 ## 5. Kebutuhan Fitur Final & Struktur Section
 
 ### Section Aktif
-1. Sticky Glassmorphism Navbar & Smooth Navigation
-2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
-3. Modul Alur Bisnis Produksi (#layanan — catalog_cart)
-4. Tentang Kami / About (#about — Tentang Kopi Nalar)
-5. Tantangan & Solusi (#tentang)
-6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
-7. Testimoni Editorial 5-Bintang (#testimoni — 3 ulasan)
-8. Tanya Jawab / FAQ Accordion (#faq — 4 pertanyaan)
-9. Closing CTA Gradient (#cta) & Footer Klien Bersih
+1. Promo Banner (PROMO DISKON 20%: Nikmati diskon khusus 20% untuk semua menu Matcha Latte hari ini di Kopi Nalar!)
+2. Sticky Glassmorphism Navbar & Smooth Navigation
+3. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
+4. Modul Alur Bisnis Produksi (#layanan — catalog_cart)
+5. Tentang Kami / About (#about — Tentang Kopi Nalar)
+6. Tantangan & Solusi (#tentang)
+7. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
+8. Testimoni Editorial 5-Bintang (#testimoni — 3 ulasan)
+9. Tanya Jawab / FAQ Accordion (#faq — 4 pertanyaan)
+10. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
 1. **High-Speed Wi-Fi** (Anti Lag) — Koneksi internet dedicated berkecepatan tinggi yang menjamin kelancaran meeting online dan upload file besar.
@@ -145,7 +146,8 @@ Ringkas dan bersih berwarna cokelat espresso gelap (#3E2723) dengan teks krem, m
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[10.03]** "ubah warna nya jadi warna hijau" → Primary Color: #6D28D9 → #2F6B4F; Accent Color: → #EAB308; Daftar pertanyaan FAQ diperbarui; Daftar Keunggulan / Fitur diperbarui (4 item)
+1. **[10.06]** "Tambahkan section Banner Promo Diskon 20% khusus Matcha Latte di bagian atas tepat di bawah header; ubah teks tombol utama hero menjadi 'Ambil Promo Sekarang'; tambahkan label badge 'Diskon Hari Ini' pada kartu produk Matcha Latte; aktifkan pop-up WhatsApp otomatis saat tombol reservasi diklik." → Banner Promo aktif: "PROMO DISKON 20% — Nikmati diskon khusus 20% untuk semua menu Matcha Latte hari ini di Kopi Nalar!"; Pesan otomatis WhatsApp diperbarui; Section ditambahkan: Statistik Mengambang; Daftar pertanyaan FAQ diperbarui; Daftar Keunggulan / Fitur diperbarui (4 item)
+2. **[10.03]** "ubah warna nya jadi warna hijau" → Primary Color: #6D28D9 → #2F6B4F; Accent Color: → #EAB308; Daftar pertanyaan FAQ diperbarui; Daftar Keunggulan / Fitur diperbarui (4 item)
 
 ---
 
