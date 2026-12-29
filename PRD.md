@@ -9,12 +9,12 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | Field | Spesifikasi Final |
 | :--- | :--- |
 | **Nama Brand / Produk** | Ruang Seduh Kopi |
-| **Kategori Industri** | Coffee Shop & Artisanal Workspace |
-| **Tagline** | Tempat Kopi Nyaman & Ruang Kreatif untuk Ide-Ide Brilianmu |
+| **Kategori Industri** | F&B / Kafe / Kopi Artisanal |
+| **Tagline** | Temukan Kenyamanan dan Cita Rasa Kopi Terbaik di Setiap Seduhan |
 | **Slug URL** | `ruang-seduh-kopi` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
 | **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 10.16.56 |
+| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 10.18.50 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=ruang-seduh-kopi |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=ruang-seduh-kopi&mode=live |
 
@@ -32,9 +32,9 @@ Fitur dan alur bisnis utama:
 3. Katalog menu dengan filter kategori (Semua, Kopi, Non-Kopi, Pastry & Makanan) berisi minimal 8 item seperti Kopi Susu Gula Aren, Americano Dingin, Matcha Latte, Cokelat Klasik, Butter Croissant, dan Rice Bowl Ayam Sambal Matah.
 4. Setiap kartu menu punya foto relevan, deskripsi singkat, harga, dan tombol "+ Keranjang" yang langsung membuka slide-over Cart Drawer dengan pilihan Ambil di Tempat atau Delivery, catatan gula/es, dan checkout Invoice + WhatsApp.
 5. Informasi jam operasional, fasilitas workspace (WiFi kencang, colokan tiap meja, ruang diskusi), dan alamat lokasi.
-- **Masalah / Tantangan yang Diselesaikan:** Menjangkau pelanggan lokal lebih luas secara digital, mempermudah pemesanan menu kopi dan makanan secara online, serta memperkenalkan suasana workspace yang nyaman kepada pengunjung.
-- **Target Pasar Utama:** Anak muda, pekerja kreatif, mahasiswa, dan penikmat kopi yang mencari tempat nongkrong estetik atau workspace nyaman dengan layanan pesan-antar praktis.
-- **Tujuan & Konversi Utama:** Katalog menu interaktif dengan filter kategori, keranjang belanja (cart drawer) dengan opsi Ambil di Tempat atau Delivery serta catatan gula/es, integrasi checkout WhatsApp, serta informasi fasilitas workspace dan jam operasional.
+- **Masalah / Tantangan yang Diselesaikan:** Menjangkau pelanggan lokal lebih luas secara digital dan memfasilitasi pemesanan menu serta reservasi meja secara online dengan praktis.
+- **Target Pasar Utama:** Anak muda, pekerja kreatif, dan mahasiswa urban yang mencari kafe estetik untuk bekerja atau bersantai.
+- **Tujuan & Konversi Utama:** Navbar minimalis, hero split layout, katalog menu interaktif dengan filter, keranjang belanja (cart drawer), opsi Ambil di Tempat/Delivery, kalkulasi harga, dan integrasi WhatsApp.
 
 ---
 
@@ -42,35 +42,36 @@ Fitur dan alur bisnis utama:
 
 - **Palet Warna:** Hijau Matcha Organik (`matcha`) — Hangat, Natural & Artisanal
   - Primary: `#2F6B4F` | Secondary: `#5B8E70` | Accent: `#C89B54`
-- **Gaya Tata Letak & Tone:** `standard` — Hangat, santai, ramah, dan estetik ala kafe modern
-- **Hero Badge:** Buka Setiap Hari • Spesialis Kopi & Perawatan Estetika
-- **Hero Headline:** Klinik Kesehatan & Kecantikan Kulit Terbaik untuk Wajah Glowing Alami
-- **Hero Subheadline:** Dapatkan perawatan kulit menyeluruh dan konsultasi dokter estetika profesional di klinik kesehatan kulit terpercaya dengan teknologi modern.
-- **Metrik Social Proof:** **10.000+** (Pasien Puas) • **15+** (Dokter Spesialis) • **99%** (Ulasan Positif)
-- **CTA WhatsApp Aktif:** `Reservasi Jadwal Konsultasi` → `https://wa.me/6281234567890?text=Halo%20Ruang%20Seduh%20Kopi%20(Klinik%20Kesehatan%20%26%20Kecantikan)%2C%20saya%20ingin%20melakukan%20reservasi%20jadwal%20konsultasi%20dan%20perawatan%20kulit.`
+- **Gaya Tata Letak & Tone:** `standard` — Hangat, santai, estetik, dan ramah anak muda
+- **Hero Badge:** Buka Hari Ini • Pesan Menu & Reservasi Meja
+- **Hero Headline:** Temukan Kenyamanan dan Cita Rasa Kopi Terbaik di Setiap Seduhan
+- **Hero Subheadline:** Ruang Seduh Kopi menghadirkan biji kopi pilihan nusantara dan suasana estetik untuk menemani waktu kerja maupun santai Anda.
+- **Metrik Social Proof:** **15+** (Varian Kopi Signature) • **4.9** (Rating Kepuasan Pelanggan) • **100%** (Biji Kopi Lokal Pilihan)
+- **CTA WhatsApp Aktif:** `Pesan Menu Sekarang` → `https://wa.me/6281234567890?text=Halo%20Ruang%20Seduh%20Kopi%2C%20saya%20ingin%20memesan%20menu%20%2F%20reservasi%20meja%20untuk%20kunjungan%20hari%20ini.%20Mohon%20info%20ketersediaannya%20ya!`
 
 ---
 
-## 4. Alur Bisnis Fungsional Produksi (`appointment`)
+## 4. Alur Bisnis Fungsional Produksi (`catalog_cart`)
 
-- **Judul Modul:** Pilih Layanan & Jadwal Kunjungan Klinik
-- **Deskripsi Modul:** Pilih treatment kecantikan atau kesehatan kulit Anda, lalu tentukan jam kedatangan untuk konsultasi.
-- **Slot Jam Operasional:** `09:00 - 10:00 WIB`, `10:30 - 11:30 WIB`, `13:00 - 14:00 WIB`, `15:00 - 16:00 WIB`, `17:00 - 18:00 WIB`, `19:00 - 20:00 WIB`
+- **Judul Modul:** Katalog Menu & Reservasi Meja
+- **Deskripsi Modul:** Pilih menu favorit atau meja kesayangan Anda, masukkan ke keranjang, dan kirim pesanan secara instan.
+- **Slot Jam Operasional:** `08:00 - 10:00 (Pagi Produktif)`, `13:00 - 15:00 (Siang Santai)`, `16:00 - 18:00 (Sore Senja)`, `19:00 - 21:00 (Malam Kreatif)`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih jenis treatment atau paket konsultasi yang diinginkan.
-2. Tentukan tanggal dan slot jam kedatangan yang tersedia.
-3. Isi data diri singkat untuk konfirmasi reservasi.
-4. Kirim konfirmasi via WhatsApp dan dapatkan nomor antrean prioritas.
+1. Jelajahi menu kopi, non-kopi, pastry, atau pilih reservasi meja.
+2. Masukkan menu pilihan ke dalam keranjang belanja digital.
+3. Tentukan metode (Ambil di Tempat / Delivery / Dine-in).
+4. Kirim pesanan via WhatsApp untuk konfirmasi instan dari barista.
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Konsultasi Dokter & Facial Acne Care** | Perawatan Jerawat | Rp 150.000 / sesi | 60 Menit |
-| 2 | **Glass Skin Glowing Treatment** | Kecantikan Wajah | Rp 350.000 / sesi | 75 Menit |
-| 3 | **Anti-Aging Rejuvenation Laser** | Perawatan Usia Lanjut | Rp 600.000 / sesi | 90 Menit |
-| 4 | **Medical Grade Whitening Infusion** | Kesehatan & Imun | Rp 450.000 / sesi | 45 Menit |
+| 1 | **Kopi Susu Gula Aren Signature** | Kopi Susu | Rp 28.000 / cup | Ready Stock |
+| 2 | **Matcha Latte Premium** | Non-Kopi | Rp 32.000 / cup | Ready Stock |
+| 3 | **Manual Brew V60** | Black Coffee | Rp 30.000 / cup | Custom Bean |
+| 4 | **Butter Croissant** | Pastry | Rp 25.000 / pcs | Fresh Baked |
+| 5 | **Reservasi Meja Indoor (2 Orang)** | Reservasi Meja | Gratis / sesi 2 jam | Sisa 4 Meja |
 
 ---
 
@@ -79,19 +80,19 @@ Fitur dan alur bisnis utama:
 ### Section Aktif
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
-3. Modul Alur Bisnis Produksi (#layanan — appointment)
+3. Modul Alur Bisnis Produksi (#layanan — catalog_cart)
 4. Tentang Kami / About (#about — Tentang Ruang Seduh Kopi)
 5. Tantangan & Solusi (#tentang)
 6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
-7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
+7. Testimoni Editorial 5-Bintang (#testimoni — 3 ulasan)
 8. Tanya Jawab / FAQ Accordion (#faq — 4 pertanyaan)
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Dokter Bersertifikasi** (100% Tersertifikasi) — Ditangani langsung oleh dokter estetika dan tenaga medis tersertifikasi resmi.
-2. **Teknologi Modern** (High Tech) — Peralatan medis dan perawatan kulit mutakhir untuk hasil yang optimal dan minim downtime.
-3. **Produk Aman BPOM** (Aman & Halal) — Seluruh produk perawatan teruji klinis, aman, halal, dan terdaftar BPOM.
-4. **Booking Tanpa Antre** (Praktis & Cepat) — Atur jadwal kedatangan Anda dengan mudah secara online melalui sistem appointment kami.
+1. **Suasana Estetik & Nyaman** (Instagrammable Spot) — Interior hangat bergaya editorial dengan pencahayaan natural yang sempurna untuk bersantai atau bekerja.
+2. **Wi-Fi Cepat & Stabil** (Free High-Speed Wi-Fi) — Koneksi internet berkecepatan tinggi untuk mendukung remote working, kuliah online, atau meeting.
+3. **Biji Kopi Artisanal** (Specialty Coffee) — Diseduh langsung oleh barista profesional menggunakan biji kopi lokal pilihan berkualitas tinggi.
+4. **Pesan & Ambil Praktis** (Zero Waiting Time) — Pesan lewat website, pilih waktu pengambilan, dan menu Anda siap tanpa harus mengantre lama.
 
 ---
 
