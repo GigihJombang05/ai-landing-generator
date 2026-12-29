@@ -63,9 +63,9 @@ const ENV_GEMINI_MODEL = (
 )
   .trim()
   .replace(/^models\//i, "");
-export const GEMINI_MODEL_ID = ENV_GEMINI_MODEL || "gemini-3.8-flash";
+export const GEMINI_MODEL_ID = ENV_GEMINI_MODEL || "gemini-3.5-flash-lite";
 export const GEMINI_MODEL_FALLBACK_CHAIN = Array.from(
-  new Set([GEMINI_MODEL_ID, "gemini-3.8-flash", "gemini-3.5-flash-lite"])
+  new Set([GEMINI_MODEL_ID, "gemini-3.5-flash-lite", "gemini-3.8-flash"])
 );
 
 export interface ConsultantAttachmentMeta {
@@ -3124,7 +3124,7 @@ Keluarkan HANYA 1 objek JSON valid:
 
 // ============================================================================
 // REAL 3-AGENT STRUCTURED JSON PIPELINE (UI/UX + FRONTEND + BACKEND)
-// Powered by gemini-3.8-flash (2 efficient structured JSON calls, 60s timeout)
+// Powered by gemini-3.5-flash-lite (2 efficient structured JSON calls, 60s timeout)
 // ============================================================================
 
 const ORDERS_API_ENDPOINT = `${(

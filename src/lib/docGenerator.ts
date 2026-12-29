@@ -149,7 +149,7 @@ export function generateAgentsMarkdown(payload: AgentsMarkdownPayload): string {
                   : "Mode Chat";
             const engineLabel =
               rev.engineUsed === "gemini"
-                ? "Gemini AI (`gemini-3.8-flash`)"
+                ? "Gemini AI (`gemini-3.5-flash-lite`)"
                 : rev.engineUsed === "local_fallback"
                   ? "Fallback Lokal"
                   : "Mode Lokal";
