@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 01.50.06 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 01.51.26 |
 | **Brand / Produk Klien** | RestoPOS & KDS |
 | **Slug Proyek** | `restopos-kds` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 13 revisi |
+| **Total Revisi** | 14 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -77,7 +77,20 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (13)
+## 5. Riwayat Revisi Klien Terkini (14)
+
+### Revisi #14 — 01.51 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Format Struk Thermal 80mm Lebar & Kolom Grid Rapi):
+- Ubah layout cetak struk menjadi format thermal 80mm (kontainer 576px).
+- Gunakan CSS Grid dengan struktur kolom kiri untuk nama item (max-width 70%) dan kolom kanan untuk harga (auto), perbesar margin…
+- UI/UX: Memperlebar kontainer cetak ke 576px (thermal 80mm), membuat struktur 2 kolom terpisah antara deskripsi item…
+- Frontend: Menggunakan CSS Grid dengan template '1fr auto' pada baris item pesanan dan subtotal, serta menyematkan…
+- Backend: Menambahkan opsi konfigurasi printer_width ('58mm' | '80mm') di tabel PostgreSQL site settings dan…
+- Lampiran visual: struk-ORD-999812.png (42 KB)"
+- **Perubahan Diterapkan:**
+  - Ubah kontainer struk thermal menjadi 80mm (576px)
+  - Tambahkan CSS Grid '1fr auto' untuk tata letak nama item dan harga yang rapi
+  - Perbarui modal dan cetak kanvas sesuai spesifikasi thermal 80mm
 
 ### Revisi #13 — 01.50 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Fokus Revisi (Perbaikan Layout Thermal 58mm Standard & Auto-Wrap):
