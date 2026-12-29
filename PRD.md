@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Ruang Nyaman untuk Ide Cemerlang dan Kopi Terbaik di Jombang |
 | **Slug URL** | `kopi-nalar` |
 | **Status Publikasi** | Published (10.04) |
-| **Total Revisi Final** | 7 revisi |
-| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 12.07.39 |
+| **Total Revisi Final** | 6 revisi |
+| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 12.07.46 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-nalar |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-nalar&mode=live |
 
@@ -86,26 +86,26 @@ Ringkas dan bersih berwarna cokelat espresso gelap (#3E2723) dengan teks krem, m
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Hijau Matcha Organik (`matcha`) — Hangat, Natural & Artisanal
-  - Primary: `#2F6B4F` | Secondary: `#5B8E70` | Accent: `#C89B54`
-- **Gaya Tata Letak & Tone:** `bold` — Eksklusif, Berwibawa, Elegan, & Terpercaya
-- **Hero Badge:** Emerald Prestige Edition • Co-Working & Cafe Jombang
+- **Palet Warna:** Obsidian Gold Luxury (`obsidian`) — Mewah, Gelap & Eksekutif
+  - Primary: `#D9A441` | Secondary: `#F5D07E` | Accent: `#38BDF8`
+- **Gaya Tata Letak & Tone:** `bold` — Eksklusif, Bold, Inovatif, & Fokus
+- **Hero Badge:** Dark Bold Agency Edition • Co-Working & Cafe Jombang
 - **Hero Headline:** Ruang Nyaman untuk Ide Cemerlang dan Kopi Terbaik
-- **Hero Subheadline:** Nikmati racikan Kopi Susu Nalar dalam ekosistem ruang hijau zamrud yang elegan, dirancang khusus untuk memicu fokus, kreativitas, dan produktivitas tingkat tinggi.
+- **Hero Subheadline:** Nikmati racikan Kopi Susu Nalar dalam ekosistem ruang gelap yang elegan, dirancang khusus untuk memicu fokus, kreativitas, dan produktivitas tingkat tinggi.
 - **Metrik Social Proof:** **100%** (High-Speed Fibre Wi-Fi) • **15+** (Signature Brews) • **4.9** (Client Rating)
-- **CTA WhatsApp Aktif:** `Amankan Meja & Pesan Sekarang` → `https://wa.me/6282179783208?text=Halo%20Admin%20Kopi%20Nalar%2C%20saya%20ingin%20mengambil%20promo%20diskon%2020%25%20Matcha%20Latte%20dan%20reservasi%20meja%20dengan%20tema%20Emerald%20Prestige%20untuk%20hari%20ini.`
+- **CTA WhatsApp Aktif:** `Amankan Meja & Pesan Sekarang` → `https://wa.me/6282179783208?text=Halo%20Admin%20Kopi%20Nalar%2C%20saya%20ingin%20mengambil%20promo%20diskon%2020%25%20Matcha%20Latte%20dan%20reservasi%20meja%20dengan%20tema%20Dark%20Agency%20untuk%20hari%20ini.`
 
 ---
 
 ## 4. Alur Bisnis Fungsional Produksi (`catalog_cart`)
 
 - **Judul Modul:** Menu & Katalog Kopi Nalar
-- **Deskripsi Modul:** Pilih menu favorit Anda, lanjutkan ke pembayaran interaktif bernuansa emerald, dan nikmati momen di Kopi Nalar.
+- **Deskripsi Modul:** Pilih menu favorit Anda, lanjutkan ke pembayaran interaktif bernuansa obsidian, dan nikmati momen di Kopi Nalar.
 - **Slot Jam Operasional:** `Shift Pagi: 10:00 - 14:00`, `Shift Sore: 14:00 - 18:00`, `Shift Malam: 18:00 - 24:00`
 
 ### Langkah Alur Transaksi End-to-End
 1. Pilih kategori menu dan tambahkan ke keranjang pesanan
-2. Pilih metode pembayaran (BCA, QRIS, GoPay, OVO) dengan antarmuka emerald heritage
+2. Pilih metode pembayaran (BCA, QRIS, GoPay, OVO) dengan antarmuka dark agency
 3. Salin nomor Virtual Account/rekening atau scan QRIS
 4. Upload bukti transfer dan pesanan langsung diproses otomatis
 
@@ -125,7 +125,7 @@ Ringkas dan bersih berwarna cokelat espresso gelap (#3E2723) dengan teks krem, m
 ## 5. Kebutuhan Fitur Final & Struktur Section
 
 ### Section Aktif
-1. Promo Banner (EMERALD PRESTIGE PROMO: Promo Spesial Heritage: Diskon 20% untuk semua menu Signature Coffee & Matcha Latte.)
+1. Promo Banner (DARK AGENCY PROMO: Eksklusif mode malam: Diskon 20% untuk semua menu Signature Coffee & Matcha Latte.)
 2. Sticky Glassmorphism Navbar & Smooth Navigation
 3. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
 4. Modul Alur Bisnis Produksi (#layanan — catalog_cart)
@@ -146,12 +146,12 @@ Ringkas dan bersih berwarna cokelat espresso gelap (#3E2723) dengan teks krem, m
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[12.07]** "Terapkan gaya referensi Emerald Prestige & Trust untuk Kopi Nalar: ubah tema warna ke hijau matcha/zamrud dengan aksen emas lembut (mode heritage terang), gunakan hero full-bleed berwibawa dengan tipografi Playfair Serif & Sans yang elegan serta section statistik kepercayaan yang rapi." → Primary Color: #0F172A → #2F6B4F; Accent Color: → #EAB308; Mode Tema: Gelap → Terang; Subheadline Hero diperbarui; Badge Hero: "Dark Bold Agency Edition • Co-Working & Cafe Jombang" → "Emerald Prestige Edition • Co-Working & Cafe Jombang"; Kutipan Hero diperbarui: "Elegansi Hijau Zamrud, Produktivitas dan Kopi Terbaik."; Banner Promo aktif: "EMERALD PRESTIGE PROMO — Promo Spesial Heritage: Diskon 20% untuk semua menu Signature Coffee & Matcha Latte."; Pesan otomatis WhatsApp diperbarui; Konten Tentang Kami (About) diperbarui; Daftar pertanyaan FAQ diperbarui; Daftar Keunggulan / Fitur diperbarui (4 item)
-2. **[12.07]** "Terapkan gaya referensi Dark Bold Agency untuk Kopi Nalar: ubah tema ke mode gelap obsidian elegan dengan aksen cyan/emas yang menonjol, gunakan tipografi bold Space Grotesk, komposisi hero menonjol (bold) dengan kartu kontras tinggi dan ritme section agresif untuk konversi." → Primary Color: #2C5E3B → #0F172A; Accent Color: → #38BDF8; Mode Tema: Terang → Gelap; Layout Archetype: storefront_fnb → b2b_editorial; Headline Hero diperbarui: "Ruang Nyaman untuk Ide Cemerlang dan Kopi Terbaik"; Subheadline Hero diperbarui; Badge Hero: "Buka Hari Ini • Co-Working & Cafe Jombang" → "Dark Bold Agency Edition • Co-Working & Cafe Jombang"; Kutipan Hero diperbarui: "Elegansi Gelap, Produktivitas Tanpa Batas."; Jam Operasional: "10:00 - 24:00 WIB"; Alamat / Lokasi: "Jl. Kopi Nalar No. 99, Jombang"; Banner Promo aktif: "DARK AGENCY PROMO — Eksklusif mode malam: Diskon 20% untuk semua menu Signature Coffee & Matcha Latte."; Tombol CTA: "Reservasi Meja & Pesan Menu" → "Amankan Meja & Pesan Sekarang"; Pesan otomatis WhatsApp diperbarui; Section ditambahkan: Tantangan & Solusi, Keunggulan & Fitur, FAQ (Tanya Jawab); Section disembunyikan: Lokasi & Jam Buka; Konten Tentang Kami (About) diperbarui; Daftar pertanyaan FAQ diperbarui; Daftar Keunggulan / Fitur diperbarui (4 item)
-3. **[10.11]** "ubah nomor whatsapp nya jadi nomor 082179783208, ubah semua yang bersangkutan dengan whatsapp" → Nomor WhatsApp: 6281234567890 → 6282179783208
-4. **[10.09]** "Ganti alur setelah checkout dengan menampilkan step-by-step payment gateway interface bernuansa warna matcha, tambahkan tab pilihan metode pembayaran (BCA, QRIS, GoPay, OVO), tampilkan nomor rekening/virtual account dengan tombol 'Salin' (copy-to-clipboard), serta sediakan form upload bukti transfer langsung di bawah instruksi pembayaran." → Section ditambahkan: Modul Transaksi / Pendaftaran
-5. **[10.07]** "Ganti warna aksen latar belakang tombol dan border menjadi hijau matcha gelap (#2C5E3B); ubah layout kartu produk katalog menjadi 3 kolom dengan efek hover zoom; perbesar ukuran font judul hero menjadi 42px dengan tebal bold; tambahkan section galeri foto co-working space di atas footer." → Primary Color: #2F6B4F → #2C5E3B; Accent Color: → #2C5E3B; Gaya Tata Letak: standard → bold; Section ditambahkan: Galeri Produksi
-6. **[10.06]** "Tambahkan section Banner Promo Diskon 20% khusus Matcha Latte di bagian atas tepat di bawah header; ubah teks tombol utama hero menjadi 'Ambil Promo Sekarang'; tambahkan label badge 'Diskon Hari Ini' pada kartu produk Matcha Latte; aktifkan pop-up WhatsApp otomatis saat tombol reservasi diklik." → Banner Promo aktif: "PROMO DISKON 20% — Nikmati diskon khusus 20% untuk semua menu Matcha Latte hari ini di Kopi Nalar!"; Pesan otomatis WhatsApp diperbarui; Section ditambahkan: Statistik Mengambang; Daftar pertanyaan FAQ diperbarui; Daftar Keunggulan / Fitur diperbarui (4 item)
+1. **[12.07]** "Terapkan gaya referensi Dark Bold Agency untuk Kopi Nalar: ubah tema ke mode gelap obsidian elegan dengan aksen cyan/emas yang menonjol, gunakan tipografi bold Space Grotesk, komposisi hero menonjol (bold) dengan kartu kontras tinggi dan ritme section agresif untuk konversi." → Primary Color: #2C5E3B → #0F172A; Accent Color: → #38BDF8; Mode Tema: Terang → Gelap; Layout Archetype: storefront_fnb → b2b_editorial; Headline Hero diperbarui: "Ruang Nyaman untuk Ide Cemerlang dan Kopi Terbaik"; Subheadline Hero diperbarui; Badge Hero: "Buka Hari Ini • Co-Working & Cafe Jombang" → "Dark Bold Agency Edition • Co-Working & Cafe Jombang"; Kutipan Hero diperbarui: "Elegansi Gelap, Produktivitas Tanpa Batas."; Jam Operasional: "10:00 - 24:00 WIB"; Alamat / Lokasi: "Jl. Kopi Nalar No. 99, Jombang"; Banner Promo aktif: "DARK AGENCY PROMO — Eksklusif mode malam: Diskon 20% untuk semua menu Signature Coffee & Matcha Latte."; Tombol CTA: "Reservasi Meja & Pesan Menu" → "Amankan Meja & Pesan Sekarang"; Pesan otomatis WhatsApp diperbarui; Section ditambahkan: Tantangan & Solusi, Keunggulan & Fitur, FAQ (Tanya Jawab); Section disembunyikan: Lokasi & Jam Buka; Konten Tentang Kami (About) diperbarui; Daftar pertanyaan FAQ diperbarui; Daftar Keunggulan / Fitur diperbarui (4 item)
+2. **[10.11]** "ubah nomor whatsapp nya jadi nomor 082179783208, ubah semua yang bersangkutan dengan whatsapp" → Nomor WhatsApp: 6281234567890 → 6282179783208
+3. **[10.09]** "Ganti alur setelah checkout dengan menampilkan step-by-step payment gateway interface bernuansa warna matcha, tambahkan tab pilihan metode pembayaran (BCA, QRIS, GoPay, OVO), tampilkan nomor rekening/virtual account dengan tombol 'Salin' (copy-to-clipboard), serta sediakan form upload bukti transfer langsung di bawah instruksi pembayaran." → Section ditambahkan: Modul Transaksi / Pendaftaran
+4. **[10.07]** "Ganti warna aksen latar belakang tombol dan border menjadi hijau matcha gelap (#2C5E3B); ubah layout kartu produk katalog menjadi 3 kolom dengan efek hover zoom; perbesar ukuran font judul hero menjadi 42px dengan tebal bold; tambahkan section galeri foto co-working space di atas footer." → Primary Color: #2F6B4F → #2C5E3B; Accent Color: → #2C5E3B; Gaya Tata Letak: standard → bold; Section ditambahkan: Galeri Produksi
+5. **[10.06]** "Tambahkan section Banner Promo Diskon 20% khusus Matcha Latte di bagian atas tepat di bawah header; ubah teks tombol utama hero menjadi 'Ambil Promo Sekarang'; tambahkan label badge 'Diskon Hari Ini' pada kartu produk Matcha Latte; aktifkan pop-up WhatsApp otomatis saat tombol reservasi diklik." → Banner Promo aktif: "PROMO DISKON 20% — Nikmati diskon khusus 20% untuk semua menu Matcha Latte hari ini di Kopi Nalar!"; Pesan otomatis WhatsApp diperbarui; Section ditambahkan: Statistik Mengambang; Daftar pertanyaan FAQ diperbarui; Daftar Keunggulan / Fitur diperbarui (4 item)
+6. **[10.03]** "ubah warna nya jadi warna hijau" → Primary Color: #6D28D9 → #2F6B4F; Accent Color: → #EAB308; Daftar pertanyaan FAQ diperbarui; Daftar Keunggulan / Fitur diperbarui (4 item)
 
 ---
 
