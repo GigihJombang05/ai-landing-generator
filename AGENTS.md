@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 29 Desember 2026 pukul 23.29.25 |
+| **Terakhir Diperbarui** | 29 Desember 2026 pukul 23.32.17 |
 | **Brand / Produk Klien** | RestoPOS & KDS |
 | **Slug Proyek** | `restopos-kds` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 1 revisi |
+| **Total Revisi** | 2 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -77,7 +77,23 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (1)
+## 5. Riwayat Revisi Klien Terkini (2)
+
+### Revisi #2 — 23.32 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Update modal 'Transaksi Berhasil!' pada komponen Checkout. Tambahkan event onClick pada tombol 'Cetak' yang menjalankan window.print(). Tambahkan styling CSS @media print khusus untuk area preview struk berformat monospace agar hanya area struk saja yang tercetak oleh printer thermal.
+
+Rencana Teknis 3 Lapis:
+- UI/UX: Membuat CSS @media print yang menyembunyikan semua elemen background, modal wrapper, dan tombol, hanya menyisakan kotak preview struk berukuran 58mm/80mm.
+- Frontend: Menambahkan event handler onClick pada tombol 'Cetak' yang mengeksekusi window.print() dengan animasi loading spinner singkat saat proses pencetakan dipicu.
+- Backend: Mencatat status cetak struk ke dalam tabel public.business_orders dengan kolom print_status = 'printed' melalui endpoint POST /api/orders.
+
+Permintaan Asli Klien: buatkan di tombol Cetak bisa langsung mencetak Struck
+
+Lampiran Visual Referensi: Screenshot 2026-12-29 232653.png (100 KB)"
+- **Perubahan Diterapkan:**
+  - Menambahkan handler window.print() dan animasi spinner pada tombol Cetak modal sukses
+  - Menambahkan CSS @media print khusus untuk area struk thermal berukuran 58mm/80mm monospace
+  - Menambahkan pencatatan print_status = 'printed' ke tabel public.business_orders via POST /api/orders
 
 ### Revisi #1 — 23.29 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Implementasikan Web Bluetooth API pada tombol 'Cetak' di modal 'Transaksi Berhasil!'. Tambahkan indikator status printer thermal di UI modal, dan pastikan data struk terformat ESC/POS dikirim langsung ke printer saat tombol ditekan tanpa dialog browser.
