@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 03.24.29 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 03.26.18 |
 | **Brand / Produk Klien** | Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang |
 | **Slug Proyek** | `pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta` |
 | **Jenis Alur Bisnis** | Pendaftaran Paket & Kuota Seat (`package_registration`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 13 revisi |
+| **Total Revisi** | 14 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta&mode=live |
 
@@ -82,7 +82,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (13)
+## 5. Riwayat Revisi Klien Terkini (14)
+
+### Revisi #14 — 03.26 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Perbagus tampilan Beranda dan buatkan agar halaman Beranda jadi ramai"
+- **Perubahan Diterapkan:**
+  - Menambahkan Statistik Counter Interaktif, Section Berita/Pengumuman Pesantren Terbaru, Section Galeri Kegiatan Santri, dan Testimoni Alumni yang membuat Halaman Beranda jauh lebih ramai & hidup.
 
 ### Revisi #13 — 03.24 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "buatkan Scan QRIS Pembayaran Pesantren:
