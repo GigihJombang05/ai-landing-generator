@@ -9,12 +9,12 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | Field | Spesifikasi Final |
 | :--- | :--- |
 | **Nama Brand / Produk** | CetakKilat Studio |
-| **Kategori Industri** | Percetakan & Manufaktur |
-| **Tagline** | Cetak Kilat, Transparan, Tanpa Ribet |
+| **Kategori Industri** | Percetakan Digital & Kemasan Custom |
+| **Tagline** | Cetak Kilat, Kualitas Hebat, Bisnis Melesat |
 | **Slug URL** | `cetakkilat-studio` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
 | **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 11.07.26 |
+| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 11.14.39 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=cetakkilat-studio |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=cetakkilat-studio&mode=live |
 
@@ -31,9 +31,9 @@ Fitur dan alur bisnis utama:
 2. Kalkulator harga real-time untuk produk custom: pilih jenis produk (Spanduk/Banner, Stiker Vinyl/Chromo, Brosur A5, Box Kemasan/Packaging, Kartu Nama), pilih ukuran/bahan, masukkan jumlah cetak (qty), pilih finishing (Laminasi Doff/Glossy/Potong Die-Cut), lalu tampilkan estimasi total harga otomatis.
 3. Form kirim order dengan kolom link file desain (Google Drive/Canva) dan tombol lanjut konfirmasi ke WhatsApp.
 4. Galeri hasil produksi/portofolio, tabel perbandingan bahan cetak, dan alur pemesanan 4 langkah (Hitung Harga → Kirim File → Proses Cetak → Ambil/Kirim).
-- **Masalah / Tantangan yang Diselesaikan:** Banyak pelanggan UMKM dan korporat kesulitan mendapatkan estimasi harga percetakan secara transparan dan cepat tanpa harus bolak-balik chat WhatsApp.
-- **Target Pasar Utama:** Pelaku UMKM, pemilik bisnis F&B yang butuh kemasan/packaging, event organizer, serta korporat yang membutuhkan cetak cepat dan berkualitas.
-- **Tujuan & Konversi Utama:** Kalkulator estimasi harga real-time berbasis produk, ukuran, dan finishing, integrasi upload link file (Google Drive/Canva), serta tombol checkout langsung ke WhatsApp.
+- **Masalah / Tantangan yang Diselesaikan:** Banyak pelanggan percetakan digital kesulitan mendapatkan transparansi harga secara cepat dan sering bingung menentukan spesifikasi bahan serta finishing kemasan yang tepat.
+- **Target Pasar Utama:** Pelaku UMKM, pemilik brand kuliner/retail yang butuh kemasan custom, panitia event, serta korporat yang membutuhkan layanan cetak cepat dan berkualitas.
+- **Tujuan & Konversi Utama:** Kalkulator estimasi harga cetak real-time interaktif, upload link file desain Google Drive/Canva, integrasi tombol konfirmasi order ke WhatsApp, galeri portofolio, dan tabel perbandingan bahan.
 
 ---
 
@@ -41,11 +41,11 @@ Fitur dan alur bisnis utama:
 
 - **Palet Warna:** Biru Ocean Modern (`ocean`) — Bersih, Profesional & Terpercaya
   - Primary: `#0F62FE` | Secondary: `#0EA5E9` | Accent: `#14B8A6`
-- **Gaya Tata Letak & Tone:** `standard` — Industrial bersih, tajam, dan profesional dengan panggilan aksi yang kuat
-- **Hero Badge:** Buka Hari Ini • Kalkulator Harga Instan
-- **Hero Headline:** Solusi Percetakan & Kemasan Custom Cepat, Transparan, dan Tanpa Ribet
-- **Hero Subheadline:** Hitung estimasi harga cetak secara real-time, upload file desain Anda, dan pesan langsung ke WhatsApp untuk UMKM serta korporat.
-- **Metrik Social Proof:** **100%** (Transparan & Tanpa Biaya Tersembunyi) • **24 Jam** (Respon Cepat & Konsultasi Desain) • **5.000+** (UMKM & Korporat Telah Dilayani)
+- **Gaya Tata Letak & Tone:** `standard` — Profesional, Cepat, Transparan, & Solutif
+- **Hero Badge:** Buka Hari Ini • Kalkulator & Pesan Instan
+- **Hero Headline:** Cetak Kilat, Kualitas Hebat, Bisnis Melesat
+- **Hero Subheadline:** Solusi percetakan digital dan kemasan custom terpercaya untuk UMKM, brand kuliner, dan kebutuhan korporat dengan estimasi harga transparan.
+- **Metrik Social Proof:** **100%** (Transparansi Harga) • **24 Jam** (Proses Kilat Tersedia) • **5.000+** (UMKM & Brand Dilayani)
 - **CTA WhatsApp Aktif:** `Chat WhatsApp Admin` → `https://wa.me/6281234567890?text=Halo%20CetakKilat%20Studio%2C%20saya%20ingin%20konsultasi%20dan%20memesan%20produk%20percetakan%2Fkemasan%20custom.%20Mohon%20info%20lebih%20lanjut.`
 
 ---
@@ -53,23 +53,23 @@ Fitur dan alur bisnis utama:
 ## 4. Alur Bisnis Fungsional Produksi (`custom_order`)
 
 - **Judul Modul:** Kalkulator & Katalog Produk Custom
-- **Deskripsi Modul:** Pilih produk percetakan atau kemasan sesuai kebutuhan bisnis Anda dan hitung estimasinya secara instan.
-- **Slot Jam Operasional:** `Senin - Jumat: 08:30 - 18:00 WIB`, `Sabtu: 09:00 - 15:00 WIB`, `Minggu / Hari Libur: Tutup (Chat tetap dilayani)`
+- **Deskripsi Modul:** Pilih produk, tentukan spesifikasi bahan, hitung estimasi harga, dan pesan langsung via WhatsApp
+- **Slot Jam Operasional:** `Senin - Jumat: 08:00 - 20:00 WIB`, `Sabtu: 09:00 - 17:00 WIB`, `Minggu: Layanan Chat Bot / Konsultasi Online`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih produk kemasan atau cetakan yang Anda inginkan
-2. Tentukan spesifikasi ukuran, bahan, dan finishing
-3. Masukkan link file desain (Google Drive/Canva) & hitung total
-4. Klik tombol checkout untuk mengirim pesanan langsung ke WhatsApp
+1. Pilih jenis produk cetak atau kemasan custom yang Anda butuhkan
+2. Tentukan ukuran, jenis bahan, dan opsi finishing tambahan
+3. Gunakan kalkulator estimasi harga atau konsultasikan spesifikasi
+4. Kirim file desain dan konfirmasi pesanan melalui WhatsApp
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Box Kemasan Produk / Packaging Custom** | Kemasan UMKM & F&B | Rp 1.500 / pcs | Min. Order 500 pcs |
-| 2 | **Cup Sablon Plastik / Paper Cup F&B** | Kemasan Minuman | Rp 650 / pcs | Min. Order 1000 pcs |
-| 3 | **Cetak Banner / Spanduk Fleksi Outdoor** | Media Promosi & Event | Rp 25.000 / meter | Pengerjaan 1 Hari |
-| 4 | **Brosur / Flyer Full Color A4** | Corporate & Marketing | Rp 500 / lbr | Min. Order 500 lbr |
+| 1 | **Box Kemasan Makanan (Food Pail / Box Burger)** | Kemasan Custom | Rp 750 / pcs (Min. 500 pcs) | Estimasi 3-4 Hari Kerja |
+| 2 | **Paper Bag / Tas Kertas Usaha** | Kemasan & Merchandise | Rp 2.500 / pcs (Min. 200 pcs) | Estimasi 4-5 Hari Kerja |
+| 3 | **Stiker Label Produk (Vinyl / Chromo)** | Percetakan Digital | Rp 15.000 / lembar A3+ (Kiss Cut) | Pengerjaan 1 Hari Kilat |
+| 4 | **Buku Menu / Katalog Produk Binder** | Corporate & Kuliner | Rp 35.000 / buku | Estimasi 3 Hari Kerja |
 
 ---
 
@@ -87,10 +87,10 @@ Fitur dan alur bisnis utama:
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Kalkulator Harga Real-Time** (Hitung Cepat) — Dapatkan estimasi biaya cetak secara instan berdasarkan pilihan bahan, ukuran, dan finishing.
-2. **Kualitas Premium & Presisi** (Hasil Sempurna) — Didukung mesin cetak modern dan bahan berkualitas tinggi untuk hasil warna tajam dan tahan lama.
-3. **Proses Kilat & Tepat Waktu** (Tepat Waktu) — Pengerjaan efisien untuk mengejar deadline event, launching produk, atau kebutuhan restock harian.
-4. **Integrasi File Mudah** (Praktis & Mudah) — Cukup kirimkan link file Google Drive atau Canva Anda langsung melalui sistem pesanan kami.
+1. **Pengerjaan Super Kilat** (Tepat Waktu) — Layanan cetak ekspres untuk kebutuhan mendesak tanpa menurunkan kualitas hasil cetakan.
+2. **Bahan Premium & Food Grade** (Kualitas Terbaik) — Pilihan bahan kertas dan kemasan aman untuk makanan, tahan minyak, serta kokoh untuk retail.
+3. **Cek Harga Real-Time** (Transparan) — Gunakan kalkulator interaktif kami untuk menghitung total biaya sesuai ukuran dan kuantitas.
+4. **Hasil Cetak Tajam** (Warna Tajam) — Didukung mesin digital printing dan offset modern beresolusi tinggi untuk warna akurat.
 
 ---
 
