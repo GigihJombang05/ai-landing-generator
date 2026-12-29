@@ -29,6 +29,21 @@ function resolveStrictTemplateKey(
   page: LandingPageData,
   profileArchetype: AppArchetype
 ): AppArchetype {
+  // Domain-level anti-mismatch guard (e.g. percetakan NEVER renders BookingKlinikTemplate!)
+  if (page.domainCategory === "percetakan_konveksi") return "estimator";
+  if (page.domainCategory === "rental_kendaraan") return "booking";
+  if (
+    page.domainCategory === "pendidikan_pesantren" ||
+    page.domainCategory === "travel_wisata"
+  ) {
+    return "portal";
+  }
+  if (
+    page.domainCategory === "kafe_resto" ||
+    page.domainCategory === "retail_toko"
+  ) {
+    return "storefront";
+  }
   if (page.appArchetype) return page.appArchetype;
   const flowType = resolveBusinessFlow(page).businessFlowType;
   switch (flowType) {
@@ -79,12 +94,14 @@ export function LiveWebsiteView({
   const hasExplicitCustomFeatures =
     Array.isArray(page.customFeatures) && page.customFeatures.length >= 3;
 
-  // Route custom/hybrid prompts (renderMode === "dynamic" with bespoke blocks) to DynamicSectionRenderer;
-  // route pure 5 business-flow projects (including existing saved records) directly to their dedicated independent template file.
+  // Route custom/hybrid or unique unmatched businesses (domainCategory === "umum_jasa")
+  // to DynamicSectionRenderer; route matched 5 business-flow projects to their dedicated independent template.
   const useDynamicEngine =
     page.renderMode === "dynamic" &&
     hasDynamicSections &&
-    (hasCustomComposedBlock || hasExplicitCustomFeatures);
+    (hasCustomComposedBlock ||
+      hasExplicitCustomFeatures ||
+      page.domainCategory === "umum_jasa");
 
   const templateProps: SiteTemplateProps = {
     page,

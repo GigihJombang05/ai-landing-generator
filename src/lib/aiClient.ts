@@ -1,5 +1,8 @@
 import { THEME_PALETTES } from "@/data/presets";
-import { classifyBusinessDomain } from "@/lib/domainClassifier";
+import {
+  classifyIntentWithScore,
+  extractCustomThemeFromPrompt,
+} from "@/lib/intentClassifier";
 import {
   composeDynamicSectionsForSite,
   syncDynamicSectionsWithPage,
@@ -1765,8 +1768,16 @@ export async function runFrontendAgentWithAI(
     };
   }
 
-  const classifiedDomain = classifyBusinessDomain(
+  const intentResult = classifyIntentWithScore(
     `${brief.brandName} ${brief.businessChallenge} ${brief.targetAudience} ${brief.primaryGoal}`
+  );
+  const classifiedDomain = {
+    domain: intentResult.domainCategory,
+    subDomain: intentResult.subDomain,
+    label: intentResult.domainLabel,
+  };
+  const promptCustomTheme = extractCustomThemeFromPrompt(
+    `${brief.businessChallenge} ${brief.primaryGoal} ${brief.colorMood}`
   );
 
   const systemPrompt = `Kamu adalah Frontend & Copywriting Agent senior di TerasTech.
@@ -1910,10 +1921,20 @@ ${JSON.stringify({
             .slice(0, 3)
         : base.aboutHighlights;
 
-    const resolvedFlow = sanitizeBusinessFlow(
+    const rawResolvedFlow = sanitizeBusinessFlow(
       aiData.businessFlow,
       resolveBusinessFlow(base)
     );
+    // Strict anti-mismatch lock: if weighted intent classifier scored high (>= 6),
+    // never allow Gemini to drift a custom_order (percetakan) into appointment (klinik)
+    // or a rental_kendaraan into package_registration (paket wisata)!
+    const resolvedFlow: BusinessFlowConfig =
+      intentResult.topScore >= 6 && !intentResult.forceDynamicRenderer
+        ? {
+            ...rawResolvedFlow,
+            businessFlowType: intentResult.businessFlowType,
+          }
+        : rawResolvedFlow;
     const resolvedArchetype = resolveSiteArchetypeProfile({
       brandName: base.brandName,
       categoryLabel: base.categoryLabel,
@@ -1956,6 +1977,8 @@ ${JSON.stringify({
 
     const nextPage: LandingPageData = {
       ...base,
+      paletteId: promptCustomTheme.paletteHint ?? base.paletteId,
+      customTheme: promptCustomTheme.customTheme ?? base.customTheme,
       appArchetype: resolvedArchetype.appArchetype,
       domainCategory: classifiedDomain.domain,
       layoutVariant: resolvedArchetype.layoutVariant,
@@ -2034,7 +2057,9 @@ ${JSON.stringify({
       resolvedArchetype.appArchetype,
       enrichedAiFlow
     );
-    nextPage.renderMode = composedAi.recommendedRenderMode;
+    nextPage.renderMode = intentResult.forceDynamicRenderer
+      ? "dynamic"
+      : composedAi.recommendedRenderMode;
     nextPage.layoutVariant = composedAi.layoutVariant;
     nextPage.colorMode = composedAi.colorMode;
     nextPage.fontPair = composedAi.fontPair;

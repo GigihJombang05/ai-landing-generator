@@ -1,4 +1,5 @@
 import { THEME_PALETTES } from "@/data/presets";
+import { classifyIntentWithScore } from "@/lib/intentClassifier";
 import { resolveSiteVisuals } from "@/lib/siteImages";
 import type {
   AppArchetype,
@@ -399,6 +400,12 @@ export function shouldUseDynamicSectionRenderer(
   intents: PromptSectionIntents
 ): boolean {
   const lower = (promptText || "").toLowerCase();
+
+  // If the weighted intent classifier marks this as a unique / unmatched business,
+  // ALWAYS route to DynamicSectionRenderer so no unrelated template is forced!
+  if (classifyIntentWithScore(promptText).forceDynamicRenderer) {
+    return true;
+  }
 
   // Explicit hybrid / non-standard domain cues that benefit most from bespoke block composition
   const explicitCustomDomain =

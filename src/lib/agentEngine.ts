@@ -5,6 +5,10 @@ import {
   extractNamedItemsFromPrompt,
 } from "@/lib/domainClassifier";
 import {
+  classifyIntentWithScore,
+  extractCustomThemeFromPrompt,
+} from "@/lib/intentClassifier";
+import {
   buildRevisionDynamicBlock,
   composeDynamicSectionsForSite,
   syncDynamicSectionsWithPage,
@@ -65,7 +69,220 @@ export function buildDefaultBusinessFlowFromText(
 ): BusinessFlowConfig {
   const brand = brandName.trim() || "Brand Unggulan";
   const lower = `${brand} ${contextText}`.toLowerCase();
-  const classified = classifyBusinessDomain(lower);
+  const intentResult = classifyIntentWithScore(lower);
+  const classified = {
+    domain: intentResult.domainCategory,
+    subDomain: intentResult.subDomain,
+    label: intentResult.domainLabel,
+  };
+
+  // 0. STRICT CUSTOM ORDER (Percetakan, Kemasan, Sablon, Konveksi, Furnitur Custom)
+  // Checked at the VERY TOP using weighted scoring so words like "kemasan skincare" or "desain aesthetic"
+  // NEVER get hijacked by Klinik Kecantikan!
+  if (intentResult.intent === "custom_order") {
+    const namedCustom = extractNamedItemsFromPrompt(
+      contextText,
+      "/ paket",
+      125000,
+      classified.subDomain === "konveksi"
+        ? "Konveksi & Apparel"
+        : classified.subDomain === "furnitur"
+          ? "Furnitur Custom"
+          : "Cetak & Kemasan"
+    );
+    const isConvection = classified.subDomain === "konveksi";
+    const isFurniture = classified.subDomain === "furnitur";
+    return {
+      businessFlowType: "custom_order",
+      businessFlowTitle: isConvection
+        ? `Kalkulator Custom Konveksi & Sablon ${brand}`
+        : isFurniture
+          ? `Kalkulator Estimasi Furnitur Custom ${brand}`
+          : `Kalkulator Custom Order & Percetakan ${brand}`,
+      businessFlowSubtitle:
+        "Pilih jenis produk custom, atur ukuran, bahan, finishing, dan qty untuk melihat estimasi harga real-time lalu kirim spesifikasi & link desain Anda.",
+      businessFlowSteps: [
+        "Pilih Produk & Spesifikasi Bahan",
+        "Atur Ukuran, Finishing & Qty",
+        "Cek Estimasi Harga Real-Time + Diskon Grosir",
+        "Kirim Link File Desain & Konfirmasi Order via WA",
+      ],
+      businessFlowItems:
+        namedCustom.length >= 2
+          ? namedCustom
+          : isConvection
+            ? [
+                {
+                  id: "knv-kaos",
+                  name: "Kaos Sablon Plastisol / DTF (Cotton Combed 30s)",
+                  category: "Kaos & Merchandise",
+                  price: 68000,
+                  unitLabel: "/ pcs",
+                  durationOrQuota: "Min. 12 pcs • 4–6 Hari Kerja",
+                  description:
+                    "Bahan adem 100% katun combed, sablon tajam tahan cuci, cocok untuk brand, event, dan komunitas.",
+                  badge: "Terlaris",
+                },
+                {
+                  id: "knv-seragam",
+                  name: "Kemeja PDH / Seragam Kantor Bordir Komputer",
+                  category: "Seragam Kerja",
+                  price: 135000,
+                  unitLabel: "/ pcs",
+                  durationOrQuota: "Jahitan Rapi • Bordir Presisi",
+                  description:
+                    "American / Nagata Drill kuat & nyaman dipakai kerja lapangan maupun formal perusahaan.",
+                  badge: "Corporate",
+                },
+                {
+                  id: "knv-hoodie",
+                  name: "Jaket Hoodie / Varsity Custom Brand",
+                  category: "Outerwear",
+                  price: 175000,
+                  unitLabel: "/ pcs",
+                  durationOrQuota: "Fleece Tebal • Custom Label",
+                  description:
+                    "Pilihan warna lengkap dengan sablon atau bordir logo eksklusif sesuai desain Anda.",
+                },
+              ]
+            : isFurniture
+              ? [
+                  {
+                    id: "frn-kitchen",
+                    name: "Kitchen Set Custom Multiplek / HPL",
+                    category: "Interior Dapur",
+                    price: 2350000,
+                    unitLabel: "/ meter",
+                    durationOrQuota: "Gratis Survey & Desain 3D",
+                    description:
+                      "Rangka kokoh anti-lembap dengan engsel soft-close dan pilihan motif HPL modern.",
+                    badge: "Favorit",
+                  },
+                  {
+                    id: "frn-lemari",
+                    name: "Lemari Pakaian / Wardrobe Built-In",
+                    category: "Kamar Tidur",
+                    price: 2150000,
+                    unitLabel: "/ meter",
+                    durationOrQuota: "Custom Ukuran Ruangan • Bergaransi",
+                    description:
+                      "Pemanfaatan ruang maksimal dengan kompartemen rapi dan finishing halus.",
+                  },
+                  {
+                    id: "frn-meja",
+                    name: "Meja Kerja / Meja Makan Kayu Solid Custom",
+                    category: "Furnitur Kayu",
+                    price: 2850000,
+                    unitLabel: "/ unit",
+                    durationOrQuota: "Kayu Jati / Sungkai Pilihan",
+                    description:
+                      "Dikerjakan pengrajin berpengalaman dengan finishing melamine natural tahan lama.",
+                  },
+                ]
+              : [
+                  {
+                    id: "prt-stiker",
+                    name: "Cetak Stiker Kemasan Vinyl / Chromo (Die-Cut)",
+                    category: "Label & Stiker",
+                    price: 85000,
+                    unitLabel: "/ 100 pcs",
+                    durationOrQuota: "Estimasi 1 Hari • Cutting Presisi",
+                    description:
+                      "Tahan air & minyak dengan potongan kiss-cut/die-cut rapi siap tempel untuk botol, pouch, dan box.",
+                    badge: "Terlaris",
+                  },
+                  {
+                    id: "prt-box",
+                    name: "Cetak Box Kemasan & Packaging Custom",
+                    category: "Kemasan Brand",
+                    price: 390000,
+                    unitLabel: "/ 100 pcs",
+                    durationOrQuota: "Ivory 300gsm • Laminasi Doff/Glossy",
+                    description:
+                      "Kemasan custom full color sesuai desain brand Anda, kokoh dan menaikkan nilai jual produk.",
+                    badge: "Best Seller",
+                  },
+                  {
+                    id: "prt-banner",
+                    name: "Spanduk / Roll Banner / X-Banner HD",
+                    category: "Display Promosi",
+                    price: 145000,
+                    unitLabel: "/ set",
+                    durationOrQuota: "Selesai 24 Jam • Warna Tajam",
+                    description:
+                      "Cetakan resolusi tinggi tahan cuaca untuk outlet, pameran, maupun event promosi.",
+                  },
+                  {
+                    id: "prt-brosur",
+                    name: "Cetak Brosur, Flyer & Kartu Nama Art Paper",
+                    category: "Cetak Komersial",
+                    price: 175000,
+                    unitLabel: "/ rim / paket",
+                    durationOrQuota: "Art Paper 150–260gsm • Potong Rapi",
+                    description:
+                      "Hasil cetak warna tajam CMYK untuk katalog usaha, menu, dan materi pemasaran.",
+                    badge: "Hemat Grosir",
+                  },
+                ],
+    };
+  }
+
+  // 0-DYN. UNIQUE / LOW-CONFIDENCE BUSINESS -> Pure prompt-driven flow (NEVER Klinik or Wisata!)
+  if (intentResult.forceDynamicRenderer) {
+    const namedGeneric = extractNamedItemsFromPrompt(
+      contextText,
+      "/ paket",
+      350000,
+      "Layanan Utama"
+    );
+    return {
+      businessFlowType: "lead_consultation",
+      businessFlowTitle: `Pilihan Layanan & Pemesanan ${brand}`,
+      businessFlowSubtitle: `Pilih layanan yang sesuai kebutuhan Anda di ${brand} lalu kirim permintaan langsung secara online.`,
+      businessFlowSteps: [
+        "Pilih Layanan atau Paket Kebutuhan",
+        "Lengkapi Detail Permintaan Anda",
+        "Kirim Formulir Online",
+        "Konfirmasi Cepat via WhatsApp",
+      ],
+      businessFlowItems:
+        namedGeneric.length >= 2
+          ? namedGeneric
+          : [
+              {
+                id: "gen-1",
+                name: `Konsultasi & Kebutuhan Awal ${brand}`,
+                category: "Konsultasi",
+                price: 0,
+                unitLabel: "/ sesi",
+                durationOrQuota: "Respon Cepat • Online / WA",
+                description: `Diskusikan kebutuhan spesifik Anda bersama tim ${brand} untuk mendapatkan rekomendasi paling tepat.`,
+                badge: "Gratis",
+              },
+              {
+                id: "gen-2",
+                name: `Paket Layanan Standar ${brand}`,
+                category: "Populer",
+                price: 450000,
+                unitLabel: "/ paket",
+                durationOrQuota: "Pengerjaan Rapi & Terukur",
+                description:
+                  "Layanan inti berkualitas dengan rincian biaya transparan dan pendampingan penuh.",
+                badge: "Favorit",
+              },
+              {
+                id: "gen-3",
+                name: `Paket Layanan Custom & Prioritas ${brand}`,
+                category: "Custom",
+                price: 1250000,
+                unitLabel: "/ paket",
+                durationOrQuota: "Disesuaikan Kebutuhan Klien",
+                description:
+                  "Solusi menyeluruh yang dirancang khusus mengikuti target dan spesifikasi permintaan Anda.",
+              },
+            ],
+    };
+  }
 
   // 0A. STRICT RENTAL KENDARAAN (Checked FIRST — NEVER hijacked by travel wisata or bengkel!)
   if (classified.domain === "rental_kendaraan") {
@@ -1005,9 +1222,9 @@ export function buildDefaultBusinessFlowFromText(
   }
 
   if (
-    /(klinik|kecantikan|skincare|glow|wajah|kulit|aesthetic|dokter|salon|spa)/i.test(
-      lower
-    )
+    intentResult.intent === "booking_schedule" &&
+    intentResult.domainCategory === "klinik_kesehatan" &&
+    intentResult.subDomain === "klinik"
   ) {
     return {
       businessFlowType: "appointment",
@@ -2237,7 +2454,101 @@ function isGeneralTravelText(text: string): boolean {
 function detectIndustry(brief: ClientBrief): IndustryTemplate {
   const combined =
     `${brief.brandName} ${brief.businessChallenge} ${brief.targetAudience} ${brief.primaryGoal}`.toLowerCase();
-  const classified = classifyBusinessDomain(combined);
+  const intentResult = classifyIntentWithScore(combined);
+  const classified = {
+    domain: intentResult.domainCategory,
+    subDomain: intentResult.subDomain,
+    label: intentResult.domainLabel,
+  };
+
+  // STRICT CUSTOM ORDER (Percetakan, Kemasan, Sablon, Konveksi, Furnitur Custom) — NEVER hijacked by Beauty Clinic!
+  if (intentResult.intent === "custom_order") {
+    const isConvection = classified.subDomain === "konveksi";
+    const isFurniture = classified.subDomain === "furnitur";
+    return {
+      categoryLabel: classified.label,
+      toneLabel: "Tegas, Presisi & Berorientasi Kualitas Produksi",
+      heroBadge: isConvection
+        ? "Jahitan Rapi • Sablon & Bordir Presisi"
+        : isFurniture
+          ? "Custom Ukuran • Material Pilihan Bergaransi"
+          : "Cetak Tajam • Kalkulator Harga Real-Time",
+      headlineTemplate: (brand) =>
+        isConvection
+          ? `Konveksi & Sablon Custom Rapi, Tepat Waktu di ${brand}`
+          : isFurniture
+            ? `Wujudkan Furnitur & Interior Custom Presisi Bersama ${brand}`
+            : `Cetak Kemasan, Stiker & Materi Promosi Presisi di ${brand}`,
+      subheadlineTemplate: (brand, audience) =>
+        `Hitung estimasi biaya otomatis sesuai ukuran, bahan, finishing, dan qty untuk ${audience || "UMKM, brand lokal, dan kebutuhan bisnis Anda"} — kirim link file desain langsung di ${brand}.`,
+      primaryCta: "Konsultasi & Order Cetak via WA",
+      secondaryCta: "Hitung Estimasi Harga",
+      stats: [
+        { value: "24 Jam", label: "Opsi Produksi Kilat" },
+        { value: "HD Color", label: "Akurasi Warna Tajam" },
+        { value: "Diskon 15%", label: "Harga Grosir Qty Besar" },
+      ],
+      solutions: [
+        "Kalkulator estimasi harga langsung di halaman utama untuk memilih ukuran, bahan, finishing, dan jumlah qty secara transparan.",
+        "Upload atau tempel link file desain (Google Drive / Canva / PDF) dengan pengecekan pracetak gratis agar bebas cacat produksi.",
+        "Komitmen deadline terukur dengan kualitas bahan premium dan pengemasan aman ke seluruh Indonesia.",
+      ],
+      features: [
+        {
+          id: "feat-1",
+          icon: "zap",
+          title: "Kalkulator Harga & Diskon Grosir Otomatis",
+          description:
+            "Simulasikan biaya cetak atau produksi secara instan sebelum order tanpa perlu menunggu balasan admin.",
+          metric: "Estimasi Instan",
+        },
+        {
+          id: "feat-2",
+          icon: "award",
+          title: "Pilihan Bahan & Finishing Lengkap",
+          description:
+            "Tersedia bahan vinyl, chromo, ivory, art paper, laminasi doff/glossy, hingga die-cut presisi.",
+          metric: "Spec Lengkap",
+        },
+        {
+          id: "feat-3",
+          icon: "shield",
+          title: "Cek File Desain Gratis Sebelum Produksi",
+          description:
+            "Tim pracetak memeriksa resolusi, bleed, dan ukuran agar hasil akhir tajam sesuai ekspektasi brand.",
+          metric: "Zero Error",
+        },
+        {
+          id: "feat-4",
+          icon: "clock",
+          title: "Tepat Deadline & Kirim Seluruh Indonesia",
+          description:
+            "Pantau progres produksi dengan packing aman hingga paket pesanan tiba tepat waktu di lokasi Anda.",
+          metric: "On-Schedule",
+        },
+      ],
+      testimonials: [
+        {
+          id: "testi-1",
+          name: "Dimas Santoso",
+          role: "Owner Brand UMKM Lokal",
+          quote:
+            "Kemasan dan stiker vinyl-nya tajam banget, potongannya rapi, dan kalkulator estimasi di web sangat membantu hitung budget!",
+          rating: 5,
+        },
+        {
+          id: "testi-2",
+          name: "Rina Oktaviani",
+          role: "Koordinator Promosi & Event",
+          quote:
+            "Order spanduk, brosur, dan box kemasan mepet jadwal tetap beres sebelum hari-H. Kualitas cetaknya konsisten bagus.",
+          rating: 5,
+        },
+      ],
+      guaranteeText:
+        "Gratis cek file pracetak & jaminan cetak ulang apabila terdapat cacat produksi.",
+    };
+  }
 
   // STRICT RENTAL KENDARAAN (Never hijacked by travel wisata 3H2M or bengkel!)
   if (classified.domain === "rental_kendaraan") {
@@ -2981,14 +3292,8 @@ function detectIndustry(brief: ClientBrief): IndustryTemplate {
   }
 
   if (
-    combined.includes("klinik") ||
-    combined.includes("kecantikan") ||
-    combined.includes("skincare") ||
-    combined.includes("glow") ||
-    combined.includes("wajah") ||
-    combined.includes("kulit") ||
-    combined.includes("aesthetic") ||
-    combined.includes("dokter")
+    intentResult.domainCategory === "klinik_kesehatan" &&
+    intentResult.subDomain === "klinik"
   ) {
     return {
       categoryLabel: "Beauty & Aesthetic Clinic",
@@ -3836,7 +4141,15 @@ export function runFrontendAgent(
   );
 
   const visualContext = `${brand} ${blueprint.categoryLabel} ${brief.businessChallenge} ${brief.primaryGoal}`;
-  const classifiedDomain = classifyBusinessDomain(visualContext);
+  const intentResult = classifyIntentWithScore(visualContext);
+  const classifiedDomain = {
+    domain: intentResult.domainCategory,
+    subDomain: intentResult.subDomain,
+    label: intentResult.domainLabel,
+  };
+  const promptCustomTheme = extractCustomThemeFromPrompt(
+    `${brief.businessChallenge} ${brief.primaryGoal} ${brief.colorMood}`
+  );
   const projectSeed = `${slugify(brand)}:${brand.toLowerCase()}`;
   const defaultImages = resolveHeroAndBannerImages(
     visualContext,
@@ -3860,7 +4173,8 @@ export function runFrontendAgent(
     brandName: brand,
     tagline: blueprint.tagline,
     categoryLabel: blueprint.categoryLabel,
-    paletteId: blueprint.paletteId,
+    paletteId: promptCustomTheme.paletteHint ?? blueprint.paletteId,
+    customTheme: promptCustomTheme.customTheme,
     layoutStyle: "standard",
     appArchetype: archetypeProfile.appArchetype,
     domainCategory: classifiedDomain.domain,
@@ -3983,7 +4297,9 @@ export function runFrontendAgent(
     archetypeProfile.appArchetype,
     enrichedBusinessFlow
   );
-  pageData.renderMode = composed.recommendedRenderMode;
+  pageData.renderMode = intentResult.forceDynamicRenderer
+    ? "dynamic"
+    : composed.recommendedRenderMode;
   pageData.layoutVariant = composed.layoutVariant;
   pageData.colorMode = composed.colorMode;
   pageData.fontPair = composed.fontPair;
