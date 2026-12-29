@@ -3839,10 +3839,12 @@ export function runFrontendAgent(
 
   const visualContext = `${brand} ${blueprint.categoryLabel} ${brief.businessChallenge} ${brief.primaryGoal}`;
   const classifiedDomain = classifyBusinessDomain(visualContext);
+  const projectSeed = `${slugify(brand)}:${brand.toLowerCase()}`;
   const defaultImages = resolveHeroAndBannerImages(
     visualContext,
     archetypeProfile.appArchetype,
-    classifiedDomain.domain
+    classifiedDomain.domain,
+    projectSeed
   );
   const enrichedBusinessFlow: BusinessFlowConfig = {
     ...businessFlow,
@@ -3850,7 +3852,9 @@ export function runFrontendAgent(
       businessFlow.businessFlowItems,
       archetypeProfile.appArchetype,
       visualContext,
-      classifiedDomain.domain
+      classifiedDomain.domain,
+      projectSeed,
+      [defaultImages.heroImage, defaultImages.bannerImage]
     ),
   };
 
@@ -5783,13 +5787,18 @@ export function applyRevisionInstruction(
         }
       } else {
         const refreshed = resolveHeroAndBannerImages(
-          clause,
-          layoutToAppArchetype(nextLayoutArchetype)
+          `${clause} ${current.brandName} ${current.categoryLabel}`,
+          layoutToAppArchetype(nextLayoutArchetype),
+          current.domainCategory,
+          `${current.seo.slug || current.brandName}:${Date.now()}`
         );
-        if (/(banner|kutipan)/i.test(lower)) {
+        if (/(banner|kutipan)/i.test(lower) && refreshed.bannerImage) {
           nextBannerImage = refreshed.bannerImage;
           changes.push("Menyesuaikan foto banner sesuai nuansa permintaan");
-        } else if (/(ganti|ubah|rubah|sesuaikan|pakai|pasang)/i.test(lower)) {
+        } else if (
+          /(ganti|ubah|rubah|sesuaikan|pakai|pasang)/i.test(lower) &&
+          refreshed.heroImage
+        ) {
           nextHeroImage = refreshed.heroImage;
           changes.push("Menyesuaikan foto visual Hero sesuai konteks permintaan");
         }

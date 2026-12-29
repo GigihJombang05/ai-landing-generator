@@ -1924,18 +1924,24 @@ ${JSON.stringify({
     });
 
     const aiVisualCtx = `${base.brandName} ${brief.businessChallenge} ${brief.primaryGoal} ${base.categoryLabel} ${asNonEmptyString(aiData.hero?.headline) || base.hero.headline}`;
+    const aiProjectSeed = `${base.seo.slug || base.brandName}:${base.brandName.toLowerCase()}`;
     const aiDefaultImgs = resolveHeroAndBannerImages(
       aiVisualCtx,
       resolvedArchetype.appArchetype,
-      classifiedDomain.domain
+      classifiedDomain.domain,
+      aiProjectSeed
     );
+    const chosenHeroImage = base.heroImage || aiDefaultImgs.heroImage;
+    const chosenBannerImage = base.bannerImage || aiDefaultImgs.bannerImage;
     const enrichedAiFlow: BusinessFlowConfig = {
       ...resolvedFlow,
       businessFlowItems: enrichItemsWithImages(
         resolvedFlow.businessFlowItems,
         resolvedArchetype.appArchetype,
         aiVisualCtx,
-        classifiedDomain.domain
+        classifiedDomain.domain,
+        aiProjectSeed,
+        [chosenHeroImage, chosenBannerImage]
       ),
     };
 
@@ -1949,8 +1955,8 @@ ${JSON.stringify({
       enabledSections: resolvedArchetype.enabledSections,
       enabledFeatures: resolvedArchetype.enabledFeatures,
       blueprint: resolvedArchetype.blueprint,
-      heroImage: base.heroImage || aiDefaultImgs.heroImage,
-      bannerImage: base.bannerImage || aiDefaultImgs.bannerImage,
+      heroImage: chosenHeroImage,
+      bannerImage: chosenBannerImage,
       showAbout: Boolean(blueprint.showAbout || base.showAbout),
       hero: {
         badge: asNonEmptyString(aiData.hero?.badge) || base.hero.badge,
