@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 29 Desember 2026 pukul 12.08.23 |
+| **Terakhir Diperbarui** | 29 Desember 2026 pukul 12.09.05 |
 | **Brand / Produk Klien** | Kopi Nalar |
 | **Slug Proyek** | `kopi-nalar` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Published (Siap Live) |
-| **Total Revisi** | 7 revisi |
+| **Total Revisi** | 8 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-nalar |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-nalar&mode=live |
 
@@ -69,7 +69,7 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 ## 4. Alur Kerja & Instruksi Teknis 3 AI Agent
 
 ### 1. UI/UX Agent (Arsitek Visual & Copywriting)
-- **Fokus:** Menjaga keselarasan visual brand **Kopi Nalar** dengan palet **Hijau Matcha Organik** (`matcha` — Primary `#2F6B4F`, Secondary `#5B8E70`) dan nuansa *Ungu Royal Tech — Inovatif, Futuristik & Eksklusif*.
+- **Fokus:** Menjaga keselarasan visual brand **Kopi Nalar** dengan palet **Merah Crimson Bold** (`crimson` — Primary `#DC2626`, Secondary `#EF4444`) dan nuansa *Ungu Royal Tech — Inovatif, Futuristik & Eksklusif*.
 - **Target Audiens:** Mahasiswa, pelajar, pekerja remote, freelancer, dan komunitas lokal di Jombang.
 - **Keputusan Terakhir:** Palet "Ungu Royal Tech" & arsitektur 8 section dirancang khusus untuk Kopi Nalar.
 
@@ -84,7 +84,21 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (7)
+## 5. Riwayat Revisi Klien Terkini (8)
+
+### Revisi #8 — 12.09 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Terapkan gaya referensi Industrial Sharp Studio untuk Kopi Nalar: gunakan tema warna merah crimson kontras tinggi dengan aksen tegas, hero full-bleed banner yang kuat, tipografi industrial Space Grotesk & Mono untuk angka/spesifikasi, serta ritme section presisi dan menonjol."
+- **Perubahan Diterapkan:**
+  - Primary Color: #2F6B4F → #DC2626
+  - Accent Color: → #F59E0B
+  - Mode Tema: Terang → Gelap
+  - Gaya Tata Letak: standard → bold
+  - Subheadline Hero diperbarui
+  - Badge Hero: "Emerald Prestige & Trust Edition • Co-Working & Cafe Jombang" → "Industrial Sharp Studio Edition • Co-Working & Cafe Jombang"
+  - Kutipan Hero diperbarui: "Industrial Sharp Studio Edition: Presisi, Kontras Tinggi, dan Kopi Terbaik Tanpa Kompromi."
+  - Banner Promo aktif: "INDUSTRIAL SHARP PROMO — Promo Spesial Industrial: Diskon 20% untuk semua menu Signature Coffee & Matcha Latte dengan nuansa crimson tegas."
+  - Pesan otomatis WhatsApp diperbarui
+  - Konten Tentang Kami (About) diperbarui
 
 ### Revisi #7 — 12.08 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Terapkan gaya referensi Emerald Prestige & Trust untuk Kopi Nalar: ubah tema warna ke hijau matcha/zamrud dengan aksen emas lembut (mode heritage terang), gunakan hero full-bleed berwibawa dengan tipografi Playfair Serif & Sans yang elegan serta section statistik kepercayaan yang rapi."
