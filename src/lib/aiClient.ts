@@ -58,17 +58,8 @@ import type {
 } from "@/types/generator";
 
 export const GEMINI_API_KEY_STORAGE = "ai_lp_gemini_key";
-const ENV_GEMINI_MODEL = (
-  process.env.NEXT_PUBLIC_GEMINI_MODEL ||
-  process.env.GEMINI_MODEL ||
-  ""
-)
-  .trim()
-  .replace(/^models\//i, "");
-export const GEMINI_MODEL_ID = ENV_GEMINI_MODEL || "gemini-3.5-flash-lite";
-export const GEMINI_MODEL_FALLBACK_CHAIN = Array.from(
-  new Set([GEMINI_MODEL_ID, "gemini-3.5-flash-lite", "gemini-3.8-flash"])
-);
+export const GEMINI_MODEL_ID = "gemini-3.5-flash-lite";
+export const GEMINI_MODEL_FALLBACK_CHAIN: readonly string[] = [GEMINI_MODEL_ID];
 
 export interface ConsultantAttachmentMeta {
   name: string;
@@ -271,7 +262,7 @@ function formatGeminiError(error: unknown): string {
       return `Kuota / rate limit Gemini API terlampaui (${msg}). Tunggu sebentar atau ganti API Key.`;
     }
     if (/HTTP 503|UNAVAILABLE|overloaded/i.test(msg)) {
-      return `Server Gemini API sedang sibuk sementara (${msg}). Sistem sudah mencoba retry & model cadangan.`;
+      return `Server Gemini API sedang sibuk sementara (${msg}). Sistem sudah mencoba retry otomatis.`;
     }
     if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) {
       return "Tidak dapat terhubung ke server Gemini API (gangguan jaringan/offline).";

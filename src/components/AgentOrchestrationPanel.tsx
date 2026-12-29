@@ -234,16 +234,18 @@ export function AgentOrchestrationPanel({
 
         {/* Friendly Error Banner + Retry */}
         {pipelineError && (
-          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-300/80 bg-rose-50/90 px-3.5 py-2.5 text-xs text-rose-800 dark:border-rose-500/35 dark:bg-rose-500/10 dark:text-rose-200">
-            <div className="flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
-              <span>{pipelineError}</span>
+          <div className="mt-3.5 flex flex-wrap items-start justify-between gap-2.5 overflow-hidden break-words rounded-xl border border-rose-300/80 bg-rose-50/90 px-3.5 py-2.5 text-xs text-rose-800 dark:border-rose-500/35 dark:bg-rose-500/10 dark:text-rose-200">
+            <div className="flex min-w-0 flex-1 items-start gap-2 overflow-hidden">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
+              <span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere] leading-relaxed">
+                {pipelineError}
+              </span>
             </div>
             {onRetry && (
               <button
                 type="button"
                 onClick={onRetry}
-                className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-rose-500"
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-rose-600 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-rose-500"
               >
                 <RefreshCw className="h-3 w-3" />
                 <span>Coba Lagi</span>
@@ -262,7 +264,7 @@ export function AgentOrchestrationPanel({
             {logs.map((agent) => (
               <div
                 key={`detail-${agent.id}`}
-                className="rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 text-xs dark:border-white/[0.08] dark:bg-[#080d1a]/80"
+                className="overflow-hidden break-words rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 text-xs dark:border-white/[0.08] dark:bg-[#080d1a]/80"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold text-slate-800 dark:text-slate-100">
@@ -274,7 +276,7 @@ export function AgentOrchestrationPanel({
                     </span>
                   )}
                 </div>
-                <p className="mt-1 text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
+                <p className="mt-1 break-words [overflow-wrap:anywhere] text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
                   {agent.summary}
                 </p>
                 {agent.details.length > 0 && (
@@ -282,10 +284,12 @@ export function AgentOrchestrationPanel({
                     {agent.details.map((line, i) => (
                       <li
                         key={`${agent.id}-log-${i}`}
-                        className="flex items-start gap-1.5"
+                        className="flex min-w-0 items-start gap-1.5"
                       >
                         <Terminal className="mt-0.5 h-3 w-3 shrink-0 text-cyan-500" />
-                        <span className="break-words">{line}</span>
+                        <span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]">
+                          {line}
+                        </span>
                       </li>
                     ))}
                   </ul>
