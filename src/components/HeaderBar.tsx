@@ -6,7 +6,6 @@ import {
   Moon,
   RotateCcw,
   Settings,
-  Sparkles,
   Sun,
   Volume2,
   VolumeX,
@@ -53,10 +52,13 @@ export function HeaderBar({
       <header className="mx-auto max-w-6xl rounded-2xl border border-slate-200/80 bg-white/80 shadow-lg shadow-slate-900/[0.04] backdrop-blur-xl transition-colors duration-300 dark:border-white/10 dark:bg-white/[0.03] dark:shadow-[0_12px_40px_rgba(0,0,0,0.45)]">
         <div className="flex h-14 items-center justify-between gap-3 px-4 sm:px-5">
           {/* Brand Identity */}
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 via-blue-500 to-indigo-600 text-white shadow-lg shadow-cyan-500/25 ring-1 ring-white/25">
-              <Sparkles className="h-4 w-4 stroke-[2.2]" />
-            </div>
+          <div className="flex min-w-0 items-center gap-2.5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/ai-landing-generator/logo-terastech.png"
+              alt="Logo TerasTech"
+              className="h-9 w-9 shrink-0 rounded-lg object-contain shadow-sm ring-1 ring-slate-200/80 dark:ring-white/15"
+            />
             <div className="flex min-w-0 items-center gap-2.5">
               <span className="truncate text-[15px] font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-base">
                 Teras

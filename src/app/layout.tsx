@@ -42,6 +42,11 @@ export const metadata: Metadata = {
   title: "TerasTech | AI Landing Page Generator",
   description:
     "TerasTech AI Landing Page Generator — Ubah tantangan bisnis klien menjadi platform web bisnis & landing page profesional melalui Mode Chat, Mode Voice dua arah, dan orkestrasi 3 AI Agent.",
+  icons: {
+    icon: "/ai-landing-generator/logo-terastech.png",
+    shortcut: "/ai-landing-generator/logo-terastech.png",
+    apple: "/ai-landing-generator/logo-terastech.png",
+  },
 };
 
 export default function RootLayout({
