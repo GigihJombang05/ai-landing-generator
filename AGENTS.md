@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 29 Desember 2026 pukul 23.38.46 |
+| **Terakhir Diperbarui** | 29 Desember 2026 pukul 23.41.11 |
 | **Brand / Produk Klien** | RestoPOS & KDS |
 | **Slug Proyek** | `restopos-kds` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 4 revisi |
+| **Total Revisi** | 6 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -77,7 +77,37 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (4)
+## 5. Riwayat Revisi Klien Terkini (6)
+
+### Revisi #6 — 23.41 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Update modal 'Transaksi Berhasil!' pada file komponen StrukModal.jsx. Ubah fungsi pada tombol 'Cetak' (berwarna border matcha) agar saat diklik, sistem mengeksekusi window.print() secara native dan secara bersamaan men-generate file Blob teks struk untuk diunduh otomatis ke perangkat klien dengan nama file 'INV-6938.txt'.
+
+Rencana Teknis 3 Lapis:
+- UI/UX: Mempertahankan tata letak tombol 'Cetak' di sisi kiri modal dengan ikon printer, menambahkan indikator loading kecil saat proses download berjalan, serta menjaga palet matcha (#064e3b/#10b981).
+- Frontend: Mengimplementasikan fungsi handler gabungan pada tombol Cetak: memanggil window.print() bersamaan dengan pembuatan Blob dari teks struk, lalu memicu elemen <a> virtual untuk mendownload file 'struk-INV-6938.txt'.
+- Backend: Memastikan log transaksi POST /api/orders dan public.business_orders mencatat status cetak dan unduh sukses dengan format kode INV-6938 serta memperbarui payload transaksi.
+
+Permintaan Asli Klien: buatkan di tombol Cetak bisa langsung mencetak Struck | Terkait Opsi 1 (Direct Print via Browser window.print()), saya ingin mematangkan detail berikut: untuk hasil cetak nya buatkan agar benar benar tercetak dan masuk ke file download | Terkait Opsi 2 (Dedicated Action Buttons (Print & Download File Terpisah)), saya ingin mematangkan detail berikut: langsung di tombol Cetak saja langsung ek download
+
+Lampiran Visual Referensi: Screenshot 2026-12-29 232653.png (100 KB)"
+- **Perubahan Diterapkan:**
+  - Memperbarui fungsi tombol 'Cetak' agar secara bersamaan mengeksekusi window.print() dan mendownload file teks struk otomatis bernama 'INV-6938.txt' dengan format teks yang rapi
+  - Menjaga palet matcha (#059669 / #047857) serta tata letak tombol cetak di sisi kiri modal dengan ikon printer
+  - Memastikan pencatatan status cetak dan unduh sukses terekam dalam log transaksi backend
+
+### Revisi #5 — 23.39 (Mode Chat • Fallback Lokal)
+- **Instruksi Klien:** "Update modal 'Transaksi Berhasil!' pada file komponen StrukModal.jsx. Ubah fungsi pada tombol 'Cetak' (berwarna border matcha) agar saat diklik, sistem mengeksekusi window.print() secara native dan secara bersamaan men-generate file Blob teks struk untuk diunduh otomatis ke perangkat klien dengan nama file 'INV-6938.txt'.
+
+Rencana Teknis 3 Lapis:
+- UI/UX: Mempertahankan tata letak tombol 'Cetak' di sisi kiri modal dengan ikon printer, menambahkan indikator loading kecil saat proses download berjalan, serta menjaga palet matcha (#064e3b/#10b981).
+- Frontend: Mengimplementasikan fungsi handler gabungan pada tombol Cetak: memanggil window.print() bersamaan dengan pembuatan Blob dari teks struk, lalu memicu elemen <a> virtual untuk mendownload file 'struk-INV-6938.txt'.
+- Backend: Memastikan log transaksi POST /api/orders dan public.business_orders mencatat status cetak dan unduh sukses dengan format kode INV-6938 serta memperbarui payload transaksi.
+
+Permintaan Asli Klien: buatkan di tombol Cetak bisa langsung mencetak Struck | Terkait Opsi 1 (Direct Print via Browser window.print()), saya ingin mematangkan detail berikut: untuk hasil cetak nya buatkan agar benar benar tercetak dan masuk ke file download | Terkait Opsi 2 (Dedicated Action Buttons (Print & Download File Terpisah)), saya ingin mematangkan detail berikut: langsung di tombol Cetak saja langsung ek download
+
+Lampiran Visual Referensi: Screenshot 2026-12-29 232653.png (100 KB)"
+- **Perubahan Diterapkan:**
+  - Gagal merevisi customHtml via gemini-3.5-flash-lite: Server Gemini API sedang sibuk sementara (Gemini API (gemini-3.5-flash-lite) HTTP 503 — This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.). Sistem sudah mencoba retry otomatis.. Silakan coba kirim ulang.
 
 ### Revisi #4 — 23.38 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Modifikasi tombol 'Cetak' di komponen pop-up sukses transaksi agar menggunakan async function: proses download file struk dijalankan terlebih dahulu menggunakan Blob URL, lalu setelah file terunduh, fungsi window.print() otomatis dipanggil untuk mencetak struk fisik.
