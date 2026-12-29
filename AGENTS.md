@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 29 Desember 2026 pukul 10.09.58 |
+| **Terakhir Diperbarui** | 29 Desember 2026 pukul 10.11.45 |
 | **Brand / Produk Klien** | Kopi Nalar |
 | **Slug Proyek** | `kopi-nalar` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Published (Siap Live) |
-| **Total Revisi** | 4 revisi |
+| **Total Revisi** | 5 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-nalar |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-nalar&mode=live |
 
@@ -84,7 +84,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (4)
+## 5. Riwayat Revisi Klien Terkini (5)
+
+### Revisi #5 — 10.11 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "ubah nomor whatsapp nya jadi nomor 082179783208, ubah semua yang bersangkutan dengan whatsapp"
+- **Perubahan Diterapkan:**
+  - Nomor WhatsApp: 6281234567890 → 6282179783208
 
 ### Revisi #4 — 10.09 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Ganti alur setelah checkout dengan menampilkan step-by-step payment gateway interface bernuansa warna matcha, tambahkan tab pilihan metode pembayaran (BCA, QRIS, GoPay, OVO), tampilkan nomor rekening/virtual account dengan tombol 'Salin' (copy-to-clipboard), serta sediakan form upload bukti transfer langsung di bawah instruksi pembayaran."
