@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 29 Desember 2026 pukul 10.06.43 |
+| **Terakhir Diperbarui** | 29 Desember 2026 pukul 10.07.11 |
 | **Brand / Produk Klien** | Kopi Nalar |
 | **Slug Proyek** | `kopi-nalar` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Published (Siap Live) |
-| **Total Revisi** | 2 revisi |
+| **Total Revisi** | 3 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-nalar |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-nalar&mode=live |
 
@@ -84,7 +84,15 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (2)
+## 5. Riwayat Revisi Klien Terkini (3)
+
+### Revisi #3 — 10.07 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Ganti warna aksen latar belakang tombol dan border menjadi hijau matcha gelap (#2C5E3B); ubah layout kartu produk katalog menjadi 3 kolom dengan efek hover zoom; perbesar ukuran font judul hero menjadi 42px dengan tebal bold; tambahkan section galeri foto co-working space di atas footer."
+- **Perubahan Diterapkan:**
+  - Primary Color: #2F6B4F → #2C5E3B
+  - Accent Color: → #2C5E3B
+  - Gaya Tata Letak: standard → bold
+  - Section ditambahkan: Galeri Produksi
 
 ### Revisi #2 — 10.06 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Tambahkan section Banner Promo Diskon 20% khusus Matcha Latte di bagian atas tepat di bawah header; ubah teks tombol utama hero menjadi 'Ambil Promo Sekarang'; tambahkan label badge 'Diskon Hari Ini' pada kartu produk Matcha Latte; aktifkan pop-up WhatsApp otomatis saat tombol reservasi diklik."
