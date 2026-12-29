@@ -9,12 +9,12 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | Field | Spesifikasi Final |
 | :--- | :--- |
 | **Nama Brand / Produk** | RestoPOS & KDS |
-| **Kategori Industri** | SaaS F&B Kasir & Dapur |
-| **Tagline** | Sistem Kasir POS & Kitchen Display Terintegrasi untuk Kuliner Modern |
+| **Kategori Industri** | Sistem POS & Dapur Restoran |
+| **Tagline** | Sinkronisasi Kasir dan Dapur Restoran Secara Real-Time |
 | **Slug URL** | `restopos-kds` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 10 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 00.11.34 |
+| **Total Revisi Final** | 0 revisi |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 00.13.35 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -52,9 +52,9 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 - Tulis HTML, CSS, dan JS secara efisien dan ringkas (tanpa komentar/spasi berlebihan) agar tidak terpotong batas token.
 - Deklarasikan semua fungsi (`switchTab`, `renderMenu`, `filterCategory`, `addToCart`, `updateQty`, `removeItem`, `clearCart`, `setPaymentMethod`, `setQuickCash`, `calculateChange`, `checkoutOrder`, `closeReceiptModal`, `updateOrderStatus`, `renderKDS`, `renderFinancials`) secara global (`window.*`).
 - Panggil fungsi inisialisasi (`renderMenu`, `renderKDS`, `renderFinancials`, `updateClock`, `lucide.createIcons()`) langsung di akhir `<script>` dan pastikan tag penutup `</script></body></html>` lengkap.
-- **Masalah / Tantangan yang Diselesaikan:** Mengelola pencatatan pesanan kasir, sinkronisasi antrean dapur, dan rekapitulasi finansial secara manual yang rentan salah hitung dan lambat.
-- **Target Pasar Utama:** Pemilik restoran, kafe, dan pemilik usaha kuliner modern yang membutuhkan sistem POS dan Kitchen Display System yang cepat dan terintegrasi.
-- **Tujuan & Konversi Utama:** Kasir POS interaktif dengan katalog menu, Kitchen Display System (KDS) rekap produksi otomatis, sistem cetak struk thermal, dan rekap finansial real-time.
+- **Masalah / Tantangan yang Diselesaikan:** Restoran sering mengalami kesulitan dalam sinkronisasi pesanan antara kasir (FOH) dan dapur (KDS) secara real-time, yang berpotensi menyebabkan kesalahan menu dan keterlambatan penyajian.
+- **Target Pasar Utama:** Pemilik restoran, kafe, rumah makan, dan kasir yang membutuhkan sistem POS dan KDS yang ringkas, cepat, dan mudah dioperasikan.
+- **Tujuan & Konversi Utama:** Kasir POS dengan split katalog & keranjang, KDS dapur dengan rekap produksi massal, kalkulasi pajak & kembalian otomatis, serta rekap finansial real-time.
 
 ---
 
@@ -63,33 +63,34 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 - **Palet Warna:** Hijau Matcha Organik (`matcha`) — Hangat, Natural & Artisanal
   - Primary: `#2F6B4F` | Secondary: `#5B8E70` | Accent: `#C89B54`
 - **Gaya Tata Letak & Tone:** `standard` — Profesional, Cepat, Efisien
-- **Hero Badge:** SaaS Restoran All-in-One
-- **Hero Headline:** Kelola Kasir, Dapur, dan Finansial dalam Satu Layar
-- **Hero Subheadline:** Sinkronisasi antrean dapur otomatis dan rekap finansial real-time bebas salah hitung.
+- **Hero Badge:** SaaS Restoran Terpadu
+- **Hero Headline:** Operasional Resto Lebih Cepat Tanpa Miskomunikasi Dapur
+- **Hero Subheadline:** Solusi POS modern dan Kitchen Display System terintegrasi untuk eliminasi kesalahan pesanan.
 - **Metrik Social Proof:** **4.9/5** (Rating Pelanggan Lokal) • **< 5 Mnt** (Siap Ambil Pre-Order) • **100%** (Bahan Premium Pilihan)
-- **CTA WhatsApp Aktif:** `Buka Kasir POS` → `https://wa.me/6281234567890?text=Halo%20RestoPOS%20%26%20KDS%2C%20saya%20tertarik%20dengan%20kasir%20pos%20interaktif%20dengan%20katalog%20menu%2C%20kitchen%20display%20system%20(kds)%20rekap%20produksi%20otomatis%2C%20sistem%20cetak%20struk%20thermal%2C%20dan%20rekap%20finansial%20real-time.%20Boleh%20minta%20informasi%20lengkapnya%3F`
+- **CTA WhatsApp Aktif:** `Buka Kasir POS` → `https://wa.me/6281234567890?text=Halo%20RestoPOS%20%26%20KDS%2C%20saya%20tertarik%20dengan%20kasir%20pos%20dengan%20split%20katalog%20%26%20keranjang%2C%20kds%20dapur%20dengan%20rekap%20produksi%20massal%2C%20kalkulasi%20pajak%20%26%20kembalian%20otomatis%2C%20serta%20rekap%20finansial%20real-time.%20Boleh%20minta%20informasi%20lengkapnya%3F`
 
 ---
 
 ## 4. Alur Bisnis Fungsional Produksi (`catalog_cart`)
 
-- **Judul Modul:** Kalkulator Custom Order & Produksi RestoPOS & KDS
-- **Deskripsi Modul:** Pilih produk cetak/manufaktur, atur spesifikasi ukuran, bahan, dan jumlah untuk melihat estimasi harga instan lalu konfirmasi order.
+- **Judul Modul:** Jadwalkan Survei Lokasi & Cek Tipe Unit
+- **Deskripsi Modul:** Pilih tipe unit di RestoPOS & KDS dan atur jadwal kunjungan langsung bersama konsultan resmi kami.
+- **Slot Jam Operasional:** `09:00`, `11:00`, `13:30`, `15:00`, `16:30`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih Produk Custom
-2. Atur Ukuran, Bahan & Jumlah
-3. Cek Estimasi Harga Otomatis
-4. Konfirmasi Order & Kirim WA
+1. Pilih Tipe Unit / Cluster
+2. Pilih Tanggal & Jam Survei
+3. Isi Nama & Nomor WhatsApp
+4. Terima Konfirmasi Jadwal Survei
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Ayam Bakar Madu** | Makanan | Rp 35.000 / porsi | Tersedia |
-| 2 | **Nasi Goreng Spesial** | Makanan | Rp 28.000 / porsi | Tersedia |
-| 3 | **Es Kopi Susu Gula Aren** | Minuman | Rp 18.000 / cup | Tersedia |
-| 4 | **Paket Ayam + Es Jeruk** | Paket | Rp 45.000 / paket | Tersedia |
+| 1 | **Lele Goreng Kriuk** | Makanan | Rp 18.000 porsi | Tersedia |
+| 2 | **Ayam Bakar Madu** | Makanan | Rp 25.000 porsi | Tersedia |
+| 3 | **Es Teh Manis Jumbo** | Minuman | Rp 5.000 gelas | Tersedia |
+| 4 | **Paket Lele + Es Teh** | Paket | Rp 21.000 paket | Tersedia |
 
 ---
 
@@ -107,8 +108,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Kasir POS interaktif dengan katalog menu** (Prioritas Utama) — Dirancang khusus di RestoPOS & KDS untuk mendukung kasir pos interaktif dengan katalog menu secara cepat, rapi, dan nyaman bagi pemilik restoran.
-2. **Kitchen Display System (KDS) rekap produksi otomatis** (Siap Pakai) — Dirancang khusus di RestoPOS & KDS untuk mendukung kitchen display system (kds) rekap produksi otomatis secara cepat, rapi, dan nyaman bagi pemilik restoran.
+1. **Kasir POS dengan split katalog & keranjang** (Prioritas Utama) — Dirancang khusus di RestoPOS & KDS untuk mendukung kasir pos dengan split katalog & keranjang secara cepat, rapi, dan nyaman bagi pemilik restoran.
+2. **KDS dapur dengan rekap produksi massal** (Siap Pakai) — Dirancang khusus di RestoPOS & KDS untuk mendukung kds dapur dengan rekap produksi massal secara cepat, rapi, dan nyaman bagi pemilik restoran.
 3. **Signature Artisanal Recipe** (Fresh Brewed) — Menggunakan bahan pilihan yang diseduh fresh per pesanan untuk menjaga aroma dan tekstur terbaik.
 4. **Express Pre-Order Tanpa Antre** (Hemat 15 Menit) — Pesan sebelum berangkat dan langsung ambil di kasir tanpa perlu menunggu lama di jam sibuk.
 
@@ -116,72 +117,13 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[00.11]** "Update modal sukses transaksi 'Transaksi Berhasil!' dengan palet matcha. Ubah bagian tombol footer menjadi tepat 2 tombol saja: Tombol sebelah kiri bertuliskan 'Unduh' (ikon download) yang memicu unduhan file struk langsung ke file manager perangkat (laptop/HP) sekaligus membuka dialog print. Tombol sebelah kanan bertuliskan 'Selesai' untuk menutup modal. Hapus tombol PDF yang berlebih.
-
-Rencana Teknis 3 Lapis:
-- UI/UX: Merombak footer modal sukses 'Transaksi Berhasil!' pada palet matcha. Menghapus 3 tombol lama, menggantinya dengan layout grid 2 kolom: Tombol 'Unduh' (ikon panah turun, warna outline/aksen matcha) di kiri, dan Tombol 'Selesai' (warna solid matcha) di kanan. Responsif di mobile dan desktop.
-- Frontend: Menggunakan fungsi native window.print() dan Blob/html2canvas yang dipicu saat tombol 'Unduh' diklik untuk menyimpan dokumen struk ke direktori Downloads perangkat. Mengikat aksi klik tombol 'Selesai' untuk menutup modal dan mengosongkan state keranjang belanja.
-- Backend: Mencatat log unduhan transaksi dengan kode REG-[INV-6938] ke tabel public.business_orders melalui payload POST /api/sites dan /api/orders. Memastikan status transaksi terupdate otomatis di PostgreSQL.
-
-Permintaan Asli Klien: saya mau ketika tombol Cetak diklik maka struk langsung tercetak dan terdownload di semua perangkat (laptop, hp, dll), dan buatkan 2 tombol saja yaitu sebelah kiri tombol Cetak (unduh / download) yang akan terunduh ke file manajer perangkat seperti perangkat laptop yang ada di pojok kanan atas seperti gambar diatas, dan sebelah kanan tombol Selesai
-
-Lampiran Visual Referensi: Screenshot 2026-12-29 234734.png (369 KB)" → Palet matcha modal sukses; Mengubah footer modal menjadi tepat 2 tombol (Unduh & Selesai); Menghapus tombol PDF berlebih dan integrasi download + print
-2. **[00.10]** "Update modal sukses transaksi 'Transaksi Berhasil!' dengan palet matcha. Ubah bagian tombol footer menjadi tepat 2 tombol saja: Tombol sebelah kiri bertuliskan 'Unduh' (ikon download) yang memicu unduhan file struk langsung ke file manager perangkat (laptop/HP) sekaligus membuka dialog print. Tombol sebelah kanan bertuliskan 'Selesai' untuk menutup modal. Hapus tombol PDF yang berlebih.
-
-Rencana Teknis 3 Lapis:
-- UI/UX: Merombak footer modal sukses 'Transaksi Berhasil!' pada palet matcha. Menghapus 3 tombol lama, menggantinya dengan layout grid 2 kolom: Tombol 'Unduh' (ikon panah turun, warna outline/aksen matcha) di kiri, dan Tombol 'Selesai' (warna solid matcha) di kanan. Responsif di mobile dan desktop.
-- Frontend: Menggunakan fungsi native window.print() dan Blob/html2canvas yang dipicu saat tombol 'Unduh' diklik untuk menyimpan dokumen struk ke direktori Downloads perangkat. Mengikat aksi klik tombol 'Selesai' untuk menutup modal dan mengosongkan state keranjang belanja.
-- Backend: Mencatat log unduhan transaksi dengan kode REG-[INV-6938] ke tabel public.business_orders melalui payload POST /api/sites dan /api/orders. Memastikan status transaksi terupdate otomatis di PostgreSQL.
-
-Permintaan Asli Klien: saya mau ketika tombol Cetak diklik maka struk langsung tercetak dan terdownload di semua perangkat (laptop, hp, dll), dan buatkan 2 tombol saja yaitu sebelah kiri tombol Cetak (unduh / download) yang akan terunduh ke file manajer perangkat seperti perangkat laptop yang ada di pojok kanan atas seperti gambar diatas, dan sebelah kanan tombol Selesai
-
-Lampiran Visual Referensi: Screenshot 2026-12-29 234734.png (369 KB)" → Gagal merevisi customHtml via gemini-3.5-flash-lite: Server Gemini API sedang sibuk sementara (Gemini API (gemini-3.5-flash-lite) HTTP 503 — This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.). Sistem sudah mencoba retry otomatis.. Silakan coba kirim ulang.
-3. **[23.46]** "Revisi footer modal transaksi sukses pada StrukModal.tsx dengan membagi aksi menjadi 3 tombol: 1) Tombol 'Cetak Thermal' (bg-emerald-600, text-white) untuk window.print(), 2) Tombol 'Download PDF' (bg-gray-100, text-gray-800) untuk mendownload file .pdf struk langsung ke folder Downloads perangkat, dan 3) Tombol 'Selesai'. Pastikan file hasil unduhan tersimpan rapi di direktori download HP maupun laptop.
-
-Rencana Teknis 3 Lapis:
-- UI/UX: Mengubah layout footer modal dari 2 tombol menjadi 3 tombol tersusun rapi: 'Cetak Thermal' (primer matcha), 'Download PDF' (sekunder), dan 'Tutup' untuk fleksibilitas maksimal di HP dan Laptop.
-- Frontend: Membuat handler terpisah untuk tombol Download PDF menggunakan dynamic anchor download tag dengan format nama file 'Struk-[INV-6938].pdf' yang langsung masuk direktori unduhan.
-- Backend: Memastikan data pemesanan terstruktur di PostgreSQL public.business_orders dengan pencatatan timestamp download file untuk kebutuhan audit pelaporan kasir.
-
-Permintaan Asli Klien: Terkait Opsi 1 (Direct Print via Browser window.print()), saya ingin mematangkan detail berikut: untuk hasil cetak nya buatkan agar benar benar tercetak dan masuk ke file download | Terkait Opsi 2 (Dedicated Action Buttons (Print & Download File Terpisah)), saya ingin mematangkan detail berikut: langsung di tombol Cetak saja langsung ek download | Terkait Opsi 1 (Single Click Dual Action: Print & Auto-Download PDF/TXT), saya ingin mematangkan detail berikut: dimana lihat hasil cetak nya, saya mau ketika di cetak langsung ke download di perangkat laptop atau hp
-
-Lampiran Visual Referensi: Screenshot 2026-12-29 232653.png (100 KB)" → Merevisi footer modal transaksi sukses menjadi 3 tombol terpisah (Cetak Thermal, Download PDF, Selesai) dengan handler terpisah untuk unduhan file PDF/TXT ke direktori perangkat dan pencatatan audit backend
-4. **[23.44]** "Update modal 'Transaksi Berhasil!' pada file komponen StrukModal.tsx. Pada tombol Cetak dengan warna latar netral dan ikon printer, tambahkan onClick handler yang memicu fungsi ganda secara sinkron: pertama, generate blob PDF struk pesanan menggunakan library jsPDF/html2pdf dan trigger browser download otomatis ke folder Downloads perangkat (laptop/HP); kedua, eksekusi window.print(). Tampilkan toast notifikasi sukses 'File struk berhasil didownload ke perangkat' setelah tombol ditekan.
-
-Rencana Teknis 3 Lapis:
-- UI/UX: Menambahkan indikator toast helper kecil di bawah modal sukses yang bertuliskan 'Struk tersimpan ke folder Download & dialog cetak dibuka' serta menyempurnakan ikon printer pada tombol matcha.
-- Frontend: Mengimplementasikan fungsi handler gabungan di React: memicu 1) jsPDF / HTML-to-Blob converter untuk mendownload file .pdf ke perangkat, dan 2) pemanggilan window.print() secara simultan.
-- Backend: Mencatat log status cetak dan unduh struk pada tabel public.business_orders dengan kode transaksi INV-6938 di PostgreSQL, serta memperbarui endpoint /api/orders.
-
-Permintaan Asli Klien: Terkait Opsi 1 (Direct Print via Browser window.print()), saya ingin mematangkan detail berikut: untuk hasil cetak nya buatkan agar benar benar tercetak dan masuk ke file download | Terkait Opsi 2 (Dedicated Action Buttons (Print & Download File Terpisah)), saya ingin mematangkan detail berikut: langsung di tombol Cetak saja langsung ek download | Terkait Opsi 1 (Single Click Dual Action: Print & Auto-Download PDF/TXT), saya ingin mematangkan detail berikut: dimana lihat hasil cetak nya, saya mau ketika di cetak langsung ke download di perangkat laptop atau hp
-
-Lampiran Visual Referensi: Screenshot 2026-12-29 232653.png (100 KB)" → Sempurnakan fungsi dual-action tombol Cetak: memicu auto-download file .txt struk ke perangkat sekaligus window.print() dan menampilkan toast sukses
-5. **[23.41]** "Update modal 'Transaksi Berhasil!' pada file komponen StrukModal.jsx. Ubah fungsi pada tombol 'Cetak' (berwarna border matcha) agar saat diklik, sistem mengeksekusi window.print() secara native dan secara bersamaan men-generate file Blob teks struk untuk diunduh otomatis ke perangkat klien dengan nama file 'INV-6938.txt'.
-
-Rencana Teknis 3 Lapis:
-- UI/UX: Mempertahankan tata letak tombol 'Cetak' di sisi kiri modal dengan ikon printer, menambahkan indikator loading kecil saat proses download berjalan, serta menjaga palet matcha (#064e3b/#10b981).
-- Frontend: Mengimplementasikan fungsi handler gabungan pada tombol Cetak: memanggil window.print() bersamaan dengan pembuatan Blob dari teks struk, lalu memicu elemen <a> virtual untuk mendownload file 'struk-INV-6938.txt'.
-- Backend: Memastikan log transaksi POST /api/orders dan public.business_orders mencatat status cetak dan unduh sukses dengan format kode INV-6938 serta memperbarui payload transaksi.
-
-Permintaan Asli Klien: buatkan di tombol Cetak bisa langsung mencetak Struck | Terkait Opsi 1 (Direct Print via Browser window.print()), saya ingin mematangkan detail berikut: untuk hasil cetak nya buatkan agar benar benar tercetak dan masuk ke file download | Terkait Opsi 2 (Dedicated Action Buttons (Print & Download File Terpisah)), saya ingin mematangkan detail berikut: langsung di tombol Cetak saja langsung ek download
-
-Lampiran Visual Referensi: Screenshot 2026-12-29 232653.png (100 KB)" → Memperbarui fungsi tombol 'Cetak' agar secara bersamaan mengeksekusi window.print() dan mendownload file teks struk otomatis bernama 'INV-6938.txt' dengan format teks yang rapi; Menjaga palet matcha (#059669 / #047857) serta tata letak tombol cetak di sisi kiri modal dengan ikon printer; Memastikan pencatatan status cetak dan unduh sukses terekam dalam log transaksi backend
-6. **[23.39]** "Update modal 'Transaksi Berhasil!' pada file komponen StrukModal.jsx. Ubah fungsi pada tombol 'Cetak' (berwarna border matcha) agar saat diklik, sistem mengeksekusi window.print() secara native dan secara bersamaan men-generate file Blob teks struk untuk diunduh otomatis ke perangkat klien dengan nama file 'INV-6938.txt'.
-
-Rencana Teknis 3 Lapis:
-- UI/UX: Mempertahankan tata letak tombol 'Cetak' di sisi kiri modal dengan ikon printer, menambahkan indikator loading kecil saat proses download berjalan, serta menjaga palet matcha (#064e3b/#10b981).
-- Frontend: Mengimplementasikan fungsi handler gabungan pada tombol Cetak: memanggil window.print() bersamaan dengan pembuatan Blob dari teks struk, lalu memicu elemen <a> virtual untuk mendownload file 'struk-INV-6938.txt'.
-- Backend: Memastikan log transaksi POST /api/orders dan public.business_orders mencatat status cetak dan unduh sukses dengan format kode INV-6938 serta memperbarui payload transaksi.
-
-Permintaan Asli Klien: buatkan di tombol Cetak bisa langsung mencetak Struck | Terkait Opsi 1 (Direct Print via Browser window.print()), saya ingin mematangkan detail berikut: untuk hasil cetak nya buatkan agar benar benar tercetak dan masuk ke file download | Terkait Opsi 2 (Dedicated Action Buttons (Print & Download File Terpisah)), saya ingin mematangkan detail berikut: langsung di tombol Cetak saja langsung ek download
-
-Lampiran Visual Referensi: Screenshot 2026-12-29 232653.png (100 KB)" → Gagal merevisi customHtml via gemini-3.5-flash-lite: Server Gemini API sedang sibuk sementara (Gemini API (gemini-3.5-flash-lite) HTTP 503 — This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.). Sistem sudah mencoba retry otomatis.. Silakan coba kirim ulang.
+- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
 
 ---
 
 ## 7. Integrasi Backend PostgreSQL & Arsitektur Teknis
 
-- **Engine Arsitektur AI:** Gemini AI (`gemini-3.5-flash-lite`) • Visual Tone: **clean corporate**
+- **Engine Arsitektur AI:** Gemini AI (`gemini-3.5-flash-lite`) • Visual Tone: **emerald prestige**
 - **Spesifikasi Backend Website (`backendSpec`):**
   - **Entity Type:** `order`
   - **Prefix Kode Transaksi:** `ORD-`
