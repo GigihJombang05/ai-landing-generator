@@ -18,10 +18,13 @@ import {
   EMPTY_BRIEF,
 } from "@/data/presets";
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
+import { useGeminiGuard } from "@/hooks/useGeminiGuard";
 import { resolveBusinessFlow } from "@/lib/agentEngine";
 import {
   extractBriefWithAI,
+  getGlobalGeminiCooldownRemainingSec,
   hasGeminiApiKey,
+  isGeminiGlobalLocked,
   runThreeAgentGenerationWithAI,
   type ConsultantHandoffPayload,
 } from "@/lib/aiClient";
@@ -114,6 +117,7 @@ export default function HomePage() {
   );
   const [isGenerating, setIsGenerating] = useState(false);
   const [pipelineError, setPipelineError] = useState<string | null>(null);
+  const geminiGuard = useGeminiGuard();
   const [mobileTab, setMobileTab] = useState<"portal" | "status">("portal");
   const [isPublishOpen, setIsPublishOpen] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
@@ -257,7 +261,7 @@ export default function HomePage() {
       rawUserPrompt?: string,
       resumeFromStage2 = false
     ) => {
-      if (isGeneratingRef.current) return;
+      if (isGeneratingRef.current || isGeminiGlobalLocked()) return;
 
       clearTimers();
       runIdRef.current += 1;
@@ -530,7 +534,13 @@ export default function HomePage() {
 
       const cleanedPrompt = (promptOverride || "").trim();
       if (cleanedPrompt) {
-        if (isGeneratingRef.current || isUnderstandingBriefRef.current) return;
+        if (
+          isGeneratingRef.current ||
+          isUnderstandingBriefRef.current ||
+          isGeminiGlobalLocked()
+        ) {
+          return;
+        }
         isUnderstandingBriefRef.current = true;
         setIsUnderstandingBrief(true);
         const nowLabel = formatShortTime(new Date());
@@ -556,6 +566,14 @@ export default function HomePage() {
                 }
               : undefined
           );
+          // Jika extractBriefWithAI memicu HTTP 429 cooldown, hentikan sebelum membakar kuota Tahap 01/02
+          const cooldownAfterExtract = getGlobalGeminiCooldownRemainingSec();
+          if (cooldownAfterExtract > 0) {
+            setPipelineError(
+              `Batas kuota token Gemini API (HTTP 429 / TPM 250.000/menit) terlampaui. Silakan tunggu ${cooldownAfterExtract} detik lagi sebelum mencoba kembali.`
+            );
+            return;
+          }
           const nextBrief: ClientBrief = { ...extracted.brief };
           briefRef.current = nextBrief;
           setBrief(nextBrief);
@@ -1040,7 +1058,7 @@ export default function HomePage() {
           }`}
         >
           <QuickBusinessFlowStrip
-            isDisabled={isUnderstandingBrief}
+            isDisabled={isUnderstandingBrief || isGenerating || geminiGuard.isLocked}
             onSelectPrompt={(prompt) =>
               handleSubmitAssistantMessage(prompt, "chat")
             }

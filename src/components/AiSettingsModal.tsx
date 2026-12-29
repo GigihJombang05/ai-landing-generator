@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
+  Clock,
   Eye,
   EyeOff,
   KeyRound,
@@ -14,6 +15,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { useGeminiGuard } from "@/hooks/useGeminiGuard";
 import {
   clearGeminiApiKey,
   GEMINI_MODEL_ID,
@@ -41,6 +43,8 @@ export function AiSettingsModal({
     type: "success" | "error";
     text: string;
   } | null>(null);
+  const geminiGuard = useGeminiGuard();
+  const isActionLocked = isTesting || geminiGuard.isLocked;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -272,15 +276,23 @@ export function AiSettingsModal({
             <button
               type="button"
               onClick={handleTestConnection}
-              disabled={isTesting || !apiKeyInput.trim()}
+              disabled={isActionLocked || !apiKeyInput.trim()}
               className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-cyan-500/50 bg-cyan-50 px-3.5 py-2.5 text-xs font-bold text-cyan-800 transition hover:bg-cyan-100 disabled:cursor-not-allowed disabled:opacity-45 dark:bg-cyan-500/15 dark:text-cyan-200 dark:hover:bg-cyan-500/25"
             >
               {isTesting ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : geminiGuard.cooldownRemainingSec > 0 ? (
+                <Clock className="h-3.5 w-3.5" />
               ) : (
                 <PlugZap className="h-3.5 w-3.5" />
               )}
-              <span>{isTesting ? "Mengetes..." : "Tes Koneksi"}</span>
+              <span>
+                {isTesting
+                  ? "Mengetes..."
+                  : geminiGuard.cooldownRemainingSec > 0
+                    ? `Tunggu ${geminiGuard.cooldownRemainingSec}d`
+                    : "Tes Koneksi"}
+              </span>
             </button>
 
             <button

@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { AIComposerBar } from "@/components/AIComposerBar";
+import { useGeminiGuard } from "@/hooks/useGeminiGuard";
 import type {
   ConsultantAttachmentMeta,
   ConsultantTechnicalPlan,
@@ -108,6 +109,7 @@ export function FloatingRevisionWidget({
   const [internalIsOpen, setInternalIsOpen] = useState(false);
   const [internalDraft, setInternalDraft] = useState("");
   const feedEndRef = useRef<HTMLDivElement | null>(null);
+  const geminiGuard = useGeminiGuard();
 
   const isOpen =
     typeof controlledIsOpen === "boolean" ? controlledIsOpen : internalIsOpen;
@@ -432,9 +434,9 @@ export function FloatingRevisionWidget({
                     <button
                       key={chip}
                       type="button"
-                      disabled={isRevising}
+                      disabled={isRevising || geminiGuard.isLocked}
                       onClick={() => onApplyRevision(chip, "chip")}
-                      className="rounded-full border border-slate-800 bg-slate-900 px-2.5 py-1 text-[10px] font-semibold text-slate-300 transition hover:border-indigo-400/60 hover:bg-indigo-500/10 hover:text-indigo-200 disabled:opacity-50"
+                      className="rounded-full border border-slate-800 bg-slate-900 px-2.5 py-1 text-[10px] font-semibold text-slate-300 transition hover:border-indigo-400/60 hover:bg-indigo-500/10 hover:text-indigo-200 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       + {chip}
                     </button>

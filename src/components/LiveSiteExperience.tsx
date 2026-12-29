@@ -32,6 +32,7 @@ import {
   composeHandoffInstruction,
   GEMINI_API_KEY_STORAGE,
   hasGeminiApiKey,
+  isGeminiGlobalLocked,
   type ConsultantAttachmentMeta,
   type ConsultantHandoffPayload,
   type ConsultantTechnicalPlan,
@@ -260,7 +261,14 @@ export function LiveSiteExperience() {
     async (instruction: string, source: "voice" | "text" | "chip") => {
       const currentRecord = siteRecordRef.current;
       const cleaned = instruction.trim();
-      if (!currentRecord || !cleaned || isRevisingRef.current) return;
+      if (
+        !currentRecord ||
+        !cleaned ||
+        isRevisingRef.current ||
+        isGeminiGlobalLocked()
+      ) {
+        return;
+      }
 
       pipelineTimersRef.current.forEach((id) => window.clearTimeout(id));
       pipelineTimersRef.current = [];

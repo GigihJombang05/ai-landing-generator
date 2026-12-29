@@ -6,6 +6,7 @@ import {
   ArrowRight,
   CheckCircle2,
   ChevronDown,
+  Clock,
   Code2,
   Database,
   Loader2,
@@ -14,6 +15,7 @@ import {
   Terminal,
 } from "lucide-react";
 import type { AgentId, AgentLogEntry } from "@/types/generator";
+import { useGeminiGuard } from "@/hooks/useGeminiGuard";
 
 interface AgentOrchestrationPanelProps {
   logs: AgentLogEntry[];
@@ -52,6 +54,7 @@ export function AgentOrchestrationPanel({
   onRetry,
 }: AgentOrchestrationPanelProps) {
   const [showLogs, setShowLogs] = useState(false);
+  const geminiGuard = useGeminiGuard();
   const isSidebar = layout === "sidebar";
 
   const completedCount = logs.filter((l) => l.status === "completed").length;
@@ -244,11 +247,21 @@ export function AgentOrchestrationPanel({
             {onRetry && (
               <button
                 type="button"
+                disabled={isGenerating || geminiGuard.isLocked}
                 onClick={onRetry}
-                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-rose-600 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-rose-500"
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-rose-600 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-rose-500 disabled:cursor-not-allowed disabled:opacity-55"
               >
-                <RefreshCw className="h-3 w-3" />
-                <span>Coba Lagi</span>
+                {geminiGuard.cooldownRemainingSec > 0 ? (
+                  <>
+                    <Clock className="h-3 w-3" />
+                    <span>Tunggu {geminiGuard.cooldownRemainingSec}d</span>
+                  </>
+                ) : (
+                  <>
+                    <RefreshCw className="h-3 w-3" />
+                    <span>Coba Lagi</span>
+                  </>
+                )}
               </button>
             )}
           </div>

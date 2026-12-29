@@ -25,10 +25,12 @@ import {
   type ComposerAttachment,
 } from "@/components/AIComposerBar";
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
+import { useGeminiGuard } from "@/hooks/useGeminiGuard";
 import {
   consultWithAI,
   GEMINI_MODEL_ID,
   hasGeminiApiKey,
+  isGeminiGlobalLocked,
   type ConsultantAgentRole,
   type ConsultantDesignOption,
   type ConsultantHandoffPayload,
@@ -392,6 +394,7 @@ export function ConsultantPanel({
   const [activeView, setActiveView] = useState<"chat" | "references">("chat");
   const [refColorFilter, setRefColorFilter] =
     useState<ReferenceColorFilter>("all");
+  const geminiGuard = useGeminiGuard();
   const [savedOptionNotice, setSavedOptionNotice] = useState<{
     label: string;
     title: string;
@@ -466,7 +469,13 @@ export function ConsultantPanel({
       attachment?: ComposerAttachment
     ) => {
       const cleaned = rawText.trim();
-      if ((!cleaned && !attachment) || isThinkingRef.current) return;
+      if (
+        (!cleaned && !attachment) ||
+        isThinkingRef.current ||
+        isGeminiGlobalLocked()
+      ) {
+        return;
+      }
 
       isThinkingRef.current = true;
       setIsThinking(true);
@@ -490,7 +499,7 @@ export function ConsultantPanel({
 
       try {
         const historyPayload: ConsultantHistoryMessage[] = withUser
-          .slice(-6)
+          .slice(-3)
           .map((item) => ({
             role: item.role,
             text: item.text,
@@ -1278,8 +1287,9 @@ export function ConsultantPanel({
                 <button
                   key={chip.label}
                   type="button"
+                  disabled={isThinking || geminiGuard.isLocked}
                   onClick={() => void handleSendMessage(chip.prompt, "chat")}
-                  className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold transition ${
+                  className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-45 ${
                     isFloating
                       ? "border-slate-800 bg-slate-900 text-slate-300 hover:border-cyan-400/60 hover:bg-cyan-500/10 hover:text-cyan-200"
                       : "border-slate-200/90 bg-slate-50 text-slate-700 hover:border-cyan-500/50 hover:bg-cyan-50/70 hover:text-cyan-800 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300"

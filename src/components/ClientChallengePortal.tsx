@@ -7,6 +7,7 @@ import {
   Briefcase,
   CalendarCheck2,
   ChevronDown,
+  Clock,
   Code2,
   Coffee,
   FileText,
@@ -19,6 +20,7 @@ import {
 } from "lucide-react";
 import { AIComposerBar } from "@/components/AIComposerBar";
 import { ConsultantPanel } from "@/components/ConsultantPanel";
+import { useGeminiGuard } from "@/hooks/useGeminiGuard";
 import { APP_CONFIG } from "@/config/appConfig";
 import { DEMO_PRESETS } from "@/data/presets";
 import {
@@ -194,6 +196,9 @@ export function ClientChallengePortal({
   const [showBriefEditor, setShowBriefEditor] = useState(false);
   const [showConversationLog, setShowConversationLog] = useState(false);
   const [isConsultantOpen, setIsConsultantOpen] = useState(false);
+  const geminiGuard = useGeminiGuard();
+  const isActionLocked =
+    isGenerating || isUnderstandingBrief || geminiGuard.isLocked;
   const chatEndRef = useRef<HTMLDivElement | null>(null);
   const promptSectionRef = useRef<HTMLElement | null>(null);
 
@@ -224,6 +229,7 @@ export function ClientChallengePortal({
 
   const handleSubmitForm = (event: React.FormEvent) => {
     event.preventDefault();
+    if (isActionLocked) return;
     const pendingPrompt = chatInput.trim();
     const handoffToSend = consultantHandoff;
     if (pendingPrompt) {
@@ -633,7 +639,7 @@ export function ClientChallengePortal({
                 <button
                   type="submit"
                   disabled={
-                    isGenerating || (APP_CONFIG.LIMIT_ENABLED && !quotaAllowed)
+                    isActionLocked || (APP_CONFIG.LIMIT_ENABLED && !quotaAllowed)
                   }
                   className="group inline-flex h-11 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-600 px-7 text-sm font-bold text-white shadow-[0_8px_30px_rgba(34,211,238,0.28)] ring-1 ring-white/25 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_38px_rgba(34,211,238,0.42)] hover:brightness-110 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-65 disabled:hover:translate-y-0 sm:min-w-[230px]"
                 >
@@ -641,6 +647,18 @@ export function ClientChallengePortal({
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
                       <span>Membangun Website...</span>
+                    </>
+                  ) : geminiGuard.cooldownRemainingSec > 0 ? (
+                    <>
+                      <Clock className="h-4 w-4" />
+                      <span>
+                        Tunggu Cooldown ({geminiGuard.cooldownRemainingSec}d)
+                      </span>
+                    </>
+                  ) : geminiGuard.isBusy ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span>AI Sedang Memproses...</span>
                     </>
                   ) : APP_CONFIG.LIMIT_ENABLED && !quotaAllowed ? (
                     <span>
@@ -669,7 +687,7 @@ export function ClientChallengePortal({
       {/* Quick Business Flow Template Cards (shown inline unless rendered full-width by parent) */}
       {!hideQuickPrompts && (
         <QuickBusinessFlowStrip
-          isDisabled={isUnderstandingBrief}
+          isDisabled={isActionLocked}
           onSelectPrompt={(prompt) => onSubmitAssistantMessage(prompt, "chat")}
         />
       )}

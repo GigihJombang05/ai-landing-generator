@@ -61,6 +61,334 @@ export const GEMINI_API_KEY_STORAGE = "ai_lp_gemini_key";
 export const GEMINI_MODEL_ID = "gemini-3.5-flash-lite";
 export const GEMINI_MODEL_FALLBACK_CHAIN: readonly string[] = [GEMINI_MODEL_ID];
 
+// ============================================================================
+// GLOBAL GEMINI REQUEST LOCK, HTTP 429 COOLDOWN & TOKEN COMPACTION HELPER
+// ============================================================================
+
+const GEMINI_COOLDOWN_STORAGE_KEY = "ai_lp_gemini_cooldown_until";
+
+export interface GeminiGuardSnapshot {
+  isBusy: boolean;
+  busyLabel: string;
+  cooldownUntil: number;
+  cooldownRemainingSec: number;
+  cooldownReason: string | null;
+}
+
+const geminiGuardListeners = new Set<() => void>();
+let globalActiveTaskCount = 0;
+let globalActiveFetchCount = 0;
+let globalBusyLabel = "";
+let globalCooldownUntil = 0;
+let globalCooldownReason: string | null = null;
+let cachedGuardSnapshot: GeminiGuardSnapshot | null = null;
+
+function readPersistedCooldownUntil(): number {
+  if (typeof window === "undefined") return globalCooldownUntil;
+  try {
+    const raw = window.sessionStorage.getItem(GEMINI_COOLDOWN_STORAGE_KEY);
+    const parsed = raw ? Number(raw) : 0;
+    if (Number.isFinite(parsed) && parsed > globalCooldownUntil) {
+      globalCooldownUntil = parsed;
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+  return globalCooldownUntil;
+}
+
+export function getGlobalGeminiCooldownRemainingSec(): number {
+  const until = readPersistedCooldownUntil();
+  const diffMs = until - Date.now();
+  if (diffMs <= 0) {
+    if (globalCooldownUntil !== 0) {
+      globalCooldownUntil = 0;
+      globalCooldownReason = null;
+      if (typeof window !== "undefined") {
+        try {
+          window.sessionStorage.removeItem(GEMINI_COOLDOWN_STORAGE_KEY);
+        } catch {
+          // Ignore storage errors
+        }
+      }
+    }
+    return 0;
+  }
+  return Math.ceil(diffMs / 1000);
+}
+
+function buildGeminiGuardSnapshot(): GeminiGuardSnapshot {
+  const remaining = getGlobalGeminiCooldownRemainingSec();
+  return {
+    isBusy: globalActiveTaskCount > 0 || globalActiveFetchCount > 0,
+    busyLabel: globalBusyLabel,
+    cooldownUntil: remaining > 0 ? globalCooldownUntil : 0,
+    cooldownRemainingSec: remaining,
+    cooldownReason: remaining > 0 ? globalCooldownReason : null,
+  };
+}
+
+function notifyGeminiGuardListeners(): void {
+  cachedGuardSnapshot = buildGeminiGuardSnapshot();
+  geminiGuardListeners.forEach((listener) => {
+    try {
+      listener();
+    } catch {
+      // Ignore subscriber errors
+    }
+  });
+}
+
+export function getGeminiGuardSnapshot(): GeminiGuardSnapshot {
+  const next = buildGeminiGuardSnapshot();
+  if (
+    cachedGuardSnapshot &&
+    cachedGuardSnapshot.isBusy === next.isBusy &&
+    cachedGuardSnapshot.busyLabel === next.busyLabel &&
+    cachedGuardSnapshot.cooldownUntil === next.cooldownUntil &&
+    cachedGuardSnapshot.cooldownRemainingSec === next.cooldownRemainingSec &&
+    cachedGuardSnapshot.cooldownReason === next.cooldownReason
+  ) {
+    return cachedGuardSnapshot;
+  }
+  cachedGuardSnapshot = next;
+  return next;
+}
+
+export function subscribeGeminiGuard(listener: () => void): () => void {
+  geminiGuardListeners.add(listener);
+  return () => {
+    geminiGuardListeners.delete(listener);
+  };
+}
+
+export function isGeminiGlobalLocked(): boolean {
+  const snap = getGeminiGuardSnapshot();
+  return snap.isBusy || snap.cooldownRemainingSec > 0;
+}
+
+export function parseRetryAfterSeconds(
+  apiDetail: string,
+  retryAfterHeader?: string | null
+): number {
+  const patterns = [
+    /please\s+retry\s+in\s+([\d.]+)\s*s/i,
+    /retry\s+in\s+([\d.]+)\s*(?:s|sec|seconds|detik)/i,
+    /retry\s+after\s+([\d.]+)\s*(?:s|sec|seconds|detik)/i,
+    /"retryDelay"\s*:\s*"([\d.]+)s"/i,
+    /tunggu\s+([\d.]+)\s*detik/i,
+  ];
+  for (const regex of patterns) {
+    const match = apiDetail.match(regex);
+    if (match && match[1]) {
+      const val = Number.parseFloat(match[1]);
+      if (Number.isFinite(val) && val > 0) {
+        return Math.min(180, Math.max(5, Math.ceil(val)));
+      }
+    }
+  }
+  if (retryAfterHeader) {
+    const headerVal = Number.parseFloat(retryAfterHeader);
+    if (Number.isFinite(headerVal) && headerVal > 0) {
+      return Math.min(180, Math.max(5, Math.ceil(headerVal)));
+    }
+  }
+  return 30;
+}
+
+export function triggerGlobalGeminiCooldown(
+  seconds: number,
+  reason = "Batas kuota token Gemini API (TPM 250.000/menit) terlampaui."
+): void {
+  const safeSec = Math.min(180, Math.max(5, Math.ceil(seconds)));
+  const targetUntil = Date.now() + safeSec * 1000;
+  if (targetUntil > globalCooldownUntil) {
+    globalCooldownUntil = targetUntil;
+  }
+  globalCooldownReason = reason;
+  if (typeof window !== "undefined") {
+    try {
+      window.sessionStorage.setItem(
+        GEMINI_COOLDOWN_STORAGE_KEY,
+        String(globalCooldownUntil)
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  }
+  notifyGeminiGuardListeners();
+}
+
+async function runWithGlobalGeminiLock<T>(
+  label: string,
+  fn: () => Promise<T>
+): Promise<T> {
+  globalActiveTaskCount += 1;
+  globalBusyLabel = label;
+  notifyGeminiGuardListeners();
+  try {
+    return await fn();
+  } finally {
+    globalActiveTaskCount = Math.max(0, globalActiveTaskCount - 1);
+    if (globalActiveTaskCount === 0 && globalActiveFetchCount === 0) {
+      globalBusyLabel = "";
+    }
+    notifyGeminiGuardListeners();
+  }
+}
+
+export interface CompactContextMessage {
+  role: string;
+  text: string;
+}
+
+export interface CompactContextResult {
+  html: string;
+  messages: CompactContextMessage[];
+  historyText: string;
+  savedChars: number;
+  preservedDataImages: Record<string, string>;
+}
+
+/**
+ * Helper global untuk memangkas input token sebelum dikirim ke Gemini API:
+ * - Minify ringan customHtml (hapus komentar HTML/CSS/JS, baris kosong & spasi berlebih,
+ *   serta ekstrak sementara inline base64 image agar tidak membakar puluhan ribu token).
+ * - Pangkas riwayat percakapan ke maksimal 2-4 pesan terakhir tanpa potongan HTML lama.
+ */
+export function compactContextForGemini(
+  html?: string,
+  messages?: CompactContextMessage[],
+  options?: {
+    maxMessages?: number;
+    maxMessageChars?: number;
+    preserveDataImages?: boolean;
+  }
+): CompactContextResult {
+  const preservedDataImages: Record<string, string> = {};
+  let rawLen = 0;
+  let compactHtml = "";
+
+  if (typeof html === "string" && html.length > 0) {
+    rawLen += html.length;
+    let working = html;
+
+    // 1. Ekstrak sementara inline data:image base64 agar tidak menghabiskan TPM
+    if (options?.preserveDataImages !== false) {
+      let imgIdx = 0;
+      working = working.replace(
+        /data:image\/[a-zA-Z0-9.+-]+;base64,[A-Za-z0-9+/=]{120,}/g,
+        (match) => {
+          const token = `{{PRESERVED_DATA_IMG_${imgIdx}}}`;
+          preservedDataImages[token] = match;
+          imgIdx += 1;
+          return token;
+        }
+      );
+    }
+
+    // 2. Hapus komentar HTML (kecuali marker TERASTECH_* jika ada)
+    working = working.replace(
+      /<!--(?!\s*TERASTECH_(?:CHANGES|REPLY):)[\s\S]*?-->/gi,
+      ""
+    );
+
+    // 3. Minify ringan blok <style> & <script> (hapus komentar /*...*/ dan baris komentar // murni)
+    working = working.replace(
+      /(<style\b[^>]*>)([\s\S]*?)(<\/style>)/gi,
+      (_m, open: string, body: string, close: string) => {
+        const minCss = body
+          .replace(/\/\*[\s\S]*?\*\//g, "")
+          .replace(/\s*\r?\n\s*/g, " ")
+          .replace(/\s{2,}/g, " ")
+          .trim();
+        return `${open}${minCss}${close}`;
+      }
+    );
+
+    working = working.replace(
+      /(<script\b[^>]*>)([\s\S]*?)(<\/script>)/gi,
+      (_m, open: string, body: string, close: string) => {
+        if (!body.trim()) return `${open}${close}`;
+        const minJs = body
+          .replace(/\/\*[\s\S]*?\*\//g, "")
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter((line) => line.length > 0 && !line.startsWith("//"))
+          .join("\n");
+        return `${open}\n${minJs}\n${close}`;
+      }
+    );
+
+    // 4. Hapus baris kosong & spasi indentasi berlebih di luar tag script/style
+    compactHtml = working
+      .split(/\r?\n/)
+      .map((line) => line.trim().replace(/[ \t]{2,}/g, " "))
+      .filter((line) => line.length > 0)
+      .join("\n")
+      .replace(/>\s+</g, ">\n<")
+      .trim();
+  }
+
+  // 5. Pangkas riwayat percakapan ke maksimal 2-4 pesan terakhir (default 3)
+  const maxMsgs = Math.min(4, Math.max(2, options?.maxMessages ?? 3));
+  const maxChars = options?.maxMessageChars ?? 320;
+  let compactMessages: CompactContextMessage[] = [];
+
+  if (Array.isArray(messages) && messages.length > 0) {
+    rawLen += messages.reduce((sum, m) => sum + (m?.text?.length || 0), 0);
+    compactMessages = messages
+      .filter((m) => m && typeof m.text === "string" && m.text.trim().length > 0)
+      .slice(-maxMsgs)
+      .map((m) => {
+        // Buang potongan HTML / code block panjang agar tidak ikut berulang di riwayat
+        const cleanedText = m.text
+          .replace(/```[\s\S]*?```/g, "[kode diringkas]")
+          .replace(/<!doctype\s+html[\s\S]*/gi, "[HTML diringkas]")
+          .replace(/<html[\s\S]*/gi, "[HTML diringkas]")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, maxChars);
+        return {
+          role: m.role,
+          text: cleanedText,
+        };
+      });
+  }
+
+  const historyText = compactMessages
+    .map(
+      (m) =>
+        `${m.role === "user" || m.role === "client" ? "Klien" : "AI"}: ${m.text}`
+    )
+    .join("\n");
+
+  const compactedLen =
+    compactHtml.length +
+    compactMessages.reduce((sum, m) => sum + m.text.length, 0);
+
+  return {
+    html: compactHtml,
+    messages: compactMessages,
+    historyText,
+    savedChars: Math.max(0, rawLen - compactedLen),
+    preservedDataImages,
+  };
+}
+
+function restorePreservedDataImages(
+  html: string,
+  preservedDataImages: Record<string, string>
+): string {
+  let restored = html;
+  for (const [token, dataUrl] of Object.entries(preservedDataImages)) {
+    if (restored.includes(token)) {
+      restored = restored.split(token).join(dataUrl);
+    }
+  }
+  return restored;
+}
+
 export interface ConsultantAttachmentMeta {
   name: string;
   type: string;
@@ -258,8 +586,10 @@ function formatGeminiError(error: unknown): string {
     if (/HTTP 404|NOT_FOUND/i.test(msg)) {
       return `Model Gemini tidak ditemukan (${msg}).`;
     }
-    if (/HTTP 429|RESOURCE_EXHAUSTED|quota/i.test(msg)) {
-      return `Kuota / rate limit Gemini API terlampaui (${msg}). Tunggu sebentar atau ganti API Key.`;
+    if (/HTTP 429|RESOURCE_EXHAUSTED|quota|cooldown rate limit/i.test(msg)) {
+      const remSec =
+        getGlobalGeminiCooldownRemainingSec() || parseRetryAfterSeconds(msg);
+      return `Batas kuota token Gemini API (HTTP 429 / TPM 250.000/menit) terlampaui. Silakan tunggu ${remSec} detik lagi sebelum mencoba kembali.`;
     }
     if (/HTTP 503|UNAVAILABLE|overloaded/i.test(msg)) {
       return `Server Gemini API sedang sibuk sementara (${msg}). Sistem sudah mencoba retry otomatis.`;
@@ -303,74 +633,123 @@ async function postGeminiModelWithRetry(
   status: number;
   payload: GeminiCandidateResponse | null;
   apiDetail: string;
+  retryAfterSec?: number;
 }> {
+  // 1. Hormati global HTTP 429 cooldown sebelum mengirim fetch baru agar TPM tidak terus terbakar
+  const activeCooldownSec = getGlobalGeminiCooldownRemainingSec();
+  if (activeCooldownSec > 0) {
+    return {
+      ok: false,
+      status: 429,
+      payload: null,
+      apiDetail: ` — Cooldown rate limit aktif. Please retry in ${activeCooldownSec}s.`,
+      retryAfterSec: activeCooldownSec,
+    };
+  }
+
   const maxRetries = 1;
   let lastStatus = 0;
   let lastDetail = "";
 
-  for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
-    const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
+  globalActiveFetchCount += 1;
+  notifyGeminiGuardListeners();
 
-    try {
-      const response = await fetch(
-        `${buildGeminiEndpoint(modelId)}?key=${encodeURIComponent(cleanKey)}`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          signal: controller.signal,
-          body: JSON.stringify(body),
-        }
-      );
+  try {
+    for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
 
-      lastStatus = response.status;
-
-      if (response.ok) {
-        const payload = (await response.json()) as GeminiCandidateResponse;
-        return { ok: true, status: response.status, payload, apiDetail: "" };
-      }
-
-      let apiDetail = "";
       try {
-        const rawErrText = await response.text();
-        if (rawErrText) {
-          try {
-            const errBody = JSON.parse(rawErrText) as GeminiCandidateResponse;
-            apiDetail = errBody?.error?.message
-              ? ` — ${errBody.error.message}`
-              : ` — ${rawErrText.slice(0, 220)}`;
-          } catch {
-            apiDetail = ` — ${rawErrText.slice(0, 220)}`;
+        const response = await fetch(
+          `${buildGeminiEndpoint(modelId)}?key=${encodeURIComponent(cleanKey)}`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            signal: controller.signal,
+            body: JSON.stringify(body),
           }
+        );
+
+        lastStatus = response.status;
+
+        if (response.ok) {
+          const payload = (await response.json()) as GeminiCandidateResponse;
+          return { ok: true, status: response.status, payload, apiDetail: "" };
         }
-      } catch {
-        // Ignore unreadable error body
-      }
-      lastDetail = apiDetail;
 
-      // Retry at most 1x with 1000ms backoff on HTTP 503 or 429
-      if (
-        (response.status === 503 || response.status === 429) &&
-        attempt < maxRetries
-      ) {
-        await sleepMs(1000);
-        continue;
-      }
+        let apiDetail = "";
+        try {
+          const rawErrText = await response.text();
+          if (rawErrText) {
+            try {
+              const errBody = JSON.parse(rawErrText) as GeminiCandidateResponse;
+              apiDetail = errBody?.error?.message
+                ? ` — ${errBody.error.message}`
+                : ` — ${rawErrText.slice(0, 220)}`;
+            } catch {
+              apiDetail = ` — ${rawErrText.slice(0, 220)}`;
+            }
+          }
+        } catch {
+          // Ignore unreadable error body
+        }
+        lastDetail = apiDetail;
 
-      return {
-        ok: false,
-        status: response.status,
-        payload: null,
-        apiDetail,
-      };
-    } finally {
-      window.clearTimeout(timeoutId);
+        // Pada HTTP 429 (TPM/RPM limit): DILARANG auto-retry langsung di detik yang sama!
+        // Parse "Please retry in Xs" dan aktifkan global cooldown agar UI menampilkan countdown.
+        if (response.status === 429) {
+          const retryAfterSec = parseRetryAfterSeconds(
+            apiDetail,
+            response.headers.get("retry-after")
+          );
+          triggerGlobalGeminiCooldown(
+            retryAfterSec,
+            `Rate limit Gemini API (${modelId}) tercapai. Tunggu ${retryAfterSec} detik lagi.`
+          );
+          console.warn(
+            `[TerasTech Gemini 429 Cooldown] Global cooldown diaktifkan selama ${retryAfterSec}s (${modelId}).`
+          );
+          return {
+            ok: false,
+            status: 429,
+            payload: null,
+            apiDetail,
+            retryAfterSec,
+          };
+        }
+
+        // Retry maksimal 1x (1000ms) HANYA untuk gangguan server sementara HTTP 503
+        if (response.status === 503 && attempt < maxRetries) {
+          await sleepMs(1000);
+          continue;
+        }
+
+        return {
+          ok: false,
+          status: response.status,
+          payload: null,
+          apiDetail,
+        };
+      } finally {
+        window.clearTimeout(timeoutId);
+      }
     }
-  }
 
-  return { ok: false, status: lastStatus, payload: null, apiDetail: lastDetail };
+    return {
+      ok: false,
+      status: lastStatus,
+      payload: null,
+      apiDetail: lastDetail,
+    };
+  } finally {
+    globalActiveFetchCount = Math.max(0, globalActiveFetchCount - 1);
+    if (globalActiveTaskCount === 0 && globalActiveFetchCount === 0) {
+      globalBusyLabel = "";
+    }
+    notifyGeminiGuardListeners();
+  }
 }
 
 async function callGeminiJson<T>(
@@ -597,13 +976,20 @@ async function callGeminiText(
         for (let turn = 1; turn <= maxContinuations; turn += 1) {
           if (
             finalFinishReason !== "MAX_TOKENS" ||
-            hasCompleteHtmlAndScripts(combinedText)
+            hasCompleteHtmlAndScripts(combinedText) ||
+            getGlobalGeminiCooldownRemainingSec() > 0
           ) {
             break;
           }
 
           options?.onContinuation?.(turn);
-          const tailContext = combinedText.slice(-1500);
+          // Minify ringan potongan akhir agar input token continuation sehemat mungkin
+          const compactedTail = compactContextForGemini(
+            combinedText.slice(-1900),
+            undefined,
+            { preserveDataImages: false }
+          ).html;
+          const tailContext = (compactedTail || combinedText).slice(-1500);
           console.warn(
             `[TerasTech Gemini Text] MAX_TOKENS terdeteksi — menjalankan auto-continuation ke-${turn}`,
             {
@@ -624,7 +1010,11 @@ ATURAN:
 
           const contBody = {
             systemInstruction: {
-              parts: [{ text: systemPrompt }],
+              parts: [
+                {
+                  text: "Kamu adalah Frontend Engineer yang melanjutkan penulisan kode HTML5 + Tailwind + Vanilla JS tepat dari karakter terakhir hingga </script></body></html> secara ringkas tanpa mengulang kode sebelumnya.",
+                },
+              ],
             },
             contents: [
               {
@@ -1278,6 +1668,7 @@ export async function testGeminiConnection(
     },
   };
 
+  return runWithGlobalGeminiLock("Mengetes koneksi Gemini...", async () => {
   try {
     let lastStatus = 0;
     let lastDetail = "";
@@ -1322,6 +1713,13 @@ export async function testGeminiConnection(
       lastErrorMessage = `HTTP ${result.status}${result.apiDetail}`;
       console.warn(`[TerasTech Tes Koneksi] (${modelId}) ${lastErrorMessage}`);
 
+      if (result.status === 429) {
+        return {
+          ok: false,
+          message: formatGeminiError(new Error(lastErrorMessage)),
+        };
+      }
+
       // Langsung tampilkan pesan error asli untuk auth/key/permission error (400/401/403)
       if (
         result.status === 400 ||
@@ -1334,12 +1732,8 @@ export async function testGeminiConnection(
         };
       }
 
-      // Lanjut ke model cadangan jika 404/429/503
-      if (
-        result.status === 503 ||
-        result.status === 429 ||
-        result.status === 404
-      ) {
+      // Lanjut ke model cadangan jika 404/503
+      if (result.status === 503 || result.status === 404) {
         continue;
       }
 
@@ -1363,6 +1757,7 @@ export async function testGeminiConnection(
       message: formatGeminiError(error),
     };
   }
+  });
 }
 
 function asNonEmptyString(val: unknown): string | null {
@@ -1469,11 +1864,15 @@ Pesan klien:
 "${cleaned}"`;
 
   try {
-    const aiData = await callGeminiJson<GeminiBriefJson>(
-      systemPrompt,
-      userPrompt,
-      apiKey,
-      context?.attachment
+    const aiData = await runWithGlobalGeminiLock(
+      "Menganalisis brief klien...",
+      () =>
+        callGeminiJson<GeminiBriefJson>(
+          systemPrompt,
+          userPrompt,
+          apiKey,
+          context?.attachment
+        )
     );
 
     const brandName = asNonEmptyString(aiData.brandName) || baseBrief.brandName;
@@ -2446,7 +2845,13 @@ export async function applyRevisionWithAI(
 
   // ===== DIRECT CUSTOM HTML LIVE REVISION PATH (gemini-3.5-flash-lite) =====
   if (currentSite.customHtml && currentSite.customHtml.trim().length > 100) {
-    const cleanSourceHtml = stripBackendBridgeFromHtml(currentSite.customHtml);
+    const rawCleanSourceHtml = stripBackendBridgeFromHtml(currentSite.customHtml);
+    const compactedRevisionSource = compactContextForGemini(
+      rawCleanSourceHtml,
+      undefined,
+      { preserveDataImages: true }
+    );
+    const cleanSourceHtml = compactedRevisionSource.html || rawCleanSourceHtml;
     const hasUploadedImage = Boolean(
       attachment?.dataUrl &&
         /^data:image\/(jpeg|jpg|png|webp);base64,/i.test(attachment.dataUrl)
@@ -2465,7 +2870,7 @@ ATURAN WAJIB:
    - WAJIB gunakan \`addEventListener\` (\`document.addEventListener('DOMContentLoaded', initApp)\` + fallback langsung \`if (document.readyState !== 'loading') initApp();\`) agar seluruh array data (menu, katalog, meja, jadwal) selalu langsung ter-render saat \`about:srcdoc\` dimuat.
    - Tulis kode HTML, Tailwind, dan JS secara ringkas, bersih, dan efisien (tanpa komentar panjang atau spasi/baris kosong berlebihan) agar tidak melebihi batas token.
    - Jangan biarkan kode terpotong — wajib selesai utuh hingga penutup \`</script></body></html>\`.
-4. ${hasUploadedImage ? `Klien melampirkan gambar (${attachment!.name}). Analisis warna/gaya visual dari gambar tersebut; jika klien meminta memasang foto/logo yang di-upload ke website, gunakan string persis \`{{UPLOADED_IMAGE}}\` pada atribut src="\`{{UPLOADED_IMAGE}}\`" (JANGAN tulis base64 mentah).` : "Gunakan gambar yang sudah ada atau URL gambar valid yang tersedia."}
+4. ${hasUploadedImage ? `Klien melampirkan gambar (${attachment!.name}). Analisis warna/gaya visual dari gambar tersebut; jika klien meminta memasang foto/logo yang di-upload ke website, gunakan string persis \`{{UPLOADED_IMAGE}}\` pada atribut src="\`{{UPLOADED_IMAGE}}\`" (JANGAN tulis base64 mentah).` : "Pertahankan gambar/placeholder `{{PRESERVED_DATA_IMG_...}}` atau URL gambar valid yang sudah ada."}
 5. FORMAT OUTPUT KETAT:
    Baris 1: <!-- TERASTECH_CHANGES: Perubahan 1 | Perubahan 2 | Perubahan 3 -->
    Baris 2: <!-- TERASTECH_REPLY: Konfirmasi singkat ramah dalam Bahasa Indonesia (1-2 kalimat) -->
@@ -2482,19 +2887,18 @@ Kode HTML saat ini untuk website "${currentSite.brandName}":
 ${cleanSourceHtml}`;
 
     try {
-      const revRes = await callGeminiText(
-        htmlRevSystemPrompt,
-        htmlRevUserPrompt,
-        apiKey,
-        {
-          attachment,
-          maxOutputTokens: 16384,
-          temperature: 0.55,
-          topP: 0.9,
-          timeoutMs: 90000,
-          autoContinueOnMaxTokens: true,
-          maxContinuations: 2,
-        }
+      const revRes = await runWithGlobalGeminiLock(
+        "AI Revisi sedang memperbarui kode...",
+        () =>
+          callGeminiText(htmlRevSystemPrompt, htmlRevUserPrompt, apiKey, {
+            attachment,
+            maxOutputTokens: 16384,
+            temperature: 0.55,
+            topP: 0.9,
+            timeoutMs: 90000,
+            autoContinueOnMaxTokens: true,
+            maxContinuations: 2,
+          })
       );
 
       const extracted = extractCleanHtmlDocument(revRes.text, {
@@ -2505,6 +2909,7 @@ ${cleanSourceHtml}`;
           modelUsed: revRes.modelUsed,
           finishReason: revRes.finishReason,
           continuedCount: revRes.continuedCount,
+          savedInputChars: compactedRevisionSource.savedChars,
           repaired: extracted.repaired,
           scriptIncomplete: extracted.scriptIncomplete,
           scriptError: extracted.scriptError,
@@ -2524,7 +2929,10 @@ ${cleanSourceHtml}`;
         );
       }
 
-      let finalRevisedHtml = extracted.html;
+      let finalRevisedHtml = restorePreservedDataImages(
+        extracted.html,
+        compactedRevisionSource.preservedDataImages
+      );
       if (compressedUploadedImg && finalRevisedHtml.includes("{{UPLOADED_IMAGE}}")) {
         finalRevisedHtml = finalRevisedHtml
           .split("{{UPLOADED_IMAGE}}")
@@ -2716,12 +3124,16 @@ Instruksi revisi klien:
 "${cleaned}"`;
 
   try {
-    const aiRes = await callGeminiJson<GeminiRevisionJson>(
-      systemPrompt,
-      userPrompt,
-      apiKey,
-      attachment,
-      90000
+    const aiRes = await runWithGlobalGeminiLock(
+      "AI Revisi sedang memproses perubahan...",
+      () =>
+        callGeminiJson<GeminiRevisionJson>(
+          systemPrompt,
+          userPrompt,
+          apiKey,
+          attachment,
+          90000
+        )
     );
 
     const incomingSite = aiRes.updatedSite ?? aiRes.patch;
@@ -3942,10 +4354,12 @@ Keluarkan HANYA 1 objek JSON valid:
   ]
 }`;
 
-  const historySummary = input.history
-    .slice(-6)
-    .map((m) => `${m.role === "user" ? "Klien" : "Konsultan"}: ${m.text}`)
-    .join("\n");
+  // Pangkas riwayat percakapan ke maksimal 3 pesan terakhir & bersihkan potongan HTML lama
+  const compactedHistory = compactContextForGemini(undefined, input.history, {
+    maxMessages: 3,
+    maxMessageChars: 300,
+  });
+  const historySummary = compactedHistory.historyText;
 
   const siteContext =
     input.mode === "revision" && input.currentSite
@@ -3956,9 +4370,10 @@ Keluarkan HANYA 1 objek JSON valid:
     ? `\nLampiran file klien: ${input.attachment.name} (${input.attachment.type}, ${input.attachment.sizeKb} KB). Wajib analisis visual/isi lampiran ini.\n`
     : "";
 
-  const userPrompt = `${siteContext}${attachmentContext}${historySummary ? `Riwayat percakapan:\n${historySummary}\n\n` : ""}Pesan klien terbaru:
+  const userPrompt = `${siteContext}${attachmentContext}${historySummary ? `Riwayat percakapan terakhir:\n${historySummary}\n\n` : ""}Pesan klien terbaru:
 "${cleaned || "Analisis lampiran gambar ini dan berikan 2 opsi teknis lengkap 3 lapis (UI/UX, Frontend, Backend)."}"`;
 
+  return runWithGlobalGeminiLock("AI Consultant sedang menganalisis...", async () => {
   try {
     const requestBody = {
       systemInstruction: { parts: [{ text: systemPrompt }] },
@@ -3997,11 +4412,10 @@ Keluarkan HANYA 1 objek JSON valid:
       lastErrorText = `Gemini API (${modelId}) HTTP ${result.status}${result.apiDetail}`;
       console.warn(`[TerasTech AI Consultant] ${lastErrorText}`);
 
-      if (
-        result.status !== 503 &&
-        result.status !== 429 &&
-        result.status !== 404
-      ) {
+      if (result.status === 429) {
+        break;
+      }
+      if (result.status !== 503 && result.status !== 404) {
         break;
       }
     }
@@ -4050,6 +4464,7 @@ Keluarkan HANYA 1 objek JSON valid:
     console.warn(`[TerasTech AI Consultant] Error -> Fallback Lokal:`, errNotice);
     return buildLocalConsultantFallback(input, errNotice);
   }
+  });
 }
 
 // ============================================================================
@@ -4455,7 +4870,8 @@ export async function runThreeAgentGenerationWithAI(
     };
   }
 
-  // ===== REAL GEMINI 3.8 FLASH 3-AGENT PIPELINE (ZERO SILENT FALLBACK!) =====
+  // ===== REAL GEMINI 3.5 FLASH LITE 3-AGENT PIPELINE (ZERO SILENT FALLBACK!) =====
+  return runWithGlobalGeminiLock("Orkestrasi 3 AI Agent sedang berjalan...", async () => {
   const consultantContextBlock = options?.technicalPlan
     ? `\nRENCANA TEKNIS 3 LAPIS DARI AI CONSULTANT (WAJIB DIIKUTI):\n- UI/UX: ${options.technicalPlan.uiux}\n- Frontend: ${options.technicalPlan.frontend}\n- Backend: ${options.technicalPlan.backend}\n`
     : "";
@@ -5073,6 +5489,10 @@ Tulis kode HTML, Tailwind, dan JS secara ringkas, bersih, dan efisien (tanpa kom
 
     for (let attempt = 1; attempt <= 2; attempt += 1) {
       if (attempt === 2) {
+        // Jangan lakukan percobaan ke-2 jika sedang dalam global 429 cooldown
+        if (getGlobalGeminiCooldownRemainingSec() > 0) {
+          break;
+        }
         callbacks?.onStageProgress?.(
           "frontend",
           `Percobaan ke-2 — Agent Frontend (${GEMINI_MODEL_ID}) sedang menyusun ulang customHtml lebih ringkas agar script lengkap 100%...`,
@@ -5303,4 +5723,5 @@ Tulis kode HTML, Tailwind, dan JS secara ringkas, bersih, dan efisien (tanpa kom
     backendLog,
     usedGemini: true,
   };
+  });
 }

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
   ArrowUp,
+  Clock,
   FileText,
   Loader2,
   Mic,
@@ -12,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
+import { useGeminiGuard } from "@/hooks/useGeminiGuard";
 
 export interface ComposerAttachment {
   name: string;
@@ -59,6 +61,8 @@ export function AIComposerBar({
   const [attachment, setAttachment] = useState<ComposerAttachment | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [usedVoiceForDraft, setUsedVoiceForDraft] = useState(false);
+  const geminiGuard = useGeminiGuard();
+  const effectiveBusy = isProcessing || geminiGuard.isLocked;
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -208,7 +212,7 @@ export function AIComposerBar({
 
   const triggerSubmit = () => {
     const finalText = effectiveDisplayValue.trim();
-    if ((!finalText && !attachment) || isProcessing) return;
+    if ((!finalText && !attachment) || effectiveBusy) return;
     const wasListening = speech.isListening;
     if (wasListening) {
       suppressNextVoiceCommitRef.current = true;
@@ -245,10 +249,23 @@ export function AIComposerBar({
 
   const canSend =
     (effectiveDisplayValue.trim().length > 0 || Boolean(attachment)) &&
-    !isProcessing;
+    !effectiveBusy;
 
   return (
     <div className="space-y-2">
+      {/* Global HTTP 429 Cooldown Banner */}
+      {geminiGuard.cooldownRemainingSec > 0 && (
+        <div className="flex items-start gap-2 rounded-xl border border-amber-500/45 bg-amber-500/12 px-3 py-2 text-[11px] font-medium leading-relaxed text-amber-800 dark:text-amber-200">
+          <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
+          <span className="min-w-0 flex-1 break-words">
+            Cooldown kuota Gemini API (HTTP 429) aktif — aman mencoba lagi dalam{" "}
+            <strong className="font-extrabold">
+              {geminiGuard.cooldownRemainingSec} detik
+            </strong>
+            .
+          </span>
+        </div>
+      )}
       {/* Live Voice Listening Pill — Friendly for Slow/Paused Speech + Easy Mobile Tap */}
       {speech.isListening && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-[11px] font-semibold text-rose-600 dark:text-rose-200">
@@ -345,7 +362,7 @@ export function AIComposerBar({
             />
             <button
               type="button"
-              disabled={isProcessing}
+              disabled={effectiveBusy}
               onClick={() => fileInputRef.current?.click()}
               title="Unggah referensi desain / brief (.jpg, .png, .pdf)"
               aria-label="Unggah file referensi (.jpg, .png, .pdf)"
@@ -365,7 +382,7 @@ export function AIComposerBar({
         {/* 2. [Voice / Mikrofon] — Always on the left (after Upload if present) */}
         <button
           type="button"
-          disabled={isProcessing || !speech.isSupported}
+          disabled={effectiveBusy || !speech.isSupported}
           onClick={handleToggleMic}
           title={
             !speech.isSupported
@@ -430,8 +447,14 @@ export function AIComposerBar({
           title="Kirim (Enter)"
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 text-white shadow-sm shadow-cyan-500/20 transition-all duration-200 hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          {isProcessing ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
+          {effectiveBusy ? (
+            geminiGuard.cooldownRemainingSec > 0 ? (
+              <span className="font-mono text-[10px] font-extrabold">
+                {geminiGuard.cooldownRemainingSec}d
+              </span>
+            ) : (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            )
           ) : (
             <ArrowUp className="h-4 w-4" />
           )}
