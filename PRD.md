@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Ruang Nyaman untuk Ide Cemerlang dan Kopi Terbaik di Jombang |
 | **Slug URL** | `kopi-nalar` |
 | **Status Publikasi** | Published (10.04) |
-| **Total Revisi Final** | 2 revisi |
-| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 10.06.45 |
+| **Total Revisi Final** | 3 revisi |
+| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 10.07.14 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-nalar |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-nalar&mode=live |
 
@@ -88,7 +88,7 @@ Ringkas dan bersih berwarna cokelat espresso gelap (#3E2723) dengan teks krem, m
 
 - **Palet Warna:** Hijau Matcha Organik (`matcha`) — Hangat, Natural & Artisanal
   - Primary: `#2F6B4F` | Secondary: `#5B8E70` | Accent: `#C89B54`
-- **Gaya Tata Letak & Tone:** `standard` — Santai, Inovatif, Produktif & Bersahabat
+- **Gaya Tata Letak & Tone:** `bold` — Santai, Inovatif, Produktif & Bersahabat
 - **Hero Badge:** Buka Hari Ini • Co-Working & Cafe Jombang
 - **Hero Headline:** Ruang Nyaman untuk Ide Cemerlang dan Kopi Terbaik di Jombang
 - **Hero Subheadline:** Nikmati racikan Kopi Susu Nalar dan suasana tenang yang dirancang khusus untuk menemani produktivitas mahasiswa serta pekerja remote.
@@ -146,8 +146,9 @@ Ringkas dan bersih berwarna cokelat espresso gelap (#3E2723) dengan teks krem, m
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[10.06]** "Tambahkan section Banner Promo Diskon 20% khusus Matcha Latte di bagian atas tepat di bawah header; ubah teks tombol utama hero menjadi 'Ambil Promo Sekarang'; tambahkan label badge 'Diskon Hari Ini' pada kartu produk Matcha Latte; aktifkan pop-up WhatsApp otomatis saat tombol reservasi diklik." → Banner Promo aktif: "PROMO DISKON 20% — Nikmati diskon khusus 20% untuk semua menu Matcha Latte hari ini di Kopi Nalar!"; Pesan otomatis WhatsApp diperbarui; Section ditambahkan: Statistik Mengambang; Daftar pertanyaan FAQ diperbarui; Daftar Keunggulan / Fitur diperbarui (4 item)
-2. **[10.03]** "ubah warna nya jadi warna hijau" → Primary Color: #6D28D9 → #2F6B4F; Accent Color: → #EAB308; Daftar pertanyaan FAQ diperbarui; Daftar Keunggulan / Fitur diperbarui (4 item)
+1. **[10.07]** "Ganti warna aksen latar belakang tombol dan border menjadi hijau matcha gelap (#2C5E3B); ubah layout kartu produk katalog menjadi 3 kolom dengan efek hover zoom; perbesar ukuran font judul hero menjadi 42px dengan tebal bold; tambahkan section galeri foto co-working space di atas footer." → Primary Color: #2F6B4F → #2C5E3B; Accent Color: → #2C5E3B; Gaya Tata Letak: standard → bold; Section ditambahkan: Galeri Produksi
+2. **[10.06]** "Tambahkan section Banner Promo Diskon 20% khusus Matcha Latte di bagian atas tepat di bawah header; ubah teks tombol utama hero menjadi 'Ambil Promo Sekarang'; tambahkan label badge 'Diskon Hari Ini' pada kartu produk Matcha Latte; aktifkan pop-up WhatsApp otomatis saat tombol reservasi diklik." → Banner Promo aktif: "PROMO DISKON 20% — Nikmati diskon khusus 20% untuk semua menu Matcha Latte hari ini di Kopi Nalar!"; Pesan otomatis WhatsApp diperbarui; Section ditambahkan: Statistik Mengambang; Daftar pertanyaan FAQ diperbarui; Daftar Keunggulan / Fitur diperbarui (4 item)
+3. **[10.03]** "ubah warna nya jadi warna hijau" → Primary Color: #6D28D9 → #2F6B4F; Accent Color: → #EAB308; Daftar pertanyaan FAQ diperbarui; Daftar Keunggulan / Fitur diperbarui (4 item)
 
 ---
 
