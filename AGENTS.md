@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 29 Desember 2026 pukul 22.48.45 |
+| **Terakhir Diperbarui** | 29 Desember 2026 pukul 22.49.38 |
 | **Brand / Produk Klien** | RestoPOS KDS Pro |
 | **Slug Proyek** | `restopos-kds-pro` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 1 revisi |
+| **Total Revisi** | 2 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds-pro |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds-pro&mode=live |
 
@@ -72,7 +72,28 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (1)
+## 5. Riwayat Revisi Klien Terkini (2)
+
+### Revisi #2 — 22.49 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Terjadi error di Console browser:
+`Uncaught ReferenceError: clearCart is not defined at HTMLButtonElement.onclick`
+
+Selain itu, area daftar menu layanan di bawah kotak pencarian & filter (Semua, Makanan, Minuman, Paket) juga masih kosong.
+
+Tolong perbaiki `customHtml` ini secara menyeluruh:
+1. Pastikan SELURUH script JavaScript lengkap dan tertutup rapat sampai `</script></body></html>` (jangan terpotong).
+2. Definisikan seluruh fungsi yang dipanggil oleh atribut `onclick`/`oninput`/`onchange` di scope global (`window`), minimal:
+   - `window.clearCart()` (untuk tombol Reset keranjang)
+   - `window.renderMenu(filter, keyword)` (langsung dipanggil saat halaman dimuat)
+   - `window.addToCart(id)` dan `window.updateQty(id, delta)`
+   - `window.setQuickCash(amount)` (Uang Pas, 10rb, 20rb, 50rb, 100rb)
+   - `window.checkoutOrder()` (cetak thermal + kirim invoice ke Dashboard Dapur/KDS & Rekap Finansial)
+3. Isi array `menuItems` minimal 8-12 menu restoran lengkap (Lele Goreng Kriuk, Ayam Bakar, Nasi Goreng, Tahu/Tempe Goreng, Es Teh Manis Jumbo, Es Jeruk, Kopi Susu, Paket Lele + Es Teh, dll.) lengkap dengan harga dan kategori.
+4. Panggil `renderMenu('Semua', '')` di bagian akhir script agar daftar menu langsung muncul saat iframe terbuka."
+- **Perubahan Diterapkan:**
+  - Memperbaiki fungsi global clearCart, renderMenu, addToCart, updateQty, setQuickCash, dan checkoutOrder
+  - Mengisi 12 menu restoran lengkap dengan kategori
+  - Menjamin script tertutup rapat tanpa error console
 
 ### Revisi #1 — 22.47 (Mode Chat • Fallback Lokal)
 - **Instruksi Klien:** "Area daftar menu layanan di bawah kotak pencarian dan filter kategori (Semua, Makanan, Minuman, Paket) saat ini masih kosong/tidak tampil.
