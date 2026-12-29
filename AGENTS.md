@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 29 Desember 2026 pukul 23.36.04 |
+| **Terakhir Diperbarui** | 29 Desember 2026 pukul 23.38.46 |
 | **Brand / Produk Klien** | RestoPOS & KDS |
 | **Slug Proyek** | `restopos-kds` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 3 revisi |
+| **Total Revisi** | 4 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -77,7 +77,23 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (3)
+## 5. Riwayat Revisi Klien Terkini (4)
+
+### Revisi #4 — 23.38 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Modifikasi tombol 'Cetak' di komponen pop-up sukses transaksi agar menggunakan async function: proses download file struk dijalankan terlebih dahulu menggunakan Blob URL, lalu setelah file terunduh, fungsi window.print() otomatis dipanggil untuk mencetak struk fisik.
+
+Rencana Teknis 3 Lapis:
+- UI/UX: Menambahkan teks tooltip kecil 'Mencetak & Menyimpan...' di bawah tombol cetak untuk memberikan feedback visual instan kepada kasir.
+- Frontend: Menggunakan asynchronous JavaScript function pada event onClick tombol 'Cetak' yang mengeksekusi fetch data struk ke state lokal, mendownload file PDF/TXT via html2canvas atau Blob, lalu memicu window.print().
+- Backend: Menambahkan endpoint log unduhan /api/payment-proofs atau sinkronisasi data transaksi pada tabel public.business_orders untuk mencatat timestamp cetak dan unduh.
+
+Permintaan Asli Klien: buatkan di tombol Cetak bisa langsung mencetak Struck | Terkait Opsi 1 (Direct Print via Browser window.print()), saya ingin mematangkan detail berikut: untuk hasil cetak nya buatkan agar benar benar tercetak dan masuk ke file download | Terkait Opsi 2 (Dedicated Action Buttons (Print & Download File Terpisah)), saya ingin mematangkan detail berikut: langsung di tombol Cetak saja langsung ek download
+
+Lampiran Visual Referensi: Screenshot 2026-12-29 232653.png (100 KB)"
+- **Perubahan Diterapkan:**
+  - Modifikasi tombol 'Cetak' menjadi asynchronous function
+  - Penambahan tooltip teks visual 'Mencetak & Menyimpan...'
+  - Otomatis unduh Blob file struk dan eksekusi window.print() secara simultan
 
 ### Revisi #3 — 23.36 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Update modal 'Transaksi Berhasil!' pada komponen checkout. Pada tombol 'Cetak' (bg matcha), tambahkan fungsi ganda: 1. Eksekusi window.print() dengan CSS media print untuk format struk thermal 58mm. 2. Otomatis buat Blob download file teks dengan nama 'Struk-INV-6938.txt' agar masuk ke folder download perangkat user.
