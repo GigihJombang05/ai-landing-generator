@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 00.50.17 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 00.54.16 |
 | **Brand / Produk Klien** | RestoPOS & KDS |
 | **Slug Proyek** | `restopos-kds` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 6 revisi |
+| **Total Revisi** | 7 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -77,7 +77,24 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (6)
+## 5. Riwayat Revisi Klien Terkini (7)
+
+### Revisi #7 — 00.54 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Tambahkan promo diskon 20%, tampilkan section FAQ, tampilkan section Tentang Kami, dan ganti tombol WA jadi Pesan & Konsultasi via WA
+
+Rencana Teknis 3 Lapis:
+- UI/UX: Tambahkan banner promo kontras di atas navbar, aktifkan section Tentang Kami & FAQ accordion, rapikan kontras tombol CTA utama pada layar HP & Desktop.
+- Frontend: Tambahkan validasi form real-time pada modul Kalkulator Custom Order & Produksi RestoPOS & KDS, badge promo interaktif, dan sinkronisasi tombol WhatsApp dengan pesan pre-filled.
+- Backend: Simpan pembaruan konfigurasi ke POST /api/sites (public.sites), catat transaksi berkode INV- ke POST /api/orders (public.business_orders), dan sinkronkan AGENTS.md/PRD.md.
+
+Permintaan Asli Klien: buatkan di bagian Keranjang Pesanan ini terlihat full dan tidak terpotong untuk hasil menu yang dimasukan ke keranjang | buatkan ketika tombol Cetak Struk diklik maka struk akan langsung terunduh di perangkat yang sedang membuka atau mengakses website nya, misal nya laptop maka langsung ke unduh di file manajer, dan bisa dilihat hasil struk nya tersebut
+
+Lampiran Visual Referensi: Screenshot 2026-12-30 005131.png (500 KB)"
+- **Perubahan Diterapkan:**
+  - Banner promo diskon 20%
+  - Section Tentang Kami & FAQ accordion
+  - Tombol Pesan & Konsultasi via WA
+  - Perbaikan tampilan keranjang pesanan penuh tanpa terpotong & Unduh Struk file manager
 
 ### Revisi #6 — 00.50 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "pisahkan bagian Daftar Menu dan Keranjang Pesanan"
