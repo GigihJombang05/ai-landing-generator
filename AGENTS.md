@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 01.55.07 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 01.56.19 |
 | **Brand / Produk Klien** | RestoPOS & KDS |
 | **Slug Proyek** | `restopos-kds` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 15 revisi |
+| **Total Revisi** | 16 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -77,7 +77,20 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (15)
+## 5. Riwayat Revisi Klien Terkini (16)
+
+### Revisi #16 — 01.56 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Layout PDF Grid Simetris dengan Header Terpusat):
+- Ubah template cetak PDF struk RestoPOS & KDS menjadi layout CSS Grid simetris yang posisinya di tengah (center).
+- Pastikan rincian item pesanan menggunakan perataan justify/rata kanan-kiri dengan garis pemisah putus-putus.
+- Perbarui integrasi API backend pada /api/orders agar mencetak format PDF grid ini dengan sempurna.
+- UI/UX: Menerapkan CSS Grid dengan alignment center untuk header/footer dan space-between untuk baris item harga,…
+- Frontend: Mengganti styling render PDF dengan template CSS Grid interaktif dan validasi pratinjau cetak langsung di layar…
+- Backend: Sinkronisasi parameter cetak pada /api/payment-proofs dan /api/orders untuk memastikan log transaksi…
+Lampiran visual: TerasTech _ AI Landing Page…"
+- **Perubahan Diterapkan:**
+  - Implementasi layout CSS Grid simetris terpusat pada template cetak PDF struk & KDS
+  - Sinkronisasi parameter cetak pada /api/orders dan pratinjau canvas PDF
 
 ### Revisi #15 — 01.55 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Fokus Revisi (Layout PDF Centered dengan Flexbox & Margin Otomatis):
