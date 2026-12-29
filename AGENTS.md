@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 03.21.05 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 03.22.57 |
 | **Brand / Produk Klien** | Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang |
 | **Slug Proyek** | `pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta` |
 | **Jenis Alur Bisnis** | Pendaftaran Paket & Kuota Seat (`package_registration`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 11 revisi |
+| **Total Revisi** | 12 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta&mode=live |
 
@@ -82,7 +82,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (11)
+## 5. Riwayat Revisi Klien Terkini (12)
+
+### Revisi #12 — 03.22 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "buatkan di halaman Pembayaran Syahriyah ketika memilih metode pembayaran dan mengklik pilihan itu maka tombol tersebut jadi aktif atau berubah warna jadi hijau transaparan"
+- **Perubahan Diterapkan:**
+  - Menambahkan fungsi interaktif pemilihan metode pembayaran Syahriyah dengan mengubah warna tombol/label menjadi hijau transparan (aktif) secara dinamis menggunakan Vanilla JS & Tailwind CSS
 
 ### Revisi #11 — 03.16 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "di halaman Perpustakaan & Kitab, buatkan isi nya adalah Buku Panduan Santri, Yasin & Tahlil, Manaqib & Diba', Doa Doa & Wirid Sholat, buatkan isinya yang lengkap"
