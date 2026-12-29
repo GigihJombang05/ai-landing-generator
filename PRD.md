@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (KasirKilat Pro)
+# PRD.md — Spesifikasi Hasil Akhir Produk (DapurPOS Pro)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,89 +8,86 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | KasirKilat Pro |
-| **Kategori Industri** | Aplikasi Bisnis & Sistem Kasir |
-| **Tagline** | Aplikasi Bisnis & Sistem Kasir • Elegan, Lembut & Premium Beauty |
-| **Slug URL** | `kasirkilat-pro` |
+| **Nama Brand / Produk** | DapurPOS Pro |
+| **Kategori Industri** | SaaS & Teknologi POS F&B |
+| **Tagline** | Revolusi Operasional F&B: Kasir Cepat, Dapur Sigap, Bisnis Melesat |
+| **Slug URL** | `dapurpos-pro` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 2 revisi |
-| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 12.44.34 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kasirkilat-pro |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kasirkilat-pro&mode=live |
+| **Total Revisi Final** | 0 revisi |
+| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 13.17.02 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=dapurpos-pro |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=dapurpos-pro&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buatkan saya aplikasi vos atau kasir yang metodenya adalah Customer datang kemudian dia memesan banyak menu kemudian diselamatkan banyak menu akan memilih meja Kemudian kami memilih meja dia akan memilih pembayarannya menggunakan tunai kemudian transfer atau juris yang tunai nanti membutuhkan juga tombol uang gunanya dia berapa Apakah uang pas kemudian uang Rp10.000 Rp20.000 Rp20.000 Rp100.000 dengan adik model pembelajaran Kemudian pada saat saya pencet ee selesai atau check out maka akan masuk ke proses cetak printer thermal atau dan sekaligus masuk ke dashboard-nya saya untuk bisa itu akan mulai mengolah misalnya 10 invoice eee masing-masing voice lelenya itu ada tiga tujuh enam satu per info lebih beda-beda dan di dashboard-nya di-shot itu tidak langsung muncul otomatis untuk memisah dan mereka eee 10 itu sebenarnya butuh menggoreng lele berapa membuat SK berapa dan sebelumnya proses produksi menjadi lebih kecil karena tidak perlu memproduksi atau memproduksi Nah karena sudah per info seperti tadi eee Sehingga nantinya Setelah semua selesai maka dan saya akan memisah sesuai dengan invoice untuk diberikan ke media masing-masing seperti itu poes plus manajemen ee dapur dan juga layanan finansial rekab
-- **Masalah / Tantangan yang Diselesaikan:** Pencatatan penjualan dan stok barang masih manual sehingga rawan selisih serta sulit memantau omzet harian.
-- **Target Pasar Utama:** Memisah dan mereka eee 10 itu sebenarnya
-- **Tujuan & Konversi Utama:** Juga tombol uang gunanya dia berapa Apakah uang pas kemudian uang Rp10
+- **Prompt Acuan Klien:** Buatkan aplikasi web POS dan Kitchen Display System (KDS) responsif dengan fitur: 1. Halaman Kasir (POS): Pemilihan menu makanan/minuman, pemilihan nomor meja interaktif, metode pembayaran (Tunai, Transfer, QRIS). Untuk metode Tunai, sediakan tombol nominal uang cepat (Uang Pas, Rp10.000, Rp20.000, Rp50.000, Rp100.000) dan kalkulator kembalian. 2. Tombol Checkout yang otomatis memicu print struk thermal via browser/printer dan mengirim data ke Dashboard Dapur. 3. Dashboard Dapur/Produksi: Mengagregasi seluruh item dari multiple invoice (contoh: total lele, total es teh) untuk efisiensi produksi masal, lalu memisahkannya kembali per invoice saat pesanan siap disajikan ke meja.
+- **Masalah / Tantangan yang Diselesaikan:** Restoran dan kafe sering mengalami lambatnya alur komunikasi antara kasir dan dapur yang menyebabkan kesalahan pesanan dan penumpukan antrean saat jam sibuk.
+- **Target Pasar Utama:** Pemilik restoran, kafe, kedai kopi, dan pemilik usaha kuliner F&B yang membutuhkan sistem POS dan KDS yang efisien
+- **Tujuan & Konversi Utama:** Halaman POS interaktif, pemilihan nomor meja, metode pembayaran tunai/non-tunai dengan kalkulator kembalian, print struk thermal otomatis, dan Dashboard Dapur (KDS) agregasi item untuk efisiensi produksi masal
 
 ---
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Rose Pearl Aesthetic (`rose`) — Elegan, Lembut & Premium Beauty
-  - Primary: `#BE3E6A` | Secondary: `#E07A9A` | Accent: `#D4A373`
-- **Gaya Tata Letak & Tone:** `standard` — Praktis, Akurat & Siap Skala Bisnis
-- **Hero Badge:** Otomatisasi Transaksi & Stok Real-Time
-- **Hero Headline:** Kelola Kasir, Stok & Laporan Harian Lebih Akurat dengan KasirKilat Pro
-- **Hero Subheadline:** Dirancang khusus bagi Memisah dan mereka eee 10 itu sebenarnya agar pencatatan transaksi lebih cepat, stok anti-selisih, dan laporan keuangan selalu rapi di KasirKilat Pro. Fokus solusi: Juga tombol uang gunanya dia berapa Apakah uang pas kemudian uang Rp10.
-- **Metrik Social Proof:** **99.8%** (Akurasi Pencatatan Stok) • **3 Detik** (Proses Cetak Struk) • **Otomatis** (Rekap Laporan Harian)
-- **CTA WhatsApp Aktif:** `Pesan & Konsultasi via WA` → `https://wa.me/6281234567890?text=Halo%20KasirKilat%20Pro%2C%20saya%20tertarik%20dengan%20juga%20tombol%20uang%20gunanya%20dia%20berapa%20apakah%20uang%20pas%20kemudian%20uang%20rp10.%20Boleh%20minta%20informasi%20lengkapnya%3F`
+- **Palet Warna:** Hijau Matcha Organik (`matcha`) — Hangat, Natural & Artisanal
+  - Primary: `#2F6B4F` | Secondary: `#5B8E70` | Accent: `#C89B54`
+- **Gaya Tata Letak & Tone:** `standard` — Profesional, efisien, modern, dan andal
+- **Hero Badge:** SaaS & Teknologi POS F&B • Buka Setiap Hari
+- **Hero Headline:** Revolusi Operasional F&B: Kasir Cepat, Dapur Sigap, Bisnis Melesat
+- **Hero Subheadline:** Sistem POS interaktif dan KDS modern khusus kafe & restoran untuk menghilangkan antrean dan salah pesanan di jam sibuk.
+- **Metrik Social Proof:** **99.9%** (Uptime Sistem) • **3 Detik** (Proses Transaksi) • **500+** (Restoran & Kafe Aktif)
+- **CTA WhatsApp Aktif:** `Chat WhatsApp Admin` → `https://wa.me/6281234567890?text=Halo%20DapurPOS%20Pro%2C%20saya%20tertarik%20untuk%20konsultasi%20dan%20demo%20sistem%20POS%20%26%20KDS%20untuk%20usaha%20kafe%2Frestoran%20saya.`
 
 ---
 
 ## 4. Alur Bisnis Fungsional Produksi (`catalog_cart`)
 
-- **Judul Modul:** Pilih Paket Sistem & Perangkat KasirKilat Pro
-- **Deskripsi Modul:** Susun paket aplikasi kasir, perangkat printer, dan pelatihan tim sesuai skala usaha Anda.
+- **Judul Modul:** Simulasi Menu & Paket POS DapurPOS Pro
+- **Deskripsi Modul:** Pilih paket langganan sistem POS sesuai skala bisnis kafe atau restoran Anda.
+- **Slot Jam Operasional:** `08:00 - 10:00 WIB`, `13:00 - 15:00 WIB`, `16:00 - 18:00 WIB`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih Paket Aplikasi / Hardware
-2. Cek Estimasi Biaya di Keranjang
-3. Isi Nama Usaha & Jumlah Cabang
-4. Checkout & Jadwalkan Aktivasi via WA
+1. Pilih paket langganan POS atau modul tambahan
+2. Tentukan jumlah perangkat kasir & dapur yang dibutuhkan
+3. Lakukan konfirmasi pemesanan via WhatsApp
+4. Akun siap aktif dan panduan instalasi langsung diberikan
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Paket Kasir UMKM (1 Cabang)** | Lisensi Software | Rp 199.000 / bulan | Unlimited Transaksi • Cloud Backup |
-| 2 | **Paket Pro + Kontrol Stok Gudang** | Multi-Kasir | Rp 349.000 / bulan | Hingga 5 Kasir • Stok Real-Time |
-| 3 | **Printer Struk Thermal Bluetooth 58mm** | Perangkat Kasir | Rp 385.000 / unit | Garansi 1 Tahun • Bonus 5 Roll Kertas |
-| 4 | **Setup Awal & Training Kasir** | Layanan Pendampingan | Rp 450.000 / sesi | Input Data Awal + Panduan Tim |
-| 5 | **Bundling Best Seller Hemat Di Katalog Menu/produk** | Baru Ditambahkan | Rp 199.000 / bulan | Tersedia Hari Ini |
+| 1 | **Paket Kafe & Kedai Kopi (1 Kasir + 1 KDS Dapur)** | Paket POS F&B | Rp 250.000 / bulan | Cocok untuk kedai kopi & coffee shop |
+| 2 | **Paket Restoran Multi-Cabang (Unlimited Kasir & KDS)** | Paket POS F&B | Rp 650.000 / bulan | Solusi lengkap restoran besar |
+| 3 | **Add-On Printer Thermal & Barcode Scanner Set** | Hardware Pendukung | Rp 1.250.000 / unit | Perangkat keras kasir andal |
 
 ---
 
 ## 5. Kebutuhan Fitur Final & Struktur Section
 
 ### Section Aktif
-1. Promo Banner (DISKON 20%: Penawaran Terbatas: Dapatkan diskon 20% khusus pemesanan di KasirKilat Pro minggu ini!)
-2. Sticky Glassmorphism Navbar & Smooth Navigation
-3. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
-4. Modul Alur Bisnis Produksi (#layanan — catalog_cart)
-5. Tentang Kami / About (#about — Tentang KasirKilat Pro)
-6. Tantangan & Solusi (#tentang)
-7. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
-8. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
-9. Tanya Jawab / FAQ Accordion (#faq — 4 pertanyaan)
-10. Closing CTA Gradient (#cta) & Footer Klien Bersih
+1. Sticky Glassmorphism Navbar & Smooth Navigation
+2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
+3. Modul Alur Bisnis Produksi (#layanan — catalog_cart)
+4. Tentang Kami / About (#about — Tentang DapurPOS Pro)
+5. Tantangan & Solusi (#tentang)
+6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
+7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
+8. Tanya Jawab / FAQ Accordion (#faq — 4 pertanyaan)
+9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Kasir Cepat & Cetak Struk Instan** (3 Detik/Transaksi) — Antarmuka kasir ringan untuk melayani banyak transaksi harian tanpa antrean panjang.
-2. **Kontrol Stok Real-Time Anti Selisih** (Zero Selisih) — Peringatan stok menipis otomatis dan riwayat keluar-masuk barang yang transparan.
-3. **Laporan Harian & Omzet Otomatis** (Real-Time Report) — Pantau pemasukan, piutang, dan performa produk terlaris langsung dari HP atau laptop.
-4. **Mudah Dipakai Pemilik & Karyawan** (Siap Pakai) — Hak akses terpisah antara kasir dan pemilik usaha dengan panduan penggunaan singkat.
+1. **Kasir Super Cepat** (3x Lebih Cepat) — Antarmuka POS intuitif untuk input menu Kopi Susu Gula Aren, Rice Bowl, hingga pesanan kustom tanpa jeda.
+2. **Dashboard Dapur (KDS)** (Zero Miss Order) — Layar agregasi item pesanan di dapur otomatis menyortir menu berdasarkan meja dan urutan waktu.
+3. **Multi Metode Pembayaran** (100% Akurat) — Dukung tunai dengan kalkulator kembalian otomatis, QRIS, kartu debit/kredit, dan e-wallet.
+4. **Cetak Struk Thermal** (Instant Print) — Integrasi mulus dengan printer bluetooth dan kabel untuk cetak struk kasir dan kitchen ticket seketika.
 
 ---
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[12.44]** "Tambahkan promo diskon 20%, tampilkan section FAQ, tampilkan section Tentang Kami, dan ganti tombol WA jadi Pesan & Konsultasi via WA" → Banner Promo aktif: "DISKON 20% — Penawaran Terbatas: Dapatkan diskon 20% khusus pemesanan di KasirKilat Pro minggu ini!"; Tombol CTA: "Coba Demo via WhatsApp" → "Pesan & Konsultasi via WA"; Konten Tentang Kami (About) diperbarui
-2. **[12.42]** "Tambahkan paket bundling best seller hemat di katalog menu/produk dan tambahkan promo gratis ongkir" → Banner Promo aktif: "GRATIS ONGKIR — Promo Spesial KasirKilat Pro: Nikmati Gratis Ongkir tanpa minimal order khusus minggu ini!"; 1 item/paket baru ditambahkan (Bundling Best Seller Hemat Di Katalog Menu/produk)
+- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
 
 ---
 
