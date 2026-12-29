@@ -16,6 +16,7 @@ import {
   resolveBusinessFlow,
   resolveSiteArchetypeProfile,
 } from "@/lib/agentEngine";
+import { cleanGeneratedHtml } from "@/lib/aiClient";
 import {
   formatRupiah,
   generateBookingCode,
@@ -311,7 +312,9 @@ export function LiveWebsiteView({
           )}
           <iframe
             key={page.customAppUpdatedAt || page.seo?.slug || "custom-app"}
-            srcDoc={page.customHtml}
+            srcDoc={cleanGeneratedHtml(page.customHtml, {
+              title: page.brandName,
+            })}
             title={page.brandName}
             sandbox="allow-scripts allow-forms allow-popups allow-same-origin"
             className={`w-full border-0 bg-white ${iframeHeightClass}`}

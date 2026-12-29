@@ -386,7 +386,12 @@ async function callGeminiJson<T>(
   userPrompt: string,
   apiKey: string,
   attachment?: ConsultantAttachmentMeta,
-  timeoutMs = 30000
+  timeoutMs = 30000,
+  generationOpts?: {
+    temperature?: number;
+    topP?: number;
+    maxOutputTokens?: number;
+  }
 ): Promise<T> {
   const cleanKey = apiKey.trim();
   if (!cleanKey) {
@@ -405,7 +410,13 @@ async function callGeminiJson<T>(
     ],
     generationConfig: {
       responseMimeType: "application/json",
-      temperature: 0.35,
+      temperature: generationOpts?.temperature ?? 0.35,
+      ...(typeof generationOpts?.topP === "number"
+        ? { topP: generationOpts.topP }
+        : {}),
+      ...(typeof generationOpts?.maxOutputTokens === "number"
+        ? { maxOutputTokens: generationOpts.maxOutputTokens }
+        : {}),
     },
   };
 
@@ -472,6 +483,7 @@ async function callGeminiText(
     attachment?: ConsultantAttachmentMeta;
     maxOutputTokens?: number;
     temperature?: number;
+    topP?: number;
     timeoutMs?: number;
   }
 ): Promise<{ text: string; modelUsed: string }> {
@@ -491,8 +503,9 @@ async function callGeminiText(
       },
     ],
     generationConfig: {
-      temperature: options?.temperature ?? 0.4,
-      maxOutputTokens: options?.maxOutputTokens ?? 12288,
+      temperature: options?.temperature ?? 0.7,
+      topP: options?.topP ?? 0.9,
+      maxOutputTokens: options?.maxOutputTokens ?? 8192,
     },
   };
 
@@ -554,7 +567,101 @@ async function callGeminiText(
   );
 }
 
-function extractCleanHtmlDocument(rawText: string): {
+export function cleanGeneratedHtml(
+  raw: string,
+  options?: {
+    title?: string;
+    headingFont?: string;
+    bodyFont?: string;
+  }
+): string {
+  let cleaned = raw
+    .replace(/<!--\s*TERASTECH_CHANGES:[\s\S]*?-->/gi, "")
+    .replace(/<!--\s*TERASTECH_REPLY:[\s\S]*?-->/gi, "")
+    .trim();
+
+  // Strip ```html ... ``` or ``` ... ``` markdown wrappers
+  const fenceMatch = cleaned.match(/```(?:html)?\s*([\s\S]*?)```/i);
+  if (fenceMatch && /<!doctype\s+html|<html[\s>]|<body[\s>]|<section[\s>]/i.test(fenceMatch[1])) {
+    cleaned = fenceMatch[1].trim();
+  } else {
+    cleaned = cleaned
+      .replace(/^```(?:html)?\s*/i, "")
+      .replace(/\s*```$/i, "")
+      .trim();
+  }
+
+  const doctypeIdx = cleaned.search(/<!doctype\s+html/i);
+  const htmlIdx = cleaned.search(/<html[\s>]/i);
+  const startIdx = doctypeIdx >= 0 ? doctypeIdx : htmlIdx;
+  if (startIdx >= 0) {
+    cleaned = cleaned.slice(startIdx);
+  }
+
+  const endIdx = cleaned.search(/<\/html>/i);
+  if (endIdx >= 0) {
+    cleaned = cleaned.slice(0, endIdx + 7);
+  }
+
+  // Ensure full HTML5 document wrapper
+  if (!/<html[\s>]/i.test(cleaned)) {
+    const safeTitle = (options?.title || "TerasTech Website").replace(/</g, "&lt;");
+    cleaned = `<!DOCTYPE html>\n<html lang="id">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>${safeTitle}</title>\n</head>\n<body class="overflow-x-hidden">\n${cleaned}\n</body>\n</html>`;
+  } else if (!/^<!doctype\s+html>/i.test(cleaned)) {
+    cleaned = `<!DOCTYPE html>\n${cleaned}`;
+  }
+
+  if (!/<head[\s>]/i.test(cleaned)) {
+    cleaned = cleaned.replace(/<html[^>]*>/i, `$&\n<head>\n  <meta charset="UTF-8">\n</head>`);
+  }
+  if (!/<\/html>/i.test(cleaned)) {
+    cleaned = `${cleaned}\n</html>`;
+  }
+
+  // Ensure viewport meta tag
+  if (!/name=["']viewport["']/i.test(cleaned)) {
+    cleaned = cleaned.replace(
+      /<head[^>]*>/i,
+      `$&\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">`
+    );
+  }
+
+  // Ensure Tailwind CSS CDN in <head>
+  if (!/cdn\.tailwindcss\.com/i.test(cleaned)) {
+    cleaned = cleaned.replace(
+      /<\/head>/i,
+      `  <script src="https://cdn.tailwindcss.com"></script>\n</head>`
+    );
+  }
+
+  // Ensure Lucide Icons CDN in <head>
+  if (!/unpkg\.com\/lucide/i.test(cleaned)) {
+    cleaned = cleaned.replace(
+      /<\/head>/i,
+      `  <script src="https://unpkg.com/lucide@latest"></script>\n</head>`
+    );
+  }
+
+  // Ensure Google Fonts link if missing
+  if (!/fonts\.googleapis\.com/i.test(cleaned)) {
+    const hFont = options?.headingFont || "Plus Jakarta Sans";
+    const bFont = options?.bodyFont || "Inter";
+    const families = Array.from(new Set([hFont, bFont]))
+      .map((f) => `family=${encodeURIComponent(f).replace(/%20/g, "+")}:wght@400;500;600;700;800`)
+      .join("&");
+    cleaned = cleaned.replace(
+      /<\/head>/i,
+      `  <link rel="preconnect" href="https://fonts.googleapis.com">\n  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n  <link href="https://fonts.googleapis.com/css2?${families}&display=swap" rel="stylesheet">\n</head>`
+    );
+  }
+
+  return cleaned.trim();
+}
+
+function extractCleanHtmlDocument(
+  rawText: string,
+  options?: { title?: string; headingFont?: string; bodyFont?: string }
+): {
   html: string;
   changes: string[];
   reply: string;
@@ -570,29 +677,11 @@ function extractCleanHtmlDocument(rawText: string): {
     : [];
   const reply = replyMatch ? replyMatch[1].trim() : "";
 
-  let cleaned = rawText
-    .replace(/<!--\s*TERASTECH_CHANGES:[\s\S]*?-->/gi, "")
-    .replace(/<!--\s*TERASTECH_REPLY:[\s\S]*?-->/gi, "")
-    .trim();
-
-  const fenceMatch = cleaned.match(/```(?:html)?\s*([\s\S]*?)```/i);
-  if (fenceMatch && /<!doctype\s+html|<html[\s>]/i.test(fenceMatch[1])) {
-    cleaned = fenceMatch[1].trim();
-  }
-
-  const doctypeIdx = cleaned.search(/<!doctype\s+html/i);
-  const htmlIdx = cleaned.search(/<html[\s>]/i);
-  const startIdx = doctypeIdx >= 0 ? doctypeIdx : htmlIdx;
-  if (startIdx >= 0) {
-    cleaned = cleaned.slice(startIdx);
-  }
-
-  const endIdx = cleaned.search(/<\/html>/i);
-  if (endIdx >= 0) {
-    cleaned = cleaned.slice(0, endIdx + 7);
-  }
-
-  return { html: cleaned.trim(), changes, reply };
+  return {
+    html: cleanGeneratedHtml(rawText, options),
+    changes,
+    reply,
+  };
 }
 
 function stripBackendBridgeFromHtml(html: string): string {
@@ -611,25 +700,15 @@ function injectBackendBridgeIntoHtml(
     codePrefix: string;
     flowType: BusinessFlowType;
     apiEndpoint: string;
+    headingFont?: string;
+    bodyFont?: string;
   }
 ): string {
-  let html = stripBackendBridgeFromHtml(rawHtml).trim();
-  if (!/<!doctype\s+html/i.test(html) && !/<html[\s>]/i.test(html)) {
-    html = `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${meta.brandName}</title><script src="https://cdn.tailwindcss.com"></script></head><body>${html}</body></html>`;
-  }
-
-  if (!/cdn\.tailwindcss\.com/i.test(html)) {
-    html = html.replace(
-      /<\/head>/i,
-      `  <script src="https://cdn.tailwindcss.com"></script>\n</head>`
-    );
-  }
-  if (!/name=["']viewport["']/i.test(html)) {
-    html = html.replace(
-      /<head[^>]*>/i,
-      `$& \n  <meta name="viewport" content="width=device-width, initial-scale=1.0">`
-    );
-  }
+  const html = cleanGeneratedHtml(stripBackendBridgeFromHtml(rawHtml), {
+    title: meta.brandName,
+    headingFont: meta.headingFont,
+    bodyFont: meta.bodyFont,
+  });
 
   const safeConfig = JSON.stringify({
     brandName: meta.brandName,
@@ -2003,8 +2082,9 @@ ${cleanSourceHtml}`;
         apiKey,
         {
           attachment,
-          maxOutputTokens: 12288,
-          temperature: 0.35,
+          maxOutputTokens: 8192,
+          temperature: 0.55,
+          topP: 0.9,
           timeoutMs: 90000,
         }
       );
@@ -4040,7 +4120,8 @@ ${JSON.stringify({
         stage1UserPrompt,
         apiKey,
         options?.attachment,
-        30000
+        30000,
+        { temperature: 0.7, topP: 0.9 }
       );
     } catch (error) {
       throw new Error(
@@ -4491,30 +4572,36 @@ ${JSON.stringify({
         ? "Space Grotesk"
         : "Plus Jakarta Sans";
   const fontBodyFamily =
-    resolvedFontPair === "serif" ? "DM Sans" : "Plus Jakarta Sans";
+    resolvedFontPair === "serif"
+      ? "DM Sans"
+      : "Inter";
 
-  const customAppSystemPrompt = `Kamu adalah Frontend Engineer & UI/UX Designer senior dari TerasTech.
-Bangun SATU aplikasi web/website HTML5 + Tailwind CSS CDN + Vanilla JS utuh yang modern, responsif (HP & Desktop), dan 100% INTERAKTIF.
+  const customAppSystemPrompt = `Kamu adalah Principal Frontend Engineer & UI/UX Designer kelas dunia (setara v0.dev / Lovable / Framer) dari TerasTech.
+Bangun SATU aplikasi web / website produksi UTUH (HTML5 + Tailwind CSS CDN + Lucide Icons + Google Fonts + Vanilla JS) yang tampil sangat rapi, modern, berkelas, 100% responsif (375px mobile → 1440px desktop), dan 100% INTERAKTIF.
 
-ATURAN EFISIENSI & KUALITAS WAJIB:
-1. KODE RINGKAS & BERSIH (HEMAT TOKEN, CEPAT SELESAI):
-   - Tulis HTML, Tailwind utility classes, dan Vanilla JS secara **ringkas, bersih, langsung ke inti, TANPA komentar panjang yang tidak perlu**.
-   - Jangan menulis CSS/JS bertele-tele atau blok duplikat — gunakan array data JS kecil + render DOM dinamis untuk kartu menu/produk/layanan/meja/slot agar kode singkat namun sangat kaya fitur!
-2. DESAIN VISUAL PREMIUM SPESIFIK INDUSTRI:
-   - Muat Tailwind CDN (\`https://cdn.tailwindcss.com\`) & Google Fonts "${fontHeadingFamily}" + "${fontBodyFamily}".
-   - Terapkan Design System: tone="${aiVisualTone}", mode="${resolvedColorMode}", primary="${dynamicDesign.primary}", secondary="${dynamicDesign.secondary}", accent="${dynamicDesign.accent}", bg="${dynamicDesign.background}", surface="${dynamicDesign.surface}", text="${dynamicDesign.headingText}".
-   - Navbar sticky bersih, Hero berdampak tinggi, section interaktif utama sesuai permintaan klien, testimoni/FAQ singkat, dan footer rapi.
-3. FITUR INTERAKTIF NYATA & 100% HIDUP (VANILLA JS):
-   - Bangun fitur nyata yang diminta klien:
-     * POS/Kasir Resto: pilih nomor meja, filter menu, tambah/hapus keranjang, split bill Tunai/QRIS, preview struk dapur/kasir live.
-     * Kalkulator/Custom Order: slider/dropdown bahan & qty, hitung estimasi Rp live.
-     * Booking/Jadwal: pilih layanan, tanggal, slot jam clickable, ringkasan booking.
-     * Katalog/E-commerce: tab kategori, pencarian, detail produk, keranjang drawer.
-4. BRIDGE BACKEND WAJIB:
-   - Saat submit/checkout/booking/bayar, panggil \`const res = await window.submitOrderToBackend({ customerName, customerPhone, itemName, totalAmount, tableNumber, paymentMethod, date, slotTime, cartItems, notes });\` lalu tampilkan modal/kartu konfirmasi berisi \`res.code\` dan tombol WhatsApp \`res.whatsappUrl\`.
-5. GAMBAR VALID (HANYA DARI DAFTAR INI, JANGAN MENGARANG URL):
+STANDAR DESAIN & TEKNIS WAJIB:
+1. TIPOGRAFI & DESIGN SYSTEM NYATA DARI UI/UX AGENT:
+   - Muat di \`<head>\`: Tailwind CDN (\`https://cdn.tailwindcss.com\`), Lucide Icons CDN (\`https://unpkg.com/lucide@latest\`), serta Google Fonts "${fontHeadingFamily}" (heading) & "${fontBodyFamily}" (body).
+   - Terapkan CSS variables \`:root { --primary:${dynamicDesign.primary}; --secondary:${dynamicDesign.secondary}; --accent:${dynamicDesign.accent}; --bg:${dynamicDesign.background}; --surface:${dynamicDesign.surface}; --text:${dynamicDesign.headingText}; }\` secara konsisten di seluruh section, tombol, badge, border, dan hover state (mode="${resolvedColorMode}", tone="${aiVisualTone}").
+2. KOMPOSISI LAYOUT MODERN (HINDARI TAMPILAN POLOS / KOTAK WARNA NORAK):
+   - **Navbar:** sticky glassmorphism (\`sticky top-0 z-40 backdrop-blur-md ${resolvedColorMode === "dark" ? "bg-slate-950/80 border-b border-white/10" : "bg-white/80 border-b border-slate-200/80"}\`) berisi brand mark + nama brand, 4 menu ringkas, 1 tombol CTA utama, dan **tombol menu hamburger (\`md:hidden\`)** yang membuka/menutup menu mobile via JS.
+   - **Hero Section:** minimal \`min-h-[82vh]\`, headline tajam \`text-4xl lg:text-6xl font-bold tracking-tight leading-[1.1]\`, subheadline nyaman dibaca, 2 tombol CTA (utama & sekunder), serta **visual utama / interactive preview card** di sisi kanan (split layout) atau backdrop sinematik dengan ambient glow lembut.
+   - **Ritme Section:** padukan *bento grid*, *card* dengan *subtle border* (\`border-slate-200/80\` atau \`border-white/10\`), *soft shadow*, whitespace lega (\`py-16 lg:py-24\`), dan footer 3–4 kolom rapi.
+   - **Ikon UI Profesional:** WAJIB gunakan **Lucide Icons** (\`<i data-lucide="sparkles" class="w-5 h-5"></i>\`, dll. + panggil \`lucide.createIcons()\` setelah render awal & setelah update DOM) — **JANGAN** memakai emoji berlebihan sebagai pengganti ikon UI!
+3. GAMBAR VALID & ANTI-BROKEN:
+   - Gunakan HANYA URL gambar terverifikasi berikut (dengan \`onerror="this.style.display='none'"\` di dalam kontainer gradien elegan) atau CSS gradient + abstract glass shapes + mockup UI interaktif — DILARANG menaruh URL broken atau kotak abu-abu kosong:
 ${curatedImagesList.map((u, idx) => `   ${idx + 1}. ${u}`).join("\n")}
-6. Kembalikan HANYA kode HTML5 valid dari \`<!DOCTYPE html>\` hingga \`</html>\`.`;
+4. FITUR INTERAKTIF WAJIB HIDUP & TANPA ERROR JS:
+   - Bangun modul interaktif nyata sesuai permintaan klien dengan event listener Vanilla JS bersih (pakai array data JS + render DOM dinamis agar kode **ringkas, rapi, tanpa komentar panjang**):
+     * POS / Kasir Resto: pilih nomor meja, tab kategori + cari menu, tambah/hapus keranjang, split bill Tunai/QRIS, preview struk dapur/kasir live.
+     * Kalkulator / Custom Order: slider/dropdown bahan, ukuran & qty, hitung estimasi Rp real-time.
+     * Booking / Jadwal: pilih layanan/unit, tanggal, slot jam clickable, ringkasan booking.
+     * Katalog / E-commerce: tab kategori, pencarian live, modal detail produk, keranjang drawer.
+   - Saat submit/checkout/booking/order, WAJIB panggil \`const res = await window.submitOrderToBackend({ customerName, customerPhone, itemName, totalAmount, tableNumber, paymentMethod, date, slotTime, cartItems, notes });\` lalu tampilkan modal/kartu konfirmasi berisi kode transaksi \`res.code\` dan tombol WhatsApp \`res.whatsappUrl\`.
+5. RESPONSIF PENUH:
+   - \`overflow-x-hidden\` pada \`<body>\`, grid adaptif (\`grid-cols-1 md:grid-cols-2 lg:grid-cols-3\`), \`overflow-x-auto\` untuk tabel, dan menu hamburger mobile berfungsi penuh.
+6. OUTPUT KETAT:
+   - Kembalikan HANYA kode HTML5 valid utuh dari \`<!DOCTYPE html>\` hingga \`</html>\` tanpa wrapper markdown, tanpa teks penjelasan, dan tanpa kode terpotong.`;
 
   const customAppUserPrompt = `Permintaan Klien: "${options?.rawUserPrompt || `${aiBrandName} — ${brief.businessChallenge}. Target: ${brief.targetAudience}. Kebutuhan: ${brief.primaryGoal}`}"${consultantContextBlock}${attachmentHint}
 
@@ -4542,7 +4629,7 @@ Data Item: ${JSON.stringify(
 
 BackendSpec: ${JSON.stringify(backendSpec)}
 
-Tulis kode HTML5 + Tailwind + Vanilla JS yang ringkas, bersih, tanpa komentar panjang, dan 100% interaktif sekarang.`;
+Tulis kode HTML5 + Tailwind CSS + Lucide Icons + Google Fonts + Vanilla JS yang ringkas, rapi, modern, responsif (375px-1440px), dan 100% interaktif sekarang.`;
 
   let generatedCustomHtml: string | undefined;
   let customCodeModelUsed = GEMINI_MODEL_ID;
@@ -4553,13 +4640,18 @@ Tulis kode HTML5 + Tailwind + Vanilla JS yang ringkas, bersih, tanpa komentar pa
       apiKey,
       {
         attachment: options?.attachment,
-        maxOutputTokens: 12288,
-        temperature: 0.4,
+        maxOutputTokens: 8192,
+        temperature: 0.7,
+        topP: 0.9,
         timeoutMs: 90000,
       }
     );
     customCodeModelUsed = htmlRes.modelUsed;
-    const parsedHtml = extractCleanHtmlDocument(htmlRes.text);
+    const parsedHtml = extractCleanHtmlDocument(htmlRes.text, {
+      title: aiBrandName,
+      headingFont: fontHeadingFamily,
+      bodyFont: fontBodyFamily,
+    });
     if (
       parsedHtml.html &&
       parsedHtml.html.length >= 400 &&
@@ -4578,9 +4670,9 @@ Tulis kode HTML5 + Tailwind + Vanilla JS yang ringkas, bersih, tanpa komentar pa
             engineLabel: "Gemini AI",
             summary: `Aplikasi full customHtml (${Math.round(parsedHtml.html.length / 1024)} KB) berhasil ditulis oleh ${customCodeModelUsed}.`,
             details: [
-              `HTML5 + Tailwind CSS + Google Fonts (${fontHeadingFamily}) + Vanilla JS interaktif`,
+              `HTML5 + Tailwind CSS + Lucide Icons + Google Fonts (${fontHeadingFamily} / ${fontBodyFamily})`,
               `Seluruh fitur bisnis & modul interaktif dirakit langsung dari prompt klien`,
-              `Foto domain terverifikasi (${curatedImagesList.length} aset) & responsif HP/Desktop`,
+              `Foto domain terverifikasi (${curatedImagesList.length} aset) & responsif 375px–1440px`,
             ],
             durationMs: Math.max(450, Date.now() - customCodeStarted),
           },
@@ -4594,6 +4686,8 @@ Tulis kode HTML5 + Tailwind + Vanilla JS yang ringkas, bersih, tanpa komentar pa
         codePrefix: backendSpec.codePrefix,
         flowType: resolvedFlowType,
         apiEndpoint: backendSpec.apiEndpoint,
+        headingFont: fontHeadingFamily,
+        bodyFont: fontBodyFamily,
       });
       // Bersihkan cache Stage 1 setelah Tahap 02 berhasil penuh
       lastCompletedStage1Cache = null;
