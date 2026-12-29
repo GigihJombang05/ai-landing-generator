@@ -457,6 +457,8 @@ export interface LandingPageData {
   customFeatures?: string[];
   backendSpec?: BackendSpec;
   aiArchitect?: AiArchitectBundle;
+  customHtml?: string;
+  customAppUpdatedAt?: string;
   heroImage?: string;
   bannerImage?: string;
   customTheme?: CustomThemeOverride;

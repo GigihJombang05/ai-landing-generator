@@ -8,6 +8,8 @@ import {
   syncDynamicSectionsWithPage,
 } from "@/lib/dynamicComposer";
 import {
+  buildDomainRetryUrls,
+  detectStrictImageDomain,
   enrichItemsWithImages,
   resolveHeroAndBannerImages,
 } from "@/lib/siteImages";
@@ -450,6 +452,305 @@ async function callGeminiJson<T>(
     lastError ??
     new Error("Semua model Gemini tidak tersedia sementara waktu.")
   );
+}
+
+async function callGeminiText(
+  systemPrompt: string,
+  userPrompt: string,
+  apiKey: string,
+  options?: {
+    attachment?: ConsultantAttachmentMeta;
+    maxOutputTokens?: number;
+    temperature?: number;
+    timeoutMs?: number;
+  }
+): Promise<{ text: string; modelUsed: string }> {
+  const cleanKey = apiKey.trim();
+  if (!cleanKey) {
+    throw new Error("Gemini API Key kosong.");
+  }
+
+  const requestBody = {
+    systemInstruction: {
+      parts: [{ text: systemPrompt }],
+    },
+    contents: [
+      {
+        role: "user",
+        parts: buildGeminiUserParts(userPrompt, options?.attachment),
+      },
+    ],
+    generationConfig: {
+      temperature: options?.temperature ?? 0.45,
+      maxOutputTokens: options?.maxOutputTokens ?? 16384,
+    },
+  };
+
+  let lastError: Error | null = null;
+
+  for (const modelId of GEMINI_MODEL_FALLBACK_CHAIN) {
+    let result: Awaited<ReturnType<typeof postGeminiModelWithRetry>>;
+    try {
+      result = await postGeminiModelWithRetry(
+        modelId,
+        requestBody,
+        cleanKey,
+        options?.timeoutMs ?? 60000
+      );
+    } catch (err) {
+      lastError = err instanceof Error ? err : new Error(String(err));
+      console.warn(`[TerasTech Gemini Text] (${modelId}) ${lastError.message}`);
+      continue;
+    }
+
+    if (result.ok && result.payload) {
+      const rawText = result.payload.candidates?.[0]?.content?.parts
+        ?.map((p) => p.text || "")
+        .join("")
+        .trim();
+      if (!rawText) {
+        lastError = new Error(
+          `Model ${modelId} mengembalikan respons kosong.`
+        );
+        console.warn(`[TerasTech Gemini Text] ${lastError.message}`);
+        continue;
+      }
+      return { text: rawText, modelUsed: modelId };
+    }
+
+    lastError = new Error(
+      `Gemini API (${modelId}) HTTP ${result.status}${result.apiDetail}`
+    );
+    console.warn(`[TerasTech Gemini Text] ${lastError.message}`);
+
+    if (
+      result.status === 503 ||
+      result.status === 429 ||
+      result.status === 404
+    ) {
+      continue;
+    }
+
+    throw lastError;
+  }
+
+  throw (
+    lastError ??
+    new Error("Semua model Gemini tidak tersedia sementara waktu.")
+  );
+}
+
+function extractCleanHtmlDocument(rawText: string): {
+  html: string;
+  changes: string[];
+  reply: string;
+} {
+  const changesMatch = rawText.match(/<!--\s*TERASTECH_CHANGES:\s*([\s\S]*?)-->/i);
+  const replyMatch = rawText.match(/<!--\s*TERASTECH_REPLY:\s*([\s\S]*?)-->/i);
+
+  const changes = changesMatch
+    ? changesMatch[1]
+        .split("|")
+        .map((s) => s.trim())
+        .filter((s) => s.length > 0)
+    : [];
+  const reply = replyMatch ? replyMatch[1].trim() : "";
+
+  let cleaned = rawText
+    .replace(/<!--\s*TERASTECH_CHANGES:[\s\S]*?-->/gi, "")
+    .replace(/<!--\s*TERASTECH_REPLY:[\s\S]*?-->/gi, "")
+    .trim();
+
+  const fenceMatch = cleaned.match(/```(?:html)?\s*([\s\S]*?)```/i);
+  if (fenceMatch && /<!doctype\s+html|<html[\s>]/i.test(fenceMatch[1])) {
+    cleaned = fenceMatch[1].trim();
+  }
+
+  const doctypeIdx = cleaned.search(/<!doctype\s+html/i);
+  const htmlIdx = cleaned.search(/<html[\s>]/i);
+  const startIdx = doctypeIdx >= 0 ? doctypeIdx : htmlIdx;
+  if (startIdx >= 0) {
+    cleaned = cleaned.slice(startIdx);
+  }
+
+  const endIdx = cleaned.search(/<\/html>/i);
+  if (endIdx >= 0) {
+    cleaned = cleaned.slice(0, endIdx + 7);
+  }
+
+  return { html: cleaned.trim(), changes, reply };
+}
+
+function stripBackendBridgeFromHtml(html: string): string {
+  return html.replace(
+    /<script[^>]*data-terastech-bridge="true"[^>]*>[\s\S]*?<\/script>/gi,
+    ""
+  );
+}
+
+function injectBackendBridgeIntoHtml(
+  rawHtml: string,
+  meta: {
+    brandName: string;
+    slug: string;
+    waNumber: string;
+    codePrefix: string;
+    flowType: BusinessFlowType;
+    apiEndpoint: string;
+  }
+): string {
+  let html = stripBackendBridgeFromHtml(rawHtml).trim();
+  if (!/<!doctype\s+html/i.test(html) && !/<html[\s>]/i.test(html)) {
+    html = `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${meta.brandName}</title><script src="https://cdn.tailwindcss.com"></script></head><body>${html}</body></html>`;
+  }
+
+  if (!/cdn\.tailwindcss\.com/i.test(html)) {
+    html = html.replace(
+      /<\/head>/i,
+      `  <script src="https://cdn.tailwindcss.com"></script>\n</head>`
+    );
+  }
+  if (!/name=["']viewport["']/i.test(html)) {
+    html = html.replace(
+      /<head[^>]*>/i,
+      `$& \n  <meta name="viewport" content="width=device-width, initial-scale=1.0">`
+    );
+  }
+
+  const safeConfig = JSON.stringify({
+    brandName: meta.brandName,
+    slug: meta.slug,
+    waNumber: normalizeWhatsappNumber(meta.waNumber || DEFAULT_WHATSAPP_NUMBER),
+    codePrefix: meta.codePrefix.endsWith("-")
+      ? meta.codePrefix
+      : `${meta.codePrefix}-`,
+    flowType: meta.flowType,
+    apiEndpoint: meta.apiEndpoint,
+  }).replace(/<\/script/gi, "<\\/script");
+
+  const bridgeScript = `
+<script data-terastech-bridge="true">
+(function () {
+  var CFG = ${safeConfig};
+  function formatRp(n) {
+    var num = Number(n || 0);
+    if (!isFinite(num)) return "Rp 0";
+    return "Rp " + Math.round(num).toLocaleString("id-ID");
+  }
+  function makeCode(customPrefix) {
+    var p = customPrefix || CFG.codePrefix || "ORD-";
+    if (!p.endsWith("-")) p += "-";
+    return p + new Date().getFullYear() + Math.floor(1000 + Math.random() * 9000);
+  }
+  function buildWaUrl(payload, code) {
+    var lines = [
+      "Halo " + CFG.brandName + ", transaksi baru dari website:",
+      "• Kode Transaksi: " + code,
+      payload.customerName ? "• Nama: " + payload.customerName + (payload.customerPhone ? " (" + payload.customerPhone + ")" : "") : "",
+      payload.itemName ? "• Item / Layanan: " + payload.itemName : "",
+      payload.tableNumber ? "• Meja: " + payload.tableNumber : "",
+      payload.paymentMethod ? "• Pembayaran: " + payload.paymentMethod : "",
+      payload.date ? "• Tanggal: " + payload.date + (payload.slotTime ? " (" + payload.slotTime + ")" : "") : "",
+      Number(payload.totalAmount || 0) > 0 ? "• Total: " + formatRp(payload.totalAmount) : "",
+      payload.notes ? "• Detail: " + payload.notes : ""
+    ].filter(Boolean);
+    var txt = payload.whatsappText || lines.join("\\n");
+    return "https://wa.me/" + CFG.waNumber + "?text=" + encodeURIComponent(txt);
+  }
+
+  window.TERASTECH_CONFIG = CFG;
+  window.submitOrderToBackend = function (rawPayload) {
+    var payload = Object.assign({}, rawPayload || {});
+    var code = payload.orderCode || payload.bookingCode || makeCode(payload.codePrefix);
+    payload.orderCode = code;
+    payload.bookingCode = code;
+    payload.flowType = payload.flowType || CFG.flowType;
+    payload.siteSlug = payload.siteSlug || CFG.slug;
+    var waUrl = buildWaUrl(payload, code);
+    payload.whatsappUrl = waUrl;
+
+    return new Promise(function (resolve) {
+      var settled = false;
+      var finish = function (res) {
+        if (settled) return;
+        settled = true;
+        resolve(res);
+      };
+
+      var directFallback = function () {
+        fetch(CFG.apiEndpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            siteSlug: CFG.slug,
+            orderCode: code,
+            flowType: payload.flowType,
+            customerName: payload.customerName || "Pelanggan",
+            customerPhone: payload.customerPhone || "-",
+            bookingDate: payload.date || payload.bookingDate || null,
+            slotTime: payload.slotTime || (Array.isArray(payload.slots) ? payload.slots.join(", ") : null),
+            items: payload.cartItems || payload.items || (payload.itemName ? [{ name: payload.itemName, price: Number(payload.totalAmount || 0), qty: 1 }] : []),
+            totalAmount: Number(payload.totalAmount || 0),
+            notes: payload.notes || null
+          })
+        }).then(function (r) {
+          finish({ ok: true, code: code, syncedToDb: r.ok, whatsappUrl: waUrl });
+        }).catch(function () {
+          finish({ ok: true, code: code, syncedToDb: false, whatsappUrl: waUrl });
+        });
+      };
+
+      if (window.parent && window.parent !== window) {
+        var reqId = "tt-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7);
+        var onMsg = function (ev) {
+          var d = ev.data;
+          if (d && d.type === "TERASTECH_ORDER_SAVED" && d.requestId === reqId) {
+            window.removeEventListener("message", onMsg);
+            finish({
+              ok: Boolean(d.ok),
+              code: d.code || code,
+              syncedToDb: Boolean(d.syncedToDb),
+              whatsappUrl: d.whatsappUrl || waUrl
+            });
+          }
+        };
+        window.addEventListener("message", onMsg);
+        try {
+          window.parent.postMessage({ type: "TERASTECH_ORDER_SUBMIT", requestId: reqId, payload: payload }, "*");
+        } catch (e) {
+          window.removeEventListener("message", onMsg);
+          directFallback();
+          return;
+        }
+        setTimeout(function () {
+          window.removeEventListener("message", onMsg);
+          directFallback();
+        }, 3800);
+      } else {
+        directFallback();
+      }
+    });
+  };
+
+  function initIcons() {
+    try {
+      if (window.lucide && typeof window.lucide.createIcons === "function") {
+        window.lucide.createIcons();
+      }
+    } catch (e) {}
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initIcons);
+  } else {
+    initIcons();
+  }
+})();
+</script>`;
+
+  if (/<\/body>/i.test(html)) {
+    return html.replace(/<\/body>/i, `${bridgeScript}\n</body>`);
+  }
+  return `${html}\n${bridgeScript}`;
 }
 
 export interface TestGeminiConnectionResult {
@@ -1646,6 +1947,112 @@ export async function applyRevisionWithAI(
       errorMessage:
         `Gemini API Key belum diatur — revisi dijalankan dengan Mode Lokal. Klik 'Atur API Key' untuk mengaktifkan ${GEMINI_MODEL_ID} multimodal.`,
     };
+  }
+
+  // ===== DIRECT CUSTOM HTML LIVE REVISION PATH (gemini-3.5-flash-lite) =====
+  if (currentSite.customHtml && currentSite.customHtml.trim().length > 100) {
+    const cleanSourceHtml = stripBackendBridgeFromHtml(currentSite.customHtml);
+    const hasUploadedImage = Boolean(
+      attachment?.dataUrl &&
+        /^data:image\/(jpeg|jpg|png|webp);base64,/i.test(attachment.dataUrl)
+    );
+    const compressedUploadedImg = hasUploadedImage
+      ? await compressDataUrlForStorage(attachment!.dataUrl!)
+      : null;
+
+    const htmlRevSystemPrompt = `Kamu adalah Principal Frontend & UI/UX Engineer dari TerasTech yang sedang merevisi aplikasi web HTML5 + Tailwind CSS + Vanilla JS secara langsung.
+
+ATURAN WAJIB:
+1. Terima kode HTML saat ini dan instruksi revisi klien (bisa berupa perubahan desain/warna/tipografi, tata letak, teks, harga, atau penambahan fitur interaktif baru).
+2. Terapkan SEMUA perubahan yang diminta dengan kualitas agensi premium tanpa merusak fitur interaktif yang sudah bekerja maupun pemanggilan \`window.submitOrderToBackend(payload)\`.
+3. Pastikan 100% responsif di HP dan Desktop, semua tombol/tab/modal/kalkulator/keranjang benar-benar hidup (clickable & functional).
+4. ${hasUploadedImage ? `Klien melampirkan gambar (${attachment!.name}). Analisis warna/gaya visual dari gambar tersebut; jika klien meminta memasang foto/logo yang di-upload ke website, gunakan string persis \`{{UPLOADED_IMAGE}}\` pada atribut src="\`{{UPLOADED_IMAGE}}\`" (JANGAN tulis base64 mentah).` : "Gunakan gambar yang sudah ada atau URL gambar valid yang tersedia."}
+5. FORMAT OUTPUT KETAT:
+   Baris 1: <!-- TERASTECH_CHANGES: Perubahan 1 | Perubahan 2 | Perubahan 3 -->
+   Baris 2: <!-- TERASTECH_REPLY: Konfirmasi singkat ramah dalam Bahasa Indonesia (1-2 kalimat) -->
+   Baris 3 dst: Kode HTML5 utuh lengkap dari <!DOCTYPE html> hingga </html> (JANGAN dipotong, JANGAN pakai placeholder "...").`;
+
+    const planCtx = technicalPlan
+      ? `\nRencana Teknis 3 Lapis dari AI Consultant:\n- UI/UX: ${technicalPlan.uiux}\n- Frontend: ${technicalPlan.frontend}\n- Backend: ${technicalPlan.backend}\n`
+      : "";
+
+    const htmlRevUserPrompt = `Instruksi Revisi Klien:
+"${cleaned}"${planCtx}
+
+Kode HTML saat ini untuk website "${currentSite.brandName}":
+${cleanSourceHtml}`;
+
+    try {
+      const revRes = await callGeminiText(
+        htmlRevSystemPrompt,
+        htmlRevUserPrompt,
+        apiKey,
+        {
+          attachment,
+          maxOutputTokens: 16384,
+          temperature: 0.35,
+          timeoutMs: 60000,
+        }
+      );
+
+      const extracted = extractCleanHtmlDocument(revRes.text);
+      if (!extracted.html || extracted.html.length < 250 || !/<html[\s>]/i.test(extracted.html)) {
+        throw new Error(
+          "Gemini tidak mengembalikan dokumen HTML lengkap yang valid."
+        );
+      }
+
+      let finalRevisedHtml = extracted.html;
+      if (compressedUploadedImg && finalRevisedHtml.includes("{{UPLOADED_IMAGE}}")) {
+        finalRevisedHtml = finalRevisedHtml
+          .split("{{UPLOADED_IMAGE}}")
+          .join(compressedUploadedImg);
+      }
+
+      const flow = resolveBusinessFlow(currentSite);
+      finalRevisedHtml = injectBackendBridgeIntoHtml(finalRevisedHtml, {
+        brandName: currentSite.brandName,
+        slug: currentSite.seo?.slug || "custom-site",
+        waNumber: currentSite.ctaWhatsappNumber || DEFAULT_WHATSAPP_NUMBER,
+        codePrefix: currentSite.backendSpec?.codePrefix || "ORD-",
+        flowType: flow.businessFlowType,
+        apiEndpoint:
+          currentSite.backendSpec?.apiEndpoint || ORDERS_API_ENDPOINT,
+      });
+
+      const changes =
+        extracted.changes.length > 0
+          ? extracted.changes
+          : [`Memperbarui kode customHtml & interaksi sesuai instruksi: "${cleaned.slice(0, 70)}"`];
+      const reply =
+        extracted.reply ||
+        `Siap! Revisi pada aplikasi ${currentSite.brandName} berhasil diterapkan (${changes.slice(0, 2).join("; ")}).`;
+
+      return {
+        updatedSite: {
+          ...currentSite,
+          customHtml: finalRevisedHtml,
+          customAppUpdatedAt: new Date().toISOString(),
+        },
+        changes,
+        didChange: true,
+        reply,
+        usedGemini: true,
+        engineUsed: "gemini",
+      };
+    } catch (error) {
+      const errorMessage = formatGeminiError(error);
+      console.warn("[TerasTech customHtml Revision] Error:", errorMessage);
+      return {
+        updatedSite: currentSite,
+        changes: [],
+        didChange: false,
+        reply: `Gagal merevisi customHtml via ${GEMINI_MODEL_ID}: ${errorMessage}. Silakan coba kirim ulang.`,
+        usedGemini: false,
+        engineUsed: "local_fallback",
+        errorMessage,
+      };
+    }
   }
 
   const systemPrompt = `Kamu adalah Senior AI Web Editor & UI/UX Engineer dari software house TerasTech yang sedang melakukan revisi LIVE pada website klien (baik lewat Mode Chat maupun Mode Voice).
@@ -4387,38 +4794,197 @@ ${JSON.stringify({
     });
   }
 
+  // ===== STAGE 2 + 3: FULL CUSTOM HTML5 + TAILWIND + VANILLA JS APP GENERATION =====
+  const customCodeStarted = Date.now();
+  callbacks?.onStageProgress?.(
+    "frontend",
+    `Agent Frontend (${GEMINI_MODEL_ID}) sedang menulis aplikasi HTML + Tailwind + JS interaktif penuh...`,
+    { uiux: uiuxLog }
+  );
+
+  const strictImgDomain = detectStrictImageDomain(
+    heroQueryHint,
+    intentResult.domainCategory
+  );
+  const verifiedDomainImages = buildDomainRetryUrls(
+    strictImgDomain,
+    resolvedImgs.heroImage,
+    projectSeed
+  );
+  const curatedImagesList = Array.from(
+    new Set([
+      resolvedImgs.heroImage,
+      resolvedImgs.bannerImage,
+      ...enrichedItems.map((it) => it.image || ""),
+      ...verifiedDomainImages,
+    ])
+  )
+    .filter(Boolean)
+    .slice(0, 8);
+
+  const fontHeadingFamily =
+    resolvedFontPair === "serif"
+      ? "Playfair Display"
+      : resolvedFontPair === "grotesk_mono"
+        ? "Space Grotesk"
+        : "Plus Jakarta Sans";
+  const fontBodyFamily =
+    resolvedFontPair === "serif" ? "DM Sans" : "Plus Jakarta Sans";
+
+  const customAppSystemPrompt = `Kamu adalah Principal Frontend Engineer & UI/UX Designer kelas dunia (level v0.dev / Lovable / Framer) dari TerasTech.
+Tugasmu: membangun SATU aplikasi web / website produksi UTUH yang benar-benar memukau, responsif (HP & Desktop), dan 100% INTERAKTIF dalam 1 file HTML5 (Tailwind CSS CDN + Google Fonts + Lucide Icons + Vanilla JavaScript).
+
+STANDAR KUALITAS WAJIB:
+1. DESAIN VISUAL BERANI & SPESIFIK INDUSTRI (BUKAN TEMPLATE GENERIK!):
+   - Gunakan Google Fonts: "${fontHeadingFamily}" (heading) & "${fontBodyFamily}" (body) + Tailwind CSS CDN (\`https://cdn.tailwindcss.com\`).
+   - Ikuti Design System dari Agent UI/UX: visualTone="${aiVisualTone}", colorMode="${resolvedColorMode}", primary="${dynamicDesign.primary}", secondary="${dynamicDesign.secondary}", accent="${dynamicDesign.accent}", background="${dynamicDesign.background}", surface="${dynamicDesign.surface}", headingText="${dynamicDesign.headingText}".
+   - Gunakan komposisi modern: navbar sticky glassmorphism, hero sinematik/split/bento yang langsung memikat, spasi lega, kontras teks tajam (WCAG AA), hover micro-interactions, dan footer 3-4 kolom yang rapi.
+2. FITUR INTERAKTIF NYATA & 100% HIDUP (WAJIB BERFUNGSI PENUH DENGAN VANILLA JS!):
+   - Bangun fitur nyata yang benar-benar diminta klien (JANGAN tombol mati / dummy!):
+     * Jika POS / Kasir Resto / Kafe Dine-in: bangun antarmuka Kasir & Order Interaktif nyata — pilih Nomor Meja (grid meja tersedia/terisi), filter kategori menu + cari menu, tambah/kurangi item ke keranjang order aktif, pilihan pembayaran Tunai / QRIS / Split Bill (hitung kembalian/pembagian tagihan live!), dan preview **Struk Dapur & Kasir** real-time + tombol cetak/kirim!
+     * Jika Kalkulator / Percetakan / Custom Order: bangun kalkulator real-time dengan slider/input qty, pilihan bahan/ukuran/finishing, diskon grosir otomatis, dan ringkasan estimasi Rp yang langsung masuk ke form order!
+     * Jika Booking / Sewa Lapangan / Klinik / Rental: bangun pemilih unit/layanan, date picker, grid slot jam yang bisa diklik (tersedia/dipilih), kalkulasi total otomatis, dan kartu E-Tiket!
+     * Jika Katalog / Toko / E-commerce: bangun tab filter kategori, pencarian real-time, modal detail produk, dan slide-over keranjang belanja (+/- qty, subtotal, checkout)!
+     * Jika Portal / Pesantren / Travel / Event: bangun navbar portal formal, floating stats bar, kartu layanan interaktif, modal pendaftaran, cek status kode transaksi, dan rincian biaya transparan!
+   - Semua tab, filter, modal, drawer, kalkulator, tombol + / -, dan form WAJIB terikat event listener JS nyata dan responsif di layar HP maupun Desktop.
+3. INTEGRASI BACKEND POSTGRESQL + WHATSAPP (AGENT 3):
+   - Di dalam script JavaScript, saat pengguna menekan tombol submit/checkout/booking/bayar/kirim order, WAJIB panggil fungsi global yang sudah tersedia:
+     \`const res = await window.submitOrderToBackend({ customerName, customerPhone, itemName, totalAmount, tableNumber, paymentMethod, date, slotTime, cartItems, notes });\`
+   - Setelah \`res\` kembali, tampilkan kartu/modal konfirmasi elegan berisi **Kode Transaksi (\`res.code\`)**, status penyimpanan database (\`res.syncedToDb ? 'Tersimpan di PostgreSQL' : 'Tersimpan Lokal'\`), dan tombol hijau **Kirim Konfirmasi via WhatsApp** (\`<a href="\${res.whatsappUrl}" target="_blank" rel="noopener noreferrer">\`).
+4. GAMBAR TERVERIFIKASI (DILARANG BROKEN IMAGE!):
+   - Gunakan HANYA URL gambar terverifikasi berikut (atau SVG inline / CSS gradient) — DILARANG mengarang URL Unsplash lain atau \`source.unsplash.com\`:
+${curatedImagesList.map((u, idx) => `     ${idx + 1}. ${u}`).join("\n")}
+   - Sertakan \`onerror="this.style.display='none'"\` atau fallback background rapi pada \`<img>\`.
+5. OUTPUT KETAT:
+   - Kembalikan HANYA kode HTML5 lengkap mulai dari \`<!DOCTYPE html>\` hingga \`</html>\` (tanpa teks penjelasan di luar HTML, tanpa placeholder "...", tanpa kode terpotong).`;
+
+  const customAppUserPrompt = `PERMINTAAN UTUH KLIEN (WAJIB DIPENUHI SELURUH FITUR & DETAILNYA):
+"${options?.rawUserPrompt || `${aiBrandName} — ${brief.businessChallenge}. Target: ${brief.targetAudience}. Kebutuhan: ${brief.primaryGoal}`}"
+${consultantContextBlock}${attachmentHint}
+
+BLUEPRINT UI/UX (AGENT 1):
+${JSON.stringify({
+  brandName: aiBrandName,
+  categoryLabel: aiCategoryLabel,
+  tagline: aiTagline,
+  visualTone: aiVisualTone,
+  designSystem: dynamicDesign,
+  sectionPlan: sanitizedPlan,
+  hero: candidatePage.hero,
+  features: candidatePage.features.items.slice(0, 4),
+  testimonials: candidatePage.testimonials.items.slice(0, 3),
+  faq: (candidatePage.faqItems ?? []).slice(0, 4),
+})}
+
+DATA LAYANAN / PRODUK / MENU REALISTIS (AGENT 2):
+${JSON.stringify(
+  enrichedFlow.businessFlowItems.map((it) => ({
+    id: it.id,
+    name: it.name,
+    category: it.category,
+    price: it.price,
+    unitLabel: it.unitLabel,
+    description: it.description,
+    badge: it.badge,
+    image: it.image,
+  }))
+)}
+
+SPESIFIKASI BACKEND & FORM (AGENT 3):
+${JSON.stringify(backendSpec)}
+
+Bangun sekarang aplikasi/website HTML5 + Tailwind CSS + Vanilla JS yang utuh, visual premium, dan 100% interaktif!`;
+
+  let generatedCustomHtml: string | undefined;
+  let customCodeModelUsed = GEMINI_MODEL_ID;
+  try {
+    const htmlRes = await callGeminiText(
+      customAppSystemPrompt,
+      customAppUserPrompt,
+      apiKey,
+      {
+        attachment: options?.attachment,
+        maxOutputTokens: 16384,
+        temperature: 0.45,
+        timeoutMs: 60000,
+      }
+    );
+    customCodeModelUsed = htmlRes.modelUsed;
+    const parsedHtml = extractCleanHtmlDocument(htmlRes.text);
+    if (parsedHtml.html && parsedHtml.html.length >= 400 && /<body[\s>]/i.test(parsedHtml.html)) {
+      callbacks?.onStageProgress?.(
+        "backend",
+        "Agent Backend sedang menyuntikkan bridge API PostgreSQL & WhatsApp ke customHtml...",
+        {
+          uiux: uiuxLog,
+          frontend: {
+            id: "frontend",
+            name: "Frontend Agent",
+            role: "Full Custom HTML + Tailwind + JS Interaktif",
+            status: "completed",
+            engineLabel: "Gemini AI",
+            summary: `Aplikasi full customHtml (${Math.round(parsedHtml.html.length / 1024)} KB) berhasil ditulis oleh ${customCodeModelUsed}.`,
+            details: [
+              `HTML5 + Tailwind CSS + Google Fonts (${fontHeadingFamily}) + Vanilla JS interaktif`,
+              `Seluruh fitur bisnis & modul interaktif dirakit langsung dari prompt klien`,
+              `Foto domain terverifikasi (${curatedImagesList.length} aset) & responsif HP/Desktop`,
+            ],
+            durationMs: Math.max(450, Date.now() - customCodeStarted),
+          },
+        }
+      );
+
+      generatedCustomHtml = injectBackendBridgeIntoHtml(parsedHtml.html, {
+        brandName: aiBrandName,
+        slug: candidatePage.seo.slug || "custom-site",
+        waNumber: candidatePage.ctaWhatsappNumber || DEFAULT_WHATSAPP_NUMBER,
+        codePrefix: backendSpec.codePrefix,
+        flowType: resolvedFlowType,
+        apiEndpoint: backendSpec.apiEndpoint,
+      });
+    } else {
+      throw new Error(
+        "Output customHtml dari Gemini tidak lengkap (tidak ditemukan struktur HTML5 valid)."
+      );
+    }
+  } catch (error) {
+    throw new Error(
+      `Agent Frontend customHtml (${GEMINI_MODEL_ID}) gagal: ${formatGeminiError(error)}`
+    );
+  }
+
   const frontendDetails = [
-    `${finalSections.length} section dinamis dirakit (${finalSections.map((s) => s.type).slice(0, 5).join(", ")})`,
-    `${enrichedFlow.businessFlowItems.length} layanan/produk spesifik + ${candidatePage.faqItems?.length ?? 0} FAQ asli`,
-    `CTA WhatsApp aktif (${ctaText}) & modul interaktif responsif HP/Desktop`,
+    `Full customHtml interaktif (${Math.round(generatedCustomHtml.length / 1024)} KB) — HTML5 + Tailwind CSS + Vanilla JS`,
+    `Tipografi ${fontHeadingFamily} / ${fontBodyFamily} + ${curatedImagesList.length} foto domain terverifikasi`,
+    `${enrichedFlow.businessFlowItems.length} layanan/item bisnis & fitur interaktif penuh sesuai prompt klien`,
   ];
 
   const frontendLog: AgentLogEntry = {
     id: "frontend",
     name: "Frontend Agent",
-    role: "Copywriting Asli & Komponen Interaktif",
+    role: "Full Custom HTML + Tailwind + JS Interaktif",
     status: "completed",
     engineLabel: "Gemini AI",
-    summary: `Konten asli & ${finalSections.length} section interaktif berhasil dirakit untuk ${aiBrandName}.`,
+    summary: `Full customHtml interaktif (${Math.round(generatedCustomHtml.length / 1024)} KB) berhasil dibangun oleh ${customCodeModelUsed} untuk ${aiBrandName}.`,
     details: frontendDetails,
-    durationMs: stage2Duration,
+    durationMs: Math.max(stage2Duration, Date.now() - customCodeStarted),
   };
 
   callbacks?.onStageProgress?.(
     "backend",
-    "Agent Backend sedang menyiapkan skema form, API & penyimpanan...",
+    "Agent Backend sedang mengintegrasikan skema form, bridge API PostgreSQL & penyimpanan...",
     { uiux: uiuxLog, frontend: frontendLog }
   );
 
   const backendDetails = [
+    `Bridge submitOrderToBackend() aktif (postMessage → ${backendSpec.apiEndpoint})`,
     `Entity: ${backendSpec.entityType} • Kode Transaksi: ${backendSpec.codePrefix}YYYYXXXX`,
     `Form dinamis (${backendSpec.formFields.length} field): ${backendSpec.formFields.map((f) => f.label).join(", ")}`,
-    `API Endpoint: ${backendSpec.apiEndpoint} + Template WhatsApp otomatis`,
   ];
 
   const aiArchitect: AiArchitectBundle = {
     generatedBy: "gemini",
-    modelId: GEMINI_MODEL_ID,
+    modelId: customCodeModelUsed,
     visualTone: aiVisualTone,
     imageQueries: {
       hero: asNonEmptyString(stage1.imageQueries?.hero) || undefined,
@@ -4442,6 +5008,8 @@ ${JSON.stringify({
     renderMode: "dynamic",
     backendSpec,
     aiArchitect,
+    customHtml: generatedCustomHtml,
+    customAppUpdatedAt: new Date().toISOString(),
     customFeatures: finalSections
       .filter(
         (s) =>
@@ -4465,7 +5033,7 @@ ${JSON.stringify({
     ...backendResult.log,
     status: "completed",
     engineLabel: "Gemini AI",
-    summary: `Skema ${backendSpec.entityType} (${backendSpec.codePrefix}), ${backendSpec.formFields.length} field validasi & API PostgreSQL siap.`,
+    summary: `Bridge submitOrderToBackend() (${backendSpec.codePrefix}) & sinkronisasi PostgreSQL + WhatsApp siap.`,
     details: backendDetails,
     durationMs: 420,
   };

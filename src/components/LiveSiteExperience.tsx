@@ -491,6 +491,11 @@ export function LiveSiteExperience() {
               : latestRecord.landingPage.backendSpec,
             aiArchitect:
               updatedSite.aiArchitect ?? latestRecord.landingPage.aiArchitect,
+            customHtml:
+              updatedSite.customHtml ?? latestRecord.landingPage.customHtml,
+            customAppUpdatedAt:
+              updatedSite.customAppUpdatedAt ??
+              latestRecord.landingPage.customAppUpdatedAt,
             promoBanner: { ...updatedSite.promoBanner },
             hero: {
               ...updatedSite.hero,

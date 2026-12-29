@@ -41,6 +41,9 @@ function getBentoSpanClass(total: number, index: number): string {
 }
 
 export function generateStandaloneHtml(page: LandingPageData): string {
+  if (page.customHtml && page.customHtml.trim().length > 100) {
+    return page.customHtml;
+  }
   const palette = THEME_PALETTES[page.paletteId] ?? THEME_PALETTES.matcha;
   const ctaHref = resolveCtaHref(page);
   const ctaLabel =
