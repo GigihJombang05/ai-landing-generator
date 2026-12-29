@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (TransGo Rental Indonesia)
+# PRD.md — Spesifikasi Hasil Akhir Produk (TransRoda Nusantara)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,24 +8,24 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | TransGo Rental Indonesia |
+| **Nama Brand / Produk** | TransRoda Nusantara |
 | **Kategori Industri** | Sewa Kendaraan & Transportasi |
-| **Tagline** | Solusi Mobilitas Fleksibel, Aman, dan Siap Pakai untuk Setiap Perjalanan Anda |
-| **Slug URL** | `transgo-rental-indonesia` |
+| **Tagline** | Solusi Sewa Mobil & Motor Terpercaya untuk Setiap Perjalanan Anda |
+| **Slug URL** | `transroda-nusantara` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
 | **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 09.20.39 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=transgo-rental-indonesia |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=transgo-rental-indonesia&mode=live |
+| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 09.33.06 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=transroda-nusantara |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=transroda-nusantara&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Halo buatkan saya website penyewaan atau rental sepeda motor dan mobil
-- **Masalah / Tantangan yang Diselesaikan:** Kesulitan wisatawan dan masyarakat urban dalam memesan kendaraan sewa (mobil dan motor) yang terpercaya, transparan, dan siap pakai secara cepat secara online.
-- **Target Pasar Utama:** Wisatawan domestik dan mancanegara, pelaku perjalanan bisnis, serta masyarakat lokal yang membutuhkan mobilitas fleksibel.
-- **Tujuan & Konversi Utama:** Katalog armada mobil dan motor lengkap dengan harga sewa per hari, sistem pilih tanggal booking, formulir pemesanan cepat via WhatsApp, dan informasi syarat rental.
+- **Prompt Acuan Klien:** buatkan saya website penyewaan atau rental sepeda motor dan mobil
+- **Masalah / Tantangan yang Diselesaikan:** Kesulitan wisatawan dan masyarakat perkotaan dalam memesan kendaraan sewa (mobil dan motor) yang terpercaya, transparan, dan siap pakai secara online tanpa proses yang rumit.
+- **Target Pasar Utama:** Wisatawan domestik maupun mancanegara, pebisnis luar kota, serta mahasiswa yang membutuhkan transportasi harian atau mingguan yang fleksibel dan terjangkau.
+- **Tujuan & Konversi Utama:** Katalog unit mobil dan motor real-time, filter berdasarkan kapasitas & harga, kalkulator durasi sewa, formulir pemesanan instan terintegrasi WhatsApp, dan sistem konfirmasi ketersediaan jadwal.
 
 ---
 
@@ -33,35 +33,33 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 - **Palet Warna:** Biru Ocean Modern (`ocean`) — Bersih, Profesional & Terpercaya
   - Primary: `#0F62FE` | Secondary: `#0EA5E9` | Accent: `#14B8A6`
-- **Gaya Tata Letak & Tone:** `standard` — Profesional, dinamis, tepercaya, dan cepat
-- **Hero Badge:** Buka Setiap Hari • Booking Mobil & Motor Instan
-- **Hero Headline:** Sewa Mobil & Motor Terbaik dengan Proses Cepat Tanpa Ribet
-- **Hero Subheadline:** Nikmati perjalanan liburan maupun bisnis Anda dengan armada kendaraan terawat, siap pakai, dan harga transparan di TransGo Rental Indonesia.
-- **Metrik Social Proof:** **150+** (Armada Siap Pakai) • **24/7** (Layanan Pelanggan) • **100%** (Kondisi Prima & Bersih)
-- **CTA WhatsApp Aktif:** `Chat WhatsApp Admin` → `https://wa.me/6281234567890?text=Halo%20Admin%20TransGo%20Rental%2C%20saya%20ingin%20memesan%20kendaraan%20untuk%20tanggal%20%5BPilih%20Tanggal%5D%20dengan%20jenis%20kendaraan%20%5BNama%20Kendaraan%5D.%20Mohon%20info%20ketersediaannya.`
+- **Gaya Tata Letak & Tone:** `standard` — Profesional, dinamis, tepercaya, dan ramah pengguna
+- **Hero Badge:** Itinerary Jelas • Harga All-In Transparan
+- **Hero Headline:** Nikmati Perjalanan Wisata Nyaman & Berkesan Bersama TransRoda Nusantara
+- **Hero Subheadline:** Pilihan paket perjalanan domestik & internasional terkurasi untuk Wisatawan domestik maupun mancanegara, pebisnis luar kota, serta mahasiswa yang membutuhkan transportasi harian atau mingguan yang fleksibel dan terjangkau. dengan jadwal pasti dan pelayanan profesional dari TransRoda Nusantara. Fokus solusi: Katalog unit mobil dan motor real-time, filter berdasarkan kapasitas & harga, kalkulator durasi sewa, formulir pemesanan instan terintegrasi WhatsApp, dan sistem konfirmasi ketersediaan jadwal.
+- **Metrik Social Proof:** **4.9/5** (Rating Kepuasan Peserta) • **350+** (Trip Sukses Terlaksana) • **All-In** (Harga Jujur Tanpa Hidden Fee)
+- **CTA WhatsApp Aktif:** `Booking Jadwal via WhatsApp` → `https://wa.me/6281234567890?text=Halo%20TransRoda%20Nusantara%2C%20saya%20tertarik%20dengan%20katalog%20unit%20mobil%20dan%20motor%20real-time%2C%20filter%20berdasarkan%20kapasitas%20%26%20harga%2C%20kalkulator%20durasi%20sewa%2C%20formulir%20pemesanan%20instan%20terintegrasi%20whatsapp%2C%20dan%20sistem%20konfirmasi%20ketersediaan%20jadwal.%20Boleh%20minta%20informasi%20lengkapnya%3F`
 
 ---
 
-## 4. Alur Bisnis Fungsional Produksi (`booking_schedule`)
+## 4. Alur Bisnis Fungsional Produksi (`package_registration`)
 
-- **Judul Modul:** Katalog Armada & Booking Tanggal
-- **Deskripsi Modul:** Pilih kendaraan impian Anda, tentukan jadwal tanggal sewa, dan konfirmasi pemesanan secara instan.
-- **Slot Jam Operasional:** `08:00 - Pengambilan Pagi`, `10:00 - Pengambilan Siang`, `13:00 - Pengambilan Siang`, `16:00 - Pengambilan Sore`
+- **Judul Modul:** Pendaftaran Paket Wisata TransRoda Nusantara
+- **Deskripsi Modul:** Pilih paket perjalanan favorit, tentukan jumlah peserta, dan kunci jadwal keberangkatan Anda.
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih jenis mobil atau motor favorit Anda di katalog
-2. Tentukan tanggal mulai dan selesai durasi sewa
-3. Klik tombol booking dan isi formulir pemesanan
-4. Lanjutkan konfirmasi cepat langsung via WhatsApp admin
+1. Pilih Paket Wisata
+2. Atur Jumlah Peserta
+3. Lengkapi Data Pemesan
+4. Konfirmasi Seat via WhatsApp
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Toyota Avanza Veloz** | Mobil Keluarga | Rp 350.000 / hari | Kapasitas 7 Penumpang |
-| 2 | **Honda Brio RS** | City Car | Rp 275.000 / hari | Kapasitas 5 Penumpang |
-| 3 | **Honda PCX 160** | Motor Matic | Rp 125.000 / hari | Matic Premium |
-| 4 | **Yamaha NMAX 155** | Motor Matic | Rp 120.000 / hari | Matic Sporty |
+| 1 | **Paket Family Escape 3H2M** | Private / Keluarga | Rp 1.850.000 / orang | 3 Hari 2 Malam • Sisa 14 Seat |
+| 2 | **Paket Explore Nusantara 4H3M** | Open Trip / Rombongan | Rp 2.750.000 / orang | 4 Hari 3 Malam • Sisa 10 Seat |
+| 3 | **Paket Corporate Gathering VIP** | Perusahaan & Instansi | Rp 2.250.000 / orang | 3 Hari • Min. 10 Peserta • Sisa 25 Seat |
 
 ---
 
@@ -70,8 +68,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 ### Section Aktif
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
-3. Modul Alur Bisnis Produksi (#layanan — booking_schedule)
-4. Tentang Kami / About (#about — Tentang TransGo Rental Indonesia)
+3. Modul Alur Bisnis Produksi (#layanan — package_registration)
+4. Tentang Kami / About (#about — Tentang TransRoda Nusantara)
 5. Tantangan & Solusi (#tentang)
 6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
 7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
@@ -79,10 +77,10 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Armada Bergaransi Prima** (Perawatan Rutin) — Seluruh mobil dan motor rutin diservis di bengkel resmi untuk menjamin keselamatan perjalanan.
-2. **Booking Cepat & Mudah** (Respon Cepat) — Pilih tanggal, tentukan armada pilihan, dan konfirmasi instan langsung via WhatsApp.
-3. **Antar Jemput Kendaraan** (Fleksibel Lokasi) — Layanan antar jemput armada langsung ke lokasi hotel, bandara, stasiun, atau rumah Anda.
-4. **Harga Transparan** (Tanpa Mark-up) — Tarif sewa jelas per hari tanpa biaya tambahan yang membingungkan pelanggan.
+1. **Katalog unit mobil** (Prioritas Utama) — Dirancang khusus di TransRoda Nusantara untuk mendukung katalog unit mobil secara cepat, rapi, dan nyaman bagi wisatawan domestik maupun mancanegara.
+2. **Motor real-time** (Siap Pakai) — Dirancang khusus di TransRoda Nusantara untuk mendukung motor real-time secara cepat, rapi, dan nyaman bagi wisatawan domestik maupun mancanegara.
+3. **Itinerary Terkurasi & Fleksibel** (Custom Trip) — Rute perjalanan disusun efisien tanpa terburu-buru, cocok untuk keluarga hingga rombongan kantor.
+4. **Harga All-In Tanpa Biaya Dadakan** (Transparan) — Seluruh komponen hotel, transportasi, makan, dan tiket destinasi dirinci jelas sejak awal.
 
 ---
 
