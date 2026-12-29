@@ -8,25 +8,20 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 29 Desember 2026 pukul 22.41.48 |
-| **Brand / Produk Klien** | KasirKilat Pro |
-| **Slug Proyek** | `kasirkilat-pro` |
+| **Terakhir Diperbarui** | 29 Desember 2026 pukul 22.44.32 |
+| **Brand / Produk Klien** | RestoPOS KDS Pro |
+| **Slug Proyek** | `restopos-kds-pro` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
 | **Total Revisi** | 0 revisi |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kasirkilat-pro |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kasirkilat-pro&mode=live |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds-pro |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds-pro&mode=live |
 
 ---
 
 ## 2. Prompt Asli Klien
 
-> Buatkan aplikasi POS Restoran dan KDS berteknologi tinggi dengan tema Dark Mode profesional dan aksen Amber. Sediakan grid menu interaktif dengan filter kategori, keranjang belanja dinamis ber-catatan, pemilihan nomor meja, modal pembayaran (Tunai dengan tombol cepat Uang Pas, 10rb, 20rb, 50rb, 100rb plus kalkulator kembalian otomatis, Transfer, QRIS), serta cetak struk thermal otomatis. Integrasikan dengan Dashboard KDS yang memiliki fitur Rekap Produksi Otomatis (Batch Summary total item antre) dan manajemen status pesanan (Antre, Dimasak, Siap Antar, Selesai). Lengkapi dengan halaman Rekap Finansial harian/bulanan berdasarkan metode pembayaran.
-> Rencana Teknis 3 Lapis:
-> - UI/UX: UI/UX: Layout 2 kolom (Grid menu kiri, keranjang dinamis & pembayaran kanan). Hero section POS full-screen tanpa scroll. Palet warna: Dark Slate (#0F172A), Accent Amber/Orange (#F59E0B) untuk tombol aksi cepat, Success Green (#10B981). Tipografi: Inter (sans-serif modern). Section: POS Utama, Grid KDS Dapur, Laporan Keuangan. Responsif penuh untuk Tablet Kasir & TV Layar Dapur.
-> - Frontend: Frontend: Keranjang belanja dinamis dengan state management (React Context/Zustand), kalkulator kembalian instan dengan tombol nominal cepat, modal cetak struk thermal CSS (@media print), dan tab status KDS (Antre -> Dimasak -> Siap Antar -> Selesai).
-> - Backend: Backend: PostgreSQL tables: public.sites, public.pos_orders (invoice unik, table_id, payment_method, status), public.order_items (item_id, qty, notes), public.kitchen_batch_summary. Endpoints: POST /api/orders, GET /api/orders/active, PATCH /api/orders/:id/status, GET /api/financial/summary. Prefix transaksi: INV-.
-> Permintaan Asli Klien: Buatkan aplikasi **POS (Point of Sale) / Kasir Restoran** yang terintegrasi dengan **Manajemen Dapur (Kitchen Display System / KDS)** dan **Rekap Finansial**.
+> Buatkan aplikasi **POS (Point of Sale) / Kasir Restoran** yang terintegrasi dengan **Manajemen Dapur (Kitchen Display System / KDS)** dan **Rekap Finansial**.
 > ### 1. Alur Pemesanan & Kasir (Front of House):
 > - Customer datang dan memesan banyak menu sekaligus (keranjang pesanan dinamis dengan jumlah/qty dan catatan per item).
 > - Setelah memilih menu, kasir memilih **nomor meja** tujuan.
@@ -51,25 +46,25 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ## 3. Konteks & Brief Bisnis Terstruktur
 
-- **Nama Brand / Produk:** KasirKilat Pro
-- **Tantangan Bisnis:** Pencatatan penjualan dan stok barang masih manual sehingga rawan selisih serta sulit memantau omzet harian.
-- **Target Pasar:** Tombol aksi cepat
-- **Kebutuhan / Alur Utama:** Rekap Produksi Otomatis (Batch Summary total item antre) dan manajemen status pesanan (Antre
-- **Nuansa & Warna:** Hijau Matcha Organik — Hangat, Natural & Artisanal
+- **Nama Brand / Produk:** RestoPOS KDS Pro
+- **Tantangan Bisnis:** Restoran sering mengalami antrean panjang, kesalahan pencatatan menu, dan ketidakefisienan di dapur akibat resep massal yang tidak terkoordinasi dengan baik.
+- **Target Pasar:** Pemilik restoran, kafe, rumah makan, dan bisnis F&B yang membutuhkan sistem kasir modern terintegrasi dapur.
+- **Kebutuhan / Alur Utama:** Kasir POS dengan keranjang dinamis, manajemen meja, kalkulasi kembalian otomatis, Kitchen Display System (KDS) dengan rekap produksi massal, dan rekap finansial harian/bulanan.
+- **Nuansa & Warna:** Nuansa profesional, modern, dan bersih dengan dominasi warna biru tua dan hijau operasional.
 
 ---
 
 ## 4. Alur Kerja & Instruksi Teknis 3 AI Agent
 
 ### 1. UI/UX Agent (Arsitek Visual & Copywriting)
-- **Fokus:** Menjaga keselarasan visual brand **KasirKilat Pro** dengan palet **Obsidian Gold Luxury** (`obsidian` — Primary `#D9A441`, Secondary `#F5D07E`) dan nuansa *Hijau Matcha Organik — Hangat, Natural & Artisanal*.
-- **Target Audiens:** Tombol aksi cepat.
-- **Keputusan Terakhir:** Design system "dark bold" (#0F766E) & 2 section dinamis dirancang oleh gemini-3.5-flash-lite.
+- **Fokus:** Menjaga keselarasan visual brand **RestoPOS KDS Pro** dengan palet **Biru Ocean Modern** (`ocean` — Primary `#0F62FE`, Secondary `#0EA5E9`) dan nuansa *Nuansa profesional, modern, dan bersih dengan dominasi warna biru tua dan hijau operasional.*.
+- **Target Audiens:** Pemilik restoran, kafe, rumah makan, dan bisnis F&B yang membutuhkan sistem kasir modern terintegrasi dapur..
+- **Keputusan Terakhir:** Design system "clean corporate" (#1E3A8A) & 2 section dinamis dirancang oleh gemini-3.5-flash-lite.
 
 ### 2. Frontend Agent (Komponen Interaktif & Business Flow)
 - **Modul Fungsional Wajib:** Katalog Produk & Keranjang Belanja (`catalog_cart`)
 - **Instruksi Teknis:** Render katalog produk/menu dengan filter kategori & pencarian, keranjang belanja real-time (`+/-`), subtotal otomatis, opsi Ambil/Delivery, dan Invoice (`INV-...`) ke `/api/orders`.
-- **Status Implementasi:** Full customHtml interaktif (39 KB) berhasil dibangun oleh gemini-3.5-flash-lite untuk KasirKilat Pro.
+- **Status Implementasi:** Full customHtml interaktif (41 KB) berhasil dibangun oleh gemini-3.5-flash-lite untuk RestoPOS KDS Pro.
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
