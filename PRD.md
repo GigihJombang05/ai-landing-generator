@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Membangun Generasi Salaf yang Berilmu, Berakhlak, dan Mandiri |
 | **Slug URL** | `pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 11 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 03.21.05 |
+| **Total Revisi Final** | 12 revisi |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 03.22.59 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pondok-pesantren-as-salafiyyah-asy-syafiiyyah-ta&mode=live |
 
@@ -122,25 +122,18 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[03.16]** "di halaman Perpustakaan & Kitab, buatkan isi nya adalah Buku Panduan Santri, Yasin & Tahlil, Manaqib & Diba', Doa Doa & Wirid Sholat, buatkan isinya yang lengkap" → Menambahkan data lengkap Buku Panduan Santri, Yasin & Tahlil, Manaqib & Diba', dan Doa Doa & Wirid Sholat pada koleksi perpustakaan kitab digital; Menyempurnakan inisialisasi aman DOM dan pemanggilan Lucide icons
-2. **[03.14]** "buatkan untuk Pembayaran Online nya bisa transfer bank BRI/BSI (isi dengan no rekening bank tersebut) dan pembayaran QRIS" → Tambah opsi pilihan Bank BRI dan BSI dengan nomor rekening lengkap; Tambah interaksi QRIS pada form pembayaran
-3. **[03.10]** "hasil isi detail nya yang lengkap mulai dari awal sampai akhir, bukan hanya awal nya saja dan juga tidak di singkat, dan juga buatkan di halaman Pembayaran Syahriyah bisa berbayar online pakai transfer bank ataupun qris" → Menambahkan fitur pembayaran online Bank Transfer & QRIS pada halaman Syahriyah; Menyempurnakan logika render dan interaksi secara lengkap
-4. **[03.08]** "buatkan agar isi detail dari setiap buku atau kitab benar benar isi detail lengkapnya bukan hanya awal nya saja, masak AI bisa kamu tidak bisa" → Menyediakan isi lengkap teks kitab tanpa potongan; Menambahkan data detail ayat & pasal komprehensif pada semua koleksi kitab
-5. **[02.57]** "Fokus Revisi (Tabbed Chapters Reader dengan Pencarian Teks & Audio Sync):
+1. **[03.22]** "buatkan di halaman Pembayaran Syahriyah ketika memilih metode pembayaran dan mengklik pilihan itu maka tombol tersebut jadi aktif atau berubah warna jadi hijau transaparan" → Menambahkan fungsi interaktif pemilihan metode pembayaran Syahriyah dengan mengubah warna tombol/label menjadi hijau transparan (aktif) secara dinamis menggunakan Vanilla JS & Tailwind CSS
+2. **[03.16]** "di halaman Perpustakaan & Kitab, buatkan isi nya adalah Buku Panduan Santri, Yasin & Tahlil, Manaqib & Diba', Doa Doa & Wirid Sholat, buatkan isinya yang lengkap" → Menambahkan data lengkap Buku Panduan Santri, Yasin & Tahlil, Manaqib & Diba', dan Doa Doa & Wirid Sholat pada koleksi perpustakaan kitab digital; Menyempurnakan inisialisasi aman DOM dan pemanggilan Lucide icons
+3. **[03.14]** "buatkan untuk Pembayaran Online nya bisa transfer bank BRI/BSI (isi dengan no rekening bank tersebut) dan pembayaran QRIS" → Tambah opsi pilihan Bank BRI dan BSI dengan nomor rekening lengkap; Tambah interaksi QRIS pada form pembayaran
+4. **[03.10]** "hasil isi detail nya yang lengkap mulai dari awal sampai akhir, bukan hanya awal nya saja dan juga tidak di singkat, dan juga buatkan di halaman Pembayaran Syahriyah bisa berbayar online pakai transfer bank ataupun qris" → Menambahkan fitur pembayaran online Bank Transfer & QRIS pada halaman Syahriyah; Menyempurnakan logika render dan interaksi secara lengkap
+5. **[03.08]** "buatkan agar isi detail dari setiap buku atau kitab benar benar isi detail lengkapnya bukan hanya awal nya saja, masak AI bisa kamu tidak bisa" → Menyediakan isi lengkap teks kitab tanpa potongan; Menambahkan data detail ayat & pasal komprehensif pada semua koleksi kitab
+6. **[02.57]** "Fokus Revisi (Tabbed Chapters Reader dengan Pencarian Teks & Audio Sync):
 - Perbarui website Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang pada modul Digital Reader.
 - Sediakan isi teks lengkap Yasin dan Tahlil tanpa potongan, lengkapi dengan search bar di sidebar kiri untuk mencari teks/ayat di…
 - UI/UX: Mendesain ulang sidebar kiri dengan card bab yang dapat dilipat (accordion) dan search bar real-time di atas…
 - Frontend: Menambahkan fitur live-search filtering pada teks kitab yang sedang dibaca dan modal pop-up indeks halaman untuk…
 - Backend: Mengoptimalkan query PostgreSQL dengan full-text search indexing pada kolom isi kitab di tabel…
 - Lampiran visual: Screenshot 2026-12-30 025440.png (115 KB)" → Integrasi Digital Reader dengan Tabbed Chapters Reader, live-search sidebar real-time, audio sync player, modul Yasin & Tahlil lengkap, serta modal indeks halaman
-6. **[02.56]** "Fokus Revisi (Full-Text Render dengan Multi-Bab & Bookmark State):
-- Update website Pondok Pesantren As-Salafiyyah Asy-Syafi'iyyah Tambakberas Jombang.
-- Pada section Digital Reader, pastikan isi kitab 'Yasin & Tahlil Lengkap' merender seluruh teks Arab dari ayat 1 sampai 83 beserta…
-- Tambahkan state penyimpanan teks lengkap di PostgreSQL dan tombol pengatur ukuran teks interaktif (A-, Normal, A+) pada…
-- UI/UX: Memperluas area baca teks Arab (font size 24px, line-height 2.5), tombol kontrol font ukuran (A-, Normal, A+),…
-- Frontend: Mengimplementasikan komponen scrollable container dengan state localstorage untuk 'Bookmark Bab' dan dynamic text…
-- Backend: Menyimpan seluruh teks kitab/buku ke tabel PostgreSQL public.digital_books dengan format JSONB…
-Lampiran visual: Screenshot 2026-12…" → Full-text render Yasin ayat 1-83; PostgreSQL digital_books JSONB schema & Bookmark localstorage state; Font size controls (A-, Normal, A+) dengan area baca optimal
 
 ---
 
