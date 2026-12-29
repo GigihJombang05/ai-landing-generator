@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 29 Desember 2026 pukul 23.46.56 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 00.11.29 |
 | **Brand / Produk Klien** | RestoPOS & KDS |
 | **Slug Proyek** | `restopos-kds` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 8 revisi |
+| **Total Revisi** | 10 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -77,7 +77,37 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (8)
+## 5. Riwayat Revisi Klien Terkini (10)
+
+### Revisi #10 — 00.11 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Update modal sukses transaksi 'Transaksi Berhasil!' dengan palet matcha. Ubah bagian tombol footer menjadi tepat 2 tombol saja: Tombol sebelah kiri bertuliskan 'Unduh' (ikon download) yang memicu unduhan file struk langsung ke file manager perangkat (laptop/HP) sekaligus membuka dialog print. Tombol sebelah kanan bertuliskan 'Selesai' untuk menutup modal. Hapus tombol PDF yang berlebih.
+
+Rencana Teknis 3 Lapis:
+- UI/UX: Merombak footer modal sukses 'Transaksi Berhasil!' pada palet matcha. Menghapus 3 tombol lama, menggantinya dengan layout grid 2 kolom: Tombol 'Unduh' (ikon panah turun, warna outline/aksen matcha) di kiri, dan Tombol 'Selesai' (warna solid matcha) di kanan. Responsif di mobile dan desktop.
+- Frontend: Menggunakan fungsi native window.print() dan Blob/html2canvas yang dipicu saat tombol 'Unduh' diklik untuk menyimpan dokumen struk ke direktori Downloads perangkat. Mengikat aksi klik tombol 'Selesai' untuk menutup modal dan mengosongkan state keranjang belanja.
+- Backend: Mencatat log unduhan transaksi dengan kode REG-[INV-6938] ke tabel public.business_orders melalui payload POST /api/sites dan /api/orders. Memastikan status transaksi terupdate otomatis di PostgreSQL.
+
+Permintaan Asli Klien: saya mau ketika tombol Cetak diklik maka struk langsung tercetak dan terdownload di semua perangkat (laptop, hp, dll), dan buatkan 2 tombol saja yaitu sebelah kiri tombol Cetak (unduh / download) yang akan terunduh ke file manajer perangkat seperti perangkat laptop yang ada di pojok kanan atas seperti gambar diatas, dan sebelah kanan tombol Selesai
+
+Lampiran Visual Referensi: Screenshot 2026-12-29 234734.png (369 KB)"
+- **Perubahan Diterapkan:**
+  - Palet matcha modal sukses
+  - Mengubah footer modal menjadi tepat 2 tombol (Unduh & Selesai)
+  - Menghapus tombol PDF berlebih dan integrasi download + print
+
+### Revisi #9 — 00.10 (Mode Chat • Fallback Lokal)
+- **Instruksi Klien:** "Update modal sukses transaksi 'Transaksi Berhasil!' dengan palet matcha. Ubah bagian tombol footer menjadi tepat 2 tombol saja: Tombol sebelah kiri bertuliskan 'Unduh' (ikon download) yang memicu unduhan file struk langsung ke file manager perangkat (laptop/HP) sekaligus membuka dialog print. Tombol sebelah kanan bertuliskan 'Selesai' untuk menutup modal. Hapus tombol PDF yang berlebih.
+
+Rencana Teknis 3 Lapis:
+- UI/UX: Merombak footer modal sukses 'Transaksi Berhasil!' pada palet matcha. Menghapus 3 tombol lama, menggantinya dengan layout grid 2 kolom: Tombol 'Unduh' (ikon panah turun, warna outline/aksen matcha) di kiri, dan Tombol 'Selesai' (warna solid matcha) di kanan. Responsif di mobile dan desktop.
+- Frontend: Menggunakan fungsi native window.print() dan Blob/html2canvas yang dipicu saat tombol 'Unduh' diklik untuk menyimpan dokumen struk ke direktori Downloads perangkat. Mengikat aksi klik tombol 'Selesai' untuk menutup modal dan mengosongkan state keranjang belanja.
+- Backend: Mencatat log unduhan transaksi dengan kode REG-[INV-6938] ke tabel public.business_orders melalui payload POST /api/sites dan /api/orders. Memastikan status transaksi terupdate otomatis di PostgreSQL.
+
+Permintaan Asli Klien: saya mau ketika tombol Cetak diklik maka struk langsung tercetak dan terdownload di semua perangkat (laptop, hp, dll), dan buatkan 2 tombol saja yaitu sebelah kiri tombol Cetak (unduh / download) yang akan terunduh ke file manajer perangkat seperti perangkat laptop yang ada di pojok kanan atas seperti gambar diatas, dan sebelah kanan tombol Selesai
+
+Lampiran Visual Referensi: Screenshot 2026-12-29 234734.png (369 KB)"
+- **Perubahan Diterapkan:**
+  - Gagal merevisi customHtml via gemini-3.5-flash-lite: Server Gemini API sedang sibuk sementara (Gemini API (gemini-3.5-flash-lite) HTTP 503 — This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.). Sistem sudah mencoba retry otomatis.. Silakan coba kirim ulang.
 
 ### Revisi #8 — 23.46 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Revisi footer modal transaksi sukses pada StrukModal.tsx dengan membagi aksi menjadi 3 tombol: 1) Tombol 'Cetak Thermal' (bg-emerald-600, text-white) untuk window.print(), 2) Tombol 'Download PDF' (bg-gray-100, text-gray-800) untuk mendownload file .pdf struk langsung ke folder Downloads perangkat, dan 3) Tombol 'Selesai'. Pastikan file hasil unduhan tersimpan rapi di direktori download HP maupun laptop.
