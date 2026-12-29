@@ -329,12 +329,19 @@ async function postGeminiModelWithRetry(
 
       let apiDetail = "";
       try {
-        const errBody = (await response.json()) as GeminiCandidateResponse;
-        apiDetail = errBody?.error?.message
-          ? ` — ${errBody.error.message}`
-          : "";
+        const rawErrText = await response.text();
+        if (rawErrText) {
+          try {
+            const errBody = JSON.parse(rawErrText) as GeminiCandidateResponse;
+            apiDetail = errBody?.error?.message
+              ? ` — ${errBody.error.message}`
+              : ` — ${rawErrText.slice(0, 220)}`;
+          } catch {
+            apiDetail = ` — ${rawErrText.slice(0, 220)}`;
+          }
+        }
       } catch {
-        // Ignore non-JSON error body
+        // Ignore unreadable error body
       }
       lastDetail = apiDetail;
 
@@ -395,7 +402,7 @@ async function callGeminiJson<T>(
       modelId,
       requestBody,
       cleanKey,
-      28000
+      60000
     );
 
     if (result.ok && result.payload) {
@@ -455,12 +462,11 @@ export async function testGeminiConnection(
     contents: [
       {
         role: "user",
-        parts: [{ text: 'Balas singkat dengan JSON: {"ok": true}' }],
+        parts: [{ text: "Balas dengan OK" }],
       },
     ],
     generationConfig: {
-      responseMimeType: "application/json",
-      maxOutputTokens: 32,
+      maxOutputTokens: 10,
       temperature: 0,
     },
   };
@@ -468,18 +474,32 @@ export async function testGeminiConnection(
   try {
     let lastStatus = 0;
     let lastDetail = "";
+    let lastErrorMessage = "";
 
     for (const modelId of GEMINI_MODEL_FALLBACK_CHAIN) {
-      const result = await postGeminiModelWithRetry(
-        modelId,
-        pingBody,
-        cleanKey,
-        15000
-      );
+      let result: Awaited<ReturnType<typeof postGeminiModelWithRetry>>;
+      try {
+        result = await postGeminiModelWithRetry(
+          modelId,
+          pingBody,
+          cleanKey,
+          20000
+        );
+      } catch (err) {
+        lastErrorMessage = formatGeminiError(err);
+        console.warn(`[TerasTech Tes Koneksi] (${modelId}) ${lastErrorMessage}`);
+        continue;
+      }
 
       if (result.ok && result.payload) {
-        const text = result.payload.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (text) {
+        const hasCandidate =
+          Array.isArray(result.payload.candidates) &&
+          result.payload.candidates.length > 0;
+        const text = result.payload.candidates?.[0]?.content?.parts
+          ?.map((p) => p.text || "")
+          .join("")
+          .trim();
+        if (hasCandidate || text) {
           return {
             ok: true,
             message:
@@ -492,7 +512,22 @@ export async function testGeminiConnection(
 
       lastStatus = result.status;
       lastDetail = result.apiDetail;
+      lastErrorMessage = `HTTP ${result.status}${result.apiDetail}`;
+      console.warn(`[TerasTech Tes Koneksi] (${modelId}) ${lastErrorMessage}`);
 
+      // Langsung tampilkan pesan error asli untuk auth/key/permission error (400/401/403)
+      if (
+        result.status === 400 ||
+        result.status === 401 ||
+        result.status === 403
+      ) {
+        return {
+          ok: false,
+          message: `Gagal terhubung ke Gemini API (HTTP ${result.status}${result.apiDetail})`,
+        };
+      }
+
+      // Lanjut ke model cadangan jika 404/429/503
       if (
         result.status === 503 ||
         result.status === 429 ||
@@ -503,13 +538,17 @@ export async function testGeminiConnection(
 
       return {
         ok: false,
-        message: `Gagal terhubung (HTTP ${result.status}${result.apiDetail})`,
+        message: `Gagal terhubung ke Gemini API (HTTP ${result.status}${result.apiDetail})`,
       };
     }
 
     return {
       ok: false,
-      message: `Gagal terhubung setelah mencoba retry & fallback model (HTTP ${lastStatus}${lastDetail})`,
+      message:
+        lastStatus > 0
+          ? `Gagal terhubung ke Gemini API (HTTP ${lastStatus}${lastDetail})`
+          : lastErrorMessage ||
+            "Waktu tunggu ke Gemini API habis (timeout 20 detik). Periksa koneksi internet Anda.",
     };
   } catch (error) {
     return {
@@ -2991,7 +3030,7 @@ Keluarkan HANYA 1 objek JSON valid:
         modelId,
         requestBody,
         apiKey.trim(),
-        28000
+        60000
       );
       if (result.ok && result.payload) {
         const rawText =
