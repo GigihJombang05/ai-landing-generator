@@ -3610,12 +3610,10 @@ function extractChallengeBullets(challengeText: string): string[] {
 export function runUiUxAgent(brief: ClientBrief): UiUxBlueprint {
   const brand = brief.brandName.trim() || "Brand Unggulan Anda";
   const fullContext = `${brief.brandName} ${brief.businessChallenge} ${brief.targetAudience} ${brief.primaryGoal}`;
-  const industryDefaultPalette = inferIndustryPalette(
-    fullContext,
-    brief.paletteId
-  );
-  const detectedPalette = hasExplicitColorKeyword(brief.colorMood)
-    ? detectPaletteFromText(brief.colorMood, industryDefaultPalette)
+  const explicitColorText = `${brief.businessChallenge} ${brief.primaryGoal} ${brief.colorMood}`;
+  const industryDefaultPalette = inferIndustryPalette(fullContext, "ocean");
+  const detectedPalette = hasExplicitColorKeyword(explicitColorText)
+    ? detectPaletteFromText(explicitColorText, industryDefaultPalette)
     : industryDefaultPalette;
   const palette = THEME_PALETTES[detectedPalette];
   const industry = detectIndustry(brief);

@@ -10,7 +10,6 @@ import {
   Code2,
   Coffee,
   Loader2,
-  Palette,
   Printer,
   SlidersHorizontal,
   Sparkles,
@@ -20,14 +19,13 @@ import {
 import { AIComposerBar } from "@/components/AIComposerBar";
 import { ConsultantPanel } from "@/components/ConsultantPanel";
 import { APP_CONFIG } from "@/config/appConfig";
-import { DEMO_PRESETS, PALETTE_LIST, THEME_PALETTES } from "@/data/presets";
+import { DEMO_PRESETS } from "@/data/presets";
 import { canGenerateMore, getRemainingQuota } from "@/lib/quotaStorage";
 import type {
   ChatMessage,
   ClientBrief,
   DemoPreset,
   InteractionMode,
-  PaletteId,
 } from "@/types/generator";
 
 interface ClientChallengePortalProps {
@@ -144,10 +142,7 @@ export function ClientChallengePortal({
     }
   }, [chatMessages.length, showConversationLog]);
 
-  const handleFieldChange = (
-    field: keyof ClientBrief,
-    value: string | PaletteId
-  ) => {
+  const handleFieldChange = (field: keyof ClientBrief, value: string) => {
     onChangeBrief({
       ...brief,
       [field]: value,
@@ -188,8 +183,6 @@ export function ClientChallengePortal({
     .reverse()
     .find((msg) => msg.sender === "ai");
 
-  const activePalette =
-    THEME_PALETTES[brief.paletteId] ?? THEME_PALETTES.matcha;
   const quotaAllowed =
     !APP_CONFIG.LIMIT_ENABLED || canGenerateMore(generateCount);
   const remainingQuota = getRemainingQuota(generateCount);
@@ -375,14 +368,11 @@ export function ClientChallengePortal({
                       <span className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
                         {brief.brandName.trim()
                           ? brief.brandName
-                          : "Detail Brief & Palet Warna"}
+                          : "Detail Brief (Opsional)"}
                       </span>
-                      <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-                        <span
-                          className="h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-black/10 dark:ring-white/20"
-                          style={{ backgroundColor: activePalette.primary }}
-                        />
-                        <span>{activePalette.name}</span>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-cyan-500/10 px-2 py-0.5 text-[10px] font-semibold text-cyan-700 dark:bg-cyan-400/10 dark:text-cyan-300">
+                        <Sparkles className="h-2.5 w-2.5" />
+                        <span>Warna Otomatis AI</span>
                       </span>
                     </div>
                   </div>
@@ -501,44 +491,6 @@ export function ClientChallengePortal({
                           placeholder="Contoh: Booking jadwal / Keranjang / Custom Order"
                           className="w-full resize-none rounded-xl border border-slate-200/90 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/15 dark:border-white/10 dark:bg-[#0d1426] dark:text-white"
                         />
-                      </div>
-                    </div>
-
-                    <div>
-                      <div className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
-                        <Palette className="h-3.5 w-3.5 text-indigo-400" />
-                        <span>Palet Warna</span>
-                      </div>
-                      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-                        {PALETTE_LIST.map((palette) => {
-                          const active = brief.paletteId === palette.id;
-                          return (
-                            <button
-                              key={palette.id}
-                              type="button"
-                              onClick={() =>
-                                onChangeBrief({
-                                  ...brief,
-                                  paletteId: palette.id,
-                                  colorMood: `${palette.name} — ${palette.mood}`,
-                                })
-                              }
-                              className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-left text-[11px] font-medium transition ${
-                                active
-                                  ? "border-cyan-500 bg-cyan-50 text-slate-900 dark:border-cyan-400/60 dark:bg-cyan-500/15 dark:text-white"
-                                  : "border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300 dark:hover:border-white/20"
-                              }`}
-                            >
-                              <span
-                                className="h-3 w-3 shrink-0 rounded-full"
-                                style={{ backgroundColor: palette.primary }}
-                              />
-                              <span className="truncate">
-                                {palette.name.split(" ")[0]}
-                              </span>
-                            </button>
-                          );
-                        })}
                       </div>
                     </div>
                   </div>

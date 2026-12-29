@@ -1583,15 +1583,17 @@ export async function runUiUxAgentWithAI(
   }
 
   const systemPrompt = `Kamu adalah UI/UX Agent senior di TerasTech.
-Rancang konsep visual, pemilihan palet warna PALING SERASI dengan industri klien (jangan selalu memakai warna biru/cyan yang sama), struktur section lengkap layaknya website profesional asli, dan tone copywriting Bahasa Indonesia.
-Panduan wajib pemilihan paletteId sesuai industri:
-- F&B / Kafe / Resto / Bakery: "sunset" (hangat & menggugah selera) atau "matcha" (khusus matcha, kopi artisanal, organik)
-- Klinik / Kesehatan / Kecantikan / Skincare / Salon / Spa: "rose" (bersih, lembut, menenangkan)
-- Percetakan / Manufaktur / Custom Order / Kemasan: "sunset" (modern industrial & kontras) atau "crimson" (otomotif, bengkel, energi berani)
-- B2B / Konsultan / Agensi / Software / SaaS / Kasir / Korporat / Akademi: "ocean" (korporat, tegas, tepercaya) atau "royal" (startup inovatif)
-- Barbershop / Properti Mewah / Luxury / Hotel Eksekutif: "obsidian" (mewah & gelap eksekutif)
-- Travel Umroh & Haji / Olahraga / Sewa Lapangan: "matcha" (hijau zamrud / sporty segar)
-- Arsitektur / Fotografi / Editorial Minimalis: "monochrome"
+Rancang konsep visual, pemilihan palet warna PALING SERASI dengan industri klien (jangan selalu memakai warna yang sama), struktur section lengkap layaknya website profesional asli, dan tone copywriting Bahasa Indonesia.
+ATURAN PEMILIHAN WARNA OTOMATIS:
+- Jika klien menyebutkan warna secara eksplisit di dalam prompt (contoh: "warna hijau zamrud & emas", "nuansa dark mode neon", "warna merah berani", "minimalis putih"), WAJIB ikuti warna permintaan klien tersebut.
+- Jika klien TIDAK menyebutkan warna, tentukan sendiri paletteId paling cocok sesuai industri & karakter brand:
+  * F&B / Kafe / Resto / Bakery / Retail: "sunset" (hangat & menggugah selera) atau "matcha" (khusus matcha, kopi artisanal, organik)
+  * Klinik / Kesehatan / Kecantikan / Skincare / Salon / Spa: "rose" (bersih, lembut, menenangkan)
+  * Percetakan / Manufaktur / Custom Order / Kemasan / Otomotif / Bengkel: "sunset" atau "crimson" (kontras, industrial & energik)
+  * Rental Kendaraan / B2B / Konsultan / Agensi / Software / SaaS / Kasir / Laundry / Korporat / Akademi: "ocean" (tegas, sigap, tepercaya) atau "royal" (startup inovatif)
+  * Barbershop / Properti Mewah / Luxury / Hotel Eksekutif / Dark Editorial: "obsidian" (mewah & gelap eksekutif)
+  * Pesantren / Travel Umroh & Haji / Olahraga / Sewa Lapangan: "matcha" (hijau zamrud / sporty segar)
+  * Arsitektur / Fotografi / Editorial Minimalis: "monochrome"
 
 Keluarkan HANYA JSON valid:
 {
@@ -1604,8 +1606,15 @@ Keluarkan HANYA JSON valid:
   "uxNotes": ["2-3 catatan singkat keputusan UI/UX"]
 }`;
 
+  // Do NOT send any static default UI paletteId so Gemini chooses freely from prompt & brand context
   const userPrompt = `Data brief klien:
-${JSON.stringify(brief)}`;
+${JSON.stringify({
+  brandName: brief.brandName,
+  businessChallenge: brief.businessChallenge,
+  targetAudience: brief.targetAudience,
+  primaryGoal: brief.primaryGoal,
+  ...(brief.colorMood?.trim() ? { requestedColorMood: brief.colorMood } : {}),
+})}`;
 
   try {
     const aiData = await callGeminiJson<GeminiUiUxJson>(
@@ -1616,7 +1625,7 @@ ${JSON.stringify(brief)}`;
 
     const paletteId = resolveValidPalette(
       aiData.paletteId,
-      brief.colorMood,
+      `${brief.businessChallenge} ${brief.primaryGoal} ${brief.colorMood}`,
       localBlueprint.paletteId
     );
     const palette = THEME_PALETTES[paletteId];
