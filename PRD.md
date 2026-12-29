@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Harmoni Rasa Kopi Senja dan Kelembutan Matcha Ceremonial Pilihan. |
 | **Slug URL** | `kopi-senja-matcha-bar` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 3 revisi |
-| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 21.26.47 |
+| **Total Revisi Final** | 4 revisi |
+| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 21.28.18 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja-matcha-bar |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja-matcha-bar&mode=live |
 
@@ -87,14 +87,20 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[21.26]** "Terapkan gaya referensi Industrial Sharp Studio untuk Kopi Senja & Matcha Bar: gunakan tema warna merah crimson kontras tinggi dengan aksen tegas, hero full-bleed banner yang kuat, tipografi industrial Space Grotesk & Mono untuk angka/spesifikasi, serta ritme section presisi dan menonjol.
+1. **[21.28]** "Terapkan gaya referensi Editorial Warm & Aesthetic untuk Kopi Senja & Matcha Bar: ubah tema warna ke oranye sunset hangat dengan nuansa krem editorial (mode warm), gunakan gaya hero centered yang lega dengan tipografi serif editorial Playfair & DM Sans, serta tone bahasa lebih ramah dan elegan.
+
+Rencana Teknis 3 Lapis:
+- UI/UX: Gaya Editorial Warm & Aesthetic: Warm Editorial, komposisi Centered Editorial, tipografi Playfair + DM Sans.
+- Frontend: Selaraskan kartu layanan, tombol CTA, dan filter interaktif mengikuti gaya Editorial Warm & Aesthetic secara responsif.
+- Backend: Simpan pembaruan paletteId (sunset), colorMode (warm), dan fontPair ke PostgreSQL (POST /api/sites) & sinkronkan AGENTS.md/PRD.md." → Ubah palet warna ke oranye sunset hangat (#EA580C) dan nuansa krem editorial (#FDFBF7); Terapkan tipografi Playfair Display & DM Sans; Perbarui struktur Hero menjadi Centered Editorial yang lega dan elegan
+2. **[21.26]** "Terapkan gaya referensi Industrial Sharp Studio untuk Kopi Senja & Matcha Bar: gunakan tema warna merah crimson kontras tinggi dengan aksen tegas, hero full-bleed banner yang kuat, tipografi industrial Space Grotesk & Mono untuk angka/spesifikasi, serta ritme section presisi dan menonjol.
 
 Rencana Teknis 3 Lapis:
 - UI/UX: Gaya Industrial Sharp Studio: High-Contrast, komposisi Full-Bleed Banner, tipografi Space Grotesk + Mono.
 - Frontend: Selaraskan kartu layanan, tombol CTA, dan filter interaktif mengikuti gaya Industrial Sharp Studio secara responsif.
 - Backend: Simpan pembaruan paletteId (crimson), colorMode (light), dan fontPair ke PostgreSQL (POST /api/sites) & sinkronkan AGENTS.md/PRD.md." → Terapkan gaya Industrial Sharp Studio dengan tema crimson kontras tinggi, tipografi Space Grotesk & Mono, serta full-bleed hero banner presisi; Perbarui palet warna backend paletteId ke crimson; Sinkronisasi PRD.md & AGENTS.md
-2. **[21.24]** "buatkan bagian Keranjang Pre-Order berbentuk modal pop up yang tampil di tengah tengah website" → Mengubah keranjang pre-order dari slide-over drawer menjadi modal pop-up interaktif yang tampil tepat di tengah layar dengan backdrop blur
-3. **[21.22]** "buatkan bagian Keranjang Pre-Order berbentuk modal pop up yang tampil di tengah tengah website" → Gagal merevisi customHtml via gemini-3.5-flash-lite: Waktu tunggu ke Gemini API habis (timeout). Periksa koneksi internet Anda.. Silakan coba kirim ulang.
+3. **[21.24]** "buatkan bagian Keranjang Pre-Order berbentuk modal pop up yang tampil di tengah tengah website" → Mengubah keranjang pre-order dari slide-over drawer menjadi modal pop-up interaktif yang tampil tepat di tengah layar dengan backdrop blur
+4. **[21.22]** "buatkan bagian Keranjang Pre-Order berbentuk modal pop up yang tampil di tengah tengah website" → Gagal merevisi customHtml via gemini-3.5-flash-lite: Waktu tunggu ke Gemini API habis (timeout). Periksa koneksi internet Anda.. Silakan coba kirim ulang.
 
 ---
 
