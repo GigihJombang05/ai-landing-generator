@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Sistem Kasir POS & Kitchen Display Terintegrasi untuk Kuliner Modern |
 | **Slug URL** | `restopos-kds` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 7 revisi |
-| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 23.44.27 |
+| **Total Revisi Final** | 8 revisi |
+| **Terakhir Disinkronkan** | 29 Desember 2026 pukul 23.47.01 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -116,7 +116,17 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[23.44]** "Update modal 'Transaksi Berhasil!' pada file komponen StrukModal.tsx. Pada tombol Cetak dengan warna latar netral dan ikon printer, tambahkan onClick handler yang memicu fungsi ganda secara sinkron: pertama, generate blob PDF struk pesanan menggunakan library jsPDF/html2pdf dan trigger browser download otomatis ke folder Downloads perangkat (laptop/HP); kedua, eksekusi window.print(). Tampilkan toast notifikasi sukses 'File struk berhasil didownload ke perangkat' setelah tombol ditekan.
+1. **[23.46]** "Revisi footer modal transaksi sukses pada StrukModal.tsx dengan membagi aksi menjadi 3 tombol: 1) Tombol 'Cetak Thermal' (bg-emerald-600, text-white) untuk window.print(), 2) Tombol 'Download PDF' (bg-gray-100, text-gray-800) untuk mendownload file .pdf struk langsung ke folder Downloads perangkat, dan 3) Tombol 'Selesai'. Pastikan file hasil unduhan tersimpan rapi di direktori download HP maupun laptop.
+
+Rencana Teknis 3 Lapis:
+- UI/UX: Mengubah layout footer modal dari 2 tombol menjadi 3 tombol tersusun rapi: 'Cetak Thermal' (primer matcha), 'Download PDF' (sekunder), dan 'Tutup' untuk fleksibilitas maksimal di HP dan Laptop.
+- Frontend: Membuat handler terpisah untuk tombol Download PDF menggunakan dynamic anchor download tag dengan format nama file 'Struk-[INV-6938].pdf' yang langsung masuk direktori unduhan.
+- Backend: Memastikan data pemesanan terstruktur di PostgreSQL public.business_orders dengan pencatatan timestamp download file untuk kebutuhan audit pelaporan kasir.
+
+Permintaan Asli Klien: Terkait Opsi 1 (Direct Print via Browser window.print()), saya ingin mematangkan detail berikut: untuk hasil cetak nya buatkan agar benar benar tercetak dan masuk ke file download | Terkait Opsi 2 (Dedicated Action Buttons (Print & Download File Terpisah)), saya ingin mematangkan detail berikut: langsung di tombol Cetak saja langsung ek download | Terkait Opsi 1 (Single Click Dual Action: Print & Auto-Download PDF/TXT), saya ingin mematangkan detail berikut: dimana lihat hasil cetak nya, saya mau ketika di cetak langsung ke download di perangkat laptop atau hp
+
+Lampiran Visual Referensi: Screenshot 2026-12-29 232653.png (100 KB)" → Merevisi footer modal transaksi sukses menjadi 3 tombol terpisah (Cetak Thermal, Download PDF, Selesai) dengan handler terpisah untuk unduhan file PDF/TXT ke direktori perangkat dan pencatatan audit backend
+2. **[23.44]** "Update modal 'Transaksi Berhasil!' pada file komponen StrukModal.tsx. Pada tombol Cetak dengan warna latar netral dan ikon printer, tambahkan onClick handler yang memicu fungsi ganda secara sinkron: pertama, generate blob PDF struk pesanan menggunakan library jsPDF/html2pdf dan trigger browser download otomatis ke folder Downloads perangkat (laptop/HP); kedua, eksekusi window.print(). Tampilkan toast notifikasi sukses 'File struk berhasil didownload ke perangkat' setelah tombol ditekan.
 
 Rencana Teknis 3 Lapis:
 - UI/UX: Menambahkan indikator toast helper kecil di bawah modal sukses yang bertuliskan 'Struk tersimpan ke folder Download & dialog cetak dibuka' serta menyempurnakan ikon printer pada tombol matcha.
@@ -126,7 +136,7 @@ Rencana Teknis 3 Lapis:
 Permintaan Asli Klien: Terkait Opsi 1 (Direct Print via Browser window.print()), saya ingin mematangkan detail berikut: untuk hasil cetak nya buatkan agar benar benar tercetak dan masuk ke file download | Terkait Opsi 2 (Dedicated Action Buttons (Print & Download File Terpisah)), saya ingin mematangkan detail berikut: langsung di tombol Cetak saja langsung ek download | Terkait Opsi 1 (Single Click Dual Action: Print & Auto-Download PDF/TXT), saya ingin mematangkan detail berikut: dimana lihat hasil cetak nya, saya mau ketika di cetak langsung ke download di perangkat laptop atau hp
 
 Lampiran Visual Referensi: Screenshot 2026-12-29 232653.png (100 KB)" → Sempurnakan fungsi dual-action tombol Cetak: memicu auto-download file .txt struk ke perangkat sekaligus window.print() dan menampilkan toast sukses
-2. **[23.41]** "Update modal 'Transaksi Berhasil!' pada file komponen StrukModal.jsx. Ubah fungsi pada tombol 'Cetak' (berwarna border matcha) agar saat diklik, sistem mengeksekusi window.print() secara native dan secara bersamaan men-generate file Blob teks struk untuk diunduh otomatis ke perangkat klien dengan nama file 'INV-6938.txt'.
+3. **[23.41]** "Update modal 'Transaksi Berhasil!' pada file komponen StrukModal.jsx. Ubah fungsi pada tombol 'Cetak' (berwarna border matcha) agar saat diklik, sistem mengeksekusi window.print() secara native dan secara bersamaan men-generate file Blob teks struk untuk diunduh otomatis ke perangkat klien dengan nama file 'INV-6938.txt'.
 
 Rencana Teknis 3 Lapis:
 - UI/UX: Mempertahankan tata letak tombol 'Cetak' di sisi kiri modal dengan ikon printer, menambahkan indikator loading kecil saat proses download berjalan, serta menjaga palet matcha (#064e3b/#10b981).
@@ -136,7 +146,7 @@ Rencana Teknis 3 Lapis:
 Permintaan Asli Klien: buatkan di tombol Cetak bisa langsung mencetak Struck | Terkait Opsi 1 (Direct Print via Browser window.print()), saya ingin mematangkan detail berikut: untuk hasil cetak nya buatkan agar benar benar tercetak dan masuk ke file download | Terkait Opsi 2 (Dedicated Action Buttons (Print & Download File Terpisah)), saya ingin mematangkan detail berikut: langsung di tombol Cetak saja langsung ek download
 
 Lampiran Visual Referensi: Screenshot 2026-12-29 232653.png (100 KB)" → Memperbarui fungsi tombol 'Cetak' agar secara bersamaan mengeksekusi window.print() dan mendownload file teks struk otomatis bernama 'INV-6938.txt' dengan format teks yang rapi; Menjaga palet matcha (#059669 / #047857) serta tata letak tombol cetak di sisi kiri modal dengan ikon printer; Memastikan pencatatan status cetak dan unduh sukses terekam dalam log transaksi backend
-3. **[23.39]** "Update modal 'Transaksi Berhasil!' pada file komponen StrukModal.jsx. Ubah fungsi pada tombol 'Cetak' (berwarna border matcha) agar saat diklik, sistem mengeksekusi window.print() secara native dan secara bersamaan men-generate file Blob teks struk untuk diunduh otomatis ke perangkat klien dengan nama file 'INV-6938.txt'.
+4. **[23.39]** "Update modal 'Transaksi Berhasil!' pada file komponen StrukModal.jsx. Ubah fungsi pada tombol 'Cetak' (berwarna border matcha) agar saat diklik, sistem mengeksekusi window.print() secara native dan secara bersamaan men-generate file Blob teks struk untuk diunduh otomatis ke perangkat klien dengan nama file 'INV-6938.txt'.
 
 Rencana Teknis 3 Lapis:
 - UI/UX: Mempertahankan tata letak tombol 'Cetak' di sisi kiri modal dengan ikon printer, menambahkan indikator loading kecil saat proses download berjalan, serta menjaga palet matcha (#064e3b/#10b981).
@@ -146,7 +156,7 @@ Rencana Teknis 3 Lapis:
 Permintaan Asli Klien: buatkan di tombol Cetak bisa langsung mencetak Struck | Terkait Opsi 1 (Direct Print via Browser window.print()), saya ingin mematangkan detail berikut: untuk hasil cetak nya buatkan agar benar benar tercetak dan masuk ke file download | Terkait Opsi 2 (Dedicated Action Buttons (Print & Download File Terpisah)), saya ingin mematangkan detail berikut: langsung di tombol Cetak saja langsung ek download
 
 Lampiran Visual Referensi: Screenshot 2026-12-29 232653.png (100 KB)" → Gagal merevisi customHtml via gemini-3.5-flash-lite: Server Gemini API sedang sibuk sementara (Gemini API (gemini-3.5-flash-lite) HTTP 503 — This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.). Sistem sudah mencoba retry otomatis.. Silakan coba kirim ulang.
-4. **[23.38]** "Modifikasi tombol 'Cetak' di komponen pop-up sukses transaksi agar menggunakan async function: proses download file struk dijalankan terlebih dahulu menggunakan Blob URL, lalu setelah file terunduh, fungsi window.print() otomatis dipanggil untuk mencetak struk fisik.
+5. **[23.38]** "Modifikasi tombol 'Cetak' di komponen pop-up sukses transaksi agar menggunakan async function: proses download file struk dijalankan terlebih dahulu menggunakan Blob URL, lalu setelah file terunduh, fungsi window.print() otomatis dipanggil untuk mencetak struk fisik.
 
 Rencana Teknis 3 Lapis:
 - UI/UX: Menambahkan teks tooltip kecil 'Mencetak & Menyimpan...' di bawah tombol cetak untuk memberikan feedback visual instan kepada kasir.
@@ -156,7 +166,7 @@ Rencana Teknis 3 Lapis:
 Permintaan Asli Klien: buatkan di tombol Cetak bisa langsung mencetak Struck | Terkait Opsi 1 (Direct Print via Browser window.print()), saya ingin mematangkan detail berikut: untuk hasil cetak nya buatkan agar benar benar tercetak dan masuk ke file download | Terkait Opsi 2 (Dedicated Action Buttons (Print & Download File Terpisah)), saya ingin mematangkan detail berikut: langsung di tombol Cetak saja langsung ek download
 
 Lampiran Visual Referensi: Screenshot 2026-12-29 232653.png (100 KB)" → Modifikasi tombol 'Cetak' menjadi asynchronous function; Penambahan tooltip teks visual 'Mencetak & Menyimpan...'; Otomatis unduh Blob file struk dan eksekusi window.print() secara simultan
-5. **[23.36]** "Update modal 'Transaksi Berhasil!' pada komponen checkout. Pada tombol 'Cetak' (bg matcha), tambahkan fungsi ganda: 1. Eksekusi window.print() dengan CSS media print untuk format struk thermal 58mm. 2. Otomatis buat Blob download file teks dengan nama 'Struk-INV-6938.txt' agar masuk ke folder download perangkat user.
+6. **[23.36]** "Update modal 'Transaksi Berhasil!' pada komponen checkout. Pada tombol 'Cetak' (bg matcha), tambahkan fungsi ganda: 1. Eksekusi window.print() dengan CSS media print untuk format struk thermal 58mm. 2. Otomatis buat Blob download file teks dengan nama 'Struk-INV-6938.txt' agar masuk ke folder download perangkat user.
 
 Rencana Teknis 3 Lapis:
 - UI/UX: Menambahkan indikator visual loading/toast sukses kecil bertuliskan 'Struk berhasil dicetak & file diunduh' pada area modal sukses.
@@ -166,16 +176,6 @@ Rencana Teknis 3 Lapis:
 Permintaan Asli Klien: buatkan di tombol Cetak bisa langsung mencetak Struck | Terkait Opsi 1 (Direct Print via Browser window.print()), saya ingin mematangkan detail berikut: untuk hasil cetak nya buatkan agar benar benar tercetak dan masuk ke file download
 
 Lampiran Visual Referensi: Screenshot 2026-12-29 232653.png (100 KB)" → Menambahkan fungsi ganda pada tombol Cetak (window.print() + otomatis buat Blob download file teks struk 'Struk-INV-6938.txt'); Menambahkan indikator visual toast sukses 'Struk berhasil dicetak & file diunduh'; Mengintegrasikan pencatatan log print_status = 'printed_and_downloaded' ke endpoint /api/orders
-6. **[23.32]** "Update modal 'Transaksi Berhasil!' pada komponen Checkout. Tambahkan event onClick pada tombol 'Cetak' yang menjalankan window.print(). Tambahkan styling CSS @media print khusus untuk area preview struk berformat monospace agar hanya area struk saja yang tercetak oleh printer thermal.
-
-Rencana Teknis 3 Lapis:
-- UI/UX: Membuat CSS @media print yang menyembunyikan semua elemen background, modal wrapper, dan tombol, hanya menyisakan kotak preview struk berukuran 58mm/80mm.
-- Frontend: Menambahkan event handler onClick pada tombol 'Cetak' yang mengeksekusi window.print() dengan animasi loading spinner singkat saat proses pencetakan dipicu.
-- Backend: Mencatat status cetak struk ke dalam tabel public.business_orders dengan kolom print_status = 'printed' melalui endpoint POST /api/orders.
-
-Permintaan Asli Klien: buatkan di tombol Cetak bisa langsung mencetak Struck
-
-Lampiran Visual Referensi: Screenshot 2026-12-29 232653.png (100 KB)" → Menambahkan handler window.print() dan animasi spinner pada tombol Cetak modal sukses; Menambahkan CSS @media print khusus untuk area struk thermal berukuran 58mm/80mm monospace; Menambahkan pencatatan print_status = 'printed' ke tabel public.business_orders via POST /api/orders
 
 ---
 
