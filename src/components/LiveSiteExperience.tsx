@@ -29,7 +29,7 @@ import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
 import { resolveBusinessFlow } from "@/lib/agentEngine";
 import {
   applyRevisionWithAI,
-  composeHandoffInstruction,
+  composeRevisionHandoffInstruction,
   GEMINI_API_KEY_STORAGE,
   hasGeminiApiKey,
   isGeminiGlobalLocked,
@@ -1168,23 +1168,23 @@ export function LiveSiteExperience() {
           onOpenAiSettings={() => setIsAiSettingsOpen(true)}
           onClose={() => setIsConsultantOpen(false)}
           onApplyRecommendation={(handoff: ConsultantHandoffPayload) => {
-            // JANGAN langsung mengeksekusi revisi — teruskan gambar + konteks 3 lapis (UI/UX, Frontend, Backend) ke panel AI Revisi
-            const fullInstruction = composeHandoffInstruction(handoff);
-            setRevisionDraftInput(fullInstruction);
+            // Ringkas otomatis ke 5-7 poin aksi inti (<=800 karakter) agar hemat token, cepat, & user mudah pilih 1 fokus dulu
+            const conciseInstruction = composeRevisionHandoffInstruction(handoff, 800);
+            setRevisionDraftInput(conciseInstruction);
             setRevisionAttachment(handoff.attachment ?? null);
             setRevisionTechnicalPlan(handoff.technicalPlan ?? null);
             setRevisionPrefillNotice(
               handoff.attachment
-                ? `Lampiran "${handoff.attachment.name}" + rencana 3 lapis (UI/UX, Frontend, Backend) siap dieksekusi. Cek lalu tekan Kirim.`
-                : "Rencana 3 lapis (UI/UX, Frontend, Backend) & permintaan Anda sudah terisi. Cek atau edit lalu tekan Kirim."
+                ? `Ringkasan poin aksi inti + lampiran "${handoff.attachment.name}" siap (hemat token). Anda bisa pilih 1 fokus dulu atau langsung tekan Kirim.`
+                : "Ringkasan poin aksi inti (maks. 5–7 poin ringkas) sudah diisi. Anda bisa mengedit/memilih 1 fokus dulu lalu tekan Kirim."
             );
             setIsConsultantOpen(false);
             setIsRevisionWidgetOpen(true);
             showToast(
               handoff.attachment
-                ? "Lampiran & draf 3 lapis siap di AI Revisi"
-                : "Draf 3 lapis siap di panel AI Revisi",
-              "Cek atau edit instruksi di panel kanan sebelum menekan Kirim."
+                ? "Poin aksi ringkas & lampiran siap di AI Revisi"
+                : "Poin aksi ringkas siap di panel AI Revisi",
+              "Anda bisa memilih 1 fokus dulu atau langsung tekan Kirim."
             );
           }}
         />

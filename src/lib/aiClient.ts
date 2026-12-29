@@ -410,6 +410,103 @@ export interface ConsultantHandoffPayload {
   optionTitle?: string;
 }
 
+function compactActionLine(text: string, maxLen = 135): string {
+  const cleaned = text
+    .replace(/^[-*•\d.)\s]+/, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (cleaned.length <= maxLen) return cleaned;
+  const sliced = cleaned.slice(0, maxLen - 1);
+  const lastSpace = sliced.lastIndexOf(" ");
+  return `${(lastSpace > 40 ? sliced.slice(0, lastSpace) : sliced).trim()}…`;
+}
+
+function extractConciseActionPoints(text: string, maxPoints = 4): string[] {
+  const rawSegments = text
+    .replace(/```[\s\S]*?```/g, "")
+    .split(/\r?\n|(?<=[.!?;])\s+/)
+    .map((seg) => compactActionLine(seg, 140))
+    .filter((seg) => seg.length >= 12);
+
+  const unique: string[] = [];
+  for (const seg of rawSegments) {
+    const key = seg.toLowerCase().slice(0, 32);
+    if (unique.some((u) => u.toLowerCase().slice(0, 32) === key)) {
+      continue;
+    }
+    unique.push(seg);
+    if (unique.length >= maxPoints) break;
+  }
+  return unique;
+}
+
+/**
+ * Meringkas hasil diskusi/opsi dari AI Consultant menjadi 5-7 poin aksi inti (~800 karakter)
+ * sebelum diteruskan ke kolom input AI Revisi agar hemat token, cepat, dan user mudah memilih fokus.
+ */
+export function composeRevisionHandoffInstruction(
+  handoff: ConsultantHandoffPayload,
+  maxChars = 800
+): string {
+  const bullets: string[] = [];
+  const pushUniqueBullet = (label: string | null, rawText?: string, cap = 125) => {
+    if (!rawText || !rawText.trim()) return;
+    if (bullets.length >= 6) return;
+    const compact = compactActionLine(rawText, cap);
+    if (compact.length < 8) return;
+    const norm = compact.toLowerCase().slice(0, 28);
+    if (bullets.some((b) => b.toLowerCase().includes(norm))) return;
+    bullets.push(label ? `- ${label}: ${compact}` : `- ${compact}`);
+  };
+
+  // 1. Ambil 2-3 poin aksi inti dari prompt utama opsi terpilih
+  const mainPoints = extractConciseActionPoints(handoff.prompt || "", 3);
+  for (const pt of mainPoints) {
+    pushUniqueBullet(null, pt, 130);
+  }
+
+  // 2. Tambahkan ringkasan teknis 3 lapis (UI/UX, Frontend, Backend) secara singkat
+  if (handoff.technicalPlan) {
+    pushUniqueBullet("UI/UX", handoff.technicalPlan.uiux, 115);
+    pushUniqueBullet("Frontend", handoff.technicalPlan.frontend, 115);
+    pushUniqueBullet("Backend", handoff.technicalPlan.backend, 105);
+  }
+
+  // 3. Tambahkan lampiran jika ada
+  if (handoff.attachment?.name) {
+    bullets.push(
+      `- Lampiran visual: ${handoff.attachment.name} (${handoff.attachment.sizeKb} KB)`
+    );
+  }
+
+  // Fallback jika semua kosong
+  if (bullets.length === 0 && handoff.clientRequest?.trim()) {
+    pushUniqueBullet(null, handoff.clientRequest, 180);
+  }
+
+  const header = handoff.optionTitle?.trim()
+    ? `Fokus Revisi (${compactActionLine(handoff.optionTitle, 60)}):`
+    : "Poin Aksi Revisi:";
+
+  const lines: string[] = [header];
+  let totalLen = header.length;
+
+  for (const bullet of bullets.slice(0, 7)) {
+    const nextLen = totalLen + 1 + bullet.length;
+    if (nextLen > maxChars) {
+      const remaining = maxChars - totalLen - 2;
+      if (remaining >= 28) {
+        lines.push(compactActionLine(bullet, remaining));
+      }
+      break;
+    }
+    lines.push(bullet);
+    totalLen = nextLen;
+  }
+
+  return lines.join("\n").slice(0, maxChars).trim();
+}
+
 export function composeHandoffInstruction(
   handoff: ConsultantHandoffPayload
 ): string {
@@ -591,8 +688,8 @@ function formatGeminiError(error: unknown): string {
         getGlobalGeminiCooldownRemainingSec() || parseRetryAfterSeconds(msg);
       return `Batas kuota token Gemini API (HTTP 429 / TPM 250.000/menit) terlampaui. Silakan tunggu ${remSec} detik lagi sebelum mencoba kembali.`;
     }
-    if (/HTTP 503|UNAVAILABLE|overloaded/i.test(msg)) {
-      return `Server Gemini API sedang sibuk sementara (${msg}). Sistem sudah mencoba retry otomatis.`;
+    if (/HTTP 503|UNAVAILABLE|overloaded|high demand/i.test(msg)) {
+      return `Server Gemini API sedang padat sementara (HTTP 503). Sistem sudah melakukan retry otomatis (jeda 2d → 5d) — silakan klik Coba Lagi beberapa saat lagi.`;
     }
     if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) {
       return "Tidak dapat terhubung ke server Gemini API (gangguan jaringan/offline).";
@@ -647,7 +744,8 @@ async function postGeminiModelWithRetry(
     };
   }
 
-  const maxRetries = 1;
+  // Exponential backoff khusus HTTP 503 (high demand): jeda bertahap 2 detik -> 5 detik
+  const http503BackoffMs = [2000, 5000] as const;
   let lastStatus = 0;
   let lastDetail = "";
 
@@ -655,7 +753,7 @@ async function postGeminiModelWithRetry(
   notifyGeminiGuardListeners();
 
   try {
-    for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+    for (let attempt = 0; attempt <= http503BackoffMs.length; attempt += 1) {
       const controller = new AbortController();
       const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
 
@@ -720,9 +818,16 @@ async function postGeminiModelWithRetry(
           };
         }
 
-        // Retry maksimal 1x (1000ms) HANYA untuk gangguan server sementara HTTP 503
-        if (response.status === 503 && attempt < maxRetries) {
-          await sleepMs(1000);
+        // Exponential backoff HANYA untuk gangguan server padat HTTP 503: 2 detik -> 5 detik
+        if (response.status === 503 && attempt < http503BackoffMs.length) {
+          const delayMs = http503BackoffMs[attempt];
+          const delaySec = Math.round(delayMs / 1000);
+          globalBusyLabel = `Server Gemini sibuk (503) — retry otomatis #${attempt + 1} dalam ${delaySec}d...`;
+          notifyGeminiGuardListeners();
+          console.warn(
+            `[TerasTech Gemini 503 Backoff] (${modelId}) HTTP 503 — menunggu ${delaySec}s sebelum retry #${attempt + 1}/${http503BackoffMs.length}...`
+          );
+          await sleepMs(delayMs);
           continue;
         }
 
@@ -3094,9 +3199,12 @@ export async function applyRevisionWithAI(
       hasUploadedImage
     );
 
-    const planCtx = technicalPlan
-      ? `\nRencana Teknis 3 Lapis dari AI Consultant:\n- UI/UX: ${technicalPlan.uiux}\n- Frontend: ${technicalPlan.frontend}\n- Backend: ${technicalPlan.backend}\n`
-      : "";
+    const alreadyHasPlanInPrompt =
+      /-\s*UI\/UX:|-\s*Frontend:|-\s*Backend:/i.test(cleaned);
+    const planCtx =
+      technicalPlan && !alreadyHasPlanInPrompt
+        ? `\nRingkasan 3 Lapis:\n- UI/UX: ${compactActionLine(technicalPlan.uiux, 110)}\n- Frontend: ${compactActionLine(technicalPlan.frontend, 110)}\n- Backend: ${compactActionLine(technicalPlan.backend, 100)}\n`
+        : "";
 
     // ----- MODE PATCH SCRIPT_ONLY (Hemat 60-80% output token untuk perbaikan bug/logika/menu/JS) -----
     if (useScriptOnlyMode) {
