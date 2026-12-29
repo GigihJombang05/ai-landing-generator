@@ -8,54 +8,51 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 29 Desember 2026 pukul 10.15.48 |
-| **Brand / Produk Klien** | SenyumRapi Dental Care |
-| **Slug Proyek** | `senyumrapi-dental-care` |
+| **Terakhir Diperbarui** | 29 Desember 2026 pukul 10.16.54 |
+| **Brand / Produk Klien** | Ruang Seduh Kopi |
+| **Slug Proyek** | `ruang-seduh-kopi` |
 | **Jenis Alur Bisnis** | Reservasi & Janji Temu (`appointment`) |
 | **Status Publikasi** | Draft / Preview |
 | **Total Revisi** | 0 revisi |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=senyumrapi-dental-care |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=senyumrapi-dental-care&mode=live |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=ruang-seduh-kopi |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=ruang-seduh-kopi&mode=live |
 
 ---
 
 ## 2. Prompt Asli Klien
 
-> Buatkan website untuk klinik gigi modern bernama "SenyumRapi Dental Care".
-> Nuansa visual: terang, higienis, ramah, dan menenangkan dengan kombinasi warna putih bersih, hijau mint/teal lembut, dan abu-abu gelap untuk teks.
+> Buatkan website toko online dan profil untuk kafe lokal modern bernama "Ruang Seduh Kopi".
+> Nuansa visual: hangat, editorial, estetik dengan palet krem hangat, cokelat kopi tua, dan aksen hijau matcha.
 > Fitur dan alur bisnis utama:
-> 1. Hero bersih dengan judul "Perawatan Gigi Nyaman & Modern untuk Seluruh Keluarga" dan indikator "Buka Hari Ini: 09.00 - 21.00 WIB".
-> 2. Daftar layanan beserta estimasi durasi dan harga:
->    - Scaling & Pembersihan Karang Gigi (45 menit - Rp 250.000)
->    - Tambal Gigi Estetik (45 menit - Rp 300.000)
->    - Bleaching / Pemutihan Gigi (60 menit - Rp 1.500.000)
->    - Konsultasi & Pemasangan Behel (60 menit - mulai Rp 4.500.000)
-> 3. Fitur Booking Jadwal 3 langkah: pilih layanan, pilih tanggal & slot jam tersedia, lalu isi nama dan nomor WhatsApp untuk mendapatkan kode booking.
-> 4. Profil singkat tim dokter gigi (3 dokter), testimoni pasien, FAQ singkat, dan lokasi klinik lengkap dengan tombol arah peta.
+> 1. Navbar minimalis dilengkapi kolom pencarian menu dan ikon keranjang belanja dengan badge jumlah item.
+> 2. Hero split layout: teks promosi hangat di kiri dan visual kopi susu signature di kanan.
+> 3. Katalog menu dengan filter kategori (Semua, Kopi, Non-Kopi, Pastry & Makanan) berisi minimal 8 item seperti Kopi Susu Gula Aren, Americano Dingin, Matcha Latte, Cokelat Klasik, Butter Croissant, dan Rice Bowl Ayam Sambal Matah.
+> 4. Setiap kartu menu punya foto relevan, deskripsi singkat, harga, dan tombol "+ Keranjang" yang langsung membuka slide-over Cart Drawer dengan pilihan Ambil di Tempat atau Delivery, catatan gula/es, dan checkout Invoice + WhatsApp.
+> 5. Informasi jam operasional, fasilitas workspace (WiFi kencang, colokan tiap meja, ruang diskusi), dan alamat lokasi.
 
 ---
 
 ## 3. Konteks & Brief Bisnis Terstruktur
 
-- **Nama Brand / Produk:** SenyumRapi Dental Care
-- **Tantangan Bisnis:** Memberikan kemudahan bagi pasien dalam mengakses informasi layanan kesehatan gigi yang transparan, melihat estimasi harga dan durasi, serta melakukan booking jadwal secara online tanpa antre.
-- **Target Pasar:** Keluarga modern, pekerja profesional, dan masyarakat umum yang mengutamakan kesehatan dan estetika gigi dengan pelayanan yang nyaman serta higienis.
-- **Kebutuhan / Alur Utama:** Fitur booking jadwal 3 langkah (pilih layanan, tanggal/slot jam, konfirmasi WhatsApp), katalog layanan lengkap dengan harga dan durasi, profil dokter gigi, testimoni pasien, serta informasi lokasi klinik.
-- **Nuansa & Warna:** Terang, higienis, ramah, dan menenangkan dengan kombinasi putih bersih, hijau mint/teal lembut, dan abu-abu gelap.
+- **Nama Brand / Produk:** Ruang Seduh Kopi
+- **Tantangan Bisnis:** Menjangkau pelanggan lokal lebih luas secara digital, mempermudah pemesanan menu kopi dan makanan secara online, serta memperkenalkan suasana workspace yang nyaman kepada pengunjung.
+- **Target Pasar:** Anak muda, pekerja kreatif, mahasiswa, dan penikmat kopi yang mencari tempat nongkrong estetik atau workspace nyaman dengan layanan pesan-antar praktis.
+- **Kebutuhan / Alur Utama:** Katalog menu interaktif dengan filter kategori, keranjang belanja (cart drawer) dengan opsi Ambil di Tempat atau Delivery serta catatan gula/es, integrasi checkout WhatsApp, serta informasi fasilitas workspace dan jam operasional.
+- **Nuansa & Warna:** Hangat, editorial, estetik dengan palet krem hangat, cokelat kopi tua, dan aksen hijau matcha.
 
 ---
 
 ## 4. Alur Kerja & Instruksi Teknis 3 AI Agent
 
 ### 1. UI/UX Agent (Arsitek Visual & Copywriting)
-- **Fokus:** Menjaga keselarasan visual brand **SenyumRapi Dental Care** dengan palet **Hijau Matcha Organik** (`matcha` — Primary `#2F6B4F`, Secondary `#5B8E70`) dan nuansa *Terang, higienis, ramah, dan menenangkan dengan kombinasi putih bersih, hijau mint/teal lembut, dan abu-abu gelap.*.
-- **Target Audiens:** Keluarga modern, pekerja profesional, dan masyarakat umum yang mengutamakan kesehatan dan estetika gigi dengan pelayanan yang nyaman serta higienis..
-- **Keputusan Terakhir:** Palet "Hijau Matcha Organik" & arsitektur 8 section dirancang khusus untuk SenyumRapi Dental Care.
+- **Fokus:** Menjaga keselarasan visual brand **Ruang Seduh Kopi** dengan palet **Hijau Matcha Organik** (`matcha` — Primary `#2F6B4F`, Secondary `#5B8E70`) dan nuansa *Hangat, editorial, estetik dengan palet krem hangat, cokelat kopi tua, dan aksen hijau matcha.*.
+- **Target Audiens:** Anak muda, pekerja kreatif, mahasiswa, dan penikmat kopi yang mencari tempat nongkrong estetik atau workspace nyaman dengan layanan pesan-antar praktis..
+- **Keputusan Terakhir:** Palet "Hijau Matcha Organik" & arsitektur 8 section dirancang khusus untuk Ruang Seduh Kopi.
 
 ### 2. Frontend Agent (Komponen Interaktif & Business Flow)
 - **Modul Fungsional Wajib:** Reservasi & Janji Temu (`appointment`)
 - **Instruksi Teknis:** Render pemilihan layanan/treatment, kalender tanggal & slot jam kedatangan, form keluhan/catatan, dan kartu reservasi (`APT-...`) ke `/api/orders`.
-- **Status Implementasi:** Seluruh komponen responsif & copywriting spesifik berhasil dirakit untuk SenyumRapi Dental Care.
+- **Status Implementasi:** Seluruh komponen responsif & copywriting spesifik berhasil dirakit untuk Ruang Seduh Kopi.
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
