@@ -8,7 +8,7 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 29 Desember 2026 pukul 10.43.51 |
+| **Terakhir Diperbarui** | 29 Desember 2026 pukul 10.44.41 |
 | **Brand / Produk Klien** | CetakKilat Studio |
 | **Slug Proyek** | `cetakkilat-studio` |
 | **Jenis Alur Bisnis** | Reservasi & Janji Temu (`appointment`) |
@@ -34,19 +34,19 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 ## 3. Konteks & Brief Bisnis Terstruktur
 
 - **Nama Brand / Produk:** CetakKilat Studio
-- **Tantangan Bisnis:** Banyak pelanggan UMKM dan korporat kesulitan mendapatkan estimasi harga cetak secara transparan dan cepat tanpa harus menunggu admin membalas chat secara manual.
-- **Target Pasar:** Pelaku UMKM, pemilik brand kuliner/retail yang membutuhkan packaging, event organizer, dan masyarakat umum yang memerlukan layanan cetak digital kilat.
-- **Kebutuhan / Alur Utama:** Kalkulator estimasi harga real-time berbasis produk, ukuran, bahan & finishing, integrasi upload link file desain (Google Drive/Canva), serta tombol pemesanan instan via WhatsApp.
-- **Nuansa & Warna:** Industrial bersih dengan dominasi putih, biru tua profesional, dan aksen oranye hangat yang dinamis.
+- **Tantangan Bisnis:** Banyak pelanggan UMKM dan korporat kesulitan mendapatkan estimasi harga percetakan secara transparan tanpa harus menunggu admin membalas chat secara manual.
+- **Target Pasar:** Pelaku UMKM, pemilik brand kuliner, panitia event, dan korporat yang membutuhkan layanan cetak kemasan dan atribut promosi cepat.
+- **Kebutuhan / Alur Utama:** Kalkulator estimasi harga real-time berbasis produk dan spesifikasi, form upload link file desain, serta tombol pemesanan langsung terintegrasi WhatsApp.
+- **Nuansa & Warna:** Putih bersih, biru tua profesional, dengan aksen oranye hangat yang modern dan industrial
 
 ---
 
 ## 4. Alur Kerja & Instruksi Teknis 3 AI Agent
 
 ### 1. UI/UX Agent (Arsitek Visual & Copywriting)
-- **Fokus:** Menjaga keselarasan visual brand **CetakKilat Studio** dengan palet **Sunset Energetic** (`sunset` — Primary `#EA580C`, Secondary `#F59E0B`) dan nuansa *Industrial bersih dengan dominasi putih, biru tua profesional, dan aksen oranye hangat yang dinamis.*.
-- **Target Audiens:** Pelaku UMKM, pemilik brand kuliner/retail yang membutuhkan packaging, event organizer, dan masyarakat umum yang memerlukan layanan cetak digital kilat..
-- **Keputusan Terakhir:** Palet "Sunset Energetic" & arsitektur 8 section dirancang khusus untuk CetakKilat Studio.
+- **Fokus:** Menjaga keselarasan visual brand **CetakKilat Studio** dengan palet **Biru Ocean Modern** (`ocean` — Primary `#0F62FE`, Secondary `#0EA5E9`) dan nuansa *Putih bersih, biru tua profesional, dengan aksen oranye hangat yang modern dan industrial*.
+- **Target Audiens:** Pelaku UMKM, pemilik brand kuliner, panitia event, dan korporat yang membutuhkan layanan cetak kemasan dan atribut promosi cepat..
+- **Keputusan Terakhir:** Palet "Biru Ocean Modern" & arsitektur 9 section dirancang khusus untuk CetakKilat Studio.
 
 ### 2. Frontend Agent (Komponen Interaktif & Business Flow)
 - **Modul Fungsional Wajib:** Reservasi & Janji Temu (`appointment`)
