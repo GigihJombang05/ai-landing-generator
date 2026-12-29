@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Sinkronisasi Sempurna Kasir dan Dapur untuk Restoran Modern |
 | **Slug URL** | `restopos-kds` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 01.01.52 |
+| **Total Revisi Final** | 1 revisi |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 01.04.21 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
 
@@ -117,7 +117,7 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
+1. **[01.04]** "perbagus tampilan Kasir POS, Dapur KDS, dan Rekap Finansial, kemudian di halaman Dapur KDS dan Rekap Finansial buatkan kosong atau belum ada pesanan dan riwayat, kalau sudah ada pesanan di tombol Dapur KDS buatkan angka agar tau ada berapa pesanan" → Mempercantik UI POS, KDS & Finansial; Mengatur state awal KDS dan Riwayat Finansial kosong dengan badge angka dinamis
 
 ---
 
