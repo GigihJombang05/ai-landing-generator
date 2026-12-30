@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 10.12.36 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 10.18.16 |
 | **Brand / Produk Klien** | Seduh & Peras |
 | **Slug Proyek** | `seduh-peras` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 5 revisi |
+| **Total Revisi** | 7 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=seduh-peras |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=seduh-peras&mode=live |
 
@@ -58,7 +58,31 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (5)
+## 5. Riwayat Revisi Klien Terkini (7)
+
+### Revisi #7 — 10.18 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Unduh Struk Format PDF Menggunakan Native Print Dialog):
+- Tambahkan fungsionalitas cetak dan simpan PDF instan pada modal struk Seduh & Peras.
+- Ketika tombol 'Simpan Struk' ditekan, aktifkan window.print() dengan CSS media query print terisolasi khusus untuk elemen struk,…
+- UI/UX: Menambahkan tombol sekunder 'Cetak / Simpan PDF' di samping tombol 'Tutup' dengan ikon printer dan styling warna…
+- Frontend: Mengimplementasikan script window.print() yang diiringi dengan injeksi tag <style> @media print { body * {…
+- Backend: Melakukan pencatatan parameter cetak struk ke dalam tabel audit PostgreSQL public.business_orders via…
+- Lampiran visual: Screenshot 2026-12-30 101121.png (120 KB)"
+- **Perubahan Diterapkan:**
+  - Menambahkan fungsionalitas cetak & simpan PDF instan dengan window.print() dan isolasi CSS @media print pada modal struk Seduh & Peras
+  - Menambahkan tombol sekunder 'Cetak / Simpan PDF' berdampingan dengan tombol Tutup dengan ikon printer
+  - Memcatat parameter cetak struk ke audit log PostgreSQL public.business_orders
+
+### Revisi #6 — 10.13 (Mode Chat • Fallback Lokal)
+- **Instruksi Klien:** "Fokus Revisi (Unduh Struk Format PDF Menggunakan Native Print Dialog):
+- Tambahkan fungsionalitas cetak dan simpan PDF instan pada modal struk Seduh & Peras.
+- Ketika tombol 'Simpan Struk' ditekan, aktifkan window.print() dengan CSS media query print terisolasi khusus untuk elemen struk,…
+- UI/UX: Menambahkan tombol sekunder 'Cetak / Simpan PDF' di samping tombol 'Tutup' dengan ikon printer dan styling warna…
+- Frontend: Mengimplementasikan script window.print() yang diiringi dengan injeksi tag <style> @media print { body * {…
+- Backend: Melakukan pencatatan parameter cetak struk ke dalam tabel audit PostgreSQL public.business_orders via…
+- Lampiran visual: Screenshot 2026-12-30 101121.png (120 KB)"
+- **Perubahan Diterapkan:**
+  - Gagal merevisi customHtml via gemini-3.5-flash-lite: Validasi sintaks JavaScript hasil revisi belum lolos setelah sambung otomatis (Tag <script> belum tertutup (kode JavaScript terpotong sebelum </script>).). Coba kirim instruksi yang lebih ringkas & spesifik untuk 1 bagian/fitur terlebih dahulu.. Silakan coba kirim ulang.
 
 ### Revisi #5 — 10.12 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Fokus Revisi (Unduh Struk Otomatis via HTML2Canvas & PNG Download):
