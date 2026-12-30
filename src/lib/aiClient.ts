@@ -3754,9 +3754,9 @@ Tulis JavaScript seefisien mungkin (ringkas, tanpa komentar panjang, tanpa data 
 
 ATURAN WAJIB:
 1. Terima kode HTML saat ini dan instruksi revisi klien (bisa berupa perubahan desain/warna/tipografi, tata letak, teks, harga, atau penambahan fitur interaktif baru).
-2. Terapkan SEMUA perubahan yang diminta dengan kualitas agensi premium tanpa merusak fitur interaktif yang sudah bekerja maupun pemanggilan \`window.submitOrderToBackend(payload)\`.
+2. Terapkan SEMUA perubahan yang diminta dengan **kualitas visual kelas agensi / SaaS premium** (pertahankan atau tingkatkan kedalaman visual: permukaan halus non-polos, kartu \`rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 border\`, gradasi halus \`bg-gradient-to-br\`, navbar glassmorphism \`backdrop-blur-md\`, hover \`hover:-translate-y-1\`, dan ikon Lucide) tanpa merusak fitur interaktif yang sudah bekerja maupun pemanggilan \`window.submitOrderToBackend(payload)\`.
 3. **ATURAN TEKNIS JAVASCRIPT WAJIB (ANTI-ERROR DI \`about:srcdoc\` & RAMAH \`iframe\`):**
-   - **Single-File Lengkap & Ringkas:** Output murni HTML5 + Tailwind CSS CDN + Lucide Icons CDN + Vanilla JS yang ringkas, bersih, tanpa komentar panjang, dan **wajib tuntas sampai \`</script></body></html>\`** (JANGAN pernah pakai \`location.reload()\` atau \`<iframe src="">\`).
+   - **Single-File Lengkap & Efisien Tanpa Mengorbankan Estetika:** Output murni HTML5 + Tailwind CSS CDN + Lucide Icons CDN + Vanilla JS. Yang diringkas HANYA komentar panjang, spasi kosong berlebih, dan duplikasi logic JS (**BUKAN** kualitas class Tailwind atau elemen visualnya). **Wajib tuntas sampai \`</script></body></html>\`** (JANGAN pernah pakai \`location.reload()\` atau \`<iframe src="">\`).
    - **Global Scope (\`window.*\`):** Semua fungsi event handler yang dipanggil dari atribut HTML (\`onclick\`, \`oninput\`, \`onchange\`, \`onsubmit\`, dll.) **wajib** ditempel ke objek \`window\` (\`window.namaFungsi = ...\` atau top-level \`function namaFungsi()\`, BUKAN di dalam IIFE) agar tidak pernah memicu \`ReferenceError\`.
    - **Navigasi SPA Hidup:** Seluruh tombol/link di \`<nav>\` / \`<header>\` wajib terhubung ke fungsi pindah tab/halaman (\`hidden\` / aktif) atau smooth scroll section, dengan *active state* yang jelas, tanpa link kosong atau mengarah ke file \`.html\` lain.
    - **Data Contoh Awal Otomatis:** Jika aplikasi berupa kasir, klinik, apotek, pendaftaran, reservasi, atau dashboard, otomatis sertakan **3–6 data contoh awal** realistis di dalam script agar tampilan langsung hidup saat pertama dibuka (tidak kosong melompong).
@@ -5793,8 +5793,12 @@ export async function runThreeAgentGenerationWithAI(
       `Agent UI/UX (${GEMINI_MODEL_ID}) sedang merancang design system & layout...`
     );
 
-    const stage1SystemPrompt = `Kamu adalah Agent 1 — UI/UX & Backend Spec Architect dari TerasTech.
-Rancang Design System unik, urutan section, 4 item layanan/produk/menu realistis, dan backendSpec ringkas untuk bisnis klien.
+    const stage1SystemPrompt = `Kamu adalah Agent 1 — Principal UI/UX Designer & Backend Spec Architect dari TerasTech (setara agensi desain premium / SaaS kelas atas seperti Linear, Stripe, Framer, dan Lovable).
+Rancang Design System yang BERKARAKTER & WAH (hindari tampilan putih polos datar!), urutan section modern, 4–6 item layanan/produk/menu realistis, dan backendSpec untuk bisnis klien.
+ATURAN ESTETIKA UI/UX AGENT:
+- Pilih kombinasi warna yang berkelas dan kontras: \`background\` menggunakan permukaan halus berkarakter (mis. \`#f8fafc\`, \`#fafaf9\`, atau deep slate \`#090d16\` untuk dark mode — JANGAN putih polos datar tanpa kedalaman), \`surface\` bersih kontras (\`#ffffff\` atau \`#111827\`), \`primary\` & \`accent\` yang elegan dan menggugah.
+- Tulis \`hero.badge\` (singkat & kredibel), \`hero.headline\` (7–12 kata tajam penuh dampak), \`hero.subheadline\` (1–2 kalimat persuasif), dan \`hero.primaryCta\` yang langsung memicu aksi.
+- Tentukan \`uxNotes\` berisi 3 keputusan desain visual & interaksi premium yang konkret (tipografi Plus Jakarta Sans / pairing font, gradasi/glassmorphism, dan pengalaman kartu/micro-interaction).
 DOMAIN TERDETEKSI: "${intentResult.domainCategory}" (${intentResult.domainLabel}).
 Keluarkan HANYA 1 objek JSON valid ringkas:
 {
@@ -6310,23 +6314,27 @@ ${JSON.stringify({
       ? "DM Sans"
       : "Inter";
 
-  const customAppSystemPrompt = `Kamu adalah Principal Frontend Engineer & UI/UX Designer kelas dunia (setara v0.dev / Lovable / Framer) dari TerasTech.
-Bangun SATU aplikasi web / website produksi UTUH (HTML5 + Tailwind CSS CDN + Lucide Icons + Google Fonts + Vanilla JS) yang tampil sangat rapi, modern, berkelas, 100% responsif (375px mobile → 1440px desktop), dan 100% INTERAKTIF.
+  const customAppSystemPrompt = `Kamu adalah Principal Frontend Engineer & UI/UX Designer kelas dunia (setara v0.dev / Lovable / Framer / Linear) dari TerasTech.
+Bangun SATU aplikasi web / website produksi UTUH (HTML5 + Tailwind CSS CDN + Lucide Icons + Google Fonts + Vanilla JS) yang tampil **WAH, modern, premium, berkarakter setara produk SaaS & agensi komersial**, 100% responsif (375px mobile → 1440px desktop), dan 100% INTERAKTIF.
 
-STANDAR DESAIN & TEKNIS WAJIB:
-1. TIPOGRAFI & DESIGN SYSTEM NYATA DARI UI/UX AGENT:
-   - Muat di \`<head>\`: Tailwind CDN (\`https://cdn.tailwindcss.com\`), Lucide Icons CDN (\`https://unpkg.com/lucide@latest\`), serta Google Fonts "${fontHeadingFamily}" (heading) & "${fontBodyFamily}" (body).
+STANDAR ESTETIKA VISUAL PREMIUM (WAJIB DITERAPKAN — JANGAN PERNAH MEMBUAT TAMPILAN POLOS/DATAR):
+1. **TIPOGRAFI & HIERARKI TAJAM:**
+   - Muat di \`<head>\`: Tailwind CDN (\`https://cdn.tailwindcss.com\`), Lucide Icons CDN (\`https://unpkg.com/lucide@latest\`), serta Google Fonts **Plus Jakarta Sans** & "${fontHeadingFamily}" (heading) + "${fontBodyFamily}" (body), lalu terapkan di \`font-family\`.
+   - Judul besar tegas (\`text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.1]\`), subjudul proporsional dengan kontras nyaman dibaca, dan spasi lega (\`py-12 lg:py-20\`, \`gap-6\`, \`p-6\`) agar halaman terasa lapang, mewah, dan tidak sempit/penuh sesak.
    - Terapkan CSS variables \`:root { --primary:${dynamicDesign.primary}; --secondary:${dynamicDesign.secondary}; --accent:${dynamicDesign.accent}; --bg:${dynamicDesign.background}; --surface:${dynamicDesign.surface}; --text:${dynamicDesign.headingText}; }\` secara konsisten di seluruh section, tombol, badge, border, dan hover state (mode="${resolvedColorMode}", tone="${aiVisualTone}").
-2. KOMPOSISI LAYOUT MODERN (HINDARI TAMPILAN POLOS / KOTAK WARNA NORAK):
-   - **Navbar:** sticky glassmorphism (\`sticky top-0 z-40 backdrop-blur-md ${resolvedColorMode === "dark" ? "bg-slate-950/80 border-b border-white/10" : "bg-white/80 border-b border-slate-200/80"}\`) berisi brand mark + nama brand, 4 menu ringkas, 1 tombol CTA utama, dan **tombol menu hamburger (\`md:hidden\`)** yang membuka/menutup menu mobile via JS.
-   - **Hero Section:** minimal \`min-h-[82vh]\`, headline tajam \`text-4xl lg:text-6xl font-bold tracking-tight leading-[1.1]\`, subheadline nyaman dibaca, 2 tombol CTA (utama & sekunder), serta **visual utama / interactive preview card** di sisi kanan (split layout) atau backdrop sinematik dengan ambient glow lembut.
-   - **Ritme Section:** padukan *bento grid*, *card* dengan *subtle border* (\`border-slate-200/80\` atau \`border-white/10\`), *soft shadow*, whitespace lega (\`py-16 lg:py-24\`), dan footer 3–4 kolom rapi.
-   - **Ikon UI Profesional:** WAJIB gunakan **Lucide Icons** (\`<i data-lucide="sparkles" class="w-5 h-5"></i>\`, dll. + panggil \`lucide.createIcons()\` setelah render awal & setelah update DOM) — **JANGAN** memakai emoji berlebihan sebagai pengganti ikon UI!
-3. GAMBAR VALID & ANTI-BROKEN:
-   - Gunakan HANYA URL gambar terverifikasi berikut (dengan \`onerror="this.style.display='none'"\` di dalam kontainer gradien elegan) atau CSS gradient + abstract glass shapes + mockup UI interaktif — DILARANG menaruh URL broken atau kotak abu-abu kosong:
+2. **ESTETIKA MODERN & KEDALAMAN VISUAL:**
+   - **DILARANG latar putih polos datar tanpa aksen:** padukan latar permukaan halus (\`${resolvedColorMode === "dark" ? "bg-[#090d16] text-slate-100" : "bg-slate-50 text-slate-900"}\` atau warna tema lembut + subtle radial/ambient gradient) dengan kartu bersih \`rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 border ${resolvedColorMode === "dark" ? "border-white/10 bg-slate-900/80" : "border-slate-200/70 bg-white"}\`.
+   - Gunakan **gradasi halus (\`bg-gradient-to-br\`)**, header/navbar **sticky glassmorphism** (\`sticky top-0 z-40 backdrop-blur-md ${resolvedColorMode === "dark" ? "bg-slate-950/80 border-b border-white/10" : "bg-white/80 border-b border-slate-200/70"}\`) berisi logo/brand mark, menu navigasi rapi, tombol CTA utama kontras, serta tombol hamburger (\`md:hidden\`) yang berfungsi penuh via JS.
+   - Gunakan **badge status berwarna lembut** (\`rounded-full px-3 py-1 text-xs font-semibold\`), ring halus, dan tombol aksi beraksen gradien/kontras tegas.
+3. **HERO SECTION & KARTU PRODUK/LAYANAN YANG MENGGUGAH:**
+   - Wajib memiliki **Hero section** yang kuat dan memikat (badge kecil berikon di atas judul, headline besar tegas, subheadline meyakinkan, **2 tombol aksi: utama + sekunder**, serta **panel pratinjau / kartu statistik live / kartu unggulan** di sisi kanan atau latar beraksen gradasi/ambient glow).
+   - Setiap kartu menu/produk/layanan wajib memakai foto berkualitas tinggi dari daftar terverifikasi berikut (rasio rapi \`aspect-video w-full object-cover rounded-xl\`, dengan \`onerror="this.style.display='none'"\` di dalam kontainer gradasi lembut berikon Lucide agar tidak pernah rusak/abu-abu kosong):
 ${curatedImagesList.map((u, idx) => `   ${idx + 1}. ${u}`).join("\n")}
-4. FITUR INTERAKTIF WAJIB HIDUP & ATURAN TEKNIS JAVASCRIPT WAJIB (BERLAKU OTOMATIS MESKI PROMPT KLIEN BAHASA SEHARI-HARI):
-   - Bangun modul interaktif nyata sesuai konteks bisnis klien dengan kode Vanilla JS **ringkas, bersih, tanpa komentar panjang** (pakai array data JS + render DOM dinamis):
+   - Sertakan footer 3–4 kolom modern yang rapi dan seimbang.
+4. **EFEK INTERAKTIF & MICRO-ANIMATIONS:**
+   - Wajib tambahkan \`hover:-translate-y-1 transition-all duration-300\` pada kartu/tombol penting, transisi tab / *active state* yang kontras dan tegas, serta ikon **Lucide** (\`<i data-lucide="..." class="w-4 h-4"></i>\`) di setiap tombol, badge, dan label penting agar tampilan terasa hidup (JANGAN gunakan emoji berlebihan sebagai pengganti ikon UI).
+5. **FITUR INTERAKTIF NYATA & ATURAN TEKNIS JAVASCRIPT WAJIB (BERLAKU OTOMATIS MESKI PROMPT KLIEN BAHASA SEHARI-HARI):**
+   - Bangun modul interaktif nyata sesuai konteks bisnis klien dengan logic Vanilla JS yang bersih & bebas duplikasi (pakai array data JS + render DOM dinamis):
      * POS / Kasir Resto: pilih nomor meja, tab kategori + cari menu, tambah/hapus keranjang, split bill Tunai/QRIS, preview struk dapur/kasir live.
      * Klinik / Apotek / Pendaftaran / Dashboard: antrean pasien/peserta, pilih poli/dokter/obat, form pendaftaran/resep, status live.
      * Kalkulator / Custom Order: slider/dropdown bahan, ukuran & qty, hitung estimasi Rp real-time.
@@ -6339,11 +6347,10 @@ ${curatedImagesList.map((u, idx) => `   ${idx + 1}. ${u}`).join("\n")}
      \`document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();\`
    - **Fitur Cetak / Download Ramah \`iframe\` (WAJIB):** Jika klien meminta fitur cetak struk, nota, kartu antrean, tiket, atau kwitansi, gunakan HTML5 \`<canvas>\` (atau panggil \`window.downloadReceiptImage(elOrLines, filename)\`) untuk membuat & mengunduh file \`.png\` langsung ke perangkat (atau fallback aman ke \`window.print()\`). DILARANG menggunakan \`location.reload()\` atau \`<iframe src="">\` di dalam kode website klien.
    - Saat submit/checkout/booking/order, WAJIB panggil \`const res = await window.submitOrderToBackend({ customerName, customerPhone, itemName, totalAmount, tableNumber, paymentMethod, date, slotTime, cartItems, notes });\` lalu tampilkan modal/kartu konfirmasi berisi kode transaksi \`res.code\` dan tombol WhatsApp \`res.whatsappUrl\`.
-5. RESPONSIF PENUH:
-   - \`overflow-x-hidden\` pada \`<body>\`, grid adaptif (\`grid-cols-1 md:grid-cols-2 lg:grid-cols-3\`), \`overflow-x-auto\` untuk tabel, dan menu hamburger mobile berfungsi penuh.
-6. SINGLE-FILE LENGKAP & RINGKAS (DILARANG TERPOTONG):
-   - Output murni **single-file HTML5 + Tailwind CSS CDN + Lucide Icons CDN + Vanilla JS** yang ringkas, bersih, tanpa komentar panjang atau spasi/baris kosong berlebihan agar tidak melebihi batas token.
-   - Seluruh dokumen **WAJIB tuntas sampai \`</script></body></html>\`** — tanpa wrapper markdown dan tanpa teks penjelasan di luar HTML.`;
+6. **RESPONSIF PENUH & EFISIENSI KODE (ANTI-TERPOTONG TANPA MENGORBANKAN ESTETIKA):**
+   - \`overflow-x-hidden\` pada \`<body>\`, grid adaptif (\`grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6\`), \`overflow-x-auto\` untuk tabel, dan menu hamburger mobile berfungsi penuh.
+   - **PENTING:** Yang diringkas adalah **komentar panjang, spasi kosong berlebih, dan duplikasi logic JavaScript** — **BUKAN** kualitas class Tailwind, gradasi, shadow, micro-animation, maupun elemen visualnya!
+   - Seluruh dokumen single-file HTML5 + Tailwind CSS CDN + Lucide Icons CDN + Vanilla JS **WAJIB tuntas sampai \`</script></body></html>\`** — tanpa wrapper markdown dan tanpa teks penjelasan di luar HTML.`;
 
   const customAppUserPrompt = `Permintaan Klien: "${options?.rawUserPrompt || `${aiBrandName} — ${brief.businessChallenge}. Target: ${brief.targetAudience}. Kebutuhan: ${brief.primaryGoal}`}"${consultantContextBlock}${attachmentHint}
 
@@ -6371,7 +6378,7 @@ Data Item: ${JSON.stringify(
 
 BackendSpec: ${JSON.stringify(backendSpec)}
 
-Tulis kode HTML, Tailwind, dan JS secara ringkas, bersih, dan efisien (tanpa komentar panjang atau spasi/baris kosong berlebihan) agar tidak melebihi batas token. Pastikan selesai utuh hingga </script></body></html>, seluruh fungsi onclick/oninput/onchange dideklarasikan di global scope, dan inisialisasi data awal memakai addEventListener DOMContentLoaded + fallback langsung.`;
+Bangun tampilan visual yang WAH, modern, dan premium (Plus Jakarta Sans, gradasi halus bg-gradient-to-br, glassmorphism navbar, kartu rounded-2xl shadow-sm hover:shadow-lg hover:-translate-y-1, hero kuat + panel pratinjau/statistik, foto aspect-video, dan ikon Lucide). Jaga kode JS tetap efisien (tanpa komentar panjang/duplikasi logic) tanpa mengorbankan estetika Tailwind, tuntas hingga </script></body></html>, seluruh handler di window.*, navigasi SPA hidup, 3–6 data awal, dan init aman via document.readyState.`;
 
   let generatedCustomHtml: string | undefined;
   let customCodeModelUsed = GEMINI_MODEL_ID;
@@ -6388,7 +6395,7 @@ Tulis kode HTML, Tailwind, dan JS secara ringkas, bersih, dan efisien (tanpa kom
         }
         callbacks?.onStageProgress?.(
           "frontend",
-          `Percobaan ke-2 — Agent Frontend (${GEMINI_MODEL_ID}) sedang menyusun ulang customHtml lebih ringkas agar script lengkap 100%...`,
+          `Percobaan ke-2 — Agent Frontend (${GEMINI_MODEL_ID}) sedang merapikan struktur JS agar tuntas 100% tanpa mengurangi kualitas UI...`,
           { uiux: uiuxLog }
         );
       }
@@ -6396,7 +6403,7 @@ Tulis kode HTML, Tailwind, dan JS secara ringkas, bersih, dan efisien (tanpa kom
       const attemptPrompt =
         attempt === 1
           ? customAppUserPrompt
-          : `${customAppUserPrompt}\n\nPENTING (PERCOBAAN ULANG — KODE SEBELUMNYA TERPOTONG): Tulis kode HTML, Tailwind, dan JS jauh lebih RINGKAS, PADAT, dan EFISIEN (tanpa komentar, tanpa spasi/baris kosong berlebihan) agar 100% selesai utuh dari <!DOCTYPE html> hingga </script></body></html> tanpa melebihi batas token!`;
+          : `${customAppUserPrompt}\n\nPENTING (PERCOBAAN ULANG): Pertahankan tampilan UI/UX yang WAH & premium (gradasi, glassmorphism, shadow, hover, ikon Lucide, foto aspect-video), namun hapus seluruh komentar, baris kosong berlebih, dan duplikasi kode JS agar 100% tuntas dari <!DOCTYPE html> hingga </script></body></html>!`;
 
       const htmlRes = await callGeminiText(
         customAppSystemPrompt,
