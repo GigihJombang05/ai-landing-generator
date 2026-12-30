@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (Kos Nyaman Asri)
+# PRD.md — Spesifikasi Hasil Akhir Produk (PestaKita EO)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,60 +8,59 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | Kos Nyaman Asri |
-| **Kategori Industri** | Manajemen Kos & Kontrakan |
-| **Tagline** | Kelola Hunian Lebih Mudah, Transparan, dan Tepat Waktu |
-| **Slug URL** | `kos-nyaman-asri` |
+| **Nama Brand / Produk** | PestaKita EO |
+| **Kategori Industri** | Event Organizer & Manajemen Peralatan |
+| **Tagline** | Orkestrasi Event Sempurna dalam Satu Genggaman Terpusat |
+| **Slug URL** | `pestakita-eo` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 17 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 11.55.38 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri&mode=live |
+| **Total Revisi Final** | 0 revisi |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 13.03.05 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pestakita-eo |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pestakita-eo&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Bangun aplikasi web Kos Nyaman Asri untuk manajemen 18 kamar kos & 3 kontrakan dengan gaya visual Modern Clean • Emerald Warm (#0D9488, #14B8A6, #F59E0B, font Plus Jakarta Sans/Inter). Fitur wajib: Direktori unit real-time, pencatatan sewa otomatis dengan jatuh tempo sesuai tanggal masuk masing-masing, tiket laporan kerusakan fasilitas, dan rekap keuangan bulanan all-in. Alur: 1. Direktori Kamar -> 2. Pemesanan & Pembayaran -> 3. Tiket Kerusakan -> 4. Rekap Keuangan. Dukung akses Pemilik dan Penghuni secara aman.
-- **Masalah / Tantangan yang Diselesaikan:** Mengelola 18 kamar kos dan 3 kontrakan secara manual sering menyebabkan keterlambatan pembayaran sewa sesuai tanggal masuk dan lambatnya penanganan tiket kerusakan fasilitas.
-- **Target Pasar Utama:** Pemilik properti kos serta para penghuni kos dan kontrakan yang membutuhkan transparansi tagihan serta kemudahan pelaporan fasilitas.
-- **Tujuan & Konversi Utama:** Direktori unit real-time, pencatatan sewa otomatis dengan jatuh tempo sesuai tanggal masuk, tiket laporan kerusakan fasilitas, rekap keuangan bulanan all-in, serta akses multi-peran aman untuk Pemilik dan Penghuni.
+- **Prompt Acuan Klien:** Buat website PestaKita EO dengan gaya Dark Executive (#0b0f19 background, #6366f1 primary, #38bdf8 secondary, #f43f5e accent) dan tipografi Outfit + Plus Jakarta Sans. Sediakan fitur Role Switcher untuk 3 role: 1) Klien/Penyewa (katalog paket/satuan, cek ketersediaan tanggal real-time, simulasi DP otomatis, unduh surat booking, edit mandiri H-7), 2) Tim Kru Lapangan (jadwal pasang/bongkar, checklist muat barang, update status real-time, inspeksi kondisi baik/rusak/hilang), 3) Pemilik/Admin (kontrol stok terpusat, block otomatis tanggal bentrok, monitoring DP & pelunasan, rekap omzet & denda). Terapkan alur: Penyewa simulasi & booking -> Admin verifikasi & block tanggal -> Kru eksekusi & inspeksi lapangan.
+- **Masalah / Tantangan yang Diselesaikan:** Kesulitan dalam mengkoordinasikan jadwal vendor, manajemen stok peralatan event secara real-time, serta transparansi operasional antara klien, kru lapangan, dan admin.
+- **Target Pasar Utama:** Calon pengantin, penyelenggara acara perusahaan, vendor event organizer, dan tim operasional lapangan.
+- **Tujuan & Konversi Utama:** Role Switcher (Klien/Penyewa, Tim Kru Lapangan, Pemilik/Admin), katalog paket & satuan, cek ketersediaan tanggal real-time, simulasi DP & pelunasan otomatis, unduh surat booking, checklist muat/bongkar barang, serta kontrol stok terpusat.
 
 ---
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Hijau Matcha Organik (`matcha`) — Hangat, Natural & Artisanal
-  - Primary: `#2F6B4F` | Secondary: `#5B8E70` | Accent: `#C89B54`
-- **Gaya Tata Letak & Tone:** `standard` — Profesional, Transparan, dan Terorganisir
-- **Hero Badge:** Manajemen Properti All-in-One
-- **Hero Headline:** Solusi Pintar Kelola Kamar Kos dan Kontrakan Tanpa Repot
-- **Hero Subheadline:** Pantau direktori unit real-time, otomatisasi tanggal jatuh tempo sewa, dan selesaikan tiket kerusakan dalam satu platform terintegrasi.
-- **Metrik Social Proof:** **100%** (Legalitas SHM Terjamin) • **5 Menit** (Akses Fasilitas Utama) • **500+** (Unit Terhuni & Terjual)
-- **CTA WhatsApp Aktif:** `Jelajahi Direktori Unit` → `https://wa.me/6281234567890?text=Halo%20Kos%20Nyaman%20Asri%2C%20saya%20tertarik%20dengan%20direktori%20unit%20real-time%2C%20pencatatan%20sewa%20otomatis%20dengan%20jatuh%20tempo%20sesuai%20tanggal%20masuk%2C%20tiket%20laporan%20kerusakan%20fasilitas%2C%20rekap%20keuangan%20bulanan%20all-in%2C%20serta%20akses%20multi-peran%20aman%20untuk%20pemilik%20dan%20penghuni.%20Boleh%20minta%20informasi%20lengkapnya%3F`
+- **Palet Warna:** Obsidian Gold Luxury (`obsidian`) — Mewah, Gelap & Eksekutif
+  - Primary: `#D9A441` | Secondary: `#F5D07E` | Accent: `#38BDF8`
+- **Gaya Tata Letak & Tone:** `standard` — Profesional, Presisi, Eksklusif
+- **Hero Badge:** Enterprise Event Management & Operations
+- **Hero Headline:** Sistem Terintegrasi untuk Klien, Kru, dan Admin
+- **Hero Subheadline:** Koordinasi jadwal vendor, manajemen stok real-time, dan transparansi operasional event dalam platform Dark Executive kelas atas.
+- **Metrik Social Proof:** **99.8%** (Akurasi Pencatatan Stok) • **3 Detik** (Proses Cetak Struk) • **Otomatis** (Rekap Laporan Harian)
+- **CTA WhatsApp Aktif:** `Akses Simulasi & Booking` → `https://wa.me/6281234567890?text=Halo%20PestaKita%20EO%2C%20saya%20tertarik%20dengan%20role%20switcher%20(klien%2Fpenyewa%2C%20tim%20kru%20lapangan%2C%20pemilik%2Fadmin)%2C%20katalog%20paket%20%26%20satuan%2C%20cek%20ketersediaan%20tanggal%20real-time%2C%20simulasi%20dp%20%26%20pelunasan%20otomatis%2C%20unduh%20surat%20booking%2C%20checklist%20muat%2Fbongkar%20barang%2C%20serta%20kontrol%20stok%20terpusat.%20Boleh%20minta%20informasi%20lengkapnya%3F`
 
 ---
 
-## 4. Alur Bisnis Fungsional Produksi (`booking_schedule`)
+## 4. Alur Bisnis Fungsional Produksi (`custom_order`)
 
-- **Judul Modul:** Jadwalkan Survei Lokasi & Cek Tipe Unit
-- **Deskripsi Modul:** Pilih tipe unit di Kos Nyaman Asri dan atur jadwal kunjungan langsung bersama konsultan resmi kami.
-- **Slot Jam Operasional:** `09:00`, `11:00`, `13:30`, `15:00`, `16:30`
+- **Judul Modul:** Pilihan Layanan & Pemesanan PestaKita EO
+- **Deskripsi Modul:** Pilih layanan yang sesuai kebutuhan Anda di PestaKita EO lalu kirim permintaan langsung secara online.
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih Tipe Unit / Cluster
-2. Pilih Tanggal & Jam Survei
-3. Isi Nama & Nomor WhatsApp
-4. Terima Konfirmasi Jadwal Survei
+1. Pilih Layanan atau Paket Kebutuhan
+2. Lengkapi Detail Permintaan Anda
+3. Kirim Formulir Online
+4. Konfirmasi Cepat via WhatsApp
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Kamar Kos Standar** | Kamar Kos | Rp 1.200.000 / bulan | Tersedia |
-| 2 | **Kamar Kos AC + Kamar Dalam** | Kamar Kos | Rp 1.750.000 / bulan | Tersedia |
-| 3 | **Kontrakan 1 Kamar Tidur** | Kontrakan | Rp 2.500.000 / bulan | Tersedia |
-| 4 | **Kontrakan 2 Kamar Tidur** | Kontrakan | Rp 3.800.000 / bulan | Tersedia |
+| 1 | **Paket Grand Ballroom Wedding** | Paket Event | Rp 25.000.000 / acara | Tersedia |
+| 2 | **Corporate Gala Dinner Package** | Corporate | Rp 18.500.000 / acara | Tersedia |
+| 3 | **Sound System Line Array 10.000W** | Sewa Satuan | Rp 3.500.000 / hari | Tersedia |
+| 4 | **Tenda Sarnafil VIP 5x5 Meter** | Sewa Satuan | Rp 750.000 / unit | Tersedia |
 
 ---
 
@@ -70,8 +69,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 ### Section Aktif
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
-3. Modul Alur Bisnis Produksi (#layanan — booking_schedule)
-4. Tentang Kami / About (#about — Tentang Kos Nyaman Asri)
+3. Modul Alur Bisnis Produksi (#layanan — custom_order)
+4. Tentang Kami / About (#about — Tentang PestaKita EO)
 5. Tantangan & Solusi (#tentang)
 6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
 7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
@@ -79,51 +78,27 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Direktori unit real-time** (Prioritas Utama) — Dirancang khusus di Kos Nyaman Asri untuk mendukung direktori unit real-time secara cepat, rapi, dan nyaman bagi pemilik properti kos serta para penghuni kos dan kontrakan yang membutuhkan transparansi tagihan serta kemudahan pelaporan fasilitas..
-2. **Pencatatan sewa otomatis dengan jatuh tempo sesuai t** (Siap Pakai) — Dirancang khusus di Kos Nyaman Asri untuk mendukung pencatatan sewa otomatis dengan jatuh tempo sesuai tanggal masuk secara cepat, rapi, dan nyaman bagi pemilik properti kos serta para penghuni kos dan kontrakan yang membutuhkan transparansi tagihan serta kemudahan pelaporan fasilitas..
-3. **Legalitas Aman & Transparan** (Verified SHM) — Dokumen kepemilikan lengkap dan jelas sehingga investasi maupun hunian Anda terasa tenang.
-4. **Desain Arsitektur Modern** (Modern Living) — Pencahayaan alami optimal, sirkulasi udara lega, dan material bangunan berkualitas tinggi.
+1. **Role Switcher (Klien/Penyewa** (Prioritas Utama) — Dirancang khusus di PestaKita EO untuk mendukung role switcher (klien/penyewa secara cepat, rapi, dan nyaman bagi calon pengantin.
+2. **Tim Kru Lapangan** (Siap Pakai) — Dirancang khusus di PestaKita EO untuk mendukung tim kru lapangan secara cepat, rapi, dan nyaman bagi calon pengantin.
+3. **Kasir Cepat & Cetak Struk Instan** (3 Detik/Transaksi) — Antarmuka kasir ringan untuk melayani banyak transaksi harian tanpa antrean panjang.
+4. **Kontrol Stok Real-Time Anti Selisih** (Zero Selisih) — Peringatan stok menipis otomatis dan riwayat keluar-masuk barang yang transparan.
 
 ---
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[11.48]** "di bagikan via wa dll tapi berbentuk gambar atau png bukan text bukan juga cetak ulang" → Ubah fungsi cetak dan share struk menjadi generator gambar PNG canvas yang ramah WhatsApp & unduh langsung
-2. **[11.47]** "hasil bagikan nya berbentuk gambar / png bukan text STRUK DIGITAL KOS NYAMAN ASRI
-
-No. Pesanan: BKG-4102
-Nama Pemesan: Mus
-Unit Kos: Kamar Kos Standar K-01
-Jadwal Masuk: 2027-01-02
-Metode Bayar: QRIS
-Total Biaya: Rp 1.200.000
-
-Terima kasih telah mempercayai Kos Nyaman Asri!" → Mengubah fungsi shareReceipt() dan printReceipt() untuk merender dan mengunduh struk digital sebagai file gambar PNG menggunakan HTML5 Canvas.
-3. **[11.43]** "bagikan via WA dan lainnya, bukan cetak lagi" → Mengubah fitur cetak/download struk menjadi bagikan via WhatsApp dan platform lain menggunakan Web Share API / WhatsApp Direct Link; Memperbarui fungsi shareReceipt() untuk mengirim detail struk sewa
-4. **[11.40]** "bukan berbentuk salinan clipboard
-*STRUK DIGITAL KOS NYAMAN ASRI*
-No. Pesanan: BKG-4102
-Nama Pemesan: Mus
-Unit Kos: Kamar Kos AC + Dalam K-02
-Jadwal Masuk: 2026-12-31
-Metode Bayar: QRIS
-Total Biaya: Rp 1.750.000
-
-Terima kasih telah mempercayai Kos Nyaman Asri!
-tapi berbentuk gambar sama seperti cetak tadi" → Ubah shareReceipt agar langsung mendownload gambar struk seperti tombol cetak; Sempurnakan render struk visual canvas
-5. **[11.37]** "buatkan tombol agar benar benar bisa di bagikan" → Menambahkan implementasi nyata tombol share receipt menggunakan Web Share API & fallback clipboard; Memperbaiki fungsi window.shareReceipt agar benar-benar interaktif dan dapat dibagikan
-6. **[11.30]** "tombol Bagikan masih belum berfungsi" → Memperbaiki implementasi window.shareReceipt agar menggunakan Clipboard API & Web Share API dengan fallback ramah pengguna; Memperbaiki init event listener agar terpanggil aman di semua siklus DOM
+- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
 
 ---
 
 ## 7. Integrasi Backend PostgreSQL & Arsitektur Teknis
 
-- **Engine Arsitektur AI:** Gemini AI (`gemini-3.5-flash-lite`) • Visual Tone: **emerald prestige**
+- **Engine Arsitektur AI:** Gemini AI (`gemini-3.5-flash-lite`) • Visual Tone: **dark bold**
 - **Spesifikasi Backend Website (`backendSpec`):**
-  - **Entity Type:** `booking`
-  - **Prefix Kode Transaksi:** `BKG-`
+  - **Entity Type:** `custom_quote`
+  - **Prefix Kode Transaksi:** `CQT-`
   - **API Endpoint Transaksi:** `https://terastech-api.vercel.app/api/orders`
-  - **Field Form Dinamis:** Nomor WhatsApp (`customerphone`, `text`, wajib), Pilihan Unit (`item`, `select`, wajib), Tanggal Masuk / Jatuh Tempo (`date`, `date`, wajib)
+  - **Field Form Dinamis:** Tanggal Acara (`event_date`, `date`, wajib), Pilih Paket / Layanan (`package_type`, `select`, wajib), Catatan Khusus / Lokasi Event (`notes`, `textarea`)
 - **Frontend:** Next.js App Router + TypeScript + Tailwind CSS (Static Export: `output: 'export'`, `basePath: '/ai-landing-generator'`).
 - **Backend REST API:** `NEXT_PUBLIC_API_URL` (lokal `http://localhost:4000` atau production Vercel) terhubung ke PostgreSQL (`terastech_db`).
 - **Endpoint Aktif:**
