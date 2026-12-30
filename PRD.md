@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (HealSmart Clinic)
+# PRD.md — Spesifikasi Hasil Akhir Produk (Dapur Manis)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,65 +8,65 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | HealSmart Clinic |
-| **Kategori Industri** | Klinik & Apotek Terpadu |
-| **Tagline** | Layanan Medis Modern & Terintegrasi untuk Kesehatan Keluarga |
-| **Slug URL** | `healsmart-clinic` |
+| **Nama Brand / Produk** | Dapur Manis |
+| **Kategori Industri** | Bakery & Artisan Pastry |
+| **Tagline** | Freshly Baked Happiness for Every Special Moment |
+| **Slug URL** | `dapur-manis` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
 | **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 09.10.27 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=healsmart-clinic |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=healsmart-clinic&mode=live |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 09.42.59 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=dapur-manis |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=dapur-manis&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buatkan aplikasi web untuk klinik dan apotek saya bernama **HealSmart Clinic**.
-Fitur yang saya butuhkan:
-1. Pendaftaran pasien baru (nama, usia, no HP, pilih dokter umum/anak/gigi, keluhan) yang langsung dapat nomor antrean.
-2. Halaman apotek untuk memilih obat, menghitung total biaya obat + jasa dokter, lalu cetak nota/kwitansi.
-3. Halaman rekap untuk melihat total pasien hari ini, obat yang terjual, dan total pemasukan klinik.
-Tampilannya ingin bersih, modern, warna biru-hijau medis, dan enak dibuka dari laptop maupun HP.
-- **Masalah / Tantangan yang Diselesaikan:** Mengelola pendaftaran pasien, antrean dokter, transaksi apotek, dan rekapitulasi harian secara manual yang memakan waktu dan rentan kesalahan pencatatan.
-- **Target Pasar Utama:** Pasien umum, orang tua pasien anak, serta tenaga medis dan staf administrasi klinik yang membutuhkan sistem operasional cepat dan transparan.
-- **Tujuan & Konversi Utama:** Form pendaftaran pasien baru dengan pemilihan poli dan nomor antrean otomatis, sistem kasir/apotek terintegrasi dengan jasa dokter dan cetak nota, serta dashboard rekapitulasi harian pemasukan dan obat terjual.
+- **Prompt Acuan Klien:** Buatkan aplikasi web untuk toko kue dan roti pre-order saya bernama **Dapur Manis**.
+Fitur yang dibutuhkan:
+1. Katalog Kue: tampilkan menu Roti Sobek, Brownies Panggang, Kue Tart Ulang Tahun, Nastar, Donat Kentang, dan Snack Box dengan filter kategori dan pencarian.
+2. Keranjang & Pre-Order: pembeli bisa pilih beberapa kue, atur jumlah, tulis catatan (misalnya ucapan di kue tart), pilih tanggal pengambilan/pengiriman, metode bayar (Transfer/QRIS/COD), lalu unduh nota pesanan.
+3. Daftar Pesanan & Rekap: tabel pesanan masuk yang bisa diubah statusnya (Baru → Diproses → Siap Ambil → Selesai) beserta ringkasan omzet dan kue terlaris.
+Tampilannya hangat, estetik, warna krem lembut dan cokelat karamel.
+- **Masalah / Tantangan yang Diselesaikan:** Kesulitan mengelola pesanan kue pre-order secara manual via chat WhatsApp, mulai dari pencatatan tanggal pengiriman, catatan khusus ucapan tart, hingga rekap omzet harian.
+- **Target Pasar Utama:** Pecinta kuliner, ibu rumah tangga, dan masyarakat urban yang membutuhkan kue dan roti segar untuk acara keluarga, ulang tahun, arisan, maupun konsumsi harian.
+- **Tujuan & Konversi Utama:** Katalog kue interaktif, sistem keranjang pre-order dengan pilihan tanggal pengiriman dan catatan khusus, metode pembayaran QRIS/Transfer/COD, serta panel rekap status pesanan untuk penjual.
 
 ---
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Biru Ocean Modern (`ocean`) — Bersih, Profesional & Terpercaya
-  - Primary: `#0F62FE` | Secondary: `#0EA5E9` | Accent: `#14B8A6`
-- **Gaya Tata Letak & Tone:** `standard` — Profesional, Higienis, Terpercaya
-- **Hero Badge:** Layanan Kesehatan 24/7
-- **Hero Headline:** Solusi Pendaftaran Klinik & Apotek Digital Tanpa Antre Panjang
-- **Hero Subheadline:** Daftar poli, pilih dokter, dan ambil obat dengan sistem terintegrasi yang cepat dan transparan.
-- **Metrik Social Proof:** **12.000+** (Sesi Treatment Sukses) • **100%** (Produk Teruji BPOM) • **4.95/5** (Kepuasan Pasien)
-- **CTA WhatsApp Aktif:** `Daftar Antrean Sekarang` → `https://wa.me/6281234567890?text=Halo%20HealSmart%20Clinic%2C%20saya%20tertarik%20dengan%20form%20pendaftaran%20pasien%20baru%20dengan%20pemilihan%20poli%20dan%20nomor%20antrean%20otomatis%2C%20sistem%20kasir%2Fapotek%20terintegrasi%20dengan%20jasa%20dokter%20dan%20cetak%20nota%2C%20serta%20dashboard%20rekapitulasi%20harian%20pemasukan%20dan%20obat%20terjual.%20Boleh%20minta%20informasi%20lengkapnya%3F`
+- **Palet Warna:** Sunset Energetic (`sunset`) — Berani, Kreatif & Dinamis
+  - Primary: `#EA580C` | Secondary: `#F59E0B` | Accent: `#0F172A`
+- **Gaya Tata Letak & Tone:** `standard` — Hangat, ramah, dan menggugah selera
+- **Hero Badge:** Freshly Baked Daily
+- **Hero Headline:** Kue dan Roti Artisan Lezat untuk Setiap Momen Spesial Anda
+- **Hero Subheadline:** Pesan langsung dari oven kami. Dibuat dari bahan premium pilihan tanpa bahan pengawet.
+- **Metrik Social Proof:** **4.9/5** (Rating Pelanggan Lokal) • **< 5 Mnt** (Siap Ambil Pre-Order) • **100%** (Bahan Premium Pilihan)
+- **CTA WhatsApp Aktif:** `Pesan Kue Sekarang` → `https://wa.me/6281234567890?text=Halo%20Dapur%20Manis%2C%20saya%20tertarik%20dengan%20katalog%20kue%20interaktif%2C%20sistem%20keranjang%20pre-order%20dengan%20pilihan%20tanggal%20pengiriman%20dan%20catatan%20khusus%2C%20metode%20pembayaran%20qris%2Ftransfer%2Fcod%2C%20serta%20panel%20rekap%20status%20pesanan%20untuk%20penjual.%20Boleh%20minta%20informasi%20lengkapnya%3F`
 
 ---
 
-## 4. Alur Bisnis Fungsional Produksi (`custom_order`)
+## 4. Alur Bisnis Fungsional Produksi (`catalog_cart`)
 
-- **Judul Modul:** Reservasi Treatment & Janji Dokter
-- **Deskripsi Modul:** Pilih perawatan wajah di HealSmart Clinic, tentukan tanggal & jam kedatangan, lalu terima tiket reservasi instan.
-- **Slot Jam Operasional:** `09:00`, `10:30`, `13:00`, `14:30`, `16:00`, `18:30`
+- **Judul Modul:** Jadwalkan Survei Lokasi & Cek Tipe Unit
+- **Deskripsi Modul:** Pilih tipe unit di Dapur Manis dan atur jadwal kunjungan langsung bersama konsultan resmi kami.
+- **Slot Jam Operasional:** `09:00`, `11:00`, `13:30`, `15:00`, `16:30`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih Layanan Treatment
-2. Pilih Tanggal & Jam Kunjungan
-3. Isi Data Pasien & Keluhan Kulit
-4. Terima Kartu Reservasi & Konfirmasi WA
+1. Pilih Tipe Unit / Cluster
+2. Pilih Tanggal & Jam Survei
+3. Isi Nama & Nomor WhatsApp
+4. Terima Konfirmasi Jadwal Survei
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Konsultasi Dokter Umum** | Poli Umum | Rp 75.000 / sesi | Tersedia |
-| 2 | **Konsultasi Dokter Spesialis Anak** | Poli Anak | Rp 125.000 / sesi | Tersedia |
-| 3 | **Pemeriksaan & Perawatan Gigi** | Poli Gigi | Rp 150.000 / tindakan | Tersedia |
-| 4 | **Paket Obat & Vitamin Imun** | Apotek | Rp 55.000 / paket | Tersedia |
+| 1 | **Kue Tart Ulang Tahun Custom** | Tart | Rp 250.000 / loyang | Tersedia |
+| 2 | **Brownies Panggang Fudgy** | Brownies | Rp 85.000 / box | Tersedia |
+| 3 | **Roti Sobek Klasik** | Roti | Rp 45.000 / bungkus | Tersedia |
+| 4 | **Snack Box Arisan** | Paket | Rp 25.000 / pax | Tersedia |
 
 ---
 
@@ -75,8 +75,8 @@ Tampilannya ingin bersih, modern, warna biru-hijau medis, dan enak dibuka dari l
 ### Section Aktif
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
-3. Modul Alur Bisnis Produksi (#layanan — custom_order)
-4. Tentang Kami / About (#about — Tentang HealSmart Clinic)
+3. Modul Alur Bisnis Produksi (#layanan — catalog_cart)
+4. Tentang Kami / About (#about — Tentang Dapur Manis)
 5. Tantangan & Solusi (#tentang)
 6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
 7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
@@ -84,10 +84,10 @@ Tampilannya ingin bersih, modern, warna biru-hijau medis, dan enak dibuka dari l
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Form pendaftaran pasien baru dengan pemilihan poli** (Prioritas Utama) — Dirancang khusus di HealSmart Clinic untuk mendukung form pendaftaran pasien baru dengan pemilihan poli secara cepat, rapi, dan nyaman bagi pasien umum.
-2. **Nomor antrean otomatis** (Siap Pakai) — Dirancang khusus di HealSmart Clinic untuk mendukung nomor antrean otomatis secara cepat, rapi, dan nyaman bagi pasien umum.
-3. **Ditangani Dokter Tersertifikasi** (Medical Grade) — Setiap prosedur diawasi langsung oleh tim medis estetika berpengalaman sesuai standar klinis.
-4. **Personal Skin Mapping** (100% Personal) — Rekomendasi perawatan disesuaikan dengan jenis kulit sensitif, berjerawat, maupun anti-aging.
+1. **Katalog kue interaktif** (Prioritas Utama) — Dirancang khusus di Dapur Manis untuk mendukung katalog kue interaktif secara cepat, rapi, dan nyaman bagi pecinta kuliner.
+2. **Sistem keranjang pre-order dengan pilihan tanggal pe** (Siap Pakai) — Dirancang khusus di Dapur Manis untuk mendukung sistem keranjang pre-order dengan pilihan tanggal pengiriman secara cepat, rapi, dan nyaman bagi pecinta kuliner.
+3. **Signature Artisanal Recipe** (Fresh Brewed) — Menggunakan bahan pilihan yang diseduh fresh per pesanan untuk menjaga aroma dan tekstur terbaik.
+4. **Express Pre-Order Tanpa Antre** (Hemat 15 Menit) — Pesan sebelum berangkat dan langsung ambil di kasir tanpa perlu menunggu lama di jam sibuk.
 
 ---
 
@@ -99,12 +99,12 @@ Tampilannya ingin bersih, modern, warna biru-hijau medis, dan enak dibuka dari l
 
 ## 7. Integrasi Backend PostgreSQL & Arsitektur Teknis
 
-- **Engine Arsitektur AI:** Gemini AI (`gemini-3.5-flash-lite`) • Visual Tone: **clean corporate**
+- **Engine Arsitektur AI:** Gemini AI (`gemini-3.5-flash-lite`) • Visual Tone: **warm editorial**
 - **Spesifikasi Backend Website (`backendSpec`):**
-  - **Entity Type:** `booking`
-  - **Prefix Kode Transaksi:** `CQT-`
+  - **Entity Type:** `order`
+  - **Prefix Kode Transaksi:** `ORD-`
   - **API Endpoint Transaksi:** `https://terastech-api.vercel.app/api/orders`
-  - **Field Form Dinamis:** Nama Lengkap Pasien (`patient_name`, `text`, wajib), Usia (`patient_age`, `number`, wajib), Nomor WhatsApp (`patient_phone`, `text`, wajib), Pilih Layanan Poli (`poli_choice`, `select`, wajib), Keluhan Kesehatan (`complaint`, `textarea`, wajib)
+  - **Field Form Dinamis:** Nomor WhatsApp (`customerphone`, `text`, wajib), Tanggal Pengambilan / Kirim (`deliverydate`, `date`, wajib), Catatan Khusus / Ucapan Tart (`specialnotes`, `textarea`), Metode Pembayaran (`paymentmethod`, `select`, wajib)
 - **Frontend:** Next.js App Router + TypeScript + Tailwind CSS (Static Export: `output: 'export'`, `basePath: '/ai-landing-generator'`).
 - **Backend REST API:** `NEXT_PUBLIC_API_URL` (lokal `http://localhost:4000` atau production Vercel) terhubung ke PostgreSQL (`terastech_db`).
 - **Endpoint Aktif:**
