@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 22.23.05 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 22.37.24 |
 | **Brand / Produk Klien** | IndoMart Point POS |
 | **Slug Proyek** | `indomart-point-pos` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 1 revisi |
+| **Total Revisi** | 3 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=indomart-point-pos |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=indomart-point-pos&mode=live |
 
@@ -53,7 +53,31 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (1)
+## 5. Riwayat Revisi Klien Terkini (3)
+
+### Revisi #3 — 22.37 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Aktivasi Penuh Event Handler Tombol Kasir & Supervisor…):
+- Perbaiki dan aktifkan seluruh event handler tombol pada halaman Kasir Frontliner, Layanan PPOB, Shift & Laci, dan Supervisor…
+- Pastikan tombol '+ Tambah' memasukkan produk ke keranjang, tombol 'F10 - BAYAR SEKARANG' memicu modal pembayaran dan mencatat…
+- UI/UX: Memperjelas state visual tombol saat diklik (active/hover effect), menambahkan modal konfirmasi pembayaran…
+- Frontend: Mengimplementasikan React useState & useContext untuk tombol '+ Tambah', 'F10 - Bayar Sekarang', dropdown…
+- Backend: Menghubungkan endpoint POST /api/orders untuk transaksi retail, POST /api/ppob untuk transaksi…
+lampiran referensi: Gemini_Generated_Image_f4e14b1e6efd3ff2.jpeg, Gemini_Generated_Image_f4e14b1e6efd3ff2 (1).jpeg,…"
+- **Perubahan Diterapkan:**
+  - Aktivasi Penuh Event Handler Tombol Kasir & Supervisor
+  - Integrasi Keranjang, Barcode Scan, PPOB, Modal Pembayaran, & Backend API
+  - Peningkatan UI/UX Glassmorphism & State Tombol
+
+### Revisi #2 — 22.25 (Mode Chat • Fallback Lokal)
+- **Instruksi Klien:** "Fokus Revisi (Aktivasi Penuh Event Handler Tombol Kasir & Supervisor…):
+- Perbaiki dan aktifkan seluruh event handler tombol pada halaman Kasir Frontliner, Layanan PPOB, Shift & Laci, dan Supervisor…
+- Pastikan tombol '+ Tambah' memasukkan produk ke keranjang, tombol 'F10 - BAYAR SEKARANG' memicu modal pembayaran dan mencatat…
+- UI/UX: Memperjelas state visual tombol saat diklik (active/hover effect), menambahkan modal konfirmasi pembayaran…
+- Frontend: Mengimplementasikan React useState & useContext untuk tombol '+ Tambah', 'F10 - Bayar Sekarang', dropdown…
+- Backend: Menghubungkan endpoint POST /api/orders untuk transaksi retail, POST /api/ppob untuk transaksi…
+lampiran referensi: Gemini_Generated_Image_f4e14b1e6efd3ff2.jpeg, Gemini_Generated_Image_f4e14b1e6efd3ff2 (1).jpeg,…"
+- **Perubahan Diterapkan:**
+  - Gagal merevisi customHtml via gemini-3.5-flash-lite: Server Gemini API sedang padat sementara (HTTP 503). Sistem sudah melakukan retry otomatis (jeda 2d → 5d) — silakan klik Coba Lagi beberapa saat lagi.. Silakan coba kirim ulang.
 
 ### Revisi #1 — 22.23 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Fokus Revisi (Full-Stack Kasir POS & Supervisor Store Dashboard (Sesuai…):
