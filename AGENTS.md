@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 31 Desember 2026 pukul 00.13.20 |
+| **Terakhir Diperbarui** | 31 Desember 2026 pukul 00.16.52 |
 | **Brand / Produk Klien** | IndoMart Point POS |
 | **Slug Proyek** | `indomart-point-pos` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 4 revisi |
+| **Total Revisi** | 5 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=indomart-point-pos |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=indomart-point-pos&mode=live |
 
@@ -53,7 +53,22 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (4)
+## 5. Riwayat Revisi Klien Terkini (5)
+
+### Revisi #5 — 00.16 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Full POS & Minimarket Ecosystem (Ocean Dark Theme)):
+- TERAPKAN arsitektur IndoMart Point POS sesuai file indomart_point_pos.html dan referensi gambar.
+- Gunakan tema ocean dark (#0052A5, #FACC15), font Plus Jakarta Sans & JetBrains Mono.
+- Bangun fitur lengkap: Kasir POS dengan barcode scanner & keranjang, manajemen inventaris stok, kelola promo & tebus murah,…
+- UI/UX: Layout dual-pane POS kasir dengan kategori, keranjang belanja interaktif, indikator stok menipis, serta toggle…
+- Frontend: Implementasi logika keranjang dinamis, kalkulator kembalian otomatis, fitur hold transaksi, pencarian barcode…
+- Backend: Integrasi endpoint POST /api/sites untuk konfigurasi toko, public.business_orders untuk transaksi…
+lampiran referensi: Gemini_Generated_Image_f4e14b1e6efd3ff2…"
+- **Perubahan Diterapkan:**
+  - Tema Ocean Dark (#0052A5, #FACC15)
+  - Fitur POS Kasir Lengkap & Keranjang Dinamis
+  - Kalkulator Kembalian Otomatis & Hold Transaksi
+  - Integrasi PostgreSQL & API Sites
 
 ### Revisi #4 — 00.13 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Fokus Revisi (Supervisor & Cashier Dual Dashboard POS):
