@@ -62,6 +62,14 @@ const ACCEPTED_EXTENSIONS = [
   ".xlsx",
   ".doc",
   ".docx",
+  ".html",
+  ".htm",
+  ".css",
+  ".js",
+  ".json",
+  ".ts",
+  ".tsx",
+  ".xml",
 ];
 
 const ACCEPTED_MIME_TYPES = new Set([
@@ -74,6 +82,17 @@ const ACCEPTED_MIME_TYPES = new Set([
   "text/markdown",
   "text/csv",
   "application/csv",
+  "text/html",
+  "text/css",
+  "text/javascript",
+  "application/javascript",
+  "application/x-javascript",
+  "application/json",
+  "text/json",
+  "text/typescript",
+  "application/typescript",
+  "text/xml",
+  "application/xml",
   "application/vnd.ms-excel",
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   "application/msword",
@@ -89,6 +108,12 @@ const ACCEPT_ATTR = [
   "text/plain",
   "text/markdown",
   "text/csv",
+  "text/html",
+  "text/css",
+  "text/javascript",
+  "application/json",
+  "text/xml",
+  "application/xml",
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   "application/msword",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -97,7 +122,7 @@ const ACCEPT_ATTR = [
 const MAX_SINGLE_FILE_BYTES = 8 * 1024 * 1024; // 8 MB per file
 const MAX_TOTAL_UPLOAD_BYTES = 18 * 1024 * 1024; // 18 MB total
 const MAX_ATTACHED_FILES = 10;
-const MAX_TEXT_CONTENT_CHARS = 6000;
+const MAX_TEXT_CONTENT_CHARS = 12000;
 
 export function formatAttachmentSize(sizeKb: number): string {
   if (sizeKb >= 1024) {
@@ -108,7 +133,7 @@ export function formatAttachmentSize(sizeKb: number): string {
 
 export function getAttachmentCategory(
   file: Pick<ComposerAttachment, "name" | "type">
-): "image" | "pdf" | "spreadsheet" | "text" | "doc" {
+): "image" | "pdf" | "spreadsheet" | "code" | "text" | "doc" {
   const lowerName = file.name.toLowerCase();
   const lowerType = (file.type || "").toLowerCase();
   if (
@@ -128,6 +153,17 @@ export function getAttachmentCategory(
     lowerType.includes("csv")
   ) {
     return "spreadsheet";
+  }
+  if (
+    /\.(html|htm|css|js|json|ts|tsx|xml)$/i.test(lowerName) ||
+    lowerType.includes("html") ||
+    lowerType.includes("css") ||
+    lowerType.includes("javascript") ||
+    lowerType.includes("json") ||
+    lowerType.includes("typescript") ||
+    lowerType.includes("xml")
+  ) {
+    return "code";
   }
   if (
     lowerName.endsWith(".txt") ||
@@ -324,7 +360,7 @@ export function AIComposerBar({
         );
         if (!ACCEPTED_MIME_TYPES.has(file.type) && !validExtension) {
           errors.push(
-            `"${file.name}" tidak didukung (dukung gambar .jpg/.png/.webp, PDF, TXT, MD, CSV, XLSX, DOC/DOCX).`
+            `"${file.name}" tidak didukung (dukung gambar .jpg/.png/.webp, PDF, HTML/kode web .html/.css/.js/.json/.ts/.tsx/.xml, TXT, MD, CSV, XLSX, DOC/DOCX).`
           );
           continue;
         }
@@ -355,13 +391,14 @@ export function AIComposerBar({
         const isPdf =
           file.type === "application/pdf" || lowerName.endsWith(".pdf");
         const isTextReadable =
-          lowerName.endsWith(".txt") ||
-          lowerName.endsWith(".md") ||
-          lowerName.endsWith(".csv") ||
-          file.type === "text/plain" ||
-          file.type === "text/markdown" ||
-          file.type === "text/csv" ||
-          file.type === "application/csv";
+          /\.(txt|md|csv|html|htm|css|js|json|ts|tsx|xml)$/i.test(lowerName) ||
+          file.type.startsWith("text/") ||
+          file.type === "application/csv" ||
+          file.type === "application/javascript" ||
+          file.type === "application/x-javascript" ||
+          file.type === "application/json" ||
+          file.type === "application/typescript" ||
+          file.type === "application/xml";
 
         let dataUrl: string | undefined;
         let textContent: string | undefined;
@@ -376,17 +413,29 @@ export function AIComposerBar({
           ? "application/pdf"
           : isImage
             ? "image/png"
-            : lowerName.endsWith(".csv")
-              ? "text/csv"
-              : lowerName.endsWith(".md")
-                ? "text/markdown"
-                : lowerName.endsWith(".txt")
-                  ? "text/plain"
-                  : lowerName.endsWith(".xlsx")
-                    ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                    : lowerName.endsWith(".docx")
-                      ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                      : "application/octet-stream";
+            : lowerName.endsWith(".html") || lowerName.endsWith(".htm")
+              ? "text/html"
+              : lowerName.endsWith(".css")
+                ? "text/css"
+                : lowerName.endsWith(".js")
+                  ? "text/javascript"
+                  : lowerName.endsWith(".json")
+                    ? "application/json"
+                    : lowerName.endsWith(".ts") || lowerName.endsWith(".tsx")
+                      ? "text/typescript"
+                      : lowerName.endsWith(".xml")
+                        ? "application/xml"
+                        : lowerName.endsWith(".csv")
+                          ? "text/csv"
+                          : lowerName.endsWith(".md")
+                            ? "text/markdown"
+                            : lowerName.endsWith(".txt")
+                              ? "text/plain"
+                              : lowerName.endsWith(".xlsx")
+                                ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                                : lowerName.endsWith(".docx")
+                                  ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                                  : "application/octet-stream";
 
         nextAdditions.push({
           id: `att-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
@@ -639,14 +688,16 @@ export function AIComposerBar({
                         ? "bg-rose-500/15 text-rose-500"
                         : category === "spreadsheet"
                           ? "bg-emerald-500/15 text-emerald-500"
-                          : category === "text"
-                            ? "bg-cyan-500/15 text-cyan-500"
-                            : "bg-indigo-500/15 text-indigo-500"
+                          : category === "code"
+                            ? "bg-amber-500/15 text-amber-500"
+                            : category === "text"
+                              ? "bg-cyan-500/15 text-cyan-500"
+                              : "bg-indigo-500/15 text-indigo-500"
                     }`}
                   >
                     {category === "spreadsheet" ? (
                       <FileSpreadsheet className="h-4 w-4" />
-                    ) : category === "text" ? (
+                    ) : category === "code" || category === "text" ? (
                       <FileCode2 className="h-4 w-4" />
                     ) : (
                       <FileText className="h-4 w-4" />
@@ -857,7 +908,7 @@ export function AIComposerBar({
             </>
           ) : (
             <span>
-              Dukung banyak file sekaligus: gambar, PDF, CSV, Excel, dokumen (maks. 10 file / 18 MB • drag &amp; drop)
+              Dukung banyak file sekaligus: gambar, PDF, HTML/kode web (.html, .css, .js, .json, .ts, .tsx, .xml), CSV, Excel, dokumen (maks. 10 file / 18 MB • drag &amp; drop)
             </span>
           )}
         </div>

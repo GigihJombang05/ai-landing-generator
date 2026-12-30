@@ -651,11 +651,33 @@ function buildGeminiUserParts(
       continue;
     }
 
-    // 2. File berbasis teks (.txt, .md, .csv) -> sertakan isinya rapi ke konteks prompt
+    // 2. File berbasis teks & kode web (.html, .htm, .css, .js, .json, .ts, .tsx, .xml, .txt, .md, .csv)
+    // -> sertakan isinya rapi ke konteks prompt dengan code fence sesuai bahasa file
     if (attachment?.textContent && attachment.textContent.trim().length > 0) {
-      const safeSnippet = attachment.textContent.trim().slice(0, 6000);
+      const lowerName = (attachment.name || "").toLowerCase();
+      const fenceLang =
+        lowerName.endsWith(".html") || lowerName.endsWith(".htm")
+          ? "html"
+          : lowerName.endsWith(".css")
+            ? "css"
+            : lowerName.endsWith(".js")
+              ? "javascript"
+              : lowerName.endsWith(".json")
+                ? "json"
+                : lowerName.endsWith(".tsx")
+                  ? "tsx"
+                  : lowerName.endsWith(".ts")
+                    ? "typescript"
+                    : lowerName.endsWith(".xml")
+                      ? "xml"
+                      : lowerName.endsWith(".csv")
+                        ? "csv"
+                        : lowerName.endsWith(".md")
+                          ? "markdown"
+                          : "text";
+      const safeSnippet = attachment.textContent.trim().slice(0, 12000);
       textDocSnippets.push(
-        `--- ISI FILE LAMPIRAN: ${attachment.name} (${attachment.sizeKb} KB) ---\n${safeSnippet}\n--- AKHIR FILE: ${attachment.name} ---`
+        `--- ISI FILE LAMPIRAN: ${attachment.name} (${attachment.sizeKb} KB) ---\n\`\`\`${fenceLang}\n${safeSnippet}\n\`\`\`\n--- AKHIR FILE: ${attachment.name} ---`
       );
       continue;
     }

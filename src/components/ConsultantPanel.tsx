@@ -148,8 +148,8 @@ function createInitialConsultantMessage(
     agentRoles: ["CS", "Data Analis", "UI/UX"],
     text:
       contextMode === "generator"
-        ? "Halo! Saya AI Consultant Bot (CS, Data Analis & UI/UX). Ceritakan ide bisnis lewat chat/suara atau unggah beberapa file sekaligus (gambar, PDF, CSV, Excel, dokumen) — saya akan siapkan minimal 2 opsi konsep UI/UX yang bisa langsung Anda Generate Website atau matangkan dulu di AI Blueprint Studio."
-        : `Halo! Saya AI Consultant Bot (CS, Data Analis & UI/UX) untuk ${brandName || "website Anda"}. Ceritakan kendala atau unggah beberapa file sekaligus (gambar, PDF, CSV, Excel, dokumen) — saya siapkan 2 opsi revisi terbaik untuk Build Bot.`,
+        ? "Halo! Saya AI Consultant Bot (CS, Data Analis & UI/UX). Ceritakan ide bisnis lewat chat/suara atau unggah beberapa file sekaligus (gambar, PDF, HTML/kode web, CSV, Excel, dokumen) — saya akan siapkan minimal 2 opsi konsep UI/UX yang bisa langsung Anda Generate Website atau matangkan dulu di AI Blueprint Studio."
+        : `Halo! Saya AI Consultant Bot (CS, Data Analis & UI/UX) untuk ${brandName || "website Anda"}. Ceritakan kendala atau unggah beberapa file sekaligus (gambar, PDF, HTML/kode web, CSV, Excel, dokumen) — saya siapkan 2 opsi revisi terbaik untuk Build Bot.`,
     timestamp: "Siaga",
   };
 }
@@ -750,7 +750,7 @@ export function ConsultantPanel({
             Lepaskan Banyak File Sekaligus di Sini
           </div>
           <div className="max-w-xs text-[11px] text-cyan-200/90">
-            Mendukung gambar (.jpg, .png, .webp), PDF, CSV, Excel (.xlsx), TXT, MD, dan Word (.doc/.docx)
+            Mendukung gambar (.jpg, .png, .webp), PDF, HTML &amp; kode web (.html, .css, .js, .json, .ts, .tsx, .xml), CSV, Excel, TXT, MD, dan Word
           </div>
         </div>
       )}
@@ -1142,6 +1142,8 @@ export function ConsultantPanel({
                                   />
                                 ) : cat === "spreadsheet" ? (
                                   <FileSpreadsheet className="h-4 w-4 shrink-0 text-emerald-200" />
+                                ) : cat === "code" ? (
+                                  <FileCode2 className="h-4 w-4 shrink-0 text-amber-200" />
                                 ) : cat === "text" ? (
                                   <FileCode2 className="h-4 w-4 shrink-0 text-cyan-200" />
                                 ) : (
@@ -1602,7 +1604,7 @@ export function ConsultantPanel({
           value={composerDraft}
           onValueChange={setComposerDraft}
           droppedFilesBatch={droppedFilesBatch}
-          placeholder="Ceritakan bisnis Anda atau unggah beberapa file sekaligus (gambar, PDF, CSV, Excel, dokumen)..."
+          placeholder="Ceritakan bisnis Anda atau unggah beberapa file sekaligus (gambar, PDF, HTML/kode web, CSV, Excel, dokumen)..."
           isProcessing={isThinking}
           onSubmit={(text, source, attachment, attachments) => {
             setComposerDraft("");
