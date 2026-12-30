@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 13.53.12 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 13.55.24 |
 | **Brand / Produk Klien** | Perpustakaan Cendekia |
 | **Slug Proyek** | `perpustakaan-cendekia` |
 | **Jenis Alur Bisnis** | Pendaftaran Paket & Kuota Seat (`package_registration`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 1 revisi |
+| **Total Revisi** | 2 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=perpustakaan-cendekia |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=perpustakaan-cendekia&mode=live |
 
@@ -53,7 +53,15 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (1)
+## 5. Riwayat Revisi Klien Terkini (2)
+
+### Revisi #2 — 13.55 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "api.whatsapp.com diblokir.
+api.whatsapp.com menolak untuk terhubung.
+ERR_BLOCKED_BY_RESPONSE"
+- **Perubahan Diterapkan:**
+  - Mengganti domain api.whatsapp.com/wa.me yang diblokir dengan fallback aman wa.link atau mailto/copy clipboard interaktif
+  - Memperbaiki fungsionalitas submit WhatsApp
 
 ### Revisi #1 — 13.53 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "di bagian pop upBooking Berhasil Dicatat buatkan di tombol Kirim Konfirmasi ke WhatsApp menuju ke nomor pembooking ( contoh Alex, WA : 082179783208 )"
