@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 11.37.50 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 11.40.51 |
 | **Brand / Produk Klien** | Kos Nyaman Asri |
 | **Slug Proyek** | `kos-nyaman-asri` |
 | **Jenis Alur Bisnis** | Booking Jadwal & Slot Jam (`booking_schedule`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 13 revisi |
+| **Total Revisi** | 14 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri&mode=live |
 
@@ -53,7 +53,23 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (13)
+## 5. Riwayat Revisi Klien Terkini (14)
+
+### Revisi #14 — 11.40 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "bukan berbentuk salinan clipboard
+*STRUK DIGITAL KOS NYAMAN ASRI*
+No. Pesanan: BKG-4102
+Nama Pemesan: Mus
+Unit Kos: Kamar Kos AC + Dalam K-02
+Jadwal Masuk: 2026-12-31
+Metode Bayar: QRIS
+Total Biaya: Rp 1.750.000
+
+Terima kasih telah mempercayai Kos Nyaman Asri!
+tapi berbentuk gambar sama seperti cetak tadi"
+- **Perubahan Diterapkan:**
+  - Ubah shareReceipt agar langsung mendownload gambar struk seperti tombol cetak
+  - Sempurnakan render struk visual canvas
 
 ### Revisi #13 — 11.37 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "buatkan tombol agar benar benar bisa di bagikan"
