@@ -21,6 +21,7 @@ import {
   Rocket,
   RotateCcw,
   Sparkles,
+  Users,
   Workflow,
   X,
 } from "lucide-react";
@@ -35,11 +36,12 @@ import {
   type BlueprintAuditResult,
   type BlueprintFinalAnalysis,
   type BlueprintFlowchartResult,
+  type BlueprintRoleWireframe,
   type BlueprintVisualConcept,
   type ConsultantHandoffPayload,
 } from "@/lib/aiClient";
 
-const STORAGE_KEY = "terastech_blueprint_studio_v2";
+const STORAGE_KEY = "terastech_blueprint_studio_v3";
 const MAX_CONCEPT_GENERATES = 3;
 
 type BlueprintStep = 1 | 2 | 3 | 4 | 5 | 6;
@@ -86,25 +88,6 @@ const STEP_META: Array<{
   { step: 6, shortTitle: "Eksekusi", icon: Rocket },
 ];
 
-const QUICK_STORY_STARTERS = [
-  {
-    label: "Kos-Kosan & Hunian",
-    text: 'Saya punya usaha kos-kosan bernama "Kos Nyaman Asri". Saya ingin website yang menampilkan tipe kamar (AC, kipas, kamar mandi dalam), ketersediaan kamar kosong, fasilitas kos, form booking survei/sewa bulanan, cetak kwitansi PNG, dan tombol WhatsApp pemilik.',
-  },
-  {
-    label: "Klinik & Apotek",
-    text: 'Saya punya klinik kesehatan & apotek bernama "Klinik Sehat Sentosa". Saya ingin website dengan pendaftaran antrean pasien online per poli, katalog obat apotek, keranjang beli obat, cetak kartu antrean & struk PNG, serta rekap harian.',
-  },
-  {
-    label: "Kasir Resto + Dapur",
-    text: 'Saya butuh aplikasi web kasir restoran & layar dapur untuk "Warung Nusantara". Pelayan pilih nomor meja, pilih menu makanan/minuman, hitung subtotal + pajak, bayar QRIS/Tunai, cetak struk PNG, dan pesanan langsung muncul di tab Dapur.',
-  },
-  {
-    label: "Bengkel / Toko Kue / Gym",
-    text: 'Saya punya usaha bengkel servis motor & mobil bernama "Bengkel Prima Motor". Saya butuh website booking jadwal servis online, daftar paket ganti oli & tune-up, estimasi biaya, status antrean mekanik, dan bukti booking PNG.',
-  },
-];
-
 interface BlueprintStudioModalProps {
   isOpen: boolean;
   hasGeminiKey: boolean;
@@ -120,12 +103,18 @@ function loadSavedSession(): BlueprintSessionState {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return INITIAL_SESSION;
     const parsed = JSON.parse(raw) as Partial<BlueprintSessionState>;
+    const validConcepts = Array.isArray(parsed.concepts)
+      ? parsed.concepts
+          .filter(
+            (c): c is BlueprintVisualConcept =>
+              Boolean(c) && Array.isArray(c.roles) && c.roles.length > 0
+          )
+          .slice(0, MAX_CONCEPT_GENERATES)
+      : [];
     return {
       ...INITIAL_SESSION,
       ...parsed,
-      concepts: Array.isArray(parsed.concepts)
-        ? parsed.concepts.slice(0, MAX_CONCEPT_GENERATES)
-        : [],
+      concepts: validConcepts,
       conceptGenerateCount: Math.min(
         MAX_CONCEPT_GENERATES,
         Math.max(0, Number(parsed.conceptGenerateCount) || 0)
@@ -140,305 +129,342 @@ function loadSavedSession(): BlueprintSessionState {
   }
 }
 
-function VisualConceptMockup({
+function MultiRoleVisualMockup({
   concept,
 }: {
   concept: BlueprintVisualConcept;
 }) {
-  const { palette, heroPreview, navItems, sections, features } = concept;
-  const heroHeadline = concept.heroTitle || heroPreview.headline;
-  const heroDescription = concept.heroDesc || heroPreview.subheadline;
-  const effectiveSections =
-    sections && sections.length > 0
-      ? sections
-      : [
-          {
-            title: `Fitur Utama ${concept.title}`,
-            subtitle: concept.subtitle,
-            layoutTag: "Modern Grid",
-            cards: features,
-          },
-        ];
+  const [activeRoleId, setActiveRoleId] = useState<string>(
+    concept.roles[0]?.roleId || ""
+  );
+
+  useEffect(() => {
+    setActiveRoleId(concept.roles[0]?.roleId || "");
+  }, [concept.id, concept.roles]);
+
+  const activeRole: BlueprintRoleWireframe =
+    concept.roles.find((r) => r.roleId === activeRoleId) ?? concept.roles[0];
+
+  if (!activeRole) return null;
+
+  const { palette } = concept;
   const mutedText = palette.isDark
-    ? "rgba(226,232,240,0.72)"
-    : "rgba(51,65,85,0.78)";
+    ? "rgba(226,232,240,0.74)"
+    : "rgba(51,65,85,0.8)";
   const subtleBorder = palette.isDark
     ? "rgba(255,255,255,0.12)"
     : "rgba(15,23,42,0.1)";
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/15 bg-slate-950 shadow-2xl">
-      {/* Mini Browser Window Chrome */}
-      <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-slate-900/95 px-3.5 py-2">
-        <div className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
-          <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
-          <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
+    <div className="space-y-3">
+      {/* Dynamic Role Switcher Tabs (Switching roles NEVER consumes the 3x regenerate quota!) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-slate-900/70 p-2.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {concept.roles.map((role, idx) => {
+            const isSelected = role.roleId === activeRole.roleId;
+            return (
+              <button
+                key={role.roleId}
+                type="button"
+                onClick={() => setActiveRoleId(role.roleId)}
+                className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                  isSelected
+                    ? "border-emerald-400 bg-emerald-500/20 text-white shadow-sm"
+                    : "border-white/10 bg-white/[0.03] text-slate-300 hover:border-cyan-400/50 hover:text-white"
+                }`}
+              >
+                <span className="flex h-4 w-4 items-center justify-center rounded-full bg-white/10 font-mono text-[9px]">
+                  {idx + 1}
+                </span>
+                <span>{role.roleName}</span>
+                <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[9px] font-semibold text-cyan-200">
+                  {role.roleBadge}
+                </span>
+              </button>
+            );
+          })}
         </div>
-        <div className="truncate rounded-full border border-white/10 bg-white/[0.04] px-3 py-0.5 font-mono text-[10px] text-slate-300">
-          Visual Wireframe • {concept.styleTag}
-        </div>
-        <div className="flex items-center gap-1">
-          {[palette.primary, palette.secondary, palette.accent].map(
-            (hex, idx) => (
-              <span
-                key={`${concept.id}-swatch-${idx}`}
-                title={hex}
-                className="h-3 w-3 rounded-full ring-1 ring-white/25"
-                style={{ backgroundColor: hex }}
-              />
-            )
-          )}
-        </div>
+        <span className="inline-flex items-center gap-1.5 px-2 text-[10px] font-semibold text-emerald-300">
+          <Users className="h-3.5 w-3.5" />
+          <span>
+            {concept.roles.length === 1
+              ? "1 Role Terdeteksi"
+              : `${concept.roles.length} Role Terdeteksi (klik tab untuk cek tiap tampilan)`}
+          </span>
+        </span>
       </div>
 
-      {/* Live Interactive Visual Mockup Surface */}
-      <div
-        className="max-h-[400px] overflow-y-auto p-4 sm:p-5"
-        style={{
-          backgroundColor: palette.background,
-          color: palette.text,
-        }}
-      >
-        {/* Mockup Glass Navbar */}
-        <div
-          className="flex flex-wrap items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 backdrop-blur-md"
-          style={{
-            backgroundColor: palette.isDark
-              ? "rgba(15,23,42,0.82)"
-              : "rgba(255,255,255,0.88)",
-            border: `1px solid ${subtleBorder}`,
-          }}
-        >
-          <div className="flex items-center gap-2">
-            <span
-              className="flex h-6 w-6 items-center justify-center rounded-lg text-[10px] font-black text-white"
-              style={{
-                background: `linear-gradient(135deg, ${palette.primary}, ${palette.accent})`,
-              }}
-            >
-              {concept.title.slice(0, 1).toUpperCase()}
-            </span>
-            <span className="max-w-[160px] truncate text-xs font-extrabold">
-              {concept.title.replace(/^Konsep #\d+\s*—\s*/i, "")}
-            </span>
+      {/* Browser Chrome + Live Interactive Wireframe Preview for Selected Role */}
+      <div className="overflow-hidden rounded-2xl border border-white/15 bg-slate-950 shadow-2xl">
+        <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-slate-900/95 px-3.5 py-2">
+          <div className="flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
+            <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
+            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
           </div>
-
-          <div className="hidden items-center gap-3 text-[10px] font-semibold sm:flex">
-            {navItems.map((nav, i) => (
-              <span
-                key={`${concept.id}-nav-${i}`}
-                style={{ color: i === 0 ? palette.primary : mutedText }}
-              >
-                {nav}
-              </span>
-            ))}
+          <div className="truncate rounded-full border border-white/10 bg-white/[0.04] px-3 py-0.5 font-mono text-[10px] text-slate-300">
+            {concept.projectTitle} • {activeRole.roleName} ({activeRole.roleBadge})
           </div>
-
-          <span
-            className="rounded-lg px-2.5 py-1 text-[10px] font-bold text-white"
-            style={{ backgroundColor: palette.primary }}
-          >
-            {heroPreview.primaryCta}
-          </span>
+          <div className="flex items-center gap-1">
+            {[palette.primary, palette.secondary, palette.accent].map(
+              (hex, idx) => (
+                <span
+                  key={`${concept.id}-swatch-${idx}`}
+                  title={hex}
+                  className="h-3 w-3 rounded-full ring-1 ring-white/25"
+                  style={{ backgroundColor: hex }}
+                />
+              )
+            )}
+          </div>
         </div>
 
-        {/* Mockup Split Hero with Ambient Gradient & Metrics */}
         <div
-          className="mt-4 grid grid-cols-1 gap-4 rounded-2xl p-4 sm:grid-cols-12 sm:p-5"
+          className="max-h-[410px] overflow-y-auto p-4 sm:p-5"
           style={{
-            background: palette.isDark
-              ? `linear-gradient(135deg, ${palette.surface}, ${palette.primary}26)`
-              : `linear-gradient(135deg, ${palette.surface}, ${palette.primary}14)`,
-            border: `1px solid ${subtleBorder}`,
+            backgroundColor: palette.background,
+            color: palette.text,
           }}
         >
-          <div className="space-y-2.5 sm:col-span-7">
-            <span
-              className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold"
-              style={{
-                backgroundColor: `${palette.primary}20`,
-                color: palette.primary,
-              }}
-            >
-              <Sparkles className="h-2.5 w-2.5" />
-              {heroPreview.badge}
-            </span>
-            <h3 className="text-base font-extrabold leading-tight tracking-tight sm:text-lg">
-              {heroHeadline}
-            </h3>
-            <p className="text-[11px] leading-relaxed" style={{ color: mutedText }}>
-              {heroDescription}
-            </p>
-            <div className="flex flex-wrap gap-2 pt-1">
-              <span
-                className="rounded-lg px-3 py-1.5 text-[10px] font-bold text-white shadow-sm"
-                style={{ backgroundColor: palette.primary }}
-              >
-                {heroPreview.primaryCta} →
-              </span>
-              <span
-                className="rounded-lg px-3 py-1.5 text-[10px] font-bold"
-                style={{
-                  border: `1px solid ${subtleBorder}`,
-                  backgroundColor: palette.surface,
-                }}
-              >
-                {heroPreview.secondaryCta}
-              </span>
-            </div>
-          </div>
-
-          {/* Right Preview Panel + SVG Mini Chart/Wireframe */}
+          {/* Role-Specific Glass Navbar */}
           <div
-            className="flex flex-col justify-between gap-2.5 rounded-xl p-3 sm:col-span-5"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 backdrop-blur-md"
             style={{
-              backgroundColor: palette.surface,
+              backgroundColor: palette.isDark
+                ? "rgba(15,23,42,0.84)"
+                : "rgba(255,255,255,0.9)",
               border: `1px solid ${subtleBorder}`,
             }}
           >
-            <div className="flex items-center justify-between text-[10px] font-bold">
-              <span>Preview Panel Aktif</span>
+            <div className="flex items-center gap-2">
               <span
-                className="rounded-full px-2 py-0.5 text-[9px]"
+                className="flex h-6 w-6 items-center justify-center rounded-lg text-[10px] font-black text-white"
                 style={{
-                  backgroundColor: `${palette.accent}22`,
-                  color: palette.accent,
+                  background: `linear-gradient(135deg, ${palette.primary}, ${palette.accent})`,
                 }}
               >
-                Live UI
+                {concept.projectTitle.slice(0, 1).toUpperCase()}
+              </span>
+              <span className="max-w-[160px] truncate text-xs font-extrabold">
+                {concept.projectTitle}
+              </span>
+              <span
+                className="rounded-md px-1.5 py-0.5 text-[9px] font-bold"
+                style={{
+                  backgroundColor: `${palette.primary}1e`,
+                  color: palette.primary,
+                }}
+              >
+                {activeRole.roleBadge}
               </span>
             </div>
 
-            {/* Crisp SVG Visual Wireframe Accent */}
-            <svg
-              viewBox="0 0 220 68"
-              className="w-full rounded-lg"
-              aria-hidden="true"
-            >
-              <rect
-                x="0"
-                y="0"
-                width="220"
-                height="68"
-                rx="8"
-                fill={palette.isDark ? "#0f172a" : "#f1f5f9"}
-              />
-              <rect
-                x="10"
-                y="12"
-                width="60"
-                height="8"
-                rx="4"
-                fill={palette.primary}
-                opacity="0.85"
-              />
-              <rect
-                x="10"
-                y="26"
-                width="105"
-                height="6"
-                rx="3"
-                fill={palette.text}
-                opacity="0.25"
-              />
-              <rect
-                x="10"
-                y="38"
-                width="82"
-                height="18"
-                rx="6"
-                fill={palette.primary}
-                opacity="0.22"
-              />
-              <rect
-                x="100"
-                y="38"
-                width="52"
-                height="18"
-                rx="6"
-                fill={palette.accent}
-                opacity="0.25"
-              />
-              <circle cx="186" cy="34" r="18" fill={palette.primary} opacity="0.18" />
-              <path
-                d="M178 35 L184 41 L195 28"
-                stroke={palette.accent}
-                strokeWidth="3"
-                fill="none"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-
-            <div className="grid grid-cols-3 gap-1.5">
-              {heroPreview.highlightMetrics.slice(0, 3).map((m, idx) => (
-                <div
-                  key={`${concept.id}-metric-${idx}`}
-                  className="rounded-lg p-1.5 text-center"
-                  style={{
-                    backgroundColor: palette.isDark
-                      ? "rgba(255,255,255,0.04)"
-                      : "rgba(15,23,42,0.035)",
-                  }}
+            <div className="hidden items-center gap-3 text-[10px] font-semibold sm:flex">
+              {activeRole.navItems.map((nav, i) => (
+                <span
+                  key={`${activeRole.roleId}-nav-${i}`}
+                  style={{ color: i === 0 ? palette.primary : mutedText }}
                 >
-                  <div
-                    className="truncate text-[10px] font-extrabold"
-                    style={{ color: palette.primary }}
-                  >
-                    {m.value}
-                  </div>
-                  <div
-                    className="truncate text-[8px]"
-                    style={{ color: mutedText }}
-                  >
-                    {m.label}
-                  </div>
-                </div>
+                  {nav}
+                </span>
               ))}
             </div>
-          </div>
-        </div>
 
-        {/* Mockup Section Blueprints (3-4 Fitur Utama + Sections dari JSON Gemini) */}
-        <div className="mt-4 space-y-3">
-          {features && features.length > 0 && (
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <div className="text-xs font-extrabold">
-                    Fitur Utama — {concept.title}
-                  </div>
-                  {concept.subtitle && (
-                    <div className="text-[10px]" style={{ color: mutedText }}>
-                      {concept.subtitle}
-                    </div>
-                  )}
-                </div>
+            <span
+              className="rounded-lg px-2.5 py-1 text-[10px] font-bold text-white"
+              style={{ backgroundColor: palette.primary }}
+            >
+              {activeRole.primaryCta}
+            </span>
+          </div>
+
+          {/* Role-Specific Hero */}
+          <div
+            className="mt-4 grid grid-cols-1 gap-4 rounded-2xl p-4 sm:grid-cols-12 sm:p-5"
+            style={{
+              background: palette.isDark
+                ? `linear-gradient(135deg, ${palette.surface}, ${palette.primary}26)`
+                : `linear-gradient(135deg, ${palette.surface}, ${palette.primary}14)`,
+              border: `1px solid ${subtleBorder}`,
+            }}
+          >
+            <div className="space-y-2.5 sm:col-span-7">
+              <span
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold"
+                style={{
+                  backgroundColor: `${palette.primary}20`,
+                  color: palette.primary,
+                }}
+              >
+                <Sparkles className="h-2.5 w-2.5" />
+                {activeRole.roleName} • {concept.businessDomain}
+              </span>
+              <h3 className="text-base font-extrabold leading-tight tracking-tight sm:text-lg">
+                {activeRole.heroTitle}
+              </h3>
+              <p
+                className="text-[11px] leading-relaxed"
+                style={{ color: mutedText }}
+              >
+                {activeRole.heroDesc}
+              </p>
+              <div className="flex flex-wrap gap-2 pt-1">
                 <span
-                  className="rounded-full px-2 py-0.5 text-[9px] font-bold"
+                  className="rounded-lg px-3 py-1.5 text-[10px] font-bold text-white shadow-sm"
+                  style={{ backgroundColor: palette.primary }}
+                >
+                  {activeRole.primaryCta} →
+                </span>
+                <span
+                  className="rounded-lg px-3 py-1.5 text-[10px] font-bold"
                   style={{
-                    backgroundColor: `${palette.secondary}1f`,
-                    color: palette.primary,
+                    border: `1px solid ${subtleBorder}`,
+                    backgroundColor: palette.surface,
                   }}
                 >
-                  {features.length} Fitur Inti
+                  {activeRole.navItems[1] || "Lihat Fitur"}
                 </span>
               </div>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {features.map((feat, fIdx) => (
-                  <div
-                    key={`${concept.id}-feat-${fIdx}`}
-                    className="rounded-xl p-3"
+            </div>
+
+            {/* Visual Wireframe Panel */}
+            <div
+              className="flex flex-col justify-between gap-2.5 rounded-xl p-3 sm:col-span-5"
+              style={{
+                backgroundColor: palette.surface,
+                border: `1px solid ${subtleBorder}`,
+              }}
+            >
+              <div className="flex items-center justify-between text-[10px] font-bold">
+                <span>Workspace {activeRole.roleName}</span>
+                <span
+                  className="rounded-full px-2 py-0.5 text-[9px]"
+                  style={{
+                    backgroundColor: `${palette.accent}22`,
+                    color: palette.accent,
+                  }}
+                >
+                  {activeRole.features.length} Modul
+                </span>
+              </div>
+
+              <svg
+                viewBox="0 0 220 70"
+                className="w-full rounded-lg"
+                aria-hidden="true"
+              >
+                <rect
+                  x="0"
+                  y="0"
+                  width="220"
+                  height="70"
+                  rx="8"
+                  fill={palette.isDark ? "#0f172a" : "#f1f5f9"}
+                />
+                <rect
+                  x="10"
+                  y="12"
+                  width="74"
+                  height="8"
+                  rx="4"
+                  fill={palette.primary}
+                  opacity="0.85"
+                />
+                <rect
+                  x="10"
+                  y="26"
+                  width="115"
+                  height="6"
+                  rx="3"
+                  fill={palette.text}
+                  opacity="0.25"
+                />
+                <rect
+                  x="10"
+                  y="39"
+                  width="82"
+                  height="19"
+                  rx="6"
+                  fill={palette.primary}
+                  opacity="0.22"
+                />
+                <rect
+                  x="100"
+                  y="39"
+                  width="54"
+                  height="19"
+                  rx="6"
+                  fill={palette.accent}
+                  opacity="0.25"
+                />
+                <circle
+                  cx="188"
+                  cy="35"
+                  r="17"
+                  fill={palette.primary}
+                  opacity="0.18"
+                />
+                <path
+                  d="M180 36 L186 42 L197 29"
+                  stroke={palette.accent}
+                  strokeWidth="3"
+                  fill="none"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+
+              <div className="flex flex-wrap gap-1">
+                {activeRole.navItems.slice(0, 3).map((item, idx) => (
+                  <span
+                    key={`${activeRole.roleId}-pill-${idx}`}
+                    className="rounded-md px-2 py-0.5 text-[9px] font-semibold"
                     style={{
-                      backgroundColor: palette.surface,
-                      border: `1px solid ${subtleBorder}`,
+                      backgroundColor: palette.isDark
+                        ? "rgba(255,255,255,0.06)"
+                        : "rgba(15,23,42,0.05)",
+                      color: mutedText,
                     }}
                   >
-                    <div className="flex items-center justify-between gap-1.5">
-                      <span className="truncate text-[11px] font-bold">
-                        {feat.title}
-                      </span>
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Role-Specific Features Grid */}
+          <div className="mt-4 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs font-extrabold">
+                Fitur &amp; Modul Khusus {activeRole.roleName}
+              </div>
+              <span
+                className="rounded-full px-2 py-0.5 text-[9px] font-bold"
+                style={{
+                  backgroundColor: `${palette.secondary}1f`,
+                  color: palette.primary,
+                }}
+              >
+                {activeRole.features.length} Fitur Inti
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {activeRole.features.map((feat, fIdx) => (
+                <div
+                  key={`${activeRole.roleId}-feat-${fIdx}`}
+                  className="rounded-xl p-3"
+                  style={{
+                    backgroundColor: palette.surface,
+                    border: `1px solid ${subtleBorder}`,
+                  }}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate text-[11px] font-bold">
+                      {feat.title}
+                    </span>
+                    {feat.meta && (
                       <span
                         className="shrink-0 rounded-md px-1.5 py-0.5 text-[8px] font-bold"
                         style={{
@@ -448,76 +474,18 @@ function VisualConceptMockup({
                       >
                         {feat.meta}
                       </span>
-                    </div>
-                    <p
-                      className="mt-1 line-clamp-2 text-[10px] leading-snug"
-                      style={{ color: mutedText }}
-                    >
-                      {feat.desc}
-                    </p>
+                    )}
                   </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {effectiveSections.map((sec, sIdx) => (
-            <div key={`${concept.id}-sec-${sIdx}`} className="space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <div className="text-xs font-extrabold">{sec.title}</div>
-                  {sec.subtitle && (
-                    <div className="text-[10px]" style={{ color: mutedText }}>
-                      {sec.subtitle}
-                    </div>
-                  )}
-                </div>
-                <span
-                  className="rounded-full px-2 py-0.5 text-[9px] font-bold"
-                  style={{
-                    backgroundColor: `${palette.secondary}1f`,
-                    color: palette.primary,
-                  }}
-                >
-                  {sec.layoutTag}
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                {sec.cards.map((card, cIdx) => (
-                  <div
-                    key={`${concept.id}-card-${sIdx}-${cIdx}`}
-                    className="rounded-xl p-3"
-                    style={{
-                      backgroundColor: palette.surface,
-                      border: `1px solid ${subtleBorder}`,
-                    }}
+                  <p
+                    className="mt-1 text-[10px] leading-relaxed"
+                    style={{ color: mutedText }}
                   >
-                    <div className="flex items-center justify-between gap-1.5">
-                      <span className="truncate text-[11px] font-bold">
-                        {card.title}
-                      </span>
-                      <span
-                        className="shrink-0 rounded-md px-1.5 py-0.5 text-[8px] font-bold"
-                        style={{
-                          backgroundColor: `${palette.accent}20`,
-                          color: palette.accent,
-                        }}
-                      >
-                        {card.meta}
-                      </span>
-                    </div>
-                    <p
-                      className="mt-1 line-clamp-2 text-[10px] leading-snug"
-                      style={{ color: mutedText }}
-                    >
-                      {card.desc}
-                    </p>
-                  </div>
-                ))}
-              </div>
+                    {feat.desc}
+                  </p>
+                </div>
+              ))}
             </div>
-          ))}
+          </div>
         </div>
       </div>
     </div>
@@ -603,7 +571,7 @@ export function BlueprintStudioModal({
     }
   };
 
-  // Tahap 1 -> 2 & Tahap 2 Ganti Konsep (maks. 3x) — TIDAK memakai fallback bisnis palsu jika gagal!
+  // Tahap 1 -> 2 & Tahap 2 Ganti Konsep (HANYA tombol ini yang memakai kuota 3x!)
   const handleGenerateConcept = async () => {
     const cleanStory = session.story.trim();
     if (!cleanStory || isLocked) return;
@@ -613,13 +581,17 @@ export function BlueprintStudioModal({
     setIsWorking(true);
     setErrorNotice(null);
     setRetryAction(null);
-    setStatusMessage(`Menyusun Konsep Visual #${nextAttempt} dari 3 sesuai bisnis Anda...`);
+    setStatusMessage(
+      `Mendeteksi role & menyusun Konsep Visual #${nextAttempt} dari 3...`
+    );
 
     try {
       const res = await generateBlueprintConceptWithAI({
         story: cleanStory,
         attemptNumber: nextAttempt,
-        previousConceptTitles: session.concepts.map((c) => c.title),
+        previousConceptTitles: session.concepts.map(
+          (c) => `${c.projectTitle} (${c.styleTag})`
+        ),
       });
 
       if (!res.ok || !res.concept) {
@@ -651,13 +623,15 @@ export function BlueprintStudioModal({
     }
   };
 
-  // Tahap 2 -> 3 (Flowchart Mermaid)
+  // Tahap 2 -> 3 (Flowchart Multi-Role Mermaid)
   const handleGenerateFlowchart = async () => {
     if (!selectedConcept || isLocked) return;
     setIsWorking(true);
     setErrorNotice(null);
     setRetryAction(null);
-    setStatusMessage(`Merancang diagram Flowchart Mermaid.js untuk ${selectedConcept.title}...`);
+    setStatusMessage(
+      `Merancang Flowchart Mermaid (${selectedConcept.roles.length} role) untuk ${selectedConcept.projectTitle}...`
+    );
 
     try {
       const res = await generateBlueprintFlowchartWithAI({
@@ -685,13 +659,15 @@ export function BlueprintStudioModal({
     }
   };
 
-  // Tahap 3 -> 4 (Audit & Pertanyaan Kekurangan)
+  // Tahap 3 -> 4 (Audit Multi-Role & Pertanyaan Spesifik)
   const handleGenerateAudit = async () => {
     if (!selectedConcept || !session.flowchart || isLocked) return;
     setIsWorking(true);
     setErrorNotice(null);
     setRetryAction(null);
-    setStatusMessage(`Mengaudit konsep & flowchart ${selectedConcept.title}...`);
+    setStatusMessage(
+      `Mengaudit konsep ${selectedConcept.roles.length} role & flowchart ${selectedConcept.projectTitle}...`
+    );
 
     try {
       const res = await generateBlueprintAuditWithAI({
@@ -720,7 +696,7 @@ export function BlueprintStudioModal({
     }
   };
 
-  // Tahap 4 -> 5 (Analisa Akhir & Spesifikasi)
+  // Tahap 4 -> 5 (Analisa Akhir & Spesifikasi Multi-Role)
   const handleGenerateFinalAnalysis = async () => {
     if (!selectedConcept || !session.flowchart || !session.audit || isLocked) {
       return;
@@ -728,7 +704,9 @@ export function BlueprintStudioModal({
     setIsWorking(true);
     setErrorNotice(null);
     setRetryAction(null);
-    setStatusMessage(`Merangkum Analisa Akhir & Spesifikasi ${selectedConcept.title}...`);
+    setStatusMessage(
+      `Merangkum Analisa Akhir & Spesifikasi ${selectedConcept.projectTitle}...`
+    );
 
     try {
       const res = await generateBlueprintFinalAnalysisWithAI({
@@ -793,7 +771,7 @@ export function BlueprintStudioModal({
         className="flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#090e1c]/95 text-slate-100 shadow-[0_32px_120px_rgba(0,0,0,0.75)] backdrop-blur-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Header (Fixed) */}
+        {/* Top Header */}
         <div className="shrink-0 border-b border-white/10 bg-slate-950/80 px-4 py-3.5 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
@@ -809,11 +787,11 @@ export function BlueprintStudioModal({
                     AI Blueprint Studio
                   </h2>
                   <span className="rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
-                    {GEMINI_MODEL_ID}
+                    Multi-Role Dinamis • {GEMINI_MODEL_ID}
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-400">
-                  Konsultasi Visual (maks. 3x) → Flowchart Mermaid → Audit &amp; Q&amp;A → Analisa Akhir → Eksekusi Website
+                  Deteksi role otomatis (1, 2, atau 3+ role) → Konsep Visual (3x) → Flowchart → Audit → Analisa → Eksekusi
                 </p>
               </div>
             </div>
@@ -842,7 +820,7 @@ export function BlueprintStudioModal({
             </div>
           </div>
 
-          {/* 6-Stage Interactive Stepper */}
+          {/* 6-Stage Stepper */}
           <div className="mt-3.5 grid grid-cols-3 gap-1.5 sm:grid-cols-6">
             {STEP_META.map((item) => {
               const Icon = item.icon;
@@ -899,7 +877,7 @@ export function BlueprintStudioModal({
             </div>
           )}
 
-          {/* Clear Error Banner + Tombol Coba Lagi (TIDAK pernah fallback ke bisnis lain!) */}
+          {/* Clear Error Banner + Tombol Coba Lagi */}
           {errorNotice && (
             <div className="flex flex-wrap items-start justify-between gap-2.5 overflow-hidden break-words rounded-2xl border border-rose-500/45 bg-rose-500/12 px-4 py-3 text-xs text-rose-100">
               <div className="flex min-w-0 flex-1 items-start gap-2">
@@ -959,10 +937,10 @@ export function BlueprintStudioModal({
                   TAHAP 1 DARI 6 • CURHAT &amp; IDE AWAL
                 </span>
                 <h3 className="mt-2 text-lg font-extrabold text-white sm:text-xl">
-                  Ceritakan Kebutuhan Website Anda dengan Bahasa Sehari-Hari
+                  Ceritakan Bisnis &amp; Siapa Saja yang Akan Memakai Website Anda
                 </h3>
                 <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                  Bebas curhat soal jenis usaha, alur kerja harian, target pengguna, fitur yang diinginkan, sampai gaya tampilan yang disukai — tanpa perlu istilah teknis.
+                  Tulis bebas dengan bahasa sehari-hari (nama usaha, jenis bisnis, fitur yang diinginkan, gaya tampilan, serta siapa saja penggunanya — cukup 1 tampilan, 2 role, atau 3+ role sekaligus). AI otomatis mendeteksi semua role yang dibutuhkan.
                 </p>
               </div>
 
@@ -972,47 +950,48 @@ export function BlueprintStudioModal({
                 onChange={(e) =>
                   setSession((prev) => ({ ...prev, story: e.target.value }))
                 }
-                placeholder="Contoh: Saya punya usaha klinik & apotek keluarga. Saya butuh website agar pasien bisa daftar antrean online sesuai poli, cek katalog obat apotek, bayar QRIS/tunai, cetak kartu antrean & struk PNG, lalu ada halaman rekap harian untuk admin. Saya suka tampilan bersih modern warna hijau toska..."
+                placeholder='Contoh bebas: Ceritakan nama usaha Anda, jenis usahanya (apa saja), fitur yang dibutuhkan, gaya tampilan yang disukai, serta siapa saja yang akan mengaksesnya (mis. hanya pengunjung, atau ada halaman Pelanggan + Kasir/Staf + Admin/Pemilik)...'
                 className="w-full rounded-2xl border border-white/15 bg-slate-950/90 p-4 text-sm leading-relaxed text-white placeholder-slate-500 outline-none transition focus:border-cyan-400/60 focus:ring-2 focus:ring-cyan-400/20"
               />
 
-              <div className="space-y-2">
-                <div className="text-[11px] font-semibold text-slate-400">
-                  Atau mulai cepat dari contoh curhatan bisnis:
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-[11px] text-slate-300">
+                  <div className="font-bold text-cyan-300">1 Role Otomatis</div>
+                  <p className="mt-0.5 text-slate-400">
+                    Cocok untuk profil usaha, katalog publik, atau portofolio fokus pengunjung.
+                  </p>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  {QUICK_STORY_STARTERS.map((starter) => (
-                    <button
-                      key={starter.label}
-                      type="button"
-                      disabled={isLocked}
-                      onClick={() =>
-                        setSession((prev) => ({ ...prev, story: starter.text }))
-                      }
-                      className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:border-emerald-400/50 hover:bg-emerald-500/10 hover:text-emerald-200 disabled:opacity-45"
-                    >
-                      + {starter.label}
-                    </button>
-                  ))}
+                <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-[11px] text-slate-300">
+                  <div className="font-bold text-emerald-300">2 Role Otomatis</div>
+                  <p className="mt-0.5 text-slate-400">
+                    Otomatis membuat 2 wireframe berbeda (mis. Pengunjung/Pelanggan + Pengelola/Admin).
+                  </p>
+                </div>
+                <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-[11px] text-slate-300">
+                  <div className="font-bold text-indigo-300">3+ Role Otomatis</div>
+                  <p className="mt-0.5 text-slate-400">
+                    Menghasilkan seluruh wireframe role (mis. Pelanggan, Staf/Operasional, Owner/Admin) dalam 1 respons.
+                  </p>
                 </div>
               </div>
             </div>
           )}
 
-          {/* ==================== TAHAP 2: VISUALISASI KONSEP (MAKS 3X) ==================== */}
+          {/* ==================== TAHAP 2: VISUALISASI KONSEP MULTI-ROLE (MAKS 3X) ==================== */}
           {session.activeStep === 2 && (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3 py-0.5 text-[11px] font-bold text-cyan-300">
-                    TAHAP 2 DARI 6 • VISUALISASI KONSEP &amp; ALUR
+                    TAHAP 2 DARI 6 • KONSEP VISUAL MULTI-ROLE
                   </span>
                   <h3 className="mt-1.5 text-lg font-extrabold text-white">
-                    Pratinjau Konsep Visual &amp; Wireframe Interaktif
+                    {selectedConcept
+                      ? `${selectedConcept.projectTitle} — ${selectedConcept.businessDomain}`
+                      : "Pratinjau Konsep Visual"}
                   </h3>
                 </div>
 
-                {/* Strict 3x Quota Counter Badge */}
                 <div
                   className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-extrabold ${
                     remainingConceptChanges > 0
@@ -1028,7 +1007,7 @@ export function BlueprintStudioModal({
                 </div>
               </div>
 
-              {/* Concept Version Tabs (Konsep #1, #2, #3) */}
+              {/* Concept Version Tabs */}
               {session.concepts.length > 0 && (
                 <div className="flex flex-wrap items-center gap-2">
                   {session.concepts.map((c, idx) => {
@@ -1055,7 +1034,7 @@ export function BlueprintStudioModal({
                         />
                         <span>Konsep #{idx + 1}</span>
                         <span className="hidden text-[10px] font-medium text-slate-400 sm:inline">
-                          ({c.styleTag.split("•")[0].trim()})
+                          ({c.roles.length} Role • {c.styleTag.split("•")[0].trim()})
                         </span>
                         {isSelected && <Check className="h-3.5 w-3.5 text-cyan-300" />}
                       </button>
@@ -1069,10 +1048,13 @@ export function BlueprintStudioModal({
                   <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-extrabold text-white">
-                        {selectedConcept.title}
+                        {selectedConcept.projectTitle}{" "}
+                        <span className="font-normal text-cyan-300">
+                          • {selectedConcept.businessDomain}
+                        </span>
                       </span>
-                      <span className="font-mono text-[10px] text-cyan-300">
-                        Font: {selectedConcept.typography}
+                      <span className="font-mono text-[10px] text-slate-300">
+                        {selectedConcept.typography}
                       </span>
                     </div>
                     <p className="mt-1 text-slate-300">
@@ -1080,7 +1062,7 @@ export function BlueprintStudioModal({
                     </p>
                   </div>
 
-                  <VisualConceptMockup concept={selectedConcept} />
+                  <MultiRoleVisualMockup concept={selectedConcept} />
                 </div>
               ) : (
                 <div className="rounded-2xl border border-dashed border-white/15 p-8 text-center text-xs text-slate-400">
@@ -1096,10 +1078,10 @@ export function BlueprintStudioModal({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3 py-0.5 text-[11px] font-bold text-cyan-300">
-                    TAHAP 3 DARI 6 • FLOWCHART ALUR WEBSITE
+                    TAHAP 3 DARI 6 • FLOWCHART ALUR MULTI-ROLE
                   </span>
                   <h3 className="mt-1.5 text-lg font-extrabold text-white">
-                    Alur Halaman, Transaksi &amp; Laporan
+                    Alur Sistem — {selectedConcept?.projectTitle}
                   </h3>
                   <p className="mt-0.5 text-xs text-slate-400">
                     {session.flowchart.flowSummary}
@@ -1122,27 +1104,28 @@ export function BlueprintStudioModal({
                 fallbackStages={session.flowchart.keyStages}
               />
 
-              {/* Key Stages Breakdown */}
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                {session.flowchart.keyStages.map((stage, idx) => (
-                  <div
-                    key={`stage-${idx}`}
-                    className="rounded-xl border border-white/10 bg-white/[0.03] p-3"
-                  >
-                    <div className="flex items-center gap-2">
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-cyan-500/20 font-mono text-[10px] font-bold text-cyan-300">
-                        {stage.step}
-                      </span>
-                      <span className="text-xs font-bold text-white">
-                        {stage.title}
-                      </span>
+              {session.flowchart.keyStages.length > 0 && (
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                  {session.flowchart.keyStages.map((stage, idx) => (
+                    <div
+                      key={`stage-${idx}`}
+                      className="rounded-xl border border-white/10 bg-white/[0.03] p-3"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-cyan-500/20 font-mono text-[10px] font-bold text-cyan-300">
+                          {stage.step}
+                        </span>
+                        <span className="text-xs font-bold text-white">
+                          {stage.title}
+                        </span>
+                      </div>
+                      <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400">
+                        {stage.detail}
+                      </p>
                     </div>
-                    <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400">
-                      {stage.detail}
-                    </p>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
@@ -1154,45 +1137,47 @@ export function BlueprintStudioModal({
                   TAHAP 4 DARI 6 • AUDIT &amp; TANYA-JAWAB KEKURANGAN
                 </span>
                 <h3 className="mt-1.5 text-lg font-extrabold text-white">
-                  Audit Rencana &amp; Konfirmasi Kebutuhan Klien
+                  Audit Rencana &amp; Konfirmasi Per Role
                 </h3>
                 <p className="mt-1 text-xs leading-relaxed text-slate-300">
                   {session.audit.auditSummary}
                 </p>
               </div>
 
-              {/* Strengths vs Potential Gaps */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.07] p-3.5">
-                  <div className="text-xs font-extrabold text-emerald-300">
-                    Yang Sudah Kuat
+                {session.audit.strengths.length > 0 && (
+                  <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.07] p-3.5">
+                    <div className="text-xs font-extrabold text-emerald-300">
+                      Yang Sudah Kuat
+                    </div>
+                    <ul className="mt-2 space-y-1.5 text-[11px] text-slate-200">
+                      {session.audit.strengths.map((s, idx) => (
+                        <li key={`str-${idx}`} className="flex items-start gap-1.5">
+                          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                          <span>{s}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                  <ul className="mt-2 space-y-1.5 text-[11px] text-slate-200">
-                    {session.audit.strengths.map((s, idx) => (
-                      <li key={`str-${idx}`} className="flex items-start gap-1.5">
-                        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
-                        <span>{s}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                )}
 
-                <div className="rounded-2xl border border-amber-500/25 bg-amber-500/[0.07] p-3.5">
-                  <div className="text-xs font-extrabold text-amber-300">
-                    Hal yang Perlu Dikonfirmasi
+                {session.audit.potentialGaps.length > 0 && (
+                  <div className="rounded-2xl border border-amber-500/25 bg-amber-500/[0.07] p-3.5">
+                    <div className="text-xs font-extrabold text-amber-300">
+                      Hal yang Perlu Dikonfirmasi
+                    </div>
+                    <ul className="mt-2 space-y-1.5 text-[11px] text-slate-200">
+                      {session.audit.potentialGaps.map((g, idx) => (
+                        <li key={`gap-${idx}`} className="flex items-start gap-1.5">
+                          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
+                          <span>{g}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                  <ul className="mt-2 space-y-1.5 text-[11px] text-slate-200">
-                    {session.audit.potentialGaps.map((g, idx) => (
-                      <li key={`gap-${idx}`} className="flex items-start gap-1.5">
-                        <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
-                        <span>{g}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                )}
               </div>
 
-              {/* 3-5 Targeted Questions with Quick-Select Chips */}
               <div className="space-y-3">
                 {session.audit.questions.map((q, idx) => {
                   const val = session.auditAnswers[q.id] || "";
@@ -1255,13 +1240,12 @@ export function BlueprintStudioModal({
                 })}
               </div>
 
-              {/* Extra Client Notes */}
               <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
                 <label
                   htmlFor="audit-extra-notes"
                   className="block text-xs font-bold text-white"
                 >
-                  Catatan Tambahan / Revisi Khusus (Opsional)
+                  Catatan Tambahan / Perubahan Role &amp; Fitur (Opsional)
                 </label>
                 <textarea
                   id="audit-extra-notes"
@@ -1270,12 +1254,11 @@ export function BlueprintStudioModal({
                   onChange={(e) =>
                     setSession((prev) => ({ ...prev, auditNotes: e.target.value }))
                   }
-                  placeholder="Tulis bagian yang masih kurang, nama brand resmi, nomor WA, atau fitur tambahan yang ingin dipastikan ada..."
+                  placeholder="Tulis bagian yang masih kurang, penambahan/pengurangan role, atau fitur khusus lainnya..."
                   className="mt-2 w-full rounded-xl border border-white/10 bg-slate-950/90 px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-cyan-400/60"
                 />
               </div>
 
-              {/* Agreement Checkbox */}
               <label className="flex cursor-pointer items-start gap-2.5 rounded-2xl border border-emerald-400/30 bg-emerald-500/10 p-3.5 text-xs text-emerald-100">
                 <input
                   type="checkbox"
@@ -1289,7 +1272,7 @@ export function BlueprintStudioModal({
                   className="mt-0.5 h-4 w-4 rounded border-emerald-400 accent-emerald-500"
                 />
                 <span>
-                  Saya telah meninjau konsep visual, flowchart, serta catatan audit di atas dan setuju untuk menyusun{" "}
+                  Saya telah meninjau konsep visual, daftar role, flowchart, serta catatan audit di atas dan setuju menyusun{" "}
                   <strong>Analisa Akhir &amp; Spesifikasi Website</strong>.
                 </span>
               </label>
@@ -1304,12 +1287,44 @@ export function BlueprintStudioModal({
                   TAHAP 5 DARI 6 • ANALISA AKHIR &amp; SPESIFIKASI
                 </span>
                 <h3 className="mt-1.5 text-lg font-extrabold text-white">
-                  {session.finalAnalysis.projectTitle}
+                  {session.finalAnalysis.projectTitle}{" "}
+                  <span className="text-sm font-semibold text-cyan-300">
+                    ({session.finalAnalysis.businessDomain})
+                  </span>
                 </h3>
                 <p className="mt-1 text-xs leading-relaxed text-slate-300">
                   {session.finalAnalysis.executiveSummary}
                 </p>
               </div>
+
+              {/* Dynamic Roles Summary Cards */}
+              {session.finalAnalysis.rolesSummary.length > 0 && (
+                <div className="space-y-2">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-cyan-300">
+                    Pembagian Role Akses ({session.finalAnalysis.rolesSummary.length} Role)
+                  </div>
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                    {session.finalAnalysis.rolesSummary.map((rs, idx) => (
+                      <div
+                        key={`rs-${idx}`}
+                        className="rounded-xl border border-white/10 bg-white/[0.03] p-3"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-extrabold text-white">
+                            {rs.roleName}
+                          </span>
+                          <span className="rounded-md bg-cyan-500/15 px-1.5 py-0.5 text-[9px] font-bold text-cyan-300">
+                            {rs.roleBadge}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-[11px] leading-relaxed text-slate-300">
+                          {rs.mainDuties}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
@@ -1347,7 +1362,6 @@ export function BlueprintStudioModal({
                 </ul>
               </div>
 
-              {/* 3-Layer Technical Spec Card */}
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                 <div className="rounded-xl border border-cyan-500/25 bg-cyan-500/[0.07] p-3">
                   <div className="text-[10px] font-extrabold uppercase text-cyan-300">
@@ -1375,7 +1389,6 @@ export function BlueprintStudioModal({
                 </div>
               </div>
 
-              {/* Compact Execution Prompt Preview */}
               <div className="rounded-2xl border border-white/10 bg-slate-950/90 p-3.5">
                 <div className="mb-1.5 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   <span>Prompt Handoff Ringkas (Siap Eksekusi)</span>
@@ -1405,14 +1418,27 @@ export function BlueprintStudioModal({
                   Blueprint &ldquo;{session.finalAnalysis.projectTitle}&rdquo; Siap Dibangun!
                 </h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
-                  Klik tombol di bawah untuk langsung menyerahkan seluruh spesifikasi 3 lapis ini ke orkestrasi <strong>UI/UX Agent → Frontend Agent → Backend Agent</strong> TerasTech.
+                  Klik tombol di bawah untuk langsung menyerahkan spesifikasi{" "}
+                  <strong>
+                    {session.finalAnalysis.rolesSummary.length ||
+                      selectedConcept?.roles.length ||
+                      1}{" "}
+                    role
+                  </strong>{" "}
+                  ini ke orkestrasi <strong>UI/UX Agent → Frontend Agent → Backend Agent</strong> TerasTech.
                 </p>
               </div>
 
               <div className="grid grid-cols-2 gap-2.5 text-left sm:grid-cols-4">
                 {[
-                  { label: "Konsep Visual", val: selectedConcept?.styleTag.split("•")[0].trim() || "Siap" },
-                  { label: "Flowchart Alur", val: `${session.flowchart?.keyStages.length || 5} Tahap` },
+                  {
+                    label: "Role Akses",
+                    val: `${session.finalAnalysis.rolesSummary.length || selectedConcept?.roles.length || 1} Role`,
+                  },
+                  {
+                    label: "Flowchart Alur",
+                    val: `${session.flowchart?.keyStages.length || 5} Tahap`,
+                  },
                   { label: "Audit Klien", val: "Disetujui" },
                   { label: "Spesifikasi 3 Lapis", val: "Tervalidasi" },
                 ].map((badge) => (
@@ -1446,10 +1472,9 @@ export function BlueprintStudioModal({
           )}
         </div>
 
-        {/* Bottom Action Footer (Fixed) */}
+        {/* Bottom Action Footer */}
         <div className="shrink-0 border-t border-white/10 bg-slate-950/90 px-4 py-3.5 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
-            {/* Back Button */}
             <div>
               {session.activeStep > 1 && (
                 <button
@@ -1469,7 +1494,6 @@ export function BlueprintStudioModal({
               )}
             </div>
 
-            {/* Stage-Specific Primary Actions */}
             <div className="flex flex-wrap items-center gap-2">
               {session.activeStep === 1 && (
                 <button
@@ -1504,7 +1528,7 @@ export function BlueprintStudioModal({
                     title={
                       remainingConceptChanges <= 0
                         ? "Batas maksimal 3x ganti konsep telah tercapai"
-                        : "Generate variasi konsep visual berbeda"
+                        : "Generate variasi konsep visual berbeda (berpindah tab role tidak mengurangi kuota)"
                     }
                     className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] px-4 text-xs font-bold text-slate-100 transition hover:border-cyan-400/50 hover:bg-cyan-500/10 disabled:cursor-not-allowed disabled:opacity-45"
                   >
@@ -1512,7 +1536,7 @@ export function BlueprintStudioModal({
                     <span>
                       {remainingConceptChanges <= 0
                         ? "Batas 3/3 Tercapai"
-                        : `Ganti Konsep Gambar (${remainingConceptChanges} sisa)`}
+                        : `Ganti Konsep / Regenerate (${remainingConceptChanges} sisa)`}
                     </span>
                   </button>
 

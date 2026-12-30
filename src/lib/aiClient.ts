@@ -6400,7 +6400,7 @@ ${curatedImagesList.map((u, idx) => `   ${idx + 1}. ${u}`).join("\n")}
      * Booking / Jadwal: pilih layanan/unit, tanggal, slot jam clickable, ringkasan booking.
      * Katalog / E-commerce: tab kategori, pencarian live, modal detail produk, keranjang drawer.
    - **Global Scope (\`window.*\` — WAJIB):** Semua fungsi event handler yang dipanggil dari atribut HTML (\`onclick\`, \`oninput\`, \`onchange\`, \`onsubmit\`, dll.) **WAJIB** ditempel ke objek \`window\` (\`window.namaFungsi = function(...)\` atau top-level \`function namaFungsi(...)\` di dalam \`<script>\`, JANGAN dibungkus IIFE yang menyembunyikannya) agar tidak pernah memicu \`ReferenceError\`.
-   - **Navigasi SPA Hidup (WAJIB):** Seluruh tombol/link di \`<nav>\` / \`<header>\` wajib terhubung ke fungsi pindah tab/halaman (\`hidden\` / aktif) atau smooth scroll section, dengan *active state* yang jelas, tanpa link kosong atau mengarah ke file \`.html\` lain.
+   - **Navigasi SPA Hidup (WAJIB):** Seluruh tombol/link di \`<nav>\` / \`<header>\` wajib terhubung ke fungsi pindah tab/halaman (\`hidden\` / aktif) atau smooth scroll section, dengan *active state* yang jelas, tanpa link kosong atau mengarah ke file \`.html\` lain. Jika brief/blueprint menyebutkan **lebih dari 1 role pengguna** (mis. Pelanggan + Admin, atau 3+ role), sediakan **Role Switcher** interaktif di navbar/header agar setiap role menampilkan tampilan, menu, dan fitur khusus role tersebut secara nyata!
    - **Data Contoh Awal Otomatis (WAJIB):** Jika aplikasi berupa kasir, klinik, apotek, pendaftaran, reservasi, katalog, atau dashboard, otomatis sertakan **3–6 data contoh awal** yang realistis & relevan di dalam script agar tampilan langsung hidup saat pertama kali dibuka (tidak kosong melompong).
    - **Inisialisasi Aman di \`about:srcdoc\` (WAJIB):** Buat fungsi \`init()\` yang langsung me-render seluruh data awal + memanggil \`if (window.lucide) lucide.createIcons();\`, lalu panggil di akhir \`<script>\` dengan pola persis:
      \`document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();\`
@@ -6686,19 +6686,32 @@ Bangun tampilan visual yang WAH, modern, dan premium (Plus Jakarta Sans, gradasi
 }
 
 // ============================================================================
-// AI BLUEPRINT STUDIO (6-STAGE DYNAMIC VISUAL CONCEPT, FLOWCHART, AUDIT, ANALYSIS)
-// 100% dinamis dari curhat klien via gemini-3.5-flash-lite — ZERO hardcoded business fallback!
+// AI BLUEPRINT STUDIO — GLOBAL DYNAMIC MULTI-ROLE ARCHITECTURE (STAGES 1–6)
+// 100% dinamis dari curhat klien via gemini-3.5-flash-lite — ZERO hardcoded business/role count!
 // ============================================================================
 
 export interface BlueprintFeatureItem {
   title: string;
-  meta: string;
   desc: string;
+  meta?: string;
+}
+
+export interface BlueprintRoleWireframe {
+  roleId: string;
+  roleName: string;
+  roleBadge: string;
+  navItems: string[];
+  heroTitle: string;
+  heroDesc: string;
+  features: BlueprintFeatureItem[];
+  primaryCta: string;
 }
 
 export interface BlueprintVisualConcept {
   id: string;
   attemptNumber: number;
+  projectTitle: string;
+  businessDomain: string;
   title: string;
   subtitle: string;
   styleTag: string;
@@ -6713,24 +6726,12 @@ export interface BlueprintVisualConcept {
     text: string;
     isDark: boolean;
   };
+  roles: BlueprintRoleWireframe[];
+  // Backward-compatible fields derived from roles[0]
   navItems: string[];
   heroTitle: string;
   heroDesc: string;
   features: BlueprintFeatureItem[];
-  heroPreview: {
-    badge: string;
-    headline: string;
-    subheadline: string;
-    primaryCta: string;
-    secondaryCta: string;
-    highlightMetrics: Array<{ label: string; value: string }>;
-  };
-  sections: Array<{
-    title: string;
-    subtitle: string;
-    layoutTag: string;
-    cards: BlueprintFeatureItem[];
-  }>;
 }
 
 export interface BlueprintConceptResponse {
@@ -6769,9 +6770,15 @@ export interface BlueprintAuditResult {
 export interface BlueprintFinalAnalysis {
   ok: boolean;
   projectTitle: string;
+  businessDomain: string;
   executiveSummary: string;
   targetUsers: string;
   visualDirection: string;
+  rolesSummary: Array<{
+    roleName: string;
+    roleBadge: string;
+    mainDuties: string;
+  }>;
   coreFeatures: string[];
   businessFlowSummary: string;
   technicalPlan: ConsultantTechnicalPlan;
@@ -6810,6 +6817,15 @@ const BLUEPRINT_PALETTE_DEFAULTS = [
   },
 ] as const;
 
+function slugifyRoleId(label: string, fallbackIdx: number): string {
+  const slug = label
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 32);
+  return slug || `role-${fallbackIdx + 1}`;
+}
+
 export async function generateBlueprintConceptWithAI(input: {
   story: string;
   attemptNumber: number;
@@ -6845,20 +6861,22 @@ export async function generateBlueprintConceptWithAI(input: {
       ? `\nKonsep sebelumnya (WAJIB buat gaya visual, palet, dan komposisi yang BERBEDA TOTAL dari daftar ini): ${JSON.stringify(prevTitles)}`
       : "";
 
-  const systemPrompt = `Kamu adalah Principal UI/UX Architect di AI Blueprint Studio TerasTech.
-TUGAS: Baca curhatan bisnis klien secara teliti dan rancang SATU konsep visual website yang 100% sesuai konteks bisnis ASLI klien (bisa kos-kosan, klinik, bengkel, kafe, toko kue, gym, katering, jasa, dll. — DILARANG KERAS mengganti ke bisnis lain!).
+  const systemPrompt = `Kamu adalah Principal UI/UX & Multi-Role System Architect di AI Blueprint Studio TerasTech.
 
-ATURAN KETAT:
-- Field "title" WAJIB memakai nama usaha/brand asli yang disebut klien (jika ada), atau nama relevan yang cocok dengan bisnis di curhatan klien.
-- Field "navItems" WAJIB 3–5 menu navigasi spesifik sesuai bisnis klien.
-- Field "heroTitle" & "heroDesc" WAJIB berbicara 100% tentang bisnis klien.
-- Field "features" WAJIB 3–4 fitur utama yang benar-benar diminta/relevan dari curhatan klien.
-- Keluarkan HANYA 1 objek JSON valid sesuai skema berikut (tanpa markdown fence):
+TUGAS UTAMA (MULTI-ROLE DINAMIS GLOBAL):
+1. Baca curhatan bisnis klien secara menyeluruh — DILARANG KERAS meng-hardcode contoh bisnis tertentu atau memaksa jumlah role tertentu!
+2. Deteksi SECARA OTOMATIS berapa banyak role/aktor yang terlibat dari curhatan klien:
+   - Jika curhatan hanya membutuhkan 1 tampilan/aktor (mis. landing page profil usaha atau portofolio) -> hasilkan tepat 1 item di array "roles".
+   - Jika curhatan melibatkan 2 role (mis. pengguna/pelanggan + pengelola/admin) -> hasilkan 2 wireframe role berbeda di array "roles".
+   - Jika curhatan melibatkan 3 atau lebih role -> hasilkan SELURUH role yang disebut/dibutuhkan klien di dalam array "roles" pada 1 respons yang sama, masing-masing dengan menu navigasi, hero, tombol utama, dan 3–4 fitur khusus sesuai tugas role tersebut.
+3. Gunakan nama project/usaha ASLI dari curhatan klien pada "projectTitle" dan kategori bisnis aslinya pada "businessDomain".
+
+Keluarkan HANYA 1 objek JSON valid (tanpa markdown fence) dengan skema universal berikut:
 {
-  "title": "Nama usaha/brand asli klien (maks 55 karakter)",
-  "subtitle": "Tagline/subjudul singkat spesifik bisnis klien",
-  "styleTag": "Contoh: Modern Clean • Emerald Glass / Dark Executive • Cyan / Warm Boutique",
-  "summary": "Ringkasan konsep visual 1-2 kalimat konkret dalam Bahasa Indonesia",
+  "projectTitle": "Nama Project Asli dari Curhat",
+  "businessDomain": "Kategori Bisnis Terdeteksi",
+  "summary": "Ringkasan tujuan website sesuai curhat klien (1-2 kalimat)",
+  "styleTag": "Contoh: Modern Clean • Glass / Dark Executive • Neon / Warm Editorial",
   "typography": "Contoh: Plus Jakarta Sans + Inter",
   "palette": {
     "primary": "#hex",
@@ -6869,69 +6887,53 @@ ATURAN KETAT:
     "text": "#hex",
     "isDark": true | false
   },
-  "navItems": ["3-5 menu navigasi spesifik sesuai bisnis klien"],
-  "heroTitle": "Headline utama 6-12 kata tajam sesuai bisnis klien",
-  "heroDesc": "Deskripsi hero 1-2 kalimat persuasif sesuai bisnis klien",
-  "heroPreview": {
-    "badge": "Badge singkat kredibel sesuai bisnis",
-    "primaryCta": "Label tombol aksi utama",
-    "secondaryCta": "Label tombol aksi sekunder",
-    "highlightMetrics": [
-      { "label": "Metrik 1", "value": "Nilai 1" },
-      { "label": "Metrik 2", "value": "Nilai 2" },
-      { "label": "Metrik 3", "value": "Nilai 3" }
-    ]
-  },
-  "features": [
-    { "title": "Fitur Utama 1", "meta": "Tag/Harga/Status", "desc": "Deskripsi singkat 1 kalimat" },
-    { "title": "Fitur Utama 2", "meta": "Tag/Harga/Status", "desc": "Deskripsi singkat 1 kalimat" },
-    { "title": "Fitur Utama 3", "meta": "Tag/Harga/Status", "desc": "Deskripsi singkat 1 kalimat" },
-    { "title": "Fitur Utama 4", "meta": "Tag/Harga/Status", "desc": "Deskripsi singkat 1 kalimat" }
-  ],
-  "sections": [
+  "roles": [
     {
-      "title": "Judul section modul utama",
-      "subtitle": "Penjelasan singkat",
-      "layoutTag": "Contoh: Bento Grid / Split Interactive / Katalog Kartu",
-      "cards": [
-        { "title": "Kartu 1", "meta": "Badge/Status", "desc": "Deskripsi 1 kalimat" },
-        { "title": "Kartu 2", "meta": "Badge/Status", "desc": "Deskripsi 1 kalimat" },
-        { "title": "Kartu 3", "meta": "Badge/Status", "desc": "Deskripsi 1 kalimat" }
-      ]
+      "roleId": "string-slug-unik",
+      "roleName": "Nama Role (Sesuai Curhat)",
+      "roleBadge": "Label Singkat",
+      "navItems": ["Menu 1", "Menu 2", "Menu 3", "Menu 4"],
+      "heroTitle": "Judul Utama Khusus Role Ini",
+      "heroDesc": "Deskripsi singkat sesuai tugas/kebutuhan role ini",
+      "features": [
+        { "title": "Fitur 1", "desc": "Penjelasan singkat", "meta": "Tag singkat" },
+        { "title": "Fitur 2", "desc": "Penjelasan singkat", "meta": "Tag singkat" },
+        { "title": "Fitur 3", "desc": "Penjelasan singkat", "meta": "Tag singkat" }
+      ],
+      "primaryCta": "Label Tombol Utama"
     }
   ]
 }`;
 
-  const userPrompt = `Data Curhatan Klien (JSON-encoded agar tanda kutip & newline aman):
-${sanitizeForPromptLiteral(sanitizedStory, 1800)}
-${detectedName ? `Nama usaha terdeteksi dari curhatan klien (WAJIB dipertahankan utuh): ${JSON.stringify(detectedName)}` : ""}
-Percobaan konsep ke-${input.attemptNumber} dari maksimal 3.${prevNote}`;
+  const userPrompt = `Curhatan Klien (JSON-encoded agar tanda kutip & newline aman):
+${sanitizeForPromptLiteral(sanitizedStory, 2000)}
+${detectedName ? `Nama project/usaha terdeteksi dari curhat klien (WAJIB dipertahankan utuh): ${JSON.stringify(detectedName)}` : ""}
+Percobaan konsep visual ke-${input.attemptNumber} dari maksimal 3.${prevNote}`;
 
   try {
     const raw = await runWithGlobalGeminiLock(
-      `AI Blueprint Studio merancang konsep visual #${input.attemptNumber}...`,
+      `AI Blueprint Studio merancang konsep visual multi-role #${input.attemptNumber}...`,
       () =>
         callGeminiJson<{
-          title?: string;
-          subtitle?: string;
-          styleTag?: string;
+          projectTitle?: string;
+          businessDomain?: string;
           summary?: string;
+          styleTag?: string;
           typography?: string;
           palette?: Partial<BlueprintVisualConcept["palette"]>;
-          navItems?: string[];
-          heroTitle?: string;
-          heroDesc?: string;
-          heroPreview?: Partial<BlueprintVisualConcept["heroPreview"]>;
-          features?: Array<Partial<BlueprintFeatureItem>>;
-          sections?: Array<{
-            title?: string;
-            subtitle?: string;
-            layoutTag?: string;
-            cards?: Array<Partial<BlueprintFeatureItem>>;
+          roles?: Array<{
+            roleId?: string;
+            roleName?: string;
+            roleBadge?: string;
+            navItems?: string[];
+            heroTitle?: string;
+            heroDesc?: string;
+            features?: Array<Partial<BlueprintFeatureItem>>;
+            primaryCta?: string;
           }>;
-        }>(systemPrompt, userPrompt, apiKey, undefined, 45000, {
+        }>(systemPrompt, userPrompt, apiKey, undefined, 50000, {
           temperature: 0.65,
-          maxOutputTokens: 2048,
+          maxOutputTokens: 4096,
         })
     );
 
@@ -6944,83 +6946,88 @@ Percobaan konsep ke-${input.attemptNumber} dari maksimal 3.${prevNote}`;
         (input.attemptNumber - 1) % BLUEPRINT_PALETTE_DEFAULTS.length
       ];
 
-    const title =
-      asNonEmptyString(raw.title) || detectedName || "Konsep Website Klien";
-    const heroTitle =
-      asNonEmptyString(raw.heroTitle) ||
-      asNonEmptyString(raw.heroPreview?.headline) ||
-      title;
-    const heroDesc =
-      asNonEmptyString(raw.heroDesc) ||
-      asNonEmptyString(raw.heroPreview?.subheadline) ||
-      asNonEmptyString(raw.summary) ||
-      sanitizedStory.slice(0, 140);
+    const projectTitle =
+      asNonEmptyString(raw.projectTitle) || detectedName || "Project Website Klien";
+    const businessDomain =
+      asNonEmptyString(raw.businessDomain) || "Aplikasi Web Bisnis";
 
-    const navItems =
-      Array.isArray(raw.navItems) && raw.navItems.length >= 2
-        ? raw.navItems
-            .filter((x): x is string => typeof x === "string" && x.trim().length > 0)
-            .slice(0, 5)
-        : ["Beranda", "Layanan", "Fitur Utama", "Kontak"];
+    const usedRoleIds = new Set<string>();
+    const roles: BlueprintRoleWireframe[] = Array.isArray(raw.roles)
+      ? raw.roles
+          .filter(
+            (r) =>
+              r &&
+              (typeof r.roleName === "string" || typeof r.heroTitle === "string")
+          )
+          .slice(0, 6)
+          .map((r, idx) => {
+            const roleName =
+              asNonEmptyString(r.roleName) || `Pengguna ${idx + 1}`;
+            let roleId = slugifyRoleId(
+              asNonEmptyString(r.roleId) || roleName,
+              idx
+            );
+            while (usedRoleIds.has(roleId)) {
+              roleId = `${roleId}-${idx + 1}`;
+            }
+            usedRoleIds.add(roleId);
 
-    const features: BlueprintFeatureItem[] =
-      Array.isArray(raw.features) && raw.features.length > 0
-        ? raw.features.slice(0, 4).map((f, idx) => ({
-            title: asNonEmptyString(f?.title) || `Fitur ${idx + 1}`,
-            meta: asNonEmptyString(f?.meta) || "Utama",
-            desc: asNonEmptyString(f?.desc) || "",
-          }))
-        : Array.isArray(raw.sections?.[0]?.cards) &&
-            raw.sections![0]!.cards!.length > 0
-          ? raw.sections![0]!.cards!.slice(0, 4).map((c, idx) => ({
-              title: asNonEmptyString(c?.title) || `Fitur ${idx + 1}`,
-              meta: asNonEmptyString(c?.meta) || "Utama",
-              desc: asNonEmptyString(c?.desc) || "",
-            }))
-          : [];
+            const navItems =
+              Array.isArray(r.navItems) && r.navItems.length >= 2
+                ? r.navItems
+                    .filter(
+                      (n): n is string =>
+                        typeof n === "string" && n.trim().length > 0
+                    )
+                    .slice(0, 5)
+                : ["Beranda", "Menu Utama", "Aktivitas"];
 
-    if (features.length === 0) {
+            const features: BlueprintFeatureItem[] =
+              Array.isArray(r.features) && r.features.length > 0
+                ? r.features.slice(0, 4).map((f, fIdx) => ({
+                    title: asNonEmptyString(f?.title) || `Fitur ${fIdx + 1}`,
+                    desc: asNonEmptyString(f?.desc) || "",
+                    meta: asNonEmptyString(f?.meta) || "Aktif",
+                  }))
+                : [];
+
+            return {
+              roleId,
+              roleName,
+              roleBadge: asNonEmptyString(r.roleBadge) || `Role ${idx + 1}`,
+              navItems,
+              heroTitle:
+                asNonEmptyString(r.heroTitle) || `${projectTitle} — ${roleName}`,
+              heroDesc:
+                asNonEmptyString(r.heroDesc) ||
+                asNonEmptyString(raw.summary) ||
+                sanitizedStory.slice(0, 140),
+              features,
+              primaryCta: asNonEmptyString(r.primaryCta) || "Mulai Sekarang",
+            };
+          })
+          .filter((r) => r.features.length > 0)
+      : [];
+
+    if (roles.length === 0) {
       throw new Error(
-        "Respons konsep visual dari Gemini belum menyertakan daftar fitur utama."
+        "Respons konsep visual dari Gemini belum memuat array roles & fitur yang valid."
       );
     }
 
-    const sections =
-      Array.isArray(raw.sections) && raw.sections.length > 0
-        ? raw.sections.slice(0, 2).map((sec, sIdx) => ({
-            title: asNonEmptyString(sec?.title) || `Bagian ${sIdx + 1}`,
-            subtitle: asNonEmptyString(sec?.subtitle) || "",
-            layoutTag: asNonEmptyString(sec?.layoutTag) || "Modern Grid",
-            cards:
-              Array.isArray(sec?.cards) && sec.cards.length > 0
-                ? sec.cards.slice(0, 4).map((c, cIdx) => ({
-                    title: asNonEmptyString(c?.title) || `Item ${cIdx + 1}`,
-                    meta: asNonEmptyString(c?.meta) || "Aktif",
-                    desc: asNonEmptyString(c?.desc) || "",
-                  }))
-                : features.slice(0, 3),
-          }))
-        : [
-            {
-              title: `Fitur Utama ${title}`,
-              subtitle: asNonEmptyString(raw.subtitle) || "",
-              layoutTag: "Modern Grid",
-              cards: features,
-            },
-          ];
+    const primaryRole = roles[0];
 
     const concept: BlueprintVisualConcept = {
       id: `bp-concept-${Date.now()}-${input.attemptNumber}`,
       attemptNumber: input.attemptNumber,
-      title,
-      subtitle:
-        asNonEmptyString(raw.subtitle) ||
-        asNonEmptyString(raw.styleTag) ||
-        `Konsep #${input.attemptNumber}`,
+      projectTitle,
+      businessDomain,
+      title: projectTitle,
+      subtitle: businessDomain,
       styleTag:
         asNonEmptyString(raw.styleTag) ||
         (basePalette.isDark ? "Modern Dark • Glass" : "Modern Clean • SaaS"),
-      summary: asNonEmptyString(raw.summary) || heroDesc,
+      summary: asNonEmptyString(raw.summary) || primaryRole.heroDesc,
       typography: asNonEmptyString(raw.typography) || "Plus Jakarta Sans + Inter",
       palette: {
         primary: isHex(raw.palette?.primary, basePalette.primary),
@@ -7034,31 +7041,11 @@ Percobaan konsep ke-${input.attemptNumber} dari maksimal 3.${prevNote}`;
             ? raw.palette.isDark
             : basePalette.isDark,
       },
-      navItems,
-      heroTitle,
-      heroDesc,
-      features,
-      heroPreview: {
-        badge: asNonEmptyString(raw.heroPreview?.badge) || title,
-        headline: heroTitle,
-        subheadline: heroDesc,
-        primaryCta: asNonEmptyString(raw.heroPreview?.primaryCta) || "Mulai Sekarang",
-        secondaryCta:
-          asNonEmptyString(raw.heroPreview?.secondaryCta) || "Lihat Detail",
-        highlightMetrics:
-          Array.isArray(raw.heroPreview?.highlightMetrics) &&
-          raw.heroPreview!.highlightMetrics.length > 0
-            ? raw.heroPreview!.highlightMetrics.slice(0, 3).map((m, idx) => ({
-                label: asNonEmptyString(m?.label) || `Info ${idx + 1}`,
-                value: asNonEmptyString(m?.value) || "Aktif",
-              }))
-            : [
-                { label: "Perangkat", value: "HP & Laptop" },
-                { label: "Akses", value: "Real-time" },
-                { label: "Interaksi", value: "Langsung" },
-              ],
-      },
-      sections,
+      roles,
+      navItems: primaryRole.navItems,
+      heroTitle: primaryRole.heroTitle,
+      heroDesc: primaryRole.heroDesc,
+      features: primaryRole.features,
     };
 
     return { ok: true, concept, usedGemini: true };
@@ -7086,42 +7073,48 @@ export async function generateBlueprintFlowchartWithAI(input: {
       flowSummary: "",
       keyStages: [],
       usedGemini: false,
-      errorMessage: `Gemini API Key belum diatur. Klik "Atur API Key" untuk menyusun flowchart asli sesuai bisnis "${input.concept.title}".`,
+      errorMessage: `Gemini API Key belum diatur. Klik "Atur API Key" untuk menyusun flowchart asli sesuai project "${input.concept.projectTitle}".`,
     };
   }
 
   const sanitizedStory = sanitizeUserInput(input.story);
 
   const systemPrompt = `Kamu adalah System Analyst di AI Blueprint Studio TerasTech.
-Buat diagram flowchart Mermaid.js (\`flowchart TD\`) yang menggambarkan alur ASLI dan SPESIFIK untuk bisnis klien berdasarkan curhatan & konsep terpilih (DILARANG memakai alur bisnis lain!).
+Buat diagram flowchart Mermaid.js (\`flowchart TD\`) yang menggambarkan alur ASLI dan SPESIFIK untuk SELURUH role yang ada pada konsep terpilih (${input.concept.roles.length} role) — DILARANG memakai alur bisnis lain!
+- Jika ada 1 role: gambarkan perjalanan lengkap pengguna dari awal sampai selesai.
+- Jika ada 2+ role: gambarkan interaksi & perpindahan data antar setiap role secara jelas (beri label role pada setiap node, mis. \`[Pelanggan]\`, \`[Staf]\`, \`[Admin]\`).
 
 ATURAN KETAT MERMAID.JS:
 - Wajib diawali \`flowchart TD\`
-- Gunakan 6–9 node dengan ID singkat (A, B, C, D, ...) dan WAJIB bungkus SEMUA label teks dalam tanda kutip ganda, contoh: \`A["Buka Halaman Utama"] --> B["Pilih Kamar / Layanan"]\`
+- Gunakan 6–11 node dengan ID singkat (A, B, C, D, ...) dan WAJIB bungkus SEMUA label teks dalam tanda kutip ganda, contoh: \`A["Pengguna: Buka Beranda"] --> B["Admin: Verifikasi Data"]\`
 - DILARANG memakai tag HTML, tanda kutip ganda di dalam label, atau markdown fence \`\`\` di dalam field \`mermaidCode\`.
 
 Keluarkan HANYA 1 objek JSON valid:
 {
   "mermaidCode": "flowchart TD\\n  A[\\"Label\\"] --> B[\\"Label\\"]...",
-  "flowSummary": "Ringkasan alur kerja spesifik bisnis klien 1-2 kalimat dalam Bahasa Indonesia",
+  "flowSummary": "Ringkasan alur kerja lintas role spesifik project ini (1-2 kalimat Bahasa Indonesia)",
   "keyStages": [
-    { "step": "1", "title": "Nama Tahap Spesifik", "detail": "Penjelasan singkat 1 kalimat" }
+    { "step": "1", "title": "Nama Tahap (sebutkan role terkait)", "detail": "Penjelasan singkat 1 kalimat" }
   ]
 }`;
 
   const userPrompt = `Curhatan klien (JSON-encoded):
 ${sanitizeForPromptLiteral(sanitizedStory, 1200)}
-Konsep visual terpilih: ${JSON.stringify({
-    title: input.concept.title,
-    subtitle: input.concept.subtitle,
-    navItems: input.concept.navItems,
-    heroTitle: input.concept.heroTitle,
-    features: input.concept.features.map((f) => f.title),
+Konsep terpilih: ${JSON.stringify({
+    projectTitle: input.concept.projectTitle,
+    businessDomain: input.concept.businessDomain,
+    roles: input.concept.roles.map((r) => ({
+      roleName: r.roleName,
+      roleBadge: r.roleBadge,
+      navItems: r.navItems,
+      primaryCta: r.primaryCta,
+      features: r.features.map((f) => f.title),
+    })),
   })}`;
 
   try {
     const raw = await runWithGlobalGeminiLock(
-      "AI Blueprint Studio menyusun flowchart Mermaid...",
+      "AI Blueprint Studio menyusun flowchart multi-role Mermaid...",
       () =>
         callGeminiJson<{
           mermaidCode?: string;
@@ -7129,7 +7122,7 @@ Konsep visual terpilih: ${JSON.stringify({
           keyStages?: Array<{ step?: string; title?: string; detail?: string }>;
         }>(systemPrompt, userPrompt, apiKey, undefined, 45000, {
           temperature: 0.35,
-          maxOutputTokens: 1800,
+          maxOutputTokens: 2048,
         })
     );
 
@@ -7157,7 +7150,7 @@ Konsep visual terpilih: ${JSON.stringify({
       mermaidCode,
       flowSummary:
         asNonEmptyString(raw.flowSummary) ||
-        `Alur kerja lengkap untuk ${input.concept.title}.`,
+        `Alur kerja lengkap untuk ${input.concept.projectTitle}.`,
       keyStages,
       usedGemini: true,
     };
@@ -7189,24 +7182,24 @@ export async function generateBlueprintAuditWithAI(input: {
       potentialGaps: [],
       questions: [],
       usedGemini: false,
-      errorMessage: `Gemini API Key belum diatur. Klik "Atur API Key" agar AI dapat mengaudit konsep & menyusun pertanyaan spesifik untuk "${input.concept.title}".`,
+      errorMessage: `Gemini API Key belum diatur. Klik "Atur API Key" agar AI dapat mengaudit konsep & menyusun pertanyaan spesifik untuk "${input.concept.projectTitle}".`,
     };
   }
 
   const sanitizedStory = sanitizeUserInput(input.story);
 
   const systemPrompt = `Kamu adalah Senior Product Auditor di AI Blueprint Studio TerasTech.
-Audit konsep visual & flowchart bisnis ASLI klien secara tajam, lalu susun **3–5 pertanyaan audit yang 100% SPESIFIK sesuai jenis bisnis klien** (contoh: untuk kos-kosan tanyakan tipe kamar/fasilitas/DP/jatuh tempo sewa; untuk bengkel tanyakan jenis servis/antrean mekanik/estimasi sparepart; untuk toko kue tanyakan pre-order/custom ucapan/pengiriman; DILARANG pertanyaan generik yang sama untuk semua bisnis!).
+Audit konsep visual multi-role (${input.concept.roles.length} role) & flowchart bisnis ASLI klien secara objektif, lalu susun **3–5 pertanyaan audit yang 100% SPESIFIK sesuai domain & role bisnis klien** (periksa batasan akses antar role, alur persetujuan/transaksi, data wajib, atau fitur yang mungkin terlewat — DILARANG pertanyaan generik yang sama untuk semua bisnis!).
 
 Keluarkan HANYA 1 objek JSON valid:
 {
-  "auditSummary": "Ringkasan audit 1-2 kalimat ramah & objektif merujuk langsung nama & jenis usaha klien",
+  "auditSummary": "Ringkasan audit 1-2 kalimat ramah & objektif merujuk langsung nama project, domain & role yang terdeteksi",
   "strengths": ["2-3 kelebihan rencana saat ini"],
-  "potentialGaps": ["2-3 potensi kekurangan/hal spesifik bisnis yang perlu dikonfirmasi"],
+  "potentialGaps": ["2-3 potensi kekurangan/hal spesifik bisnis & role yang perlu dikonfirmasi"],
   "questions": [
     {
       "id": "q1",
-      "question": "Pertanyaan singkat, konkret & spesifik untuk bisnis klien",
+      "question": "Pertanyaan singkat, konkret & spesifik untuk bisnis/role klien",
       "placeholder": "Contoh jawaban relevan...",
       "quickOptions": ["Opsi cepat 1", "Opsi cepat 2", "Opsi cepat 3"]
     }
@@ -7216,11 +7209,14 @@ Keluarkan HANYA 1 objek JSON valid:
   const userPrompt = `Curhatan klien (JSON-encoded):
 ${sanitizeForPromptLiteral(sanitizedStory, 1000)}
 Konsep terpilih: ${JSON.stringify({
-    title: input.concept.title,
-    subtitle: input.concept.subtitle,
+    projectTitle: input.concept.projectTitle,
+    businessDomain: input.concept.businessDomain,
     styleTag: input.concept.styleTag,
-    navItems: input.concept.navItems,
-    features: input.concept.features.map((f) => f.title),
+    roles: input.concept.roles.map((r) => ({
+      roleName: r.roleName,
+      roleBadge: r.roleBadge,
+      features: r.features.map((f) => f.title),
+    })),
   })}
 Ringkasan Flowchart: ${JSON.stringify(input.flowchart.flowSummary)}
 Tahap Flowchart: ${JSON.stringify(
@@ -7229,7 +7225,7 @@ Tahap Flowchart: ${JSON.stringify(
 
   try {
     const raw = await runWithGlobalGeminiLock(
-      "AI Blueprint Studio mengaudit konsep & flowchart...",
+      "AI Blueprint Studio mengaudit konsep multi-role & flowchart...",
       () =>
         callGeminiJson<Partial<BlueprintAuditResult>>(
           systemPrompt,
@@ -7275,7 +7271,7 @@ Tahap Flowchart: ${JSON.stringify(
       ok: true,
       auditSummary:
         asNonEmptyString(raw.auditSummary) ||
-        `Audit rencana website ${input.concept.title}.`,
+        `Audit rencana website ${input.concept.projectTitle}.`,
       strengths:
         Array.isArray(raw.strengths) && raw.strengths.length > 0
           ? raw.strengths.filter((s): s is string => typeof s === "string").slice(0, 3)
@@ -7317,15 +7313,17 @@ export async function generateBlueprintFinalAnalysisWithAI(input: {
     return {
       ok: false,
       projectTitle: "",
+      businessDomain: "",
       executiveSummary: "",
       targetUsers: "",
       visualDirection: "",
+      rolesSummary: [],
       coreFeatures: [],
       businessFlowSummary: "",
       technicalPlan: { uiux: "", frontend: "", backend: "" },
       executionPrompt: "",
       usedGemini: false,
-      errorMessage: `Gemini API Key belum diatur. Klik "Atur API Key" untuk menyusun analisa akhir "${input.concept.title}".`,
+      errorMessage: `Gemini API Key belum diatur. Klik "Atur API Key" untuk menyusun analisa akhir "${input.concept.projectTitle}".`,
     };
   }
 
@@ -7340,34 +7338,37 @@ export async function generateBlueprintFinalAnalysisWithAI(input: {
     .filter(Boolean);
 
   const systemPrompt = `Kamu adalah Principal Solutions Architect di AI Blueprint Studio TerasTech.
-Rangkum seluruh hasil diskusi (curhatan awal + konsep visual terpilih + flowchart + jawaban audit klien) menjadi dokumen Analisa & Spesifikasi Website yang 100% sesuai bisnis ASLI klien, PADAT, TERSTRUKTUR, dan RINGKAS (hemat token) siap dieksekusi oleh 3 AI Agent (UI/UX → Frontend → Backend).
+Rangkum seluruh hasil diskusi (curhatan awal + konsep multi-role terpilih + flowchart + jawaban audit klien) menjadi dokumen Analisa & Spesifikasi Website yang 100% sesuai bisnis ASLI & seluruh role klien, PADAT, TERSTRUKTUR, dan RINGKAS (hemat token) siap dieksekusi oleh 3 AI Agent (UI/UX → Frontend → Backend).
 
 Keluarkan HANYA 1 objek JSON valid:
 {
-  "projectTitle": "Nama proyek/brand asli klien yang bersih & profesional",
+  "projectTitle": "Nama project/brand asli klien",
+  "businessDomain": "Kategori bisnis asli klien",
   "executiveSummary": "Ringkasan tujuan & nilai website dalam 2 kalimat tajam",
-  "targetUsers": "Segmen pengguna utama (1 kalimat)",
+  "targetUsers": "Segmen pengguna & seluruh role yang dilayani (1 kalimat)",
   "visualDirection": "Arah visual, palet warna hex, mode terang/gelap, dan tipografi (1 kalimat)",
+  "rolesSummary": [
+    { "roleName": "Nama Role", "roleBadge": "Label", "mainDuties": "Ringkasan tampilan & tugas utama role ini (1 kalimat)" }
+  ],
   "coreFeatures": ["5-6 poin fitur inti konkret yang wajib dibangun"],
-  "businessFlowSummary": "Ringkasan alur pengguna singkat (Tahap A -> Tahap B -> Tahap C -> Tahap D)",
+  "businessFlowSummary": "Ringkasan alur pengguna lintas role singkat (Tahap A -> Tahap B -> Tahap C)",
   "technicalPlan": {
-    "uiux": "Spesifikasi ringkas UI/UX (maks 160 karakter)",
-    "frontend": "Spesifikasi ringkas Frontend & interaksi (maks 160 karakter)",
+    "uiux": "Spesifikasi ringkas UI/UX & Role Switcher jika >1 role (maks 160 karakter)",
+    "frontend": "Spesifikasi ringkas Frontend, navigasi SPA & interaksi per role (maks 160 karakter)",
     "backend": "Spesifikasi ringkas Backend, data & integrasi WA/PNG (maks 160 karakter)"
   },
-  "executionPrompt": "Prompt eksekusi siap pakai untuk generator TerasTech (padat, lengkap, maks 780 karakter, wajib memuat nama brand asli, kebutuhan bisnis asli, gaya visual, alur flowchart, dan jawaban audit klien)"
+  "executionPrompt": "Prompt eksekusi siap pakai untuk generator TerasTech (padat, lengkap, maks 820 karakter, wajib memuat nama project asli, seluruh role akses yang terdeteksi + fitur tiap role, gaya visual, alur flowchart, dan jawaban audit klien)"
 }`;
 
   const userPrompt = `Curhatan awal (JSON-encoded):
 ${sanitizeForPromptLiteral(sanitizedStory, 1000)}
-Konsep terpilih: ${JSON.stringify({
-    title: input.concept.title,
-    subtitle: input.concept.subtitle,
+Konsep multi-role terpilih: ${JSON.stringify({
+    projectTitle: input.concept.projectTitle,
+    businessDomain: input.concept.businessDomain,
     styleTag: input.concept.styleTag,
     typography: input.concept.typography,
     palette: input.concept.palette,
-    navItems: input.concept.navItems,
-    features: input.concept.features,
+    roles: input.concept.roles,
   })}
 Flowchart: ${JSON.stringify(
     input.flowchart.keyStages.map((s) => `${s.step}. ${s.title} (${s.detail})`)
@@ -7377,7 +7378,7 @@ Catatan tambahan klien: ${sanitizeForPromptLiteral(sanitizedNotes || "Tidak ada"
 
   try {
     const raw = await runWithGlobalGeminiLock(
-      "AI Blueprint Studio merangkum analisa akhir...",
+      "AI Blueprint Studio merangkum analisa akhir multi-role...",
       () =>
         callGeminiJson<Partial<BlueprintFinalAnalysis>>(
           systemPrompt,
@@ -7385,7 +7386,7 @@ Catatan tambahan klien: ${sanitizeForPromptLiteral(sanitizedNotes || "Tidak ada"
           apiKey,
           undefined,
           45000,
-          { temperature: 0.35, maxOutputTokens: 2048 }
+          { temperature: 0.35, maxOutputTokens: 2400 }
         )
     );
 
@@ -7396,37 +7397,66 @@ Catatan tambahan klien: ${sanitizeForPromptLiteral(sanitizedNotes || "Tidak ada"
       );
     }
 
+    const rolesSummary =
+      Array.isArray(raw.rolesSummary) && raw.rolesSummary.length > 0
+        ? raw.rolesSummary.slice(0, 6).map((rs, idx) => ({
+            roleName:
+              asNonEmptyString(rs?.roleName) ||
+              input.concept.roles[idx]?.roleName ||
+              `Role ${idx + 1}`,
+            roleBadge:
+              asNonEmptyString(rs?.roleBadge) ||
+              input.concept.roles[idx]?.roleBadge ||
+              `Role ${idx + 1}`,
+            mainDuties:
+              asNonEmptyString(rs?.mainDuties) ||
+              input.concept.roles[idx]?.heroDesc ||
+              "",
+          }))
+        : input.concept.roles.map((r) => ({
+            roleName: r.roleName,
+            roleBadge: r.roleBadge,
+            mainDuties: r.heroDesc,
+          }));
+
     return {
       ok: true,
-      projectTitle: asNonEmptyString(raw.projectTitle) || input.concept.title,
+      projectTitle:
+        asNonEmptyString(raw.projectTitle) || input.concept.projectTitle,
+      businessDomain:
+        asNonEmptyString(raw.businessDomain) || input.concept.businessDomain,
       executiveSummary:
         asNonEmptyString(raw.executiveSummary) || input.concept.summary,
       targetUsers:
-        asNonEmptyString(raw.targetUsers) || "Pengguna & pelanggan utama bisnis",
+        asNonEmptyString(raw.targetUsers) ||
+        input.concept.roles.map((r) => r.roleName).join(", "),
       visualDirection:
         asNonEmptyString(raw.visualDirection) ||
         `${input.concept.styleTag} • ${input.concept.typography}`,
+      rolesSummary,
       coreFeatures:
         Array.isArray(raw.coreFeatures) && raw.coreFeatures.length > 0
           ? raw.coreFeatures
-              .filter((f): f is string => typeof f === "string" && f.trim().length > 0)
+              .filter(
+                (f): f is string => typeof f === "string" && f.trim().length > 0
+              )
               .slice(0, 7)
-          : input.concept.features.map((f) => f.title),
+          : input.concept.roles.flatMap((r) => r.features.map((f) => f.title)).slice(0, 6),
       businessFlowSummary:
         asNonEmptyString(raw.businessFlowSummary) ||
         input.flowchart.keyStages.map((s) => s.title).join(" → "),
       technicalPlan: {
         uiux:
           asNonEmptyString(raw.technicalPlan?.uiux) ||
-          `${input.concept.styleTag}, ${input.concept.typography}, palet ${input.concept.palette.primary}`,
+          `${input.concept.styleTag}, ${input.concept.typography}, palet ${input.concept.palette.primary}${input.concept.roles.length > 1 ? ` + Role Switcher (${input.concept.roles.length} role)` : ""}`,
         frontend:
           asNonEmptyString(raw.technicalPlan?.frontend) ||
-          `Navigasi SPA aktif (${input.concept.navItems.join(", ")}), fitur interaktif & data contoh awal`,
+          `Navigasi SPA aktif untuk ${input.concept.roles.map((r) => r.roleName).join(", ")}, fitur interaktif & data awal`,
         backend:
           asNonEmptyString(raw.technicalPlan?.backend) ||
           "Integrasi submitOrderToBackend() ke PostgreSQL & konfirmasi WhatsApp",
       },
-      executionPrompt: executionPrompt.slice(0, 900),
+      executionPrompt: executionPrompt.slice(0, 950),
       usedGemini: true,
     };
   } catch (error) {
@@ -7435,9 +7465,11 @@ Catatan tambahan klien: ${sanitizeForPromptLiteral(sanitizedNotes || "Tidak ada"
     return {
       ok: false,
       projectTitle: "",
+      businessDomain: "",
       executiveSummary: "",
       targetUsers: "",
       visualDirection: "",
+      rolesSummary: [],
       coreFeatures: [],
       businessFlowSummary: "",
       technicalPlan: { uiux: "", frontend: "", backend: "" },
