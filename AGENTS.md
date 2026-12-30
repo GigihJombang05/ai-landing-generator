@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 11.43.21 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 11.47.31 |
 | **Brand / Produk Klien** | Kos Nyaman Asri |
 | **Slug Proyek** | `kos-nyaman-asri` |
 | **Jenis Alur Bisnis** | Booking Jadwal & Slot Jam (`booking_schedule`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 15 revisi |
+| **Total Revisi** | 16 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri&mode=live |
 
@@ -53,7 +53,21 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (15)
+## 5. Riwayat Revisi Klien Terkini (16)
+
+### Revisi #16 — 11.47 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "hasil bagikan nya berbentuk gambar / png bukan text STRUK DIGITAL KOS NYAMAN ASRI
+
+No. Pesanan: BKG-4102
+Nama Pemesan: Mus
+Unit Kos: Kamar Kos Standar K-01
+Jadwal Masuk: 2027-01-02
+Metode Bayar: QRIS
+Total Biaya: Rp 1.200.000
+
+Terima kasih telah mempercayai Kos Nyaman Asri!"
+- **Perubahan Diterapkan:**
+  - Mengubah fungsi shareReceipt() dan printReceipt() untuk merender dan mengunduh struk digital sebagai file gambar PNG menggunakan HTML5 Canvas.
 
 ### Revisi #15 — 11.43 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "bagikan via WA dan lainnya, bukan cetak lagi"
