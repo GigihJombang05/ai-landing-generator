@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 11.24.40 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 11.29.08 |
 | **Brand / Produk Klien** | Kos Nyaman Asri |
 | **Slug Proyek** | `kos-nyaman-asri` |
 | **Jenis Alur Bisnis** | Booking Jadwal & Slot Jam (`booking_schedule`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 10 revisi |
+| **Total Revisi** | 11 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri&mode=live |
 
@@ -53,7 +53,19 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (10)
+## 5. Riwayat Revisi Klien Terkini (11)
+
+### Revisi #11 — 11.29 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Update Label & Fungsi Tombol Struk Standar):
+- Perbarui modal pop-up struk digital pada website Kos Nyaman Asri.
+- Ubah teks tombol utama menjadi 'Cetak' (dengan fungsi cetak struk), tombol kedua menjadi 'Bagikan' (dengan fungsi Web Share API…
+- Gunakan palet warna matcha (#059669) untuk tombol utama dan pastikan layout tetap rapi.
+- UI/UX: Menyesuaikan teks tombol di modal struk digital: Tombol 1 bertuliskan 'Cetak' dengan ikon printer, Tombol 2…
+- Frontend: Memperbarui komponen React modal sukses booking untuk merender teks tombol sesuai permintaan klien, mengaktifkan…
+- Backend: Memastikan log transaksi di public.business_orders dengan kode BKG-4102 terekam dengan benar saat…
+- Lampiran visual: Screenshot 2026-12-30 112543.png (170 KB)"
+- **Perubahan Diterapkan:**
+  - Memperbarui modal pop-up struk digital dengan tombol 'Cetak' (ikon printer, matcha #059669) & tombol 'Bagikan' (Web Share API) serta logging BKG-4102
 
 ### Revisi #10 — 11.24 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Cetak Struk (Thermal Print)
