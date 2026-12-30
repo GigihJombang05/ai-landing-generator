@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 11.55.00 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 11.55.38 |
 | **Brand / Produk Klien** | Kos Nyaman Asri |
 | **Slug Proyek** | `kos-nyaman-asri` |
 | **Jenis Alur Bisnis** | Booking Jadwal & Slot Jam (`booking_schedule`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 18 revisi |
+| **Total Revisi** | 17 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri&mode=live |
 
@@ -53,18 +53,7 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (18)
-
-### Revisi #18 — 11.55 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
-- **Instruksi Klien:** "Fokus Revisi (Custom Modal Share Panel ala Windows Share Sheet):
-- Buat komponen custom modal share bergaya grid ikon aplikasi (WhatsApp, Download, Copy Link) pada halaman sukses pemesanan unit…
-- Saat pengguna mengklik salah satu ikon, sistem otomatis mengunduh file gambar struk BKG-4102 dan membuka redirect API WhatsApp…
-- UI/UX: Mendesain komponen custom modal popup dengan grid ikon aplikasi (WhatsApp, Download, Copy Link) bergaya sistem…
-- Frontend: Mengimplementasikan fungsi unduh gambar otomatis via tag <a>, tombol direct link API WhatsApp wa.me/?text=...…
-- Backend: Membuat endpoint pelacakan event share di PostgreSQL untuk metrik klik tombol bagikan pada tabel…
-- Lampiran visual: Screenshot 2026-12-30 112733.png (279 KB)"
-- **Perubahan Diterapkan:**
-  - Menambahkan Custom Modal Share Panel ala Windows Share Sheet dengan fitur unduh gambar BKG-4102, redirect API WhatsApp wa.me/?text=..., Copy Link, dan pencatatan event share di backend PostgreSQL.
+## 5. Riwayat Revisi Klien Terkini (17)
 
 ### Revisi #17 — 11.48 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "di bagikan via wa dll tapi berbentuk gambar atau png bukan text bukan juga cetak ulang"
