@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Kesegaran Alami & Kopi Pilihan dalam Setiap Tegukan |
 | **Slug URL** | `seduh-peras` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 10.01.49 |
+| **Total Revisi Final** | 1 revisi |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 10.05.00 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=seduh-peras |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=seduh-peras&mode=live |
 
@@ -92,7 +92,13 @@ Tampilannya segar, modern, perpaduan warna hijau daun, cokelat kopi, dan putih k
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
+1. **[10.04]** "Fokus Revisi (Fix API & Database Transaction (Direct Checkout)):
+- Perbaiki koneksi backend website Seduh & Peras.
+- Implementasikan error handling fetch API saat tombol Selesaikan Pesanan diklik, simpan transaksi ke tabel public.business_orders…
+- UI/UX: Menambahkan indikator loading spinner pada tombol Selesaikan Pesanan dan modal sukses transaksi berukuran compact…
+- Frontend: Implementasi error handling pada fetch API, state management keranjang yang persisten, dan sanitasi nomor…
+- Backend: Membetulkan POST /api/orders untuk menyimpan data ke public.business_orders, menghasilkan kode unik…
+- Lampiran visual: Screenshot 2026-12-30 100335.png (322 KB)" → Perbaikan Error Handling POST /api/orders & Simulasi Backend Supabase public.business_orders; Loading spinner compact modal sukses transaksi; State Management keranjang persisten (localStorage) & Sanitasi nomor WhatsApp
 
 ---
 
