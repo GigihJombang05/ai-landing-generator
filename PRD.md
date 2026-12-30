@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Sistem Booking Lapangan & Manajemen Venue Olahraga Real-Time |
 | **Slug URL** | `sportarena` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 2 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 08.52.36 |
+| **Total Revisi Final** | 3 revisi |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 08.56.08 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=sportarena |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=sportarena&mode=live |
 
@@ -119,8 +119,33 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[08.52]** "buatkan kosong atau belum ada data untuk halaman Jadwal Lapangan dan Laporan & Kasir apabila belum ada data jadwal yang di pesan" → Mengosongkan data awal bookingsData menjadi array kosong agar halaman Jadwal Lapangan dan Laporan & Kasir bersih saat belum ada pesanan.
-2. **[08.51]** "Fokus Revisi (Dark Bold Agency):
+1. **[08.56]** "Jadwal & Status Lapangan Real-Time
+Pantau ketersediaan slot lapangan harian untuk menghindari bentrok.
+
+
+30/12/2026
+Refresh
+Jam / Venue	Lapangan Futsal Obsidian Pro	Badminton VIP Court A	Mini Soccer Arena Luxe	Tennis Court Obsidian
+07:00	Available	Available	Available	Available
+08:00	Available	Available	Available	Available
+09:00	Available	
+Alex
+Pending
+Available	Available
+10:00	Available	Available	Available	Available
+11:00	Available	Available	Available	Available
+13:00	Available	Available	Available	Available
+14:00	Available	Available	Available	Available
+15:00	Available	Available	Available	Available
+16:00	Available	Available	Available	Available
+17:00	Available	Available	Available	Available
+18:00	Available	Available	Available	Available
+19:00	Available	Available	Available	Available
+20:00	Available	Available	Available	Available
+21:00	Available	Available	Available	Available
+kenapa available semua, buatkan semuanya normal" → Hapus data dummy Alex pada jadwal; Perbaiki render slot agar menampilkan status normal secara dinamis
+2. **[08.52]** "buatkan kosong atau belum ada data untuk halaman Jadwal Lapangan dan Laporan & Kasir apabila belum ada data jadwal yang di pesan" → Mengosongkan data awal bookingsData menjadi array kosong agar halaman Jadwal Lapangan dan Laporan & Kasir bersih saat belum ada pesanan.
+3. **[08.51]** "Fokus Revisi (Dark Bold Agency):
 - Terapkan gaya referensi Dark Bold Agency untuk SportArena: ubah tema ke mode gelap obsidian elegan dengan aksen cyan/emas yang…
 - UI/UX: Gaya Dark Bold Agency: Dark Executive, komposisi Bento Showcase, tipografi Space Grotesk Bold.
 - Frontend: Selaraskan kartu layanan, tombol CTA, dan filter interaktif mengikuti gaya Dark Bold Agency secara responsif.
