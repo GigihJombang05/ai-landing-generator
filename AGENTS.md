@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 10.01.46 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 10.04.57 |
 | **Brand / Produk Klien** | Seduh & Peras |
 | **Slug Proyek** | `seduh-peras` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 0 revisi |
+| **Total Revisi** | 1 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=seduh-peras |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=seduh-peras&mode=live |
 
@@ -54,10 +54,21 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
-- **Status Penyimpanan:** Metadata SEO tervalidasi, tersimpan di PostgreSQL (terastech_db), dan link Preview + Website Asli aktif.
+- **Status Penyimpanan:** Bridge submitOrderToBackend() (ORD-) & sinkronisasi PostgreSQL + WhatsApp siap.
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (0)
+## 5. Riwayat Revisi Klien Terkini (1)
 
-_Belum ada revisi tambahan dari klien. Website menggunakan hasil generate awal 3 AI Agent._
+### Revisi #1 — 10.04 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Fix API & Database Transaction (Direct Checkout)):
+- Perbaiki koneksi backend website Seduh & Peras.
+- Implementasikan error handling fetch API saat tombol Selesaikan Pesanan diklik, simpan transaksi ke tabel public.business_orders…
+- UI/UX: Menambahkan indikator loading spinner pada tombol Selesaikan Pesanan dan modal sukses transaksi berukuran compact…
+- Frontend: Implementasi error handling pada fetch API, state management keranjang yang persisten, dan sanitasi nomor…
+- Backend: Membetulkan POST /api/orders untuk menyimpan data ke public.business_orders, menghasilkan kode unik…
+- Lampiran visual: Screenshot 2026-12-30 100335.png (322 KB)"
+- **Perubahan Diterapkan:**
+  - Perbaikan Error Handling POST /api/orders & Simulasi Backend Supabase public.business_orders
+  - Loading spinner compact modal sukses transaksi
+  - State Management keranjang persisten (localStorage) & Sanitasi nomor WhatsApp
