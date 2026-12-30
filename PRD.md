@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Kelola Hunian Lebih Mudah, Transparan, dan Tepat Waktu |
 | **Slug URL** | `kos-nyaman-asri` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 13 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 11.35.37 |
+| **Total Revisi Final** | 12 revisi |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 11.36.35 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri&mode=live |
 
@@ -88,16 +88,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[11.35]** "Fokus Revisi (Web Share API Native (Browser Share Sheet)):
-- Update modal struk digital pada website Kos Nyaman Asri dengan tema matcha (hex #2d4f3c).
-- Ketika tombol 'Bagikan' diklik, jalankan fungsi Web Share API (`navigator.share`) untuk memunculkan share sheet native…
-- Sediakan fallback tombol salin tautan dan simpan log sharing ke endpoint POST /api/orders.
-- UI/UX: Menambahkan tombol 'Bagikan' dengan ikon share standar di modal struk berpalet matcha (#2d4f3c). Tata letak grid…
-- Frontend: Implementasi fungsi JavaScript `if (navigator.share) { navigator.share({ title: 'Struk Kos Nyaman Asri', text:…
-- Backend: Mencatat event share log pada tabel `public.business_orders` (kolom metadata jsonb) via endpoint `POST…
-- Lampiran visual: Screenshot 2026-12-30 112733.png (279 KB)" → Tema matcha #2d4f3c pada modal struk; Native Web Share API dengan fallback salin tautan; Log sharing JSONB ke POST /api/orders
-2. **[11.30]** "tombol Bagikan masih belum berfungsi" → Memperbaiki implementasi window.shareReceipt agar menggunakan Clipboard API & Web Share API dengan fallback ramah pengguna; Memperbaiki init event listener agar terpanggil aman di semua siklus DOM
-3. **[11.29]** "Fokus Revisi (Update Label & Fungsi Tombol Struk Standar):
+1. **[11.30]** "tombol Bagikan masih belum berfungsi" → Memperbaiki implementasi window.shareReceipt agar menggunakan Clipboard API & Web Share API dengan fallback ramah pengguna; Memperbaiki init event listener agar terpanggil aman di semua siklus DOM
+2. **[11.29]** "Fokus Revisi (Update Label & Fungsi Tombol Struk Standar):
 - Perbarui modal pop-up struk digital pada website Kos Nyaman Asri.
 - Ubah teks tombol utama menjadi 'Cetak' (dengan fungsi cetak struk), tombol kedua menjadi 'Bagikan' (dengan fungsi Web Share API…
 - Gunakan palet warna matcha (#059669) untuk tombol utama dan pastikan layout tetap rapi.
@@ -105,15 +97,23 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 - Frontend: Memperbarui komponen React modal sukses booking untuk merender teks tombol sesuai permintaan klien, mengaktifkan…
 - Backend: Memastikan log transaksi di public.business_orders dengan kode BKG-4102 terekam dengan benar saat…
 - Lampiran visual: Screenshot 2026-12-30 112543.png (170 KB)" → Memperbarui modal pop-up struk digital dengan tombol 'Cetak' (ikon printer, matcha #059669) & tombol 'Bagikan' (Web Share API) serta logging BKG-4102
-4. **[11.24]** "Cetak Struk (Thermal Print)
+3. **[11.24]** "Cetak Struk (Thermal Print)
 Bagikan Struk (Share)
 Selesai / Tutup
 buatkan
 Cetak 
 Bagikan 
 Selesai / Tutup" → Memperbarui penamaan tombol struk dan fungsi download receipt canvas; Memperbaiki handler modal sukses & cetak unduh
-5. **[11.22]** "Tulisan nya hanya Transfer BRI, Transfer BSI, QRIS, Tunai saja, untuk detailnya atau nomor nya ada di bawah nya" → Memperbarui opsi dropdown metode pembayaran menjadi 'Transfer BRI', 'Transfer BSI', 'QRIS', 'Tunai' dengan detail nomor rekening atau QRIS di bawahnya sesuai permintaan klien.
-6. **[11.20]** "buatkan Metode Pembayaran nya yaitu Transfer BRI ( No Rekening BRI ), Transfer BSI ( No Rekening BSI ), QRIS ( Gambar QRIS sementara ), Tunai ( Bayar di tempat ), hilangkan Transfer BCA dan Transfer Mandiri" → Mengubah opsi metode pembayaran menjadi Transfer BRI, Transfer BSI, QRIS, dan Tunai; Menambahkan render info rekening & QRIS interaktif saat opsi dipilih
+4. **[11.22]** "Tulisan nya hanya Transfer BRI, Transfer BSI, QRIS, Tunai saja, untuk detailnya atau nomor nya ada di bawah nya" → Memperbarui opsi dropdown metode pembayaran menjadi 'Transfer BRI', 'Transfer BSI', 'QRIS', 'Tunai' dengan detail nomor rekening atau QRIS di bawahnya sesuai permintaan klien.
+5. **[11.20]** "buatkan Metode Pembayaran nya yaitu Transfer BRI ( No Rekening BRI ), Transfer BSI ( No Rekening BSI ), QRIS ( Gambar QRIS sementara ), Tunai ( Bayar di tempat ), hilangkan Transfer BCA dan Transfer Mandiri" → Mengubah opsi metode pembayaran menjadi Transfer BRI, Transfer BSI, QRIS, dan Tunai; Menambahkan render info rekening & QRIS interaktif saat opsi dipilih
+6. **[11.18]** "Fokus Revisi (Struk Digital Formal dengan Thermal Print Preview):
+- Ubah modal pop-up sukses pemesanan unit kos pada brand Kos Nyaman Asri menjadi tampilan struk digital resmi dengan palet matcha.
+- Tambahkan rincian nomor pesanan (BKG-4102), nama unit, jadwal survei, dan total biaya.
+- Di bagian bawah modal, sediakan 3 tombol aksi: Tombol Cetak (mengaktifkan fungsi window.print dengan CSS print media query),…
+- UI/UX: Desain modal pop-up berlatar putih bersih dengan header hijau matcha, layout border putus-putus (dashed) ala…
+- Frontend: Implementasikan komponen state struk dinamis dengan event listener untuk window.print(), navigator.share() untuk…
+- Backend: Simpan data transaksi ke public.business_orders dengan kode prefiks BKG-4102, rekam payload status…
+Lampiran visual: Screenshot…" → Ubah pop-up sukses menjadi Struk Digital Formal Matcha Thermal Print; Tambahkan rincian pesanan BKG-4102, nama unit, jadwal survei, total biaya; Tambah 3 tombol aksi (Cetak via window.print, Share via navigator.share, Selesai/Tutup) dengan CSS print media query & border putus-putus
 
 ---
 
