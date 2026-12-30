@@ -8,54 +8,51 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 31 Desember 2026 pukul 01.46.04 |
-| **Brand / Produk Klien** | Kopi Senja |
-| **Slug Proyek** | `kopi-senja` |
-| **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
+| **Terakhir Diperbarui** | 31 Desember 2026 pukul 01.51.44 |
+| **Brand / Produk Klien** | PrintCepat Dengan Form Spesifikasi Ukuran |
+| **Slug Proyek** | `printcepat-dengan-form-spesifikasi-ukuran` |
+| **Jenis Alur Bisnis** | Spesifikasi Custom Order & Estimasi Harga (`custom_order`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 1 revisi |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja&mode=live |
+| **Total Revisi** | 0 revisi |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printcepat-dengan-form-spesifikasi-ukuran |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printcepat-dengan-form-spesifikasi-ukuran&mode=live |
 
 ---
 
 ## 2. Prompt Asli Klien
 
-> Buatkan website kafe kopi dan matcha bernama Kopi Senja dengan katalog menu, keranjang belanja, dan checkout pesanan WhatsApp
+> Buatkan website percetakan dan desain kemasan custom bernama PrintCepat dengan form spesifikasi ukuran, bahan, jumlah, dan estimasi harga otomatis
 
 ---
 
 ## 3. Konteks & Brief Bisnis Terstruktur
 
-- **Nama Brand / Produk:** Kopi Senja
-- **Tantangan Bisnis:** Menjangkau pelanggan lokal lebih luas secara online, memudahkan pemesanan menu secara digital, serta meningkatkan penjualan langsung via WhatsApp tanpa ribet.
-- **Target Pasar:** Anak muda, pekerja kantoran, dan pencinta kuliner kopi serta matcha di perkotaan yang menyukai suasana santai dan kepraktisan.
-- **Kebutuhan / Alur Utama:** Katalog menu interaktif, fitur keranjang belanja, dan tombol checkout pesanan langsung ke WhatsApp.
-- **Nuansa & Warna:** Nuansa hijau matcha natural berpadu dengan cokelat kopi yang hangat dan ramah.
+- **Nama Brand / Produk:** PrintCepat Dengan Form Spesifikasi Ukuran
+- **Tantangan Bisnis:** Klien kesulitan mendapatkan hasil desain dan cetak yang presisi, cepat, serta tepat deadline.
+- **Target Pasar:** Pemilik UMKM, brand lokal, panitia event, dan perusahaan
+- **Kebutuhan / Alur Utama:** Permintaan penawaran harga cepat dan pemesanan cetak online
+- **Nuansa & Warna:** Obsidian Gold Luxury — Mewah, Gelap & Eksekutif
 
 ---
 
 ## 4. Alur Kerja & Instruksi Teknis 3 AI Agent
 
 ### 1. UI/UX Agent (Arsitek Visual & Copywriting)
-- **Fokus:** Menjaga keselarasan visual brand **Kopi Senja** dengan palet **Hijau Matcha Organik** (`matcha` — Primary `#2F6B4F`, Secondary `#5B8E70`) dan nuansa *Nuansa hijau matcha natural berpadu dengan cokelat kopi yang hangat dan ramah.*.
-- **Target Audiens:** Anak muda, pekerja kantoran, dan pencinta kuliner kopi serta matcha di perkotaan yang menyukai suasana santai dan kepraktisan..
-- **Keputusan Terakhir:** Design system "warm editorial" (#0F766E) & 2 section dinamis dirancang oleh gemini-3.5-flash-lite.
+- **Fokus:** Menjaga keselarasan visual brand **PrintCepat Dengan Form Spesifikasi Ukuran** dengan palet **Obsidian Gold Luxury** (`obsidian` — Primary `#D9A441`, Secondary `#F5D07E`) dan nuansa *Obsidian Gold Luxury — Mewah, Gelap & Eksekutif*.
+- **Target Audiens:** Pemilik UMKM, brand lokal, panitia event, dan perusahaan.
+- **Keputusan Terakhir:** Palet "Obsidian Gold Luxury" dan tone "Tegas, Presisi & Berorientasi Kualitas Produksi" ditetapkan sesuai industri PrintCepat Dengan Form Spesifikasi Ukuran.
 
 ### 2. Frontend Agent (Komponen Interaktif & Business Flow)
-- **Modul Fungsional Wajib:** Katalog Produk & Keranjang Belanja (`catalog_cart`)
-- **Instruksi Teknis:** Render katalog produk/menu dengan filter kategori & pencarian, keranjang belanja real-time (`+/-`), subtotal otomatis, opsi Ambil/Delivery, dan Invoice (`INV-...`) ke `/api/orders`.
-- **Status Implementasi:** Full customHtml interaktif (56 KB) berhasil dibangun oleh gemini-3.5-flash-lite untuk Kopi Senja.
+- **Modul Fungsional Wajib:** Spesifikasi Custom Order & Estimasi Harga (`custom_order`)
+- **Instruksi Teknis:** Render form spesifikasi produksi (Ukuran, Bahan/Finishing, Jumlah/Qty + diskon grosir otomatis, Target Selesai), kalkulator estimasi harga real-time, dan konfirmasi order (`ORD-...`) ke `/api/orders`.
+- **Status Implementasi:** 5 blok komponen responsif (Desktop & Mobile) berhasil dirakit spesifik untuk PrintCepat Dengan Form Spesifikasi Ukuran.
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
-- **Status Penyimpanan:** Bridge submitOrderToBackend() (ORD-) & sinkronisasi PostgreSQL + WhatsApp siap.
+- **Status Penyimpanan:** Metadata SEO tervalidasi, tersimpan di PostgreSQL (terastech_db), dan link Preview + Website Asli aktif.
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (1)
+## 5. Riwayat Revisi Klien Terkini (0)
 
-### Revisi #1 — 01.46 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
-- **Instruksi Klien:** "buatkan halaman keranjang nya jadi modal pop up tampil di tengah"
-- **Perubahan Diterapkan:**
-  - Ubah drawer keranjang menjadi modal pop-up tampil di tengah layar
+_Belum ada revisi tambahan dari klien. Website menggunakan hasil generate awal 3 AI Agent._
