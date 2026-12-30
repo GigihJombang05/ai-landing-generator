@@ -1768,6 +1768,96 @@ export function prepareIframeHtml(
       }
     });
 
+    // Auto-Binding Fallback Navigasi SPA untuk [data-tab], [data-target], atau navbar href="#id"
+    // HANYA bekerja jika handler asli aplikasi belum menampilkan panel target (tanpa mengganggu handler yang sudah hidup)
+    document.addEventListener('click', function (e) {
+      var trigger = e.target && e.target.closest
+        ? e.target.closest('[data-tab], [data-target], nav a[href^="#"], header a[href^="#"]')
+        : null;
+      if (!trigger) return;
+
+      var rawTarget =
+        (trigger.getAttribute('data-tab') ||
+          trigger.getAttribute('data-target') ||
+          trigger.getAttribute('href') ||
+          '').trim();
+      if (!rawTarget || rawTarget === '#') return;
+      var cleanId = rawTarget.replace(/^#/, '');
+      if (!cleanId) return;
+
+      var findPanel = function (id) {
+        var el =
+          document.getElementById(id) ||
+          document.getElementById('tab-' + id) ||
+          document.getElementById('page-' + id) ||
+          document.getElementById('view-' + id) ||
+          document.getElementById('section-' + id);
+        if (!el) {
+          try {
+            el =
+              document.querySelector('[data-tab-panel="' + id + '"]') ||
+              document.querySelector('[data-view="' + id + '"]');
+          } catch (err) {}
+        }
+        return el;
+      };
+
+      var panel = findPanel(cleanId);
+      if (!panel) return;
+
+      var isHiddenNow = function (el) {
+        return el.classList.contains('hidden') || window.getComputedStyle(el).display === 'none';
+      };
+
+      // Hanya siapkan fallback jika panel target saat ini memang sedang tersembunyi (SPA tab/page)
+      if (!isHiddenNow(panel)) return;
+
+      setTimeout(function () {
+        try {
+          // Jika handler asli aplikasi sudah berhasil menampilkannya, JANGAN ganggu
+          if (!isHiddenNow(panel)) return;
+
+          var parent = panel.parentElement;
+          if (parent) {
+            var siblings = parent.children;
+            for (var i = 0; i < siblings.length; i++) {
+              var sib = siblings[i];
+              if (sib === panel) continue;
+              if (
+                sib.hasAttribute('data-tab-panel') ||
+                sib.hasAttribute('data-view') ||
+                sib.tagName === 'SECTION' ||
+                /^(?:tab|page|view|section)-/i.test(sib.id || '')
+              ) {
+                sib.classList.add('hidden');
+              }
+            }
+          }
+
+          panel.classList.remove('hidden');
+          if (panel.style && panel.style.display === 'none') {
+            panel.style.display = '';
+          }
+
+          // Perbarui active state ringan pada tombol navigasi sejenis
+          var navScope = trigger.closest('nav, header, [role="tablist"]');
+          if (navScope) {
+            var navBtns = navScope.querySelectorAll('[data-tab], [data-target], a[href^="#"]');
+            for (var j = 0; j < navBtns.length; j++) {
+              navBtns[j].removeAttribute('aria-current');
+              navBtns[j].removeAttribute('data-active');
+            }
+          }
+          trigger.setAttribute('aria-current', 'page');
+          trigger.setAttribute('data-active', 'true');
+
+          if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons();
+          }
+        } catch (err) {}
+      }, 0);
+    });
+
     // Cegah form HTML tanpa action eksternal melakukan full reload ke parent URL /site/?id=...
     document.addEventListener('submit', function (e) {
       var form = e.target;
@@ -3538,7 +3628,8 @@ export async function applyRevisionWithAI(
 ATURAN WAJIB MODE SCRIPT_ONLY:
 1. JANGAN tulis ulang HTML atau CSS (<head>, <nav>, <section>, <footer>)! Kembalikan HANYA blok <script>...</script> lengkap terbaru yang akan menggantikan seluruh <script> inline lama di halaman.
 2. Periksa semua atribut \`id="..."\`, \`onclick="..."\`, \`oninput="..."\`, \`onchange="..."\`, dan \`onsubmit="..."\` pada HTML yang diberikan:
-   - **Global Scope (\`window.*\`):** SETIAP fungsi event handler yang dipanggil dari HTML WAJIB dideklarasikan di **scope global** (\`window.namaFungsi = function(...)\` atau top-level \`function namaFungsi(...)\`, BUKAN di dalam IIFE) agar tidak pernah memicu \`ReferenceError\`.
+   - **Global Scope (\`window.*\`):** SETIAP fungsi event handler yang dipanggil dari HTML WAJIB ditempel ke objek \`window\` (\`window.namaFungsi = function(...)\` atau top-level \`function namaFungsi(...)\`, BUKAN di dalam IIFE) agar tidak pernah memicu \`ReferenceError\`.
+   - **Navigasi SPA Hidup:** Seluruh tombol/link di \`<nav>\` / \`<header>\` wajib terhubung ke fungsi pindah tab/halaman (\`hidden\` / aktif) atau smooth scroll section, dengan *active state* yang jelas, tanpa link kosong atau mengarah ke file \`.html\` lain.
    - **Data Contoh Awal Otomatis:** Jika aplikasi berupa kasir, klinik, apotek, pendaftaran, reservasi, atau dashboard, otomatis sertakan **3–6 data contoh awal** realistis di dalam script agar tampilan langsung hidup (tidak kosong melompong).
    - **Inisialisasi Aman di \`about:srcdoc\`:** Panggil fungsi render awal (\`init\`) dan \`if (window.lucide) lucide.createIcons();\` di akhir \`<script>\` menggunakan pola:
      \`document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();\`
@@ -3666,7 +3757,8 @@ ATURAN WAJIB:
 2. Terapkan SEMUA perubahan yang diminta dengan kualitas agensi premium tanpa merusak fitur interaktif yang sudah bekerja maupun pemanggilan \`window.submitOrderToBackend(payload)\`.
 3. **ATURAN TEKNIS JAVASCRIPT WAJIB (ANTI-ERROR DI \`about:srcdoc\` & RAMAH \`iframe\`):**
    - **Single-File Lengkap & Ringkas:** Output murni HTML5 + Tailwind CSS CDN + Lucide Icons CDN + Vanilla JS yang ringkas, bersih, tanpa komentar panjang, dan **wajib tuntas sampai \`</script></body></html>\`** (JANGAN pernah pakai \`location.reload()\` atau \`<iframe src="">\`).
-   - **Global Scope (\`window.*\`):** Semua fungsi event handler yang dipanggil dari atribut HTML (\`onclick\`, \`oninput\`, \`onchange\`, \`onsubmit\`, dll.) **wajib** dideklarasikan di scope global (\`window.namaFungsi = ...\` atau top-level \`function namaFungsi()\`, BUKAN di dalam IIFE) agar tidak pernah memicu \`ReferenceError\`.
+   - **Global Scope (\`window.*\`):** Semua fungsi event handler yang dipanggil dari atribut HTML (\`onclick\`, \`oninput\`, \`onchange\`, \`onsubmit\`, dll.) **wajib** ditempel ke objek \`window\` (\`window.namaFungsi = ...\` atau top-level \`function namaFungsi()\`, BUKAN di dalam IIFE) agar tidak pernah memicu \`ReferenceError\`.
+   - **Navigasi SPA Hidup:** Seluruh tombol/link di \`<nav>\` / \`<header>\` wajib terhubung ke fungsi pindah tab/halaman (\`hidden\` / aktif) atau smooth scroll section, dengan *active state* yang jelas, tanpa link kosong atau mengarah ke file \`.html\` lain.
    - **Data Contoh Awal Otomatis:** Jika aplikasi berupa kasir, klinik, apotek, pendaftaran, reservasi, atau dashboard, otomatis sertakan **3–6 data contoh awal** realistis di dalam script agar tampilan langsung hidup saat pertama dibuka (tidak kosong melompong).
    - **Inisialisasi Aman di \`about:srcdoc\`:** Panggil fungsi render awal (\`init\`) dan \`if (window.lucide) lucide.createIcons();\` di akhir \`<script>\` dengan pola:
      \`document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();\`
@@ -6240,8 +6332,9 @@ ${curatedImagesList.map((u, idx) => `   ${idx + 1}. ${u}`).join("\n")}
      * Kalkulator / Custom Order: slider/dropdown bahan, ukuran & qty, hitung estimasi Rp real-time.
      * Booking / Jadwal: pilih layanan/unit, tanggal, slot jam clickable, ringkasan booking.
      * Katalog / E-commerce: tab kategori, pencarian live, modal detail produk, keranjang drawer.
+   - **Global Scope (\`window.*\` — WAJIB):** Semua fungsi event handler yang dipanggil dari atribut HTML (\`onclick\`, \`oninput\`, \`onchange\`, \`onsubmit\`, dll.) **WAJIB** ditempel ke objek \`window\` (\`window.namaFungsi = function(...)\` atau top-level \`function namaFungsi(...)\` di dalam \`<script>\`, JANGAN dibungkus IIFE yang menyembunyikannya) agar tidak pernah memicu \`ReferenceError\`.
+   - **Navigasi SPA Hidup (WAJIB):** Seluruh tombol/link di \`<nav>\` / \`<header>\` wajib terhubung ke fungsi pindah tab/halaman (\`hidden\` / aktif) atau smooth scroll section, dengan *active state* yang jelas, tanpa link kosong atau mengarah ke file \`.html\` lain.
    - **Data Contoh Awal Otomatis (WAJIB):** Jika aplikasi berupa kasir, klinik, apotek, pendaftaran, reservasi, katalog, atau dashboard, otomatis sertakan **3–6 data contoh awal** yang realistis & relevan di dalam script agar tampilan langsung hidup saat pertama kali dibuka (tidak kosong melompong).
-   - **Global Scope (\`window.*\` — WAJIB):** Semua fungsi event handler yang dipanggil dari atribut HTML (\`onclick\`, \`oninput\`, \`onchange\`, \`onsubmit\`, dll.) **WAJIB** dideklarasikan di scope global (\`window.namaFungsi = function(...)\` atau top-level \`function namaFungsi(...)\` di dalam \`<script>\`, JANGAN dibungkus IIFE yang menyembunyikannya) agar tidak pernah memicu \`ReferenceError\`.
    - **Inisialisasi Aman di \`about:srcdoc\` (WAJIB):** Buat fungsi \`init()\` yang langsung me-render seluruh data awal + memanggil \`if (window.lucide) lucide.createIcons();\`, lalu panggil di akhir \`<script>\` dengan pola persis:
      \`document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();\`
    - **Fitur Cetak / Download Ramah \`iframe\` (WAJIB):** Jika klien meminta fitur cetak struk, nota, kartu antrean, tiket, atau kwitansi, gunakan HTML5 \`<canvas>\` (atau panggil \`window.downloadReceiptImage(elOrLines, filename)\`) untuk membuat & mengunduh file \`.png\` langsung ke perangkat (atau fallback aman ke \`window.print()\`). DILARANG menggunakan \`location.reload()\` atau \`<iframe src="">\` di dalam kode website klien.
