@@ -12,9 +12,9 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Kategori Industri** | Kasir Minimarket Enterprise & POS |
 | **Tagline** | Sistem POS Kasir Cepat, Offline-First, dan Kontrol Shift Ketat Tanpa Selisih |
 | **Slug URL** | `indomart-point-pos` |
-| **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
+| **Status Publikasi** | Published (01.26) |
 | **Total Revisi Final** | 6 revisi |
-| **Terakhir Disinkronkan** | 31 Desember 2026 pukul 01.07.02 |
+| **Terakhir Disinkronkan** | 31 Desember 2026 pukul 01.26.39 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=indomart-point-pos |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=indomart-point-pos&mode=live |
 
