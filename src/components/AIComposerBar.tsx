@@ -39,6 +39,7 @@ interface AIComposerBarProps {
   value?: string;
   onValueChange?: (next: string) => void;
   placeholder: string;
+  animatedPlaceholders?: string[];
   isProcessing?: boolean;
   resetSignal?: number;
   droppedFilesBatch?: DroppedFilesBatch | null;
@@ -212,6 +213,7 @@ export function AIComposerBar({
   value,
   onValueChange,
   placeholder,
+  animatedPlaceholders,
   isProcessing = false,
   resetSignal = 0,
   droppedFilesBatch = null,
@@ -225,6 +227,10 @@ export function AIComposerBar({
   const [isDraggingLocal, setIsDraggingLocal] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [usedVoiceForDraft, setUsedVoiceForDraft] = useState(false);
+  const [isTextareaFocused, setIsTextareaFocused] = useState(false);
+  const [twPhraseIdx, setTwPhraseIdx] = useState(0);
+  const [twCharCount, setTwCharCount] = useState(0);
+  const [twDeleting, setTwDeleting] = useState(false);
   const geminiGuard = useGeminiGuard();
   const effectiveBusy = isProcessing || geminiGuard.isLocked;
 
@@ -332,6 +338,56 @@ export function AIComposerBar({
     const nextHeight = Math.min(120, Math.max(38, el.scrollHeight));
     el.style.height = `${nextHeight}px`;
   }, [effectiveDisplayValue]);
+
+  // Continuous typewriter loop for homepage prompt placeholder (stops cleanly when user focuses or types)
+  const shouldRunTypewriter =
+    Boolean(animatedPlaceholders && animatedPlaceholders.length > 0) &&
+    !isTextareaFocused &&
+    effectiveDisplayValue.length === 0 &&
+    !speech.isListening &&
+    !effectiveBusy;
+
+  useEffect(() => {
+    if (!shouldRunTypewriter || !animatedPlaceholders?.length) return;
+    const currentPhrase =
+      animatedPlaceholders[twPhraseIdx % animatedPlaceholders.length] || "";
+
+    let delayMs = twDeleting ? 16 : 34;
+    if (!twDeleting && twCharCount >= currentPhrase.length) {
+      delayMs = 1900;
+    } else if (twDeleting && twCharCount <= 0) {
+      delayMs = 320;
+    }
+
+    const timer = window.setTimeout(() => {
+      if (!twDeleting) {
+        if (twCharCount < currentPhrase.length) {
+          setTwCharCount((c) => c + 1);
+        } else {
+          setTwDeleting(true);
+        }
+      } else {
+        if (twCharCount > 0) {
+          setTwCharCount((c) => c - 1);
+        } else {
+          setTwDeleting(false);
+          setTwPhraseIdx((idx) => (idx + 1) % animatedPlaceholders.length);
+        }
+      }
+    }, delayMs);
+
+    return () => window.clearTimeout(timer);
+  }, [
+    shouldRunTypewriter,
+    animatedPlaceholders,
+    twPhraseIdx,
+    twCharCount,
+    twDeleting,
+  ]);
+
+  const activePlaceholder = shouldRunTypewriter && animatedPlaceholders?.length
+    ? `${(animatedPlaceholders[twPhraseIdx % animatedPlaceholders.length] || "").slice(0, twCharCount)}|`
+    : placeholder;
 
   const processIncomingFiles = useCallback(async (fileList: File[]) => {
     if (!allowUpload || fileList.length === 0) return;
@@ -844,13 +900,15 @@ export function AIComposerBar({
           rows={1}
           readOnly={speech.isListening}
           value={effectiveDisplayValue}
+          onFocus={() => setIsTextareaFocused(true)}
+          onBlur={() => setIsTextareaFocused(false)}
           onChange={(e) => {
             if (speech.isListening) return;
             setUsedVoiceForDraft(false);
             setTextValue(e.target.value);
           }}
           onKeyDown={handleKeyDown}
-          placeholder={placeholder}
+          placeholder={activePlaceholder}
           className={`min-h-[40px] max-h-[128px] min-w-0 flex-1 resize-none bg-transparent px-1.5 py-2 text-xs leading-relaxed outline-none sm:text-sm ${
             isDarkSurface
               ? "text-white placeholder-slate-400"

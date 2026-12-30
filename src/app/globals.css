@@ -74,3 +74,96 @@ body {
     radial-gradient(circle at 24px 24px, rgba(234, 179, 8, 0.12) 1.5px, transparent 1.5px),
     linear-gradient(45deg, rgba(255, 255, 255, 0.03) 25%, transparent 25%, transparent 75%, rgba(255, 255, 255, 0.03) 75%);
 }
+
+/* ==================== HOMEPAGE MODERN DARK NEON ANIMATIONS ==================== */
+
+@keyframes heroWave {
+  0% {
+    opacity: 0.25;
+    transform: translateY(12px) scale(0.985);
+  }
+  42% {
+    opacity: 1;
+    transform: translateY(-8px) scale(1.015);
+  }
+  72% {
+    opacity: 1;
+    transform: translateY(2px) scale(0.998);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes heroBrandShimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes shimmerBorderFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes loadingBeamSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.hero-wave-word {
+  display: inline-block;
+  will-change: transform, opacity;
+  animation: heroWave 0.92s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-brand-shimmer {
+  background-size: 220% auto;
+  animation:
+    heroWave 0.92s cubic-bezier(0.22, 1, 0.36, 1) both,
+    heroBrandShimmer 5.5s ease-in-out 1.1s infinite;
+}
+
+.shimmer-border-active {
+  background-image: linear-gradient(
+    115deg,
+    rgba(34, 211, 238, 0.9),
+    rgba(59, 130, 246, 0.85),
+    rgba(129, 140, 248, 0.9),
+    rgba(56, 189, 248, 0.95),
+    rgba(34, 211, 238, 0.9)
+  );
+  background-size: 260% 260%;
+  animation: shimmerBorderFlow 2.6s linear infinite;
+}
+
+.loading-beam-sweep {
+  animation: loadingBeamSweep 1.65s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-wave-word,
+  .hero-brand-shimmer,
+  .shimmer-border-active,
+  .loading-beam-sweep {
+    animation: none !important;
+  }
+}

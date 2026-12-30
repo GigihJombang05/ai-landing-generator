@@ -991,11 +991,41 @@ export default function HomePage() {
             </span>
           </div>
 
-          <h1 className="mx-auto max-w-5xl text-3xl font-bold leading-[1.1] tracking-tight text-slate-900 dark:text-white sm:text-5xl lg:text-6xl">
-            Bangun Website Bisnis Siap Pakai dalam Hitungan Detik bersama{" "}
-            <span className="bg-gradient-to-r from-blue-600 via-cyan-600 to-indigo-600 bg-clip-text text-transparent dark:from-white dark:via-cyan-100 dark:to-cyan-400">
-              AI Website Builder TerasTech
-            </span>
+          <h1
+            aria-label="Bangun Website Bisnis Siap Pakai dalam Hitungan Detik bersama AI Website Builder TerasTech"
+            className="mx-auto max-w-5xl text-3xl font-bold leading-[1.15] tracking-tight text-slate-900 dark:text-white sm:text-5xl lg:text-6xl"
+          >
+            {[
+              "Bangun",
+              "Website",
+              "Bisnis",
+              "Siap",
+              "Pakai",
+              "dalam",
+              "Hitungan",
+              "Detik",
+              "bersama",
+            ].map((word, idx) => (
+              <span
+                key={`hero-w-${idx}`}
+                className="hero-wave-word mr-[0.26em]"
+                style={{ animationDelay: `${idx * 65}ms` }}
+              >
+                {word}
+              </span>
+            ))}
+            {["AI", "Website", "Builder", "TerasTech"].map((word, idx) => {
+              const globalIdx = 9 + idx;
+              return (
+                <span
+                  key={`hero-brand-${idx}`}
+                  className="hero-brand-shimmer inline-block bg-gradient-to-r from-blue-600 via-cyan-500 to-indigo-600 bg-clip-text text-transparent dark:from-cyan-300 dark:via-sky-200 dark:to-white mr-[0.26em] last:mr-0"
+                  style={{ animationDelay: `${globalIdx * 65}ms` }}
+                >
+                  {word}
+                </span>
+              );
+            })}
           </h1>
 
           <p className="mx-auto mt-4 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">

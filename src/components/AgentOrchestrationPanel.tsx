@@ -78,16 +78,19 @@ export function AgentOrchestrationPanel({
         isSidebar ? "flex h-full flex-col" : ""
       }`}
     >
-      {/* Slim Animated Progress Rail */}
-      <div className="h-1 w-full overflow-hidden bg-slate-100 dark:bg-white/[0.06]">
+      {/* Slim Animated Progress Rail with Sweeping Neon Beam */}
+      <div className="relative h-1.5 w-full overflow-hidden bg-slate-100 dark:bg-white/[0.06]">
         <div
           className={`h-full transition-all duration-500 ease-out ${
             hasError
               ? "bg-gradient-to-r from-rose-500 to-amber-500"
               : "bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500"
-          } ${isGenerating ? "animate-pulse" : ""}`}
-          style={{ width: `${progressPercent}%` }}
+          }`}
+          style={{ width: `${Math.max(isGenerating ? 14 : 0, progressPercent)}%` }}
         />
+        {isGenerating && !hasError && (
+          <div className="loading-beam-sweep pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/75 to-transparent" />
+        )}
       </div>
 
       <div
@@ -219,6 +222,15 @@ export function AgentOrchestrationPanel({
                   <p className="mt-0.5 line-clamp-1 text-[11px] text-slate-500 dark:text-slate-400">
                     {isRunning || isCompleted ? agent.summary : meta.subtitle}
                   </p>
+                  {isRunning && (
+                    <div
+                      aria-hidden="true"
+                      className="mt-2 space-y-1.5"
+                    >
+                      <div className="h-1.5 w-4/5 animate-pulse rounded-full bg-cyan-400/30" />
+                      <div className="h-1.5 w-3/5 animate-pulse rounded-full bg-blue-400/20" />
+                    </div>
+                  )}
                 </div>
 
                 {/* Subtle Connector Indicator on Desktop */}

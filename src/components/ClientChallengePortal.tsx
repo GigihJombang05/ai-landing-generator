@@ -6,12 +6,14 @@ import {
   Bot,
   Briefcase,
   CalendarCheck2,
+  Check,
   ChevronDown,
   Clock,
   Code2,
   Coffee,
   FileText,
   Loader2,
+  Palette,
   Printer,
   SlidersHorizontal,
   Sparkles,
@@ -27,7 +29,7 @@ import {
 import { ConsultantPanel } from "@/components/ConsultantPanel";
 import { useGeminiGuard } from "@/hooks/useGeminiGuard";
 import { APP_CONFIG } from "@/config/appConfig";
-import { DEMO_PRESETS } from "@/data/presets";
+import { DEMO_PRESETS, THEME_PALETTES } from "@/data/presets";
 import {
   composeHandoffInstruction,
   type ConsultantHandoffPayload,
@@ -38,7 +40,24 @@ import type {
   ClientBrief,
   DemoPreset,
   InteractionMode,
+  PaletteId,
 } from "@/types/generator";
+
+const HOMEPAGE_TYPEWRITER_PROMPTS: string[] = [
+  "Jelaskan website bisnis Anda (contoh: Website booking lapangan futsal dengan jadwal slot jam & konfirmasi WhatsApp)...",
+  "Jelaskan website bisnis Anda (contoh: Sistem kasir POS minimarket dengan scan barcode, struk & laporan laba)...",
+  "Jelaskan website bisnis Anda (contoh: Landing page kafe & co-working space dengan menu interaktif & reservasi meja)...",
+  "Jelaskan website bisnis Anda (contoh: Web jasa percetakan digital dengan hitung harga otomatis & checkout online)...",
+];
+
+const AI_LOADING_STEPS: string[] = [
+  "Menganalisis ide bisnis...",
+  "Merancang struktur & UI/UX...",
+  "Menyusun kode HTML, CSS & JS...",
+  "Menyiapkan live preview...",
+];
+
+const PALETTE_SWATCH_LIST = Object.values(THEME_PALETTES);
 
 interface ClientChallengePortalProps {
   brief: ClientBrief;
@@ -200,11 +219,17 @@ export function ClientChallengePortal({
     useState<ConsultantHandoffPayload | null>(null);
   const [showBriefEditor, setShowBriefEditor] = useState(false);
   const [showConversationLog, setShowConversationLog] = useState(false);
+  const [colorPreferenceMode, setColorPreferenceMode] = useState<
+    "auto" | "custom"
+  >("auto");
+  const [customColorHex, setCustomColorHex] = useState("#06b6d4");
+  const [loadingStepIdx, setLoadingStepIdx] = useState(0);
   const [isConsultantOpen, setIsConsultantOpen] = useState(false);
   const [isBlueprintStudioOpen, setIsBlueprintStudioOpen] = useState(false);
   const [blueprintPrefillBatch, setBlueprintPrefillBatch] =
     useState<BlueprintPrefillBatch | null>(null);
   const geminiGuard = useGeminiGuard();
+  const isAiWorking = isGenerating || isUnderstandingBrief;
   const isActionLocked =
     isGenerating || isUnderstandingBrief || geminiGuard.isLocked;
   const chatEndRef = useRef<HTMLDivElement | null>(null);
@@ -215,9 +240,60 @@ export function ClientChallengePortal({
     const clearTimer = window.setTimeout(() => {
       setChatInput("");
       setConsultantPrefillNotice(false);
+      setColorPreferenceMode("auto");
     }, 0);
     return () => window.clearTimeout(clearTimer);
   }, [resetSignal]);
+
+  // Cycle modern dynamic loading status text while AI is working
+  useEffect(() => {
+    if (!isAiWorking) {
+      const resetTimer = window.setTimeout(() => setLoadingStepIdx(0), 0);
+      return () => window.clearTimeout(resetTimer);
+    }
+    const interval = window.setInterval(() => {
+      setLoadingStepIdx((prev) =>
+        prev < AI_LOADING_STEPS.length - 1 ? prev + 1 : 0
+      );
+    }, 2600);
+    return () => window.clearInterval(interval);
+  }, [isAiWorking]);
+
+  const handleSelectColorMode = (mode: "auto" | "custom") => {
+    setColorPreferenceMode(mode);
+    if (mode === "auto") {
+      onChangeBrief({
+        ...brief,
+        colorMood: "",
+      });
+    } else if (!brief.colorMood.trim()) {
+      const activePal = THEME_PALETTES[brief.paletteId] ?? THEME_PALETTES.ocean;
+      onChangeBrief({
+        ...brief,
+        colorMood: `${activePal.name} (${activePal.primary})`,
+      });
+    }
+  };
+
+  const handlePickPaletteSwatch = (paletteId: PaletteId) => {
+    const pal = THEME_PALETTES[paletteId];
+    setColorPreferenceMode("custom");
+    setCustomColorHex(pal.primary);
+    onChangeBrief({
+      ...brief,
+      paletteId,
+      colorMood: `${pal.name} (${pal.primary}) — ${pal.mood}`,
+    });
+  };
+
+  const handlePickCustomHex = (hex: string) => {
+    setCustomColorHex(hex);
+    setColorPreferenceMode("custom");
+    onChangeBrief({
+      ...brief,
+      colorMood: `Warna utama kustom ${hex.toUpperCase()}`,
+    });
+  };
 
   useEffect(() => {
     if (showConversationLog) {
@@ -355,15 +431,17 @@ export function ClientChallengePortal({
 
   return (
     <div className={hideQuickPrompts ? "flex h-full flex-col" : "space-y-5"}>
-      {/* Main Command Studio Container — Luminous 1px Gradient Rim + Deep Glass Interior */}
+      {/* Main Command Studio Container — Modern Dark Neon Cyan-Blue Glassmorphism + Shimmer Rim */}
       <section
         ref={promptSectionRef}
-        className={`group/command relative rounded-3xl bg-gradient-to-b from-slate-200 via-cyan-400/35 to-slate-200/70 p-[1px] shadow-2xl shadow-slate-900/[0.08] transition-all duration-300 focus-within:from-cyan-400/60 focus-within:via-cyan-400/45 focus-within:to-indigo-500/35 focus-within:shadow-[0_0_55px_rgba(34,211,238,0.18)] dark:from-white/20 dark:via-cyan-400/25 dark:to-white/5 dark:shadow-[0_28px_90px_rgba(0,0,0,0.65)] ${
-          hideQuickPrompts ? "flex flex-1 flex-col" : ""
-        }`}
+        className={`group/command relative rounded-3xl p-[1.5px] transition-all duration-300 ${
+          isAiWorking
+            ? "shimmer-border-active shadow-[0_0_50px_rgba(34,211,238,0.28)]"
+            : "bg-gradient-to-b from-slate-200 via-cyan-400/35 to-slate-200/70 shadow-2xl shadow-slate-900/[0.08] focus-within:from-cyan-400/80 focus-within:via-sky-500/60 focus-within:to-indigo-500/55 focus-within:shadow-[0_0_60px_rgba(34,211,238,0.22)] dark:from-cyan-400/25 dark:via-blue-500/20 dark:to-white/10 dark:shadow-[0_28px_90px_rgba(0,0,0,0.68)]"
+        } ${hideQuickPrompts ? "flex flex-1 flex-col" : ""}`}
       >
         <div
-          className={`rounded-[23px] bg-white/95 backdrop-blur-2xl dark:bg-[#0b1121]/90 ${
+          className={`rounded-[22.5px] bg-white/95 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] backdrop-blur-2xl dark:bg-[#090f1f]/90 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),inset_0_0_32px_rgba(34,211,238,0.04)] ${
             hideQuickPrompts ? "flex flex-1 flex-col justify-between" : ""
           }`}
         >
@@ -470,13 +548,14 @@ export function ClientChallengePortal({
                 </div>
               )}
 
-            {/* Unified Capsule Bar: [Mic] -> [Textarea] -> [Send] (NO Upload on Build Bot) */}
+            {/* Unified Capsule Bar: [Mic] -> [Textarea with Continuous Typewriter Placeholder] -> [Send] */}
             <AIComposerBar
               surface="auto"
               allowUpload={false}
               value={chatInput}
               onValueChange={setChatInput}
               placeholder="Jelaskan website bisnis Anda (contoh: Website booking lapangan futsal dengan jadwal slot jam & konfirmasi WhatsApp)..."
+              animatedPlaceholders={HOMEPAGE_TYPEWRITER_PROMPTS}
               isProcessing={isUnderstandingBrief}
               resetSignal={resetSignal}
               onSubmit={(text, source) => {
@@ -489,55 +568,125 @@ export function ClientChallengePortal({
               }}
             />
 
-            {/* Compact Latest AI Feedback Bubble */}
-            {(isUnderstandingBrief ||
-              (clientMessagesCount > 0 && latestAiMessage)) && (
-              <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 px-3.5 py-3 text-xs dark:border-white/10 dark:bg-white/[0.03]">
-                {isUnderstandingBrief ? (
-                  <div className="flex items-center gap-2 font-medium text-cyan-700 dark:text-cyan-300">
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    <span>
-                      {hasGeminiKey
-                        ? "Gemini AI sedang menyusun brief & alur bisnis..."
-                        : "AI sedang menyusun brief & alur bisnis..."}
-                    </span>
-                  </div>
-                ) : (
-                  <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-start gap-2">
-                        <Bot className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-600 dark:text-cyan-400" />
-                        <p className="leading-relaxed text-slate-700 dark:text-slate-200">
-                          {latestAiMessage?.text}
-                        </p>
-                      </div>
-                      {clientMessagesCount > 1 && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setShowConversationLog((prev) => !prev)
-                          }
-                          className="shrink-0 text-[10px] font-semibold text-cyan-600 hover:underline dark:text-cyan-400"
-                        >
-                          {showConversationLog ? "Tutup" : "Riwayat"}
-                        </button>
-                      )}
+            {/* Modern Neon AI Loading & Skeleton Pulse Card (Active when AI is Analyzing/Generating) */}
+            {isAiWorking && (
+              <div className="relative overflow-hidden rounded-2xl border border-cyan-400/35 bg-gradient-to-br from-cyan-50/90 via-white/95 to-indigo-50/85 p-4 shadow-[0_0_32px_rgba(34,211,238,0.12)] backdrop-blur-xl dark:border-cyan-400/30 dark:from-cyan-500/[0.08] dark:via-[#0b1328]/95 dark:to-indigo-500/[0.09]">
+                {/* Sweeping Shimmer Bar at Top */}
+                <div className="absolute inset-x-0 top-0 h-[2px] overflow-hidden bg-cyan-500/15">
+                  <div className="loading-beam-sweep h-full w-1/2 bg-gradient-to-r from-transparent via-cyan-400 to-blue-500" />
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2.5">
+                  <div className="flex items-center gap-3">
+                    <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-cyan-400/40 bg-cyan-500/15 text-cyan-600 dark:text-cyan-300">
+                      <span className="absolute inset-0 animate-ping rounded-xl bg-cyan-400/20" />
+                      <Loader2 className="relative h-4 w-4 animate-spin" />
                     </div>
-                    {latestAiMessage?.updatedFields &&
-                      latestAiMessage.updatedFields.length > 0 && (
-                        <div className="mt-2 flex flex-wrap gap-1.5 pl-5">
-                          {latestAiMessage.updatedFields.map((field) => (
-                            <span
-                              key={`ai-tag-${field}`}
-                              className="rounded-full border border-cyan-500/20 bg-cyan-50 px-2 py-0.5 text-[10px] font-semibold text-cyan-700 dark:border-cyan-400/20 dark:bg-cyan-500/10 dark:text-cyan-300"
-                            >
-                              ✓ {field}
-                            </span>
-                          ))}
-                        </div>
-                      )}
+                    <div>
+                      <div className="text-xs font-bold tracking-tight text-slate-900 dark:text-white">
+                        {AI_LOADING_STEPS[loadingStepIdx]}
+                      </div>
+                      <div className="text-[11px] text-slate-500 dark:text-cyan-200/75">
+                        {isGenerating
+                          ? "3 AI Agent TerasTech sedang merakit website siap pakai Anda"
+                          : hasGeminiKey
+                            ? "Gemini AI sedang mengekstrak brief & alur bisnis Anda"
+                            : "AI sedang menyusun brief & alur bisnis Anda"}
+                      </div>
+                    </div>
                   </div>
-                )}
+                  <span className="rounded-full border border-cyan-400/35 bg-cyan-500/10 px-2.5 py-0.5 font-mono text-[10px] font-bold text-cyan-700 dark:text-cyan-300">
+                    Tahap {loadingStepIdx + 1} / {AI_LOADING_STEPS.length}
+                  </span>
+                </div>
+
+                {/* Progress Steps Pill Row */}
+                <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                  {AI_LOADING_STEPS.map((label, idx) => {
+                    const isDone = idx < loadingStepIdx;
+                    const isActive = idx === loadingStepIdx;
+                    return (
+                      <div
+                        key={`load-step-${idx}`}
+                        className={`flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[10px] font-semibold transition-all duration-300 ${
+                          isActive
+                            ? "border-cyan-400/50 bg-cyan-500/15 text-cyan-800 dark:text-cyan-200"
+                            : isDone
+                              ? "border-emerald-400/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                              : "border-slate-200/70 bg-slate-100/60 text-slate-400 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-slate-500"
+                        }`}
+                      >
+                        {isDone ? (
+                          <Check className="h-3 w-3 shrink-0 text-emerald-400" />
+                        ) : isActive ? (
+                          <span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-cyan-400" />
+                        ) : (
+                          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-slate-400/50" />
+                        )}
+                        <span className="truncate">
+                          {label.replace("...", "")}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Soft Skeleton Pulse Preview Lines */}
+                <div
+                  aria-hidden="true"
+                  className="mt-3 space-y-2 rounded-xl border border-slate-200/60 bg-white/60 p-2.5 dark:border-white/[0.06] dark:bg-slate-950/50"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="h-2.5 w-28 animate-pulse rounded-full bg-cyan-400/25" />
+                    <div className="flex gap-1.5">
+                      <div className="h-2 w-10 animate-pulse rounded-full bg-slate-300/60 dark:bg-white/10" />
+                      <div className="h-2 w-10 animate-pulse rounded-full bg-slate-300/60 dark:bg-white/10" />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    <div className="h-7 animate-pulse rounded-lg bg-gradient-to-r from-cyan-500/15 to-blue-500/10" />
+                    <div className="h-7 animate-pulse rounded-lg bg-slate-200/70 dark:bg-white/[0.05]" />
+                    <div className="h-7 animate-pulse rounded-lg bg-slate-200/70 dark:bg-white/[0.05]" />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Compact Latest AI Feedback Bubble (Shown when idle after understanding brief) */}
+            {!isAiWorking && clientMessagesCount > 0 && latestAiMessage && (
+              <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 px-3.5 py-3 text-xs dark:border-white/10 dark:bg-white/[0.03]">
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-start gap-2">
+                      <Bot className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-600 dark:text-cyan-400" />
+                      <p className="leading-relaxed text-slate-700 dark:text-slate-200">
+                        {latestAiMessage?.text}
+                      </p>
+                    </div>
+                    {clientMessagesCount > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => setShowConversationLog((prev) => !prev)}
+                        className="shrink-0 text-[10px] font-semibold text-cyan-600 hover:underline dark:text-cyan-400"
+                      >
+                        {showConversationLog ? "Tutup" : "Riwayat"}
+                      </button>
+                    )}
+                  </div>
+                  {latestAiMessage?.updatedFields &&
+                    latestAiMessage.updatedFields.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-1.5 pl-5">
+                        {latestAiMessage.updatedFields.map((field) => (
+                          <span
+                            key={`ai-tag-${field}`}
+                            className="rounded-full border border-cyan-500/20 bg-cyan-50 px-2 py-0.5 text-[10px] font-semibold text-cyan-700 dark:border-cyan-400/20 dark:bg-cyan-500/10 dark:text-cyan-300"
+                          >
+                            ✓ {field}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                </div>
 
                 {showConversationLog && (
                   <div className="mt-3 max-h-40 space-y-2 overflow-y-auto border-t border-slate-200/70 pt-2.5 dark:border-white/10">
@@ -562,148 +711,271 @@ export function ClientChallengePortal({
               </div>
             )}
 
-            {/* Brief Config + Primary Dual-Bot Action Bar */}
+            {/* Brief Config + Segmented Color Switcher + Primary Dual-Bot Action Bar */}
             <form onSubmit={handleSubmitForm} className="space-y-3.5">
-              {/* Collapsible Detailed Brief & Palette Accordion */}
-              <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-slate-50/70 dark:border-white/[0.08] dark:bg-white/[0.02]">
-                <button
-                  type="button"
-                  onClick={() => setShowBriefEditor((prev) => !prev)}
-                  className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left transition hover:bg-slate-100/70 dark:hover:bg-white/[0.04]"
-                >
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-cyan-600 dark:text-cyan-400" />
-                    <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
-                      <span className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
-                        {brief.brandName.trim()
-                          ? brief.brandName
-                          : "Detail Brief (Opsional)"}
-                      </span>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-cyan-500/10 px-2 py-0.5 text-[10px] font-semibold text-cyan-700 dark:bg-cyan-400/10 dark:text-cyan-300">
-                        <Sparkles className="h-2.5 w-2.5" />
-                        <span>Warna Otomatis AI</span>
-                      </span>
-                    </div>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-1 text-[11px] font-medium text-slate-400">
-                    <span className="hidden sm:inline">
-                      {showBriefEditor ? "Tutup" : "Sesuaikan"}
+              {/* Glassmorphism Collapsible Detail Brief (Opsional) + Segmented Pill Switcher */}
+              <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-50/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] backdrop-blur-xl transition-all duration-300 dark:border-white/[0.09] dark:bg-white/[0.025] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+                {/* Accordion Header + Segmented Pill Switcher (Warna Otomatis AI | Sesuaikan) */}
+                <div className="flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-2.5 sm:px-4">
+                  <button
+                    type="button"
+                    onClick={() => setShowBriefEditor((prev) => !prev)}
+                    className="group/brief flex min-w-0 flex-1 items-center gap-2.5 text-left"
+                  >
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-cyan-500/25 bg-cyan-500/10 text-cyan-600 transition group-hover/brief:border-cyan-400/50 dark:text-cyan-300">
+                      <SlidersHorizontal className="h-3.5 w-3.5" />
                     </span>
-                    <ChevronDown
-                      className={`h-4 w-4 transition-transform duration-200 ${
-                        showBriefEditor ? "rotate-180" : ""
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
+                          {brief.brandName.trim()
+                            ? brief.brandName
+                            : "Detail Brief (Opsional)"}
+                        </span>
+                        <ChevronDown
+                          className={`h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform duration-300 ${
+                            showBriefEditor ? "rotate-180 text-cyan-400" : ""
+                          }`}
+                        />
+                      </div>
+                      <p className="hidden text-[10px] text-slate-500 dark:text-slate-400 sm:block">
+                        {showBriefEditor
+                          ? "Atur nama brand, audiens, tantangan & fitur utama"
+                          : "Klik untuk ubah detail brief atau preset cepat"}
+                      </p>
+                    </div>
+                  </button>
+
+                  {/* Segmented Pill Switcher: Warna Otomatis AI <-> Sesuaikan */}
+                  <div
+                    role="group"
+                    aria-label="Mode pilihan warna website"
+                    className="relative grid shrink-0 grid-cols-2 rounded-full border border-slate-200/90 bg-slate-200/70 p-0.5 dark:border-white/10 dark:bg-slate-950/80"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 shadow-[0_0_14px_rgba(34,211,238,0.35)] transition-transform duration-300 ease-out ${
+                        colorPreferenceMode === "custom"
+                          ? "translate-x-full"
+                          : "translate-x-0"
                       }`}
                     />
+                    <button
+                      type="button"
+                      onClick={() => handleSelectColorMode("auto")}
+                      className={`relative z-10 inline-flex items-center justify-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold transition-colors ${
+                        colorPreferenceMode === "auto"
+                          ? "text-white"
+                          : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+                      }`}
+                    >
+                      <Sparkles className="h-3 w-3 shrink-0" />
+                      <span className="whitespace-nowrap">Warna Otomatis AI</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectColorMode("custom")}
+                      className={`relative z-10 inline-flex items-center justify-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold transition-colors ${
+                        colorPreferenceMode === "custom"
+                          ? "text-white"
+                          : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+                      }`}
+                    >
+                      <Palette className="h-3 w-3 shrink-0" />
+                      <span className="whitespace-nowrap">Sesuaikan</span>
+                    </button>
                   </div>
-                </button>
+                </div>
 
-                {showBriefEditor && (
-                  <div className="space-y-3.5 border-t border-slate-200/80 bg-white p-4 dark:border-white/[0.08] dark:bg-[#090e1c]">
-                    <div className="flex flex-wrap gap-1.5">
-                      {DEMO_PRESETS.map((preset) => {
-                        const isSelected = selectedPresetId === preset.id;
-                        return (
-                          <button
-                            key={preset.id}
-                            type="button"
-                            onClick={() => onSelectPreset(preset)}
-                            className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
-                              isSelected
-                                ? "border-cyan-500/60 bg-cyan-50 text-cyan-800 dark:border-cyan-400/50 dark:bg-cyan-500/15 dark:text-cyan-200"
-                                : "border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300 dark:hover:border-white/20"
-                            }`}
+                {/* Smooth Collapsible Color Swatch + Custom Color Picker Tray (Shown in "Sesuaikan" Mode) */}
+                <div
+                  className={`grid transition-all duration-300 ease-out ${
+                    colorPreferenceMode === "custom"
+                      ? "grid-rows-[1fr] opacity-100"
+                      : "grid-rows-[0fr] opacity-0"
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <div className="space-y-2.5 border-t border-slate-200/75 bg-white/75 px-4 py-3 backdrop-blur-md dark:border-white/[0.08] dark:bg-[#070d1c]/80">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-cyan-300/80">
+                          Palet Siap Pakai &amp; Warna Kustom
+                        </span>
+                        <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-slate-200/90 bg-white px-2.5 py-1 text-[10px] font-semibold text-slate-700 shadow-2xs transition hover:border-cyan-400/60 dark:border-white/15 dark:bg-slate-900/90 dark:text-slate-200">
+                          <span
+                            className="h-3.5 w-3.5 rounded-full ring-2 ring-white/40"
+                            style={{
+                              backgroundColor: customColorHex,
+                              boxShadow: `0 0 10px ${customColorHex}88`,
+                            }}
+                          />
+                          <span className="font-mono uppercase">
+                            {customColorHex}
+                          </span>
+                          <input
+                            type="color"
+                            value={customColorHex}
+                            onChange={(e) => handlePickCustomHex(e.target.value)}
+                            aria-label="Pilih warna kustom"
+                            className="sr-only"
+                          />
+                        </label>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {PALETTE_SWATCH_LIST.map((pal) => {
+                          const isSelected =
+                            brief.paletteId === pal.id &&
+                            !brief.colorMood.startsWith("Warna utama kustom");
+                          return (
+                            <button
+                              key={pal.id}
+                              type="button"
+                              onClick={() => handlePickPaletteSwatch(pal.id)}
+                              title={`${pal.name} — ${pal.mood}`}
+                              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-all duration-200 ${
+                                isSelected
+                                  ? "border-cyan-400 bg-cyan-500/15 text-cyan-800 shadow-[0_0_14px_rgba(34,211,238,0.2)] dark:text-cyan-200"
+                                  : "border-slate-200/90 bg-white/80 text-slate-600 hover:border-cyan-400/50 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:border-cyan-400/40"
+                              }`}
+                            >
+                              <span
+                                className="h-3 w-3 shrink-0 rounded-full ring-1 ring-white/30"
+                                style={{
+                                  backgroundColor: pal.primary,
+                                  boxShadow: isSelected
+                                    ? `0 0 8px ${pal.primary}`
+                                    : undefined,
+                                }}
+                              />
+                              <span>{pal.name.split(" ")[0]}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Smooth Collapsible Accordion Body for Detail Brief Fields */}
+                <div
+                  className={`grid transition-all duration-300 ease-out ${
+                    showBriefEditor
+                      ? "grid-rows-[1fr] opacity-100"
+                      : "grid-rows-[0fr] opacity-0"
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <div className="space-y-4 border-t border-slate-200/75 bg-white/80 p-4 backdrop-blur-md dark:border-white/[0.08] dark:bg-[#080e1e]/85 sm:p-5">
+                      <div className="flex flex-wrap gap-1.5">
+                        {DEMO_PRESETS.map((preset) => {
+                          const isSelected = selectedPresetId === preset.id;
+                          return (
+                            <button
+                              key={preset.id}
+                              type="button"
+                              onClick={() => onSelectPreset(preset)}
+                              className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
+                                isSelected
+                                  ? "border-cyan-500/60 bg-cyan-50 text-cyan-800 dark:border-cyan-400/50 dark:bg-cyan-500/15 dark:text-cyan-200"
+                                  : "border-slate-200 bg-slate-50 text-slate-600 hover:border-cyan-400/40 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300 dark:hover:border-cyan-400/35"
+                              }`}
+                            >
+                              {preset.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                        <div>
+                          <label
+                            htmlFor="brandName"
+                            className="mb-1.5 block text-[11px] font-semibold tracking-wide text-slate-600 dark:text-slate-300"
                           >
-                            {preset.label}
-                          </button>
-                        );
-                      })}
-                    </div>
+                            Nama Brand / Produk
+                          </label>
+                          <input
+                            id="brandName"
+                            type="text"
+                            required={showBriefEditor}
+                            value={brief.brandName}
+                            onChange={(e) =>
+                              handleFieldChange("brandName", e.target.value)
+                            }
+                            placeholder="Contoh: Kopi Senja & Matcha Bar"
+                            className="w-full rounded-xl border border-slate-200/90 bg-white/90 px-3.5 py-2.5 text-xs text-slate-900 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 dark:border-white/10 dark:bg-[#0c1428]/90 dark:text-white dark:placeholder-slate-500"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            htmlFor="targetAudience"
+                            className="mb-1.5 block text-[11px] font-semibold tracking-wide text-slate-600 dark:text-slate-300"
+                          >
+                            Target Pasar
+                          </label>
+                          <input
+                            id="targetAudience"
+                            type="text"
+                            required={showBriefEditor}
+                            value={brief.targetAudience}
+                            onChange={(e) =>
+                              handleFieldChange(
+                                "targetAudience",
+                                e.target.value
+                              )
+                            }
+                            placeholder="Contoh: Pekerja muda & UMKM"
+                            className="w-full rounded-xl border border-slate-200/90 bg-white/90 px-3.5 py-2.5 text-xs text-slate-900 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 dark:border-white/10 dark:bg-[#0c1428]/90 dark:text-white dark:placeholder-slate-500"
+                          />
+                        </div>
+                      </div>
 
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      <div>
-                        <label
-                          htmlFor="brandName"
-                          className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200"
-                        >
-                          Nama Brand / Produk
-                        </label>
-                        <input
-                          id="brandName"
-                          type="text"
-                          required
-                          value={brief.brandName}
-                          onChange={(e) =>
-                            handleFieldChange("brandName", e.target.value)
-                          }
-                          placeholder="Contoh: Kopi Senja & Matcha Bar"
-                          className="w-full rounded-xl border border-slate-200/90 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/15 dark:border-white/10 dark:bg-[#0d1426] dark:text-white"
-                        />
-                      </div>
-                      <div>
-                        <label
-                          htmlFor="targetAudience"
-                          className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200"
-                        >
-                          Target Pasar
-                        </label>
-                        <input
-                          id="targetAudience"
-                          type="text"
-                          required
-                          value={brief.targetAudience}
-                          onChange={(e) =>
-                            handleFieldChange("targetAudience", e.target.value)
-                          }
-                          placeholder="Contoh: Pekerja muda & UMKM"
-                          className="w-full rounded-xl border border-slate-200/90 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/15 dark:border-white/10 dark:bg-[#0d1426] dark:text-white"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      <div>
-                        <label
-                          htmlFor="businessChallenge"
-                          className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200"
-                        >
-                          Tantangan &amp; Konteks Bisnis
-                        </label>
-                        <textarea
-                          id="businessChallenge"
-                          rows={2}
-                          required
-                          value={brief.businessChallenge}
-                          onChange={(e) =>
-                            handleFieldChange(
-                              "businessChallenge",
-                              e.target.value
-                            )
-                          }
-                          placeholder="Kendala bisnis yang ingin diselesaikan..."
-                          className="w-full resize-none rounded-xl border border-slate-200/90 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/15 dark:border-white/10 dark:bg-[#0d1426] dark:text-white"
-                        />
-                      </div>
-                      <div>
-                        <label
-                          htmlFor="primaryGoal"
-                          className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200"
-                        >
-                          Fitur / Alur Utama
-                        </label>
-                        <textarea
-                          id="primaryGoal"
-                          rows={2}
-                          value={brief.primaryGoal}
-                          onChange={(e) =>
-                            handleFieldChange("primaryGoal", e.target.value)
-                          }
-                          placeholder="Contoh: Booking jadwal / Keranjang / Custom Order"
-                          className="w-full resize-none rounded-xl border border-slate-200/90 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/15 dark:border-white/10 dark:bg-[#0d1426] dark:text-white"
-                        />
+                      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                        <div>
+                          <label
+                            htmlFor="businessChallenge"
+                            className="mb-1.5 block text-[11px] font-semibold tracking-wide text-slate-600 dark:text-slate-300"
+                          >
+                            Tantangan &amp; Konteks Bisnis
+                          </label>
+                          <textarea
+                            id="businessChallenge"
+                            rows={2}
+                            required={showBriefEditor}
+                            value={brief.businessChallenge}
+                            onChange={(e) =>
+                              handleFieldChange(
+                                "businessChallenge",
+                                e.target.value
+                              )
+                            }
+                            placeholder="Kendala bisnis yang ingin diselesaikan..."
+                            className="w-full resize-none rounded-xl border border-slate-200/90 bg-white/90 px-3.5 py-2.5 text-xs text-slate-900 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 dark:border-white/10 dark:bg-[#0c1428]/90 dark:text-white dark:placeholder-slate-500"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            htmlFor="primaryGoal"
+                            className="mb-1.5 block text-[11px] font-semibold tracking-wide text-slate-600 dark:text-slate-300"
+                          >
+                            Fitur / Alur Utama
+                          </label>
+                          <textarea
+                            id="primaryGoal"
+                            rows={2}
+                            value={brief.primaryGoal}
+                            onChange={(e) =>
+                              handleFieldChange("primaryGoal", e.target.value)
+                            }
+                            placeholder="Contoh: Booking jadwal / Keranjang / Custom Order"
+                            className="w-full resize-none rounded-xl border border-slate-200/90 bg-white/90 px-3.5 py-2.5 text-xs text-slate-900 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 dark:border-white/10 dark:bg-[#0c1428]/90 dark:text-white dark:placeholder-slate-500"
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>
-                )}
+                </div>
               </div>
 
               {/* Bottom Toolbar: LEFT = AI Consultant + AI Blueprint Studio | RIGHT = Generate Website */}
