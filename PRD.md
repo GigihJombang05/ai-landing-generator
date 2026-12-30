@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Jelajahi Dunia Literasi dengan Kenyamanan Ruang Hijau & Sistem Modern |
 | **Slug URL** | `perpustakaan-cendekia` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 13.47.53 |
+| **Total Revisi Final** | 1 revisi |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 13.53.15 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=perpustakaan-cendekia |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=perpustakaan-cendekia&mode=live |
 
@@ -87,7 +87,7 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
+1. **[13.53]** "di bagian pop upBooking Berhasil Dicatat buatkan di tombol Kirim Konfirmasi ke WhatsApp menuju ke nomor pembooking ( contoh Alex, WA : 082179783208 )" → Memperbarui tombol Kirim Konfirmasi ke WhatsApp di pop up booking agar mengarah ke nomor pembooking yang diinput (contoh: 082179783208)
 
 ---
 
