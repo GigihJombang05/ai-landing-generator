@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Kelola Hunian Lebih Mudah, Transparan, dan Tepat Waktu |
 | **Slug URL** | `kos-nyaman-asri` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 15 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 11.43.23 |
+| **Total Revisi Final** | 16 revisi |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 11.47.34 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri&mode=live |
 
@@ -88,8 +88,18 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[11.43]** "bagikan via WA dan lainnya, bukan cetak lagi" → Mengubah fitur cetak/download struk menjadi bagikan via WhatsApp dan platform lain menggunakan Web Share API / WhatsApp Direct Link; Memperbarui fungsi shareReceipt() untuk mengirim detail struk sewa
-2. **[11.40]** "bukan berbentuk salinan clipboard
+1. **[11.47]** "hasil bagikan nya berbentuk gambar / png bukan text STRUK DIGITAL KOS NYAMAN ASRI
+
+No. Pesanan: BKG-4102
+Nama Pemesan: Mus
+Unit Kos: Kamar Kos Standar K-01
+Jadwal Masuk: 2027-01-02
+Metode Bayar: QRIS
+Total Biaya: Rp 1.200.000
+
+Terima kasih telah mempercayai Kos Nyaman Asri!" → Mengubah fungsi shareReceipt() dan printReceipt() untuk merender dan mengunduh struk digital sebagai file gambar PNG menggunakan HTML5 Canvas.
+2. **[11.43]** "bagikan via WA dan lainnya, bukan cetak lagi" → Mengubah fitur cetak/download struk menjadi bagikan via WhatsApp dan platform lain menggunakan Web Share API / WhatsApp Direct Link; Memperbarui fungsi shareReceipt() untuk mengirim detail struk sewa
+3. **[11.40]** "bukan berbentuk salinan clipboard
 *STRUK DIGITAL KOS NYAMAN ASRI*
 No. Pesanan: BKG-4102
 Nama Pemesan: Mus
@@ -100,9 +110,9 @@ Total Biaya: Rp 1.750.000
 
 Terima kasih telah mempercayai Kos Nyaman Asri!
 tapi berbentuk gambar sama seperti cetak tadi" → Ubah shareReceipt agar langsung mendownload gambar struk seperti tombol cetak; Sempurnakan render struk visual canvas
-3. **[11.37]** "buatkan tombol agar benar benar bisa di bagikan" → Menambahkan implementasi nyata tombol share receipt menggunakan Web Share API & fallback clipboard; Memperbaiki fungsi window.shareReceipt agar benar-benar interaktif dan dapat dibagikan
-4. **[11.30]** "tombol Bagikan masih belum berfungsi" → Memperbaiki implementasi window.shareReceipt agar menggunakan Clipboard API & Web Share API dengan fallback ramah pengguna; Memperbaiki init event listener agar terpanggil aman di semua siklus DOM
-5. **[11.29]** "Fokus Revisi (Update Label & Fungsi Tombol Struk Standar):
+4. **[11.37]** "buatkan tombol agar benar benar bisa di bagikan" → Menambahkan implementasi nyata tombol share receipt menggunakan Web Share API & fallback clipboard; Memperbaiki fungsi window.shareReceipt agar benar-benar interaktif dan dapat dibagikan
+5. **[11.30]** "tombol Bagikan masih belum berfungsi" → Memperbaiki implementasi window.shareReceipt agar menggunakan Clipboard API & Web Share API dengan fallback ramah pengguna; Memperbaiki init event listener agar terpanggil aman di semua siklus DOM
+6. **[11.29]** "Fokus Revisi (Update Label & Fungsi Tombol Struk Standar):
 - Perbarui modal pop-up struk digital pada website Kos Nyaman Asri.
 - Ubah teks tombol utama menjadi 'Cetak' (dengan fungsi cetak struk), tombol kedua menjadi 'Bagikan' (dengan fungsi Web Share API…
 - Gunakan palet warna matcha (#059669) untuk tombol utama dan pastikan layout tetap rapi.
@@ -110,13 +120,6 @@ tapi berbentuk gambar sama seperti cetak tadi" → Ubah shareReceipt agar langsu
 - Frontend: Memperbarui komponen React modal sukses booking untuk merender teks tombol sesuai permintaan klien, mengaktifkan…
 - Backend: Memastikan log transaksi di public.business_orders dengan kode BKG-4102 terekam dengan benar saat…
 - Lampiran visual: Screenshot 2026-12-30 112543.png (170 KB)" → Memperbarui modal pop-up struk digital dengan tombol 'Cetak' (ikon printer, matcha #059669) & tombol 'Bagikan' (Web Share API) serta logging BKG-4102
-6. **[11.24]** "Cetak Struk (Thermal Print)
-Bagikan Struk (Share)
-Selesai / Tutup
-buatkan
-Cetak 
-Bagikan 
-Selesai / Tutup" → Memperbarui penamaan tombol struk dan fungsi download receipt canvas; Memperbaiki handler modal sukses & cetak unduh
 
 ---
 
