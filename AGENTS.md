@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 31 Desember 2026 pukul 00.29.57 |
+| **Terakhir Diperbarui** | 31 Desember 2026 pukul 00.52.28 |
 | **Brand / Produk Klien** | IndoMart Point POS |
 | **Slug Proyek** | `indomart-point-pos` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 0 revisi |
+| **Total Revisi** | 1 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=indomart-point-pos |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=indomart-point-pos&mode=live |
 
@@ -49,10 +49,19 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
-- **Status Penyimpanan:** Metadata SEO tervalidasi, tersimpan di PostgreSQL (terastech_db), dan link Preview + Website Asli aktif.
+- **Status Penyimpanan:** Bridge submitOrderToBackend() (ORD-) & sinkronisasi PostgreSQL + WhatsApp siap.
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (0)
+## 5. Riwayat Revisi Klien Terkini (1)
 
-_Belum ada revisi tambahan dari klien. Website menggunakan hasil generate awal 3 AI Agent._
+### Revisi #1 — 00.52 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Integrasi UI/UX Full-Featured POS & PostgreSQL Sync):
+- TERAPKAN seluruh UI, layout, dan fitur POS dari file indomart_point_pos_dark_full.html ke dalam website aktif.
+- Gunakan palet dark ocean #090D16, aksen biru #0052A5 dan kuning #FACC15, tipografi Plus Jakarta Sans & JetBrains Mono, serta…
+- UI/UX: Menyesuaikan layout grid kasir 12 kolom dengan panel katalog 7 kolom dan keranjang 5 kolom, menggunakan palet…
+- Frontend: Mengimplementasikan fitur barcode scanner interaktif, manajemen kategori, keranjang belanja real-time, hold…
+- Backend: Mendaftarkan endpoint PostgreSQL POST /api/sites untuk konfigurasi kasir, public.business_orders untuk…
+- Lampiran referensi: indomart_point_pos_dark_full.html (113 KB)"
+- **Perubahan Diterapkan:**
+  - Integrasi UI/UX POS enterprise gelap penuh, manajemen katalog, keranjang real-time, hold transaksi 5 slot, audit stok opname, rekonsiliasi blind count, dan sinkronisasi PostgreSQL /api/sites & public.business_orders.
