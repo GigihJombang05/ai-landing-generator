@@ -8,14 +8,14 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 31 Desember 2026 pukul 01.51.44 |
-| **Brand / Produk Klien** | PrintCepat Dengan Form Spesifikasi Ukuran |
-| **Slug Proyek** | `printcepat-dengan-form-spesifikasi-ukuran` |
+| **Terakhir Diperbarui** | 31 Desember 2026 pukul 01.55.35 |
+| **Brand / Produk Klien** | PrintCepat |
+| **Slug Proyek** | `printcepat` |
 | **Jenis Alur Bisnis** | Spesifikasi Custom Order & Estimasi Harga (`custom_order`) |
 | **Status Publikasi** | Draft / Preview |
 | **Total Revisi** | 0 revisi |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printcepat-dengan-form-spesifikasi-ukuran |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printcepat-dengan-form-spesifikasi-ukuran&mode=live |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printcepat |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printcepat&mode=live |
 
 ---
 
@@ -27,25 +27,25 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ## 3. Konteks & Brief Bisnis Terstruktur
 
-- **Nama Brand / Produk:** PrintCepat Dengan Form Spesifikasi Ukuran
-- **Tantangan Bisnis:** Klien kesulitan mendapatkan hasil desain dan cetak yang presisi, cepat, serta tepat deadline.
-- **Target Pasar:** Pemilik UMKM, brand lokal, panitia event, dan perusahaan
-- **Kebutuhan / Alur Utama:** Permintaan penawaran harga cepat dan pemesanan cetak online
-- **Nuansa & Warna:** Obsidian Gold Luxury — Mewah, Gelap & Eksekutif
+- **Nama Brand / Produk:** PrintCepat
+- **Tantangan Bisnis:** Klien membutuhkan kemudahan dalam menghitung estimasi biaya cetak kemasan custom secara transparan dan akurat tanpa harus menunggu lama.
+- **Target Pasar:** Pemilik UMKM kuliner, brand fashion, manajer purchasing perusahaan, dan panitia event yang membutuhkan kemasan custom
+- **Kebutuhan / Alur Utama:** Form spesifikasi ukuran, pilihan bahan, kalkulator estimasi harga otomatis, dan tombol pemesanan langsung via WhatsApp
+- **Nuansa & Warna:** Nuansa obsidian yang profesional dengan aksen warna cerah yang mencerminkan kreativitas dan ketepatan
 
 ---
 
 ## 4. Alur Kerja & Instruksi Teknis 3 AI Agent
 
 ### 1. UI/UX Agent (Arsitek Visual & Copywriting)
-- **Fokus:** Menjaga keselarasan visual brand **PrintCepat Dengan Form Spesifikasi Ukuran** dengan palet **Obsidian Gold Luxury** (`obsidian` — Primary `#D9A441`, Secondary `#F5D07E`) dan nuansa *Obsidian Gold Luxury — Mewah, Gelap & Eksekutif*.
-- **Target Audiens:** Pemilik UMKM, brand lokal, panitia event, dan perusahaan.
-- **Keputusan Terakhir:** Palet "Obsidian Gold Luxury" dan tone "Tegas, Presisi & Berorientasi Kualitas Produksi" ditetapkan sesuai industri PrintCepat Dengan Form Spesifikasi Ukuran.
+- **Fokus:** Menjaga keselarasan visual brand **PrintCepat** dengan palet **Obsidian Gold Luxury** (`obsidian` — Primary `#D9A441`, Secondary `#F5D07E`) dan nuansa *Nuansa obsidian yang profesional dengan aksen warna cerah yang mencerminkan kreativitas dan ketepatan*.
+- **Target Audiens:** Pemilik UMKM kuliner, brand fashion, manajer purchasing perusahaan, dan panitia event yang membutuhkan kemasan custom.
+- **Keputusan Terakhir:** Design system "dark bold" (#3b82f6) & 2 section dinamis dirancang oleh gemini-3.5-flash-lite.
 
 ### 2. Frontend Agent (Komponen Interaktif & Business Flow)
 - **Modul Fungsional Wajib:** Spesifikasi Custom Order & Estimasi Harga (`custom_order`)
 - **Instruksi Teknis:** Render form spesifikasi produksi (Ukuran, Bahan/Finishing, Jumlah/Qty + diskon grosir otomatis, Target Selesai), kalkulator estimasi harga real-time, dan konfirmasi order (`ORD-...`) ke `/api/orders`.
-- **Status Implementasi:** 5 blok komponen responsif (Desktop & Mobile) berhasil dirakit spesifik untuk PrintCepat Dengan Form Spesifikasi Ukuran.
+- **Status Implementasi:** Full customHtml interaktif (61 KB) berhasil dibangun oleh gemini-3.5-flash-lite untuk PrintCepat.
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
