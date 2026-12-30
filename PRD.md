@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Orkestrasi Event Sempurna dalam Satu Genggaman Terpusat |
 | **Slug URL** | `pestakita-eo` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 2 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 13.07.55 |
+| **Total Revisi Final** | 3 revisi |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 13.09.53 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pestakita-eo |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pestakita-eo&mode=live |
 
@@ -87,14 +87,15 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[13.07]** "ketika saya memilih sewa
+1. **[13.09]** "buatkan ketika mengklik tombol Unduh Surat Booking PDF maka PDF langsung terunduh otomatis di file manajer perangkat" → Otomatisasi unduh Surat Booking PDF menggunakan Canvas HTML5 dan unduhan file otomatis ke file manajer perangkat.
+2. **[13.07]** "ketika saya memilih sewa
 Sound System Line Array 10.000W
 Perangkat audio profesional lengkap dengan sound engineer berpengalaman.
 
 Harga
 Rp 3.500.000 / hari
 kemudian lanjut ke Formulir DP, maka pilihan Pilih Paket / Layanan Utama  sudah ada isinya yang saya sewa tadi" → SINKRONISASI SEWA KE FORMULIR DP; AUTO FILL PAKET UTAMA SAAT KLIK SEWA
-2. **[13.05]** "tombol Proses ke Formulir DP tidak berfungsi" → Tambahkan fungsi proceedToBookingForm dan perbaiki logika navigasi/scroll ke formulir DP; Lengkapi fungsi helper interaktif dan render data awal secara aman
+3. **[13.05]** "tombol Proses ke Formulir DP tidak berfungsi" → Tambahkan fungsi proceedToBookingForm dan perbaiki logika navigasi/scroll ke formulir DP; Lengkapi fungsi helper interaktif dan render data awal secara aman
 
 ---
 
