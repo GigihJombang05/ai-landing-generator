@@ -1220,13 +1220,17 @@ async function callGeminiText(
       }
 
       let continuedCount = 0;
+      const effectiveMaxContinuations =
+        continuationMode === "script" || hasUnclosedScriptTag(combinedText)
+          ? Math.max(maxContinuations, 3)
+          : maxContinuations;
 
-      // Auto-Continuation (maks. 2x putaran) saat finishReason === MAX_TOKENS ATAU tag <script> belum tertutup
+      // Auto-Continuation (hingga 3x khusus tag <script> terbuka) saat finishReason === MAX_TOKENS ATAU tag <script> belum tertutup
       if (
         shouldAutoContinue &&
         needsAutoContinuation(combinedText, finalFinishReason, continuationMode)
       ) {
-        for (let turn = 1; turn <= maxContinuations; turn += 1) {
+        for (let turn = 1; turn <= effectiveMaxContinuations; turn += 1) {
           if (
             !needsAutoContinuation(
               combinedText,
@@ -1242,7 +1246,7 @@ async function callGeminiText(
           // Gunakan 1500 karakter terakhir PERSIS (tanpa mengubah spasi/baris) agar penyambungan karakter akurat 100%
           const tailContext = combinedText.slice(-1500);
           console.warn(
-            `[TerasTech Gemini Text] ${finalFinishReason === "MAX_TOKENS" ? "MAX_TOKENS" : "Tag <script> belum tertutup"} terdeteksi — menjalankan auto-continuation ke-${turn}/${maxContinuations} (mode=${continuationMode})`,
+            `[TerasTech Gemini Text] ${finalFinishReason === "MAX_TOKENS" ? "MAX_TOKENS" : "Tag <script> belum tertutup"} terdeteksi — menjalankan auto-continuation ke-${turn}/${effectiveMaxContinuations} (mode=${continuationMode})`,
             {
               modelId,
               finishReason: finalFinishReason,
@@ -1253,16 +1257,16 @@ async function callGeminiText(
 
           const continuationPrompt =
             continuationMode === "script"
-              ? `Potongan terakhir kode JavaScript yang sudah kamu tulis (1500 karakter terakhir):
+              ? `Potongan terakhir kode JavaScript (1500 karakter terakhir):
 
 ${tailContext}
 
-Lanjutkan kode JavaScript TEPAT dari karakter terakhir tanpa menulis ulang baris sebelumnya, tanpa markdown fence \`\`\`, dan tutup sampai </script>.`
-              : `Potongan terakhir kode HTML/JS yang sudah kamu tulis (1500 karakter terakhir):
+Lanjutkan tepat dari karakter terakhir JavaScript tanpa mengulang kode sebelumnya, tanpa markdown fence \`\`\`, dan langsung tutup dengan </script>.`
+              : `Potongan terakhir kode HTML/JS (1500 karakter terakhir):
 
 ${tailContext}
 
-Lanjutkan TEPAT dari karakter terakhir tanpa menulis ulang baris sebelumnya, tanpa markdown fence \`\`\`, dan tutup sampai </script></body></html>.`;
+Lanjutkan tepat dari karakter terakhir JavaScript/HTML tanpa mengulang kode sebelumnya, tanpa markdown fence \`\`\`, dan langsung tutup dengan </script></body></html>.`;
 
           const contBody = {
             systemInstruction: {
@@ -3349,29 +3353,15 @@ function shouldUseScriptOnlyRevisionMode(
 
   const lower = instruction.toLowerCase();
 
-  // Kata kunci eksplisit bug/logika/fitur/tombol/fungsi JS -> langsung prioritaskan mode patch SCRIPT_ONLY
-  const hasStrongScriptBugSignal =
-    /(script|javascript|\bjs\b|referenceerror|syntaxerror|typeerror|unexpected\s+(?:end|token)|undefined|tidak\s+jalan|tidak\s+berfungsi|tidak\s+bisa\s+diklik|tidak\s+muncul|tambah(?:kan)?\s+(?:fungsi|fitur|tombol|aksi|logika)|perbaiki\s+(?:tombol|bug|fungsi|fitur|error|script)|fungsi|error|tombol|kosong|onclick|oninput|onchange|switchtab|filtercategory|setpaymentmethod)/i.test(
-      lower
-    );
-  const hasLogicOrFeatureSignal =
-    /(menu|filter|pencarian|search|keranjang|cart|checkout|split\s*bill|struk|download|unduh|cetak|print|\.png|kalkulator|hitung|modal|popup|pop-up|tab\b|kds|dapur|meja|slot|jadwal|render|klik|bug|perbaiki|fix|order|submit|fitur|logika|validasi|diskon|voucher|promo|pajak|ppn|total|pembayaran|qris|tunai|kasir|stok|kuota|antrian|status|riwayat|simpan|hapus|edit|notifikasi|toast|otomatis)/i.test(
+  // Hanya keluar dari SCRIPT_ONLY jika user secara EKSPLISIT meminta ubah tampilan/warna/layout/hero/desain visual
+  const hasExplicitVisualRedesignRequest =
+    /(ubah\s+(?:tampilan|warna|tema|layout|tata\s*letak|hero|desain|font|bg|background|latar|footer|navbar|header|judul|headline|banner)|ganti\s+(?:tampilan|warna|tema|layout|hero|desain|font|logo|foto|gambar|banner|bg|background|latar|judul|headline)|palet\s+warna|dark\s*mode|light\s*mode|mode\s+gelap|mode\s+terang|desain\s+(?:ulang|visual)|redesign|rombak\s+(?:tampilan|desain|layout)|tambah(?:kan)?\s+section|hapus\s+section|pasang\s+(?:logo|foto|gambar|banner)|ubah\s+gaya\s+visual|ganti\s+gaya\s+visual|referensi\s+tampilan|skema\s+warna|gradasi\s+warna|warna\s+(?:utama|primer|background|latar|tema))/i.test(
       lower
     );
 
-  // Deteksi jika klien secara eksplisit meminta rombak tampilan visual/tema/layout/CSS menyeluruh
-  const hasMajorVisualOverhaul =
-    /(ubah\s+warna|ganti\s+warna|palet\s+warna|dark\s+mode|light\s+mode|mode\s+gelap|mode\s+terang|desain\s+ulang|redesign|ubah\s+layout|ganti\s+layout|ganti\s+hero|ubah\s+hero|ganti\s+font|pasang\s+logo|ganti\s+foto|ganti\s+gambar|tambah\s+section|ubah\s+tema|ganti\s+tema)/i.test(
-      lower
-    );
-
-  if (hasStrongScriptBugSignal && !hasMajorVisualOverhaul) {
-    return true;
-  }
-  if (hasLogicOrFeatureSignal && !hasMajorVisualOverhaul) {
-    return true;
-  }
-  return false;
+  // Jika instruksi secara eksplisit meminta perbaikan bug/logika JS murni tanpa rombak tampilan -> SCRIPT_ONLY
+  // Default untuk semua revisi fungsional (non-visual) -> SCRIPT_ONLY agar class Tailwind & desain wah tetap utuh!
+  return !hasExplicitVisualRedesignRequest;
 }
 
 function extractInlineScriptReplacement(rawText: string): {
@@ -3659,7 +3649,7 @@ Tulis JavaScript seefisien mungkin (ringkas, tanpa komentar panjang, tanpa data 
               topP: 0.9,
               timeoutMs: 90000,
               autoContinueOnMaxTokens: true,
-              maxContinuations: 2,
+              maxContinuations: 3,
               continuationMode: "script",
             })
         );
@@ -3786,7 +3776,7 @@ ${cleanSourceHtml}`;
             topP: 0.9,
             timeoutMs: 90000,
             autoContinueOnMaxTokens: true,
-            maxContinuations: 2,
+            maxContinuations: 3,
             continuationMode: "html",
           })
       );
