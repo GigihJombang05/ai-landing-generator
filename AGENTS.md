@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 08.51.02 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 08.52.33 |
 | **Brand / Produk Klien** | SportArena |
 | **Slug Proyek** | `sportarena` |
 | **Jenis Alur Bisnis** | Spesifikasi Custom Order & Estimasi Harga (`custom_order`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 1 revisi |
+| **Total Revisi** | 2 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=sportarena |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=sportarena&mode=live |
 
@@ -79,7 +79,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (1)
+## 5. Riwayat Revisi Klien Terkini (2)
+
+### Revisi #2 — 08.52 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "buatkan kosong atau belum ada data untuk halaman Jadwal Lapangan dan Laporan & Kasir apabila belum ada data jadwal yang di pesan"
+- **Perubahan Diterapkan:**
+  - Mengosongkan data awal bookingsData menjadi array kosong agar halaman Jadwal Lapangan dan Laporan & Kasir bersih saat belum ada pesanan.
 
 ### Revisi #1 — 08.51 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Fokus Revisi (Dark Bold Agency):
