@@ -230,7 +230,6 @@ export function AIComposerBar({
   const [isTextareaFocused, setIsTextareaFocused] = useState(false);
   const [twPhraseIdx, setTwPhraseIdx] = useState(0);
   const [twCharCount, setTwCharCount] = useState(0);
-  const [twDeleting, setTwDeleting] = useState(false);
   const geminiGuard = useGeminiGuard();
   const effectiveBusy = isProcessing || geminiGuard.isLocked;
 
@@ -339,7 +338,8 @@ export function AIComposerBar({
     el.style.height = `${nextHeight}px`;
   }, [effectiveDisplayValue]);
 
-  // Continuous typewriter loop for homepage prompt placeholder (stops cleanly when user focuses or types)
+  // Forward-only repeating typewriter loop for homepage prompt placeholder
+  // (types 1 char at a time left-to-right -> brief 1.8s pause -> instant reset -> next phrase, zero backspace)
   const shouldRunTypewriter =
     Boolean(animatedPlaceholders && animatedPlaceholders.length > 0) &&
     !isTextareaFocused &&
@@ -352,41 +352,25 @@ export function AIComposerBar({
     const currentPhrase =
       animatedPlaceholders[twPhraseIdx % animatedPlaceholders.length] || "";
 
-    let delayMs = twDeleting ? 16 : 34;
-    if (!twDeleting && twCharCount >= currentPhrase.length) {
-      delayMs = 1900;
-    } else if (twDeleting && twCharCount <= 0) {
-      delayMs = 320;
-    }
+    const isCompleted = twCharCount >= currentPhrase.length;
+    const delayMs = isCompleted ? 1800 : twCharCount === 0 ? 260 : 34;
 
     const timer = window.setTimeout(() => {
-      if (!twDeleting) {
-        if (twCharCount < currentPhrase.length) {
-          setTwCharCount((c) => c + 1);
-        } else {
-          setTwDeleting(true);
-        }
+      if (!isCompleted) {
+        setTwCharCount((c) => c + 1);
       } else {
-        if (twCharCount > 0) {
-          setTwCharCount((c) => c - 1);
-        } else {
-          setTwDeleting(false);
-          setTwPhraseIdx((idx) => (idx + 1) % animatedPlaceholders.length);
-        }
+        setTwCharCount(0);
+        setTwPhraseIdx((idx) => (idx + 1) % animatedPlaceholders.length);
       }
     }, delayMs);
 
     return () => window.clearTimeout(timer);
-  }, [
-    shouldRunTypewriter,
-    animatedPlaceholders,
-    twPhraseIdx,
-    twCharCount,
-    twDeleting,
-  ]);
+  }, [shouldRunTypewriter, animatedPlaceholders, twPhraseIdx, twCharCount]);
 
   const activePlaceholder = shouldRunTypewriter && animatedPlaceholders?.length
-    ? `${(animatedPlaceholders[twPhraseIdx % animatedPlaceholders.length] || "").slice(0, twCharCount)}|`
+    ? twCharCount === 0
+      ? "|"
+      : `${(animatedPlaceholders[twPhraseIdx % animatedPlaceholders.length] || "").slice(0, twCharCount)}|`
     : placeholder;
 
   const processIncomingFiles = useCallback(async (fileList: File[]) => {
