@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 13.07.52 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 13.09.50 |
 | **Brand / Produk Klien** | PestaKita EO |
 | **Slug Proyek** | `pestakita-eo` |
 | **Jenis Alur Bisnis** | Spesifikasi Custom Order & Estimasi Harga (`custom_order`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 2 revisi |
+| **Total Revisi** | 3 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pestakita-eo |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pestakita-eo&mode=live |
 
@@ -53,7 +53,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (2)
+## 5. Riwayat Revisi Klien Terkini (3)
+
+### Revisi #3 — 13.09 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "buatkan ketika mengklik tombol Unduh Surat Booking PDF maka PDF langsung terunduh otomatis di file manajer perangkat"
+- **Perubahan Diterapkan:**
+  - Otomatisasi unduh Surat Booking PDF menggunakan Canvas HTML5 dan unduhan file otomatis ke file manajer perangkat.
 
 ### Revisi #2 — 13.07 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "ketika saya memilih sewa
