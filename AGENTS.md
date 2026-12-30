@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 13.05.24 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 13.07.52 |
 | **Brand / Produk Klien** | PestaKita EO |
 | **Slug Proyek** | `pestakita-eo` |
 | **Jenis Alur Bisnis** | Spesifikasi Custom Order & Estimasi Harga (`custom_order`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 1 revisi |
+| **Total Revisi** | 2 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pestakita-eo |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pestakita-eo&mode=live |
 
@@ -53,7 +53,19 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (1)
+## 5. Riwayat Revisi Klien Terkini (2)
+
+### Revisi #2 — 13.07 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "ketika saya memilih sewa
+Sound System Line Array 10.000W
+Perangkat audio profesional lengkap dengan sound engineer berpengalaman.
+
+Harga
+Rp 3.500.000 / hari
+kemudian lanjut ke Formulir DP, maka pilihan Pilih Paket / Layanan Utama  sudah ada isinya yang saya sewa tadi"
+- **Perubahan Diterapkan:**
+  - SINKRONISASI SEWA KE FORMULIR DP
+  - AUTO FILL PAKET UTAMA SAAT KLIK SEWA
 
 ### Revisi #1 — 13.05 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "tombol Proses ke Formulir DP tidak berfungsi"
