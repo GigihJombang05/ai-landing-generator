@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Kelola Hunian Lebih Mudah, Transparan, dan Tepat Waktu |
 | **Slug URL** | `kos-nyaman-asri` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 9 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 11.22.34 |
+| **Total Revisi Final** | 10 revisi |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 11.24.42 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri&mode=live |
 
@@ -88,9 +88,16 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[11.22]** "Tulisan nya hanya Transfer BRI, Transfer BSI, QRIS, Tunai saja, untuk detailnya atau nomor nya ada di bawah nya" → Memperbarui opsi dropdown metode pembayaran menjadi 'Transfer BRI', 'Transfer BSI', 'QRIS', 'Tunai' dengan detail nomor rekening atau QRIS di bawahnya sesuai permintaan klien.
-2. **[11.20]** "buatkan Metode Pembayaran nya yaitu Transfer BRI ( No Rekening BRI ), Transfer BSI ( No Rekening BSI ), QRIS ( Gambar QRIS sementara ), Tunai ( Bayar di tempat ), hilangkan Transfer BCA dan Transfer Mandiri" → Mengubah opsi metode pembayaran menjadi Transfer BRI, Transfer BSI, QRIS, dan Tunai; Menambahkan render info rekening & QRIS interaktif saat opsi dipilih
-3. **[11.18]** "Fokus Revisi (Struk Digital Formal dengan Thermal Print Preview):
+1. **[11.24]** "Cetak Struk (Thermal Print)
+Bagikan Struk (Share)
+Selesai / Tutup
+buatkan
+Cetak 
+Bagikan 
+Selesai / Tutup" → Memperbarui penamaan tombol struk dan fungsi download receipt canvas; Memperbaiki handler modal sukses & cetak unduh
+2. **[11.22]** "Tulisan nya hanya Transfer BRI, Transfer BSI, QRIS, Tunai saja, untuk detailnya atau nomor nya ada di bawah nya" → Memperbarui opsi dropdown metode pembayaran menjadi 'Transfer BRI', 'Transfer BSI', 'QRIS', 'Tunai' dengan detail nomor rekening atau QRIS di bawahnya sesuai permintaan klien.
+3. **[11.20]** "buatkan Metode Pembayaran nya yaitu Transfer BRI ( No Rekening BRI ), Transfer BSI ( No Rekening BSI ), QRIS ( Gambar QRIS sementara ), Tunai ( Bayar di tempat ), hilangkan Transfer BCA dan Transfer Mandiri" → Mengubah opsi metode pembayaran menjadi Transfer BRI, Transfer BSI, QRIS, dan Tunai; Menambahkan render info rekening & QRIS interaktif saat opsi dipilih
+4. **[11.18]** "Fokus Revisi (Struk Digital Formal dengan Thermal Print Preview):
 - Ubah modal pop-up sukses pemesanan unit kos pada brand Kos Nyaman Asri menjadi tampilan struk digital resmi dengan palet matcha.
 - Tambahkan rincian nomor pesanan (BKG-4102), nama unit, jadwal survei, dan total biaya.
 - Di bagian bawah modal, sediakan 3 tombol aksi: Tombol Cetak (mengaktifkan fungsi window.print dengan CSS print media query),…
@@ -98,14 +105,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 - Frontend: Implementasikan komponen state struk dinamis dengan event listener untuk window.print(), navigator.share() untuk…
 - Backend: Simpan data transaksi ke public.business_orders dengan kode prefiks BKG-4102, rekam payload status…
 Lampiran visual: Screenshot…" → Ubah pop-up sukses menjadi Struk Digital Formal Matcha Thermal Print; Tambahkan rincian pesanan BKG-4102, nama unit, jadwal survei, total biaya; Tambah 3 tombol aksi (Cetak via window.print, Share via navigator.share, Selesai/Tutup) dengan CSS print media query & border putus-putus
-4. **[11.15]** "hilangkan Transfer BCA dan Transfer Mandiri" → Menghapus Transfer BCA dan Transfer Mandiri dari opsi metode pembayaran; Memperbarui fungsi updatePaymentInfo dan openBookingModal agar opsi transfer yang tersedia hanya BRI dan BSI
-5. **[11.13]** "buatkan untuk Metode Pembayaran yaitu Transfer BRI (No Rekening BRI), Transfer BSI (No Rekening BSI), QRIS (Tampilkan gambar QRIS sementara dulu)" → Menambahkan metode pembayaran Transfer BRI, Transfer BSI, dan QRIS dengan tampilan gambar QRIS sementara pada form booking
-6. **[11.11]** "Fokus Revisi (Dual-State Booking Modal (Auto-Fill vs Manual Select)):
-- Perbarui handler event tombol '+ Booking Unit' di navbar agar membuka modal booking dengan state pilihan unit kosong (manual…
-- UI/UX: Memastikan UI modal form booking memiliki state placeholder default '-- Pilih Unit Kos --' ketika dipicu dari…
-- Frontend: Mengimplementasikan React state parameter pada fungsi openBookingModal(unitId = null). Jika unitId bernilai null…
-- Backend: Menyesuaikan payload API POST /api/orders di public.business_orders untuk menerima parameter unit_id…
-- Lampiran visual: Screenshot 2026-12-30 110826.png (36 KB)" → Implementasi Dual-State Booking Modal (Auto-Fill vs Manual Select dengan default '-- Pilih Unit Kos --'); Penyesuaian handler openBookingModal(unitId = null); Sinkronisasi payload backend public.business_orders dengan parameter unit_id
+5. **[11.15]** "hilangkan Transfer BCA dan Transfer Mandiri" → Menghapus Transfer BCA dan Transfer Mandiri dari opsi metode pembayaran; Memperbarui fungsi updatePaymentInfo dan openBookingModal agar opsi transfer yang tersedia hanya BRI dan BSI
+6. **[11.13]** "buatkan untuk Metode Pembayaran yaitu Transfer BRI (No Rekening BRI), Transfer BSI (No Rekening BSI), QRIS (Tampilkan gambar QRIS sementara dulu)" → Menambahkan metode pembayaran Transfer BRI, Transfer BSI, dan QRIS dengan tampilan gambar QRIS sementara pada form booking
 
 ---
 
