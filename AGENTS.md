@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 31 Desember 2026 pukul 00.58.59 |
+| **Terakhir Diperbarui** | 31 Desember 2026 pukul 01.00.46 |
 | **Brand / Produk Klien** | IndoMart Point POS |
 | **Slug Proyek** | `indomart-point-pos` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 3 revisi |
+| **Total Revisi** | 4 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=indomart-point-pos |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=indomart-point-pos&mode=live |
 
@@ -53,7 +53,28 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (3)
+## 5. Riwayat Revisi Klien Terkini (4)
+
+### Revisi #4 — 01.00 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "HAPUS total halaman hero/landing page ("Solusi Kasir Cepat Berbasis Offline-First" dan kartu "Terminal Shift A-01"). Saya TIDAK mau ada landing page.
+
+Ganti seluruh isi `customHtml` dari awal `<!DOCTYPE html>` sampai `</html>` agar **langsung terbuka ke aplikasi IndoMart Point POS** (bukan landing page) dengan aturan wajib berikut:
+
+1. **Header Sticky (Biru `#0052A5`, garis bawah Kuning `#FACC15`):**
+   - Kiri: Logo kotak putih `IM`, judul `IndoMart Point POS`, badge merah `Live`, info `Shift Pagi • Kasir: Rina Wulandari`.
+   - Kanan: Jam WIB real-time, `Cabang Surabaya Gubeng #042`, dan **Role Switcher** (`Kasir` / `Supervisor`).
+   - Baris bawah header: Tab navigasi sesuai role aktif.
+2. **Pemisahan Halaman (Tanpa Hero):**
+   - Default saat dibuka langsung tampil **Halaman Kasir** → tab **`Kasir POS & Katalog`** (split-screen: kiri katalog 19 produk + scan barcode + filter kategori, kanan keranjang belanja + Member PoinKu + Hold/Resume + Tebus Murah + Bayar Sekarang).
+   - Tab Kasir lainnya: **`Layanan PPOB & Keuangan`** dan **`Shift & Tutup Laci`**.
+   - Saat klik **`Supervisor`** di header, semua section Kasir disembunyikan (`hidden`) dan langsung tampil tab **`Dashboard Toko`**, **`Katalog & Inventaris Stok`**, **`Promo & Tebus Murah`**, dan **`Riwayat & Laporan Keuangan`**.
+3. **Wajib Bebas Error JS (Supaya Semua Tombol Bisa Diklik):**
+   - Jangan gunakan `printWindow.document.write(...)`. Gunakan `window.print()` dengan CSS `@media print`.
+   - Jangan gunakan backtick atau tag `</script>` di dalam string JavaScript.
+   - Daftarkan semua fungsi klik ke `window.*` (`window.switchRole`, `window.switchTab`, `window.selectCategory`, `window.addToCartById`, `window.changeCartQty`, `window.openCheckoutModal`, `window.completeTransaction`, dll.).
+   - Jalankan inisialisasi di `window.addEventListener('DOMContentLoaded', ...)`."
+- **Perubahan Diterapkan:**
+  - Hapus total hero/landing page, langsung buka IndoMart Point POS, Header Sticky Biru (#0052A5) dengan garis bawah Kuning (#FACC15), pemisahan halaman Kasir & Supervisor, dan perbaikan tombol interaktif
 
 ### Revisi #3 — 00.58 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Tolong perbarui struktur `customHtml` website **IndoMart Point POS** agar **halaman Kasir dan halaman Supervisor benar-benar terpisah** namun tetap berbagi data state yang sama (katalog 19 produk, stok, transaksi, mutasi, promo, member PoinKu, dan shift) dengan desain persis seperti `indomart_point_pos_final_2.html` (Light Mode: Biru `#0052A5`, Biru Gelap `#003E7E`, Kuning `#FACC15`, Merah `#DC2626`, latar `#F1F5F9`, font `Plus Jakarta Sans` & `JetBrains Mono`).
