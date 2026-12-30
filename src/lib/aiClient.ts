@@ -1747,6 +1747,244 @@ function validateInlineScriptsSyntax(html: string): {
   return { valid: true };
 }
 
+/**
+ * Sanitizer otomatis untuk mencegah tag penutup literal `</script>`, `</body>`, atau `</html>`
+ * di dalam string/template literal JavaScript (mis. `printWindow.document.write('...</html>')`)
+ * memutus blok `<script>` utama dan membocorkan sisa kode JS di bawah footer.
+ * Menjalankan state-machine leksikal JS sehingga hanya tag di dalam string/komentar yang di-escape
+ * (`<\/script>`, `<\/body>`, `<\/html>`), sedangkan tag penutup `</script>` asli tetap utuh.
+ */
+export function sanitizeInlineScriptClosingTags(html: string): string {
+  if (typeof html !== "string" || html.length === 0) return html;
+  if (!/<script\b/i.test(html)) return html;
+
+  const openTagRegex = /<script\b([^>]*)>/gi;
+  let result = "";
+  let cursor = 0;
+
+  while (cursor < html.length) {
+    openTagRegex.lastIndex = cursor;
+    const match = openTagRegex.exec(html);
+    if (!match) {
+      result += html.slice(cursor);
+      break;
+    }
+
+    const tagStart = match.index;
+    const tagEnd = tagStart + match[0].length;
+    const attrs = match[1] || "";
+
+    // Copy HTML before <script ...> and the opening tag itself
+    result += html.slice(cursor, tagEnd);
+
+    const isNonInlineJs =
+      /\bsrc\s*=/i.test(attrs) ||
+      /data-terastech-(?:bridge|nav-guard)=/i.test(attrs) ||
+      /\btype\s*=\s*["']?(application\/|importmap|text\/(?!javascript))/i.test(
+        attrs
+      );
+
+    if (isNonInlineJs) {
+      const closeIdx = html.toLowerCase().indexOf("</script>", tagEnd);
+      if (closeIdx < 0) {
+        result += html.slice(tagEnd);
+        break;
+      }
+      result += html.slice(tagEnd, closeIdx + 9);
+      cursor = closeIdx + 9;
+      continue;
+    }
+
+    // Lexical scan inside inline <script> body
+    let i = tagEnd;
+    let out = "";
+    let mode:
+      | "code"
+      | "single"
+      | "double"
+      | "template"
+      | "line_comment"
+      | "block_comment" = "code";
+    const templateExprStack: number[] = [];
+    let closedScript = false;
+
+    const isTagBoundary = (ch: string | undefined): boolean =>
+      !ch || ch === ">" || ch === "/" || /\s/.test(ch);
+
+    while (i < html.length) {
+      const ch = html[i];
+      const next = html[i + 1];
+
+      if (mode === "code") {
+        // Real closing </script> outside any string or comment
+        if (ch === "<" && next === "/") {
+          const slice8 = html.slice(i, i + 8).toLowerCase();
+          if (slice8 === "</script" && isTagBoundary(html[i + 8])) {
+            const closeBracket = html.indexOf(">", i + 8);
+            if (closeBracket >= 0) {
+              out += html.slice(i, closeBracket + 1);
+              i = closeBracket + 1;
+              closedScript = true;
+              break;
+            }
+          }
+        }
+
+        if (ch === "/" && next === "/") {
+          mode = "line_comment";
+          out += "//";
+          i += 2;
+          continue;
+        }
+        if (ch === "/" && next === "*") {
+          mode = "block_comment";
+          out += "/*";
+          i += 2;
+          continue;
+        }
+        if (ch === "'") {
+          mode = "single";
+          out += ch;
+          i += 1;
+          continue;
+        }
+        if (ch === '"') {
+          mode = "double";
+          out += ch;
+          i += 1;
+          continue;
+        }
+        if (ch === "`") {
+          mode = "template";
+          out += ch;
+          i += 1;
+          continue;
+        }
+        if (templateExprStack.length > 0) {
+          if (ch === "{") {
+            templateExprStack[templateExprStack.length - 1] += 1;
+          } else if (ch === "}") {
+            templateExprStack[templateExprStack.length - 1] -= 1;
+            if (templateExprStack[templateExprStack.length - 1] === 0) {
+              templateExprStack.pop();
+              mode = "template";
+              out += ch;
+              i += 1;
+              continue;
+            }
+          }
+        }
+
+        out += ch;
+        i += 1;
+        continue;
+      }
+
+      if (mode === "line_comment") {
+        if (ch === "<" && next === "/") {
+          const slice8 = html.slice(i, i + 8).toLowerCase();
+          if (slice8 === "</script" && isTagBoundary(html[i + 8])) {
+            out += `<\\/${html.slice(i + 2, i + 8)}`;
+            i += 8;
+            continue;
+          }
+        }
+        out += ch;
+        i += 1;
+        if (ch === "\n" || ch === "\r") {
+          mode = "code";
+        }
+        continue;
+      }
+
+      if (mode === "block_comment") {
+        if (ch === "*" && next === "/") {
+          out += "*/";
+          i += 2;
+          mode = "code";
+          continue;
+        }
+        if (ch === "<" && next === "/") {
+          const slice8 = html.slice(i, i + 8).toLowerCase();
+          if (slice8 === "</script" && isTagBoundary(html[i + 8])) {
+            out += `<\\/${html.slice(i + 2, i + 8)}`;
+            i += 8;
+            continue;
+          }
+        }
+        out += ch;
+        i += 1;
+        continue;
+      }
+
+      // Inside single, double, or template string literal
+      if (ch === "\\" && i + 1 < html.length) {
+        out += ch + next;
+        i += 2;
+        continue;
+      }
+
+      if (ch === "<" && next === "/") {
+        const slice8 = html.slice(i, i + 8).toLowerCase();
+        if (slice8 === "</script" && isTagBoundary(html[i + 8])) {
+          out += `<\\/${html.slice(i + 2, i + 8)}`;
+          i += 8;
+          continue;
+        }
+        const slice6 = html.slice(i, i + 6).toLowerCase();
+        if (
+          (slice6 === "</body" || slice6 === "</html") &&
+          isTagBoundary(html[i + 6])
+        ) {
+          out += `<\\/${html.slice(i + 2, i + 6)}`;
+          i += 6;
+          continue;
+        }
+      }
+
+      if (mode === "single") {
+        out += ch;
+        i += 1;
+        if (ch === "'" || ch === "\n" || ch === "\r") {
+          mode = "code";
+        }
+        continue;
+      }
+
+      if (mode === "double") {
+        out += ch;
+        i += 1;
+        if (ch === '"' || ch === "\n" || ch === "\r") {
+          mode = "code";
+        }
+        continue;
+      }
+
+      // mode === "template"
+      if (ch === "$" && next === "{") {
+        templateExprStack.push(1);
+        mode = "code";
+        out += "${";
+        i += 2;
+        continue;
+      }
+      out += ch;
+      i += 1;
+      if (ch === "`") {
+        mode = "code";
+      }
+    }
+
+    result += out;
+    cursor = i;
+    if (!closedScript) {
+      break;
+    }
+  }
+
+  return result;
+}
+
 function cleanAndRepairGeneratedHtml(
   raw: string,
   options?: {
@@ -1782,6 +2020,16 @@ function cleanAndRepairGeneratedHtml(
       .replace(/^```(?:html)?\s*/i, "")
       .replace(/\s*```$/i, "")
       .trim();
+  }
+
+  // Perbaiki otomatis literal </script>, </body>, </html> di dalam string JS (mis. printWindow.document.write)
+  // SEBELUM pemotongan </html> dan validasi sintaks JS agar kode JS tidak pernah bocor keluar.
+  const sanitizedInline = sanitizeInlineScriptClosingTags(cleaned);
+  if (sanitizedInline !== cleaned) {
+    cleaned = sanitizedInline;
+    repairNotes.push(
+      "Tag penutup </script>/</body>/</html> di dalam string JS di-escape otomatis agar kode tidak bocor."
+    );
   }
 
   const hasUsableMarkup =
@@ -1968,6 +2216,10 @@ export function prepareIframeHtml(
     let html = isCompleteHtmlDoc
       ? trimmed
       : cleanGeneratedHtml(trimmed, options);
+
+    // Sanitizer otomatis sebelum render ke iframe preview (memperbaiki project lama maupun baru):
+    // escape literal </script>, </body>, </html> yang terselip di dalam string JS (mis. printWindow.document.write)
+    html = sanitizeInlineScriptClosingTags(html);
 
     // Pastikan tidak ada <base>, <meta http-equiv="refresh">, atau nav-guard lama yang duplikat
     html = html
@@ -3800,6 +4052,9 @@ function extractInlineScriptReplacement(rawText: string): {
       .replace(/<!--\s*TERASTECH_REPLY:[\s\S]*?-->/gi, "")
   ).trim();
 
+  // Escape otomatis literal </script>, </body>, </html> di dalam string JS (mis. printWindow.document.write)
+  cleaned = sanitizeInlineScriptClosingTags(cleaned);
+
   // Jika ada tag <script pembuka namun belum tertutup </script>, langsung tandai scriptIncomplete
   if (hasUnclosedScriptTag(cleaned)) {
     return {
@@ -4032,7 +4287,7 @@ ATURAN WAJIB MODE SCRIPT_ONLY:
    - **Data Contoh Awal Otomatis:** Jika aplikasi berupa kasir, klinik, apotek, pendaftaran, reservasi, atau dashboard, otomatis sertakan **3–6 data contoh awal** realistis di dalam script agar tampilan langsung hidup (tidak kosong melompong).
    - **Inisialisasi Aman di \`about:srcdoc\`:** Panggil fungsi render awal (\`init\`) dan \`if (window.lucide) lucide.createIcons();\` di akhir \`<script>\` menggunakan pola:
      \`document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();\`
-   - **Fitur Cetak / Download Ramah \`iframe\`:** Untuk cetak struk/nota/kartu antrean/kwitansi, gunakan HTML5 \`<canvas>\` (atau \`window.downloadReceiptImage(elOrLines, filename)\`) untuk membuat & mengunduh file \`.png\` langsung ke perangkat (atau fallback aman ke \`window.print()\`). JANGAN pernah memanggil \`location.reload()\`.
+   - **Fitur Cetak / Download Ramah \`iframe\` & Anti-Bocor \`</script>\`:** Untuk cetak struk/nota/kartu antrean/kwitansi, gunakan **\`window.print()\` dengan CSS \`@media print\`** atau HTML5 \`<canvas>\` (\`window.downloadReceiptImage(elOrLines, filename)\`) — **TANPA** \`printWindow.document.write\`. **DILARANG KERAS** menulis tag penutup literal \`</script>\`, \`</body>\`, atau \`</html>\` di dalam string/template literal JavaScript; jika terpaksa, WAJIB escape menjadi \`<\\/script>\`, \`<\\/body>\`, dan \`<\\/html>\`. JANGAN pernah memanggil \`location.reload()\`.
    - **Tautan WhatsApp & Eksternal Wajib Tab Baru (\`target="_blank"\`):** Semua link WhatsApp (utamakan format \`https://wa.me/628...?text=\${encodeURIComponent(pesan)}\`), Google Maps, dan payment gateway WAJIB menggunakan \`window.open(url, '_blank', 'noopener,noreferrer')\` atau tag \`<a href="..." target="_blank" rel="noopener noreferrer">\`. **DILARANG KERAS** memakai \`window.location.href = waUrl\`, \`location.assign(waUrl)\`, atau \`target="_self"\` agar tidak terkena \`ERR_BLOCKED_BY_RESPONSE\` di dalam \`iframe\`.
    - Pertahankan pemanggilan \`window.submitOrderToBackend(payload)\` saat checkout/booking/order.
 3. Tulis JavaScript seefisien mungkin (ringkas, tanpa komentar panjang, tanpa data dummy berlebih yang tidak diminta) agar seluruh \`<script>...</script>\` selesai dalam 1 kali respons.
@@ -4163,7 +4418,7 @@ ATURAN WAJIB:
    - **Data Contoh Awal Otomatis:** Jika aplikasi berupa kasir, klinik, apotek, pendaftaran, reservasi, atau dashboard, otomatis sertakan **3–6 data contoh awal** realistis di dalam script agar tampilan langsung hidup saat pertama dibuka (tidak kosong melompong).
    - **Inisialisasi Aman di \`about:srcdoc\`:** Panggil fungsi render awal (\`init\`) dan \`if (window.lucide) lucide.createIcons();\` di akhir \`<script>\` dengan pola:
      \`document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();\`
-   - **Fitur Cetak / Download Ramah \`iframe\`:** Untuk cetak struk/nota/kartu antrean/kwitansi, gunakan HTML5 \`<canvas>\` (atau \`window.downloadReceiptImage(elOrLines, filename)\`) untuk membuat & mengunduh file \`.png\` langsung ke perangkat (atau fallback aman ke \`window.print()\`).
+   - **Fitur Cetak / Download Ramah \`iframe\` & Anti-Bocor \`</script>\`:** Untuk cetak struk/nota/kartu antrean/kwitansi, gunakan **\`window.print()\` dengan CSS \`@media print\`** atau HTML5 \`<canvas>\` (\`window.downloadReceiptImage(elOrLines, filename)\`) — **TANPA** \`printWindow.document.write\`. **DILARANG KERAS** menulis tag penutup literal \`</script>\`, \`</body>\`, atau \`</html>\` di dalam string/template literal JavaScript; jika terpaksa, WAJIB escape menjadi \`<\\/script>\`, \`<\\/body>\`, dan \`<\\/html>\`.
    - **Tautan WhatsApp & Eksternal Wajib Tab Baru (\`target="_blank"\`):** Semua link WhatsApp (utamakan format \`https://wa.me/628...?text=\${encodeURIComponent(pesan)}\`), Google Maps, dan payment gateway **WAJIB** menggunakan tag \`<a href="..." target="_blank" rel="noopener noreferrer">\` atau \`window.open(url, '_blank', 'noopener,noreferrer')\`. **DILARANG KERAS** menggunakan \`window.location.href = waUrl\`, \`location.assign(waUrl)\`, atau \`target="_self"\` agar tidak terkena \`ERR_BLOCKED_BY_RESPONSE\` di dalam \`iframe\`.
 4. ${hasUploadedImage ? `Klien melampirkan gambar (${attachment!.name}). Analisis warna/gaya visual dari gambar tersebut; jika klien meminta memasang foto/logo yang di-upload ke website, gunakan string persis \`{{UPLOADED_IMAGE}}\` pada atribut src="\`{{UPLOADED_IMAGE}}\`" (JANGAN tulis base64 mentah).` : "Pertahankan gambar/placeholder `{{PRESERVED_DATA_IMG_...}}` atau URL gambar valid yang sudah ada."}
 5. FORMAT OUTPUT KETAT:
@@ -6794,7 +7049,7 @@ ${curatedImagesList.map((u, idx) => `   ${idx + 1}. ${u}`).join("\n")}
    - **Data Contoh Awal Otomatis (WAJIB):** Jika aplikasi berupa kasir, klinik, apotek, pendaftaran, reservasi, katalog, atau dashboard, otomatis sertakan **3–6 data contoh awal** yang realistis & relevan di dalam script agar tampilan langsung hidup saat pertama kali dibuka (tidak kosong melompong).
    - **Inisialisasi Aman di \`about:srcdoc\` (WAJIB):** Buat fungsi \`init()\` yang langsung me-render seluruh data awal + memanggil \`if (window.lucide) lucide.createIcons();\`, lalu panggil di akhir \`<script>\` dengan pola persis:
      \`document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();\`
-   - **Fitur Cetak / Download Ramah \`iframe\` (WAJIB):** Jika klien meminta fitur cetak struk, nota, kartu antrean, tiket, atau kwitansi, gunakan HTML5 \`<canvas>\` (atau panggil \`window.downloadReceiptImage(elOrLines, filename)\`) untuk membuat & mengunduh file \`.png\` langsung ke perangkat (atau fallback aman ke \`window.print()\`). DILARANG menggunakan \`location.reload()\` atau \`<iframe src="">\` di dalam kode website klien.
+   - **Fitur Cetak / Download Ramah \`iframe\` & Anti-Bocor \`</script>\` (WAJIB):** Jika klien meminta fitur cetak struk, nota, kartu antrean, tiket, atau kwitansi, gunakan **\`window.print()\` dengan CSS \`@media print\`** atau HTML5 \`<canvas>\` (\`window.downloadReceiptImage(elOrLines, filename)\`) — **HINDARI \`printWindow.document.write\`**. **DILARANG KERAS** menulis tag penutup literal \`</script>\`, \`</body>\`, atau \`</html>\` di dalam string atau template literal JavaScript (jika terpaksa, WAJIB di-escape menjadi \`<\\/script>\`, \`<\\/body>\`, dan \`<\\/html>\` agar parser browser tidak memutus blok \`<script>\` utama dan membocorkan kode JS di bawah footer). DILARANG menggunakan \`location.reload()\` atau \`<iframe src="">\` di dalam kode website klien.
    - **Tautan WhatsApp & Eksternal Wajib Tab Baru (\`target="_blank"\` — WAJIB):** Semua link WhatsApp (\`https://wa.me/628...?text=\${encodeURIComponent(pesan)}\` atau \`https://api.whatsapp.com/send/...\`), Google Maps, dan payment gateway **WAJIB** menggunakan tag \`<a>\` dengan \`target="_blank" rel="noopener noreferrer"\` **ATAU** JavaScript \`window.open(url, '_blank', 'noopener,noreferrer')\`. **DILARANG KERAS** menggunakan \`window.location.href = waUrl\`, \`location.assign(waUrl)\`, atau \`target="_self"\` karena WhatsApp menolak rendering di dalam \`iframe\` (\`ERR_BLOCKED_BY_RESPONSE\`). Utamakan format URL \`https://wa.me/628...\` dengan \`encodeURIComponent(pesan)\`.
    - Saat submit/checkout/booking/order, WAJIB panggil \`const res = await window.submitOrderToBackend({ customerName, customerPhone, itemName, totalAmount, tableNumber, paymentMethod, date, slotTime, cartItems, notes });\` lalu tampilkan modal/kartu konfirmasi berisi kode transaksi \`res.code\` dan tombol WhatsApp \`res.whatsappUrl\` (wajib \`target="_blank" rel="noopener noreferrer"\` atau \`window.open(res.whatsappUrl, '_blank', 'noopener,noreferrer')\`).
 6. **RESPONSIF PENUH & EFISIENSI KODE (ANTI-TERPOTONG TANPA MENGORBANKAN ESTETIKA):**
