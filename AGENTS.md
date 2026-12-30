@@ -8,7 +8,7 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 09.45.51 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 09.57.56 |
 | **Brand / Produk Klien** | Kopi Titik Temu |
 | **Slug Proyek** | `kopi-titik-temu` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
@@ -33,9 +33,9 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 ## 3. Konteks & Brief Bisnis Terstruktur
 
 - **Nama Brand / Produk:** Kopi Titik Temu
-- **Tantangan Bisnis:** Kesulitan mengelola antrean pesanan, reservasi meja secara manual, serta pencatatan rekapitulasi omzet kedai harian.
-- **Target Pasar:** Penikmat kopi modern, pekerja remote, mahasiswa, dan komunitas urban yang mencari tempat nongkrong estetik serta efisiensi waktu pemesanan.
-- **Kebutuhan / Alur Utama:** Katalog menu interaktif, sistem reservasi meja dengan pilihan area (Indoor/Outdoor/VIP) dan pre-order minuman, kartu bukti reservasi digital, serta dashboard kasir untuk rekap pesanan dan pendapatan harian.
+- **Tantangan Bisnis:** Kedai kopi dan roastery membutuhkan sistem digital terintegrasi untuk menampilkan menu, memfasilitasi reservasi meja beserta pre-order minuman, serta memudahkan manajemen rekap pesanan dan pendapatan harian kasir.
+- **Target Pasar:** Penikmat kopi urban, pekerja kreatif, komunitas lokal, dan pengunjung yang ingin memesan tempat serta minuman terlebih dahulu untuk menghindari antrean.
+- **Kebutuhan / Alur Utama:** Menampilkan menu kafe lengkap (Espresso Based, Manual Brew, Non-Kopi, Makanan Ringan), sistem reservasi meja (Indoor/Outdoor/VIP) dengan pre-order kopi & unduh bukti reservasi, serta dashboard kasir & rekap pendapatan kedai harian.
 - **Nuansa & Warna:** Hangat, estetik, dan modern minimalis dengan dominasi warna cokelat tua, krem susu, serta hitam elegan.
 
 ---
@@ -44,13 +44,13 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ### 1. UI/UX Agent (Arsitek Visual & Copywriting)
 - **Fokus:** Menjaga keselarasan visual brand **Kopi Titik Temu** dengan palet **Sunset Energetic** (`sunset` — Primary `#EA580C`, Secondary `#F59E0B`) dan nuansa *Hangat, estetik, dan modern minimalis dengan dominasi warna cokelat tua, krem susu, serta hitam elegan.*.
-- **Target Audiens:** Penikmat kopi modern, pekerja remote, mahasiswa, dan komunitas urban yang mencari tempat nongkrong estetik serta efisiensi waktu pemesanan..
+- **Target Audiens:** Penikmat kopi urban, pekerja kreatif, komunitas lokal, dan pengunjung yang ingin memesan tempat serta minuman terlebih dahulu untuk menghindari antrean..
 - **Keputusan Terakhir:** Design system "warm editorial" (#18181B) & 2 section dinamis dirancang oleh gemini-3.5-flash-lite.
 
 ### 2. Frontend Agent (Komponen Interaktif & Business Flow)
 - **Modul Fungsional Wajib:** Katalog Produk & Keranjang Belanja (`catalog_cart`)
 - **Instruksi Teknis:** Render katalog produk/menu dengan filter kategori & pencarian, keranjang belanja real-time (`+/-`), subtotal otomatis, opsi Ambil/Delivery, dan Invoice (`INV-...`) ke `/api/orders`.
-- **Status Implementasi:** Full customHtml interaktif (62 KB) berhasil dibangun oleh gemini-3.5-flash-lite untuk Kopi Titik Temu.
+- **Status Implementasi:** Full customHtml interaktif (64 KB) berhasil dibangun oleh gemini-3.5-flash-lite untuk Kopi Titik Temu.
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
