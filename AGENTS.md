@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 23.40.53 |
+| **Terakhir Diperbarui** | 31 Desember 2026 pukul 00.04.32 |
 | **Brand / Produk Klien** | IndoMart Point POS |
 | **Slug Proyek** | `indomart-point-pos` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 2 revisi |
+| **Total Revisi** | 3 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=indomart-point-pos |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=indomart-point-pos&mode=live |
 
@@ -53,7 +53,19 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (2)
+## 5. Riwayat Revisi Klien Terkini (3)
+
+### Revisi #3 — 00.04 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Full POS & PPOB Mini-Market Suite (Classic IDM Blue &…):
+- Build Full POS & PPOB Mini-Market Suite using Tailwind CSS with official IndoMart palette (IDM Blue #0052A5, IDM Yellow #FACC15,…
+- Implement 2-column POS layout with active barcode scanner simulation, category pills, member PoinKu lookup, Hold/Recall…
+- Connect all checkout actions to POST /api/orders with format REG-POS-[timestamp] and persist transaction logs in PostgreSQL table…
+- UI/UX: Memakai palet ocean (IDM Blue #0052A5, IDM Yellow #FACC15, Red #DC2626) dengan mode dark/light yang bersih.…
+- Frontend: Mengaktifkan state keranjang belanja real-time, fungsi scan barcode, kalkulator kembalian otomatis, tombol…
+Backend: Menghubungkan tombol checkout ke tabel public.business_orders dengan format kode…"
+- **Perubahan Diterapkan:**
+  - Fix POS State & Barcode Scanner
+  - Implement Full POS & PPOB Checkout flow to public.business_orders
 
 ### Revisi #2 — 23.40 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Fokus Revisi (Pemisahan Role Dinamis berbasis Autentikasi Kasir &…):
