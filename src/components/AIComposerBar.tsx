@@ -699,7 +699,7 @@ export function AIComposerBar({
         </div>
       )}
 
-      {/* Unified Capsule Bar: [📎 + Multi (Consultant only)] -> [Mic] -> [Textarea] -> [Send] */}
+      {/* Unified Capsule Bar: [Paperclip icon (Consultant only)] -> [Mic] -> [Textarea] -> [Send] */}
       <form
         onSubmit={handleFormSubmit}
         className={`flex items-end gap-2 rounded-2xl border p-2.5 shadow-sm transition-all duration-200 focus-within:border-cyan-400/60 focus-within:shadow-[0_0_24px_rgba(34,211,238,0.14)] focus-within:ring-2 focus-within:ring-cyan-400/15 ${
@@ -708,7 +708,7 @@ export function AIComposerBar({
             : "border-slate-200/90 bg-white dark:border-white/10 dark:bg-[#080d1a]/95"
         }`}
       >
-        {/* 1. [📎 + Multi Upload] — ONLY for AI Consultant Bot (allowUpload={true}) */}
+        {/* 1. [Paperclip Icon Only] — ONLY for AI Consultant Bot (allowUpload={true}) */}
         {allowUpload && (
           <>
             <input
@@ -723,24 +723,23 @@ export function AIComposerBar({
               type="button"
               disabled={effectiveBusy || isReadingFiles}
               onClick={() => fileInputRef.current?.click()}
-              title="Unggah beberapa file sekaligus (gambar .jpg/.png/.webp, PDF, TXT, MD, CSV, XLSX, DOC/DOCX)"
-              aria-label="Unggah beberapa file sekaligus"
-              className={`relative flex h-9 shrink-0 items-center justify-center gap-1 rounded-xl border px-2.5 text-[11px] font-bold transition-all duration-200 active:scale-95 disabled:opacity-45 ${
+              title="Lampirkan banyak file"
+              aria-label="Lampirkan banyak file"
+              className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-all duration-200 active:scale-95 disabled:opacity-45 ${
                 attachedFiles.length > 0
                   ? "border-cyan-500/60 bg-cyan-500/15 text-cyan-600 dark:text-cyan-300"
                   : isDarkSurface
-                    ? "border-slate-700/80 bg-slate-800/80 text-slate-200 hover:border-cyan-400/60 hover:text-cyan-300"
-                    : "border-slate-200 bg-slate-50 text-slate-700 hover:border-cyan-400 hover:text-cyan-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-cyan-400/60 dark:hover:text-cyan-300"
+                    ? "border-slate-700/80 bg-slate-800/80 text-slate-300 hover:border-cyan-400/60 hover:text-cyan-300"
+                    : "border-slate-200 bg-slate-50 text-slate-600 hover:border-cyan-400 hover:text-cyan-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-cyan-400/60 dark:hover:text-cyan-300"
               }`}
             >
               {isReadingFiles ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
-                <Paperclip className="h-3.5 w-3.5" />
+                <Paperclip className="h-4 w-4" />
               )}
-              <span>+ Multi</span>
               {attachedFiles.length > 0 && (
-                <span className="ml-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-cyan-500 px-1 font-mono text-[9px] font-extrabold text-slate-950">
+                <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-cyan-500 px-1 font-mono text-[9px] font-extrabold text-slate-950 shadow-xs ring-2 ring-white dark:ring-[#0b1020]">
                   {attachedFiles.length}
                 </span>
               )}
