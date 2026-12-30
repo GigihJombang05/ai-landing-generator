@@ -1,7 +1,19 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
-import { Check, Code2, Copy, GitBranch, Loader2, ZoomIn, ZoomOut } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import {
+  Check,
+  ChevronDown,
+  Code2,
+  Copy,
+  Download,
+  FileCode2,
+  FileImage,
+  GitBranch,
+  Loader2,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
 
 interface MermaidApi {
   initialize: (config: Record<string, unknown>) => void;
@@ -22,7 +34,33 @@ export interface FlowchartFallbackStage {
 
 interface MermaidDiagramViewerProps {
   code: string;
+  projectTitle?: string | null;
   fallbackStages?: FlowchartFallbackStage[];
+}
+
+function toSlug(title?: string | null): string {
+  const cleaned = (title || "")
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+  return cleaned || "blueprint";
+}
+
+function triggerFileDownload(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.style.display = "none";
+  document.body.appendChild(link);
+  link.click();
+  window.setTimeout(() => {
+    if (link.parentNode) link.parentNode.removeChild(link);
+    URL.revokeObjectURL(url);
+  }, 1500);
 }
 
 const MERMAID_CDN_URL =
@@ -83,15 +121,45 @@ function sanitizeMermaidCode(raw: string): string {
 
 export function MermaidDiagramViewer({
   code,
+  projectTitle,
   fallbackStages = [],
 }: MermaidDiagramViewerProps) {
   const reactId = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const svgContainerRef = useRef<HTMLDivElement | null>(null);
+  const downloadMenuRef = useRef<HTMLDivElement | null>(null);
   const [svgMarkup, setSvgMarkup] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [renderError, setRenderError] = useState<string | null>(null);
   const [zoom, setZoom] = useState<number>(1);
   const [showRawCode, setShowRawCode] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
+  const [isDownloading, setIsDownloading] = useState<boolean>(false);
+  const [isDownloadMenuOpen, setIsDownloadMenuOpen] = useState<boolean>(false);
+  const [downloadToast, setDownloadToast] = useState<{
+    type: "success" | "info";
+    text: string;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!isDownloadMenuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (
+        downloadMenuRef.current &&
+        !downloadMenuRef.current.contains(e.target as Node)
+      ) {
+        setIsDownloadMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [isDownloadMenuOpen]);
+
+  const showToast = (type: "success" | "info", text: string) => {
+    setDownloadToast({ type, text });
+    window.setTimeout(() => {
+      setDownloadToast((prev) => (prev?.text === text ? null : prev));
+    }, 3200);
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -172,6 +240,183 @@ export function MermaidDiagramViewer({
     }
   };
 
+  const buildSerializedSvg = (): {
+    svgString: string;
+    width: number;
+    height: number;
+  } | null => {
+    const svgEl = svgContainerRef.current?.querySelector("svg");
+    if (!svgEl) return null;
+
+    const clone = svgEl.cloneNode(true) as SVGSVGElement;
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    clone.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
+
+    let width = 0;
+    let height = 0;
+    const viewBox = svgEl.getAttribute("viewBox");
+    if (viewBox) {
+      const parts = viewBox
+        .trim()
+        .split(/[\s,]+/)
+        .map((n) => Number.parseFloat(n));
+      if (parts.length === 4 && parts[2] > 0 && parts[3] > 0) {
+        width = Math.ceil(parts[2]);
+        height = Math.ceil(parts[3]);
+      }
+    }
+    if (!width || !height) {
+      const rect = svgEl.getBoundingClientRect();
+      width = Math.max(320, Math.ceil(rect.width / Math.max(0.5, zoom)));
+      height = Math.max(240, Math.ceil(rect.height / Math.max(0.5, zoom)));
+    }
+
+    clone.setAttribute("width", String(width));
+    clone.setAttribute("height", String(height));
+    clone.style.maxWidth = "none";
+    clone.style.backgroundColor = "#0f172a";
+
+    const serialized = new XMLSerializer().serializeToString(clone);
+    return { svgString: serialized, width, height };
+  };
+
+  const handleDownloadSvg = (fallbackReason?: string) => {
+    setIsDownloadMenuOpen(false);
+    const slug = toSlug(projectTitle);
+    const filename = `flowchart-${slug}.svg`;
+    const built = buildSerializedSvg();
+    if (!built) {
+      showToast("info", "Diagram SVG belum siap untuk diunduh.");
+      return;
+    }
+    const blob = new Blob([built.svgString], {
+      type: "image/svg+xml;charset=utf-8",
+    });
+    triggerFileDownload(blob, filename);
+    showToast(
+      fallbackReason ? "info" : "success",
+      fallbackReason
+        ? `${fallbackReason} Otomatis mengunduh ${filename}.`
+        : `Berhasil mengunduh ${filename}`
+    );
+  };
+
+  const handleDownloadPng = async () => {
+    setIsDownloadMenuOpen(false);
+    if (isDownloading) return;
+
+    const slug = toSlug(projectTitle);
+    const filename = `flowchart-${slug}.png`;
+    const built = buildSerializedSvg();
+
+    // Jika SVG Mermaid belum tersedia namun ada fallbackStages, render fallback canvas PNG
+    if (!built) {
+      if (fallbackStages.length === 0) {
+        showToast("info", "Diagram belum tersedia untuk diunduh.");
+        return;
+      }
+      setIsDownloading(true);
+      try {
+        const scale = 2;
+        const w = 720;
+        const h = Math.max(260, 80 + fallbackStages.length * 96);
+        const canvas = document.createElement("canvas");
+        canvas.width = w * scale;
+        canvas.height = h * scale;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) throw new Error("Canvas context unavailable");
+        ctx.scale(scale, scale);
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "700 18px sans-serif";
+        ctx.fillText(
+          `Flowchart — ${projectTitle || "Blueprint Studio"}`,
+          32,
+          42
+        );
+        fallbackStages.forEach((st, idx) => {
+          const y = 68 + idx * 90;
+          ctx.fillStyle = "#1e293b";
+          ctx.strokeStyle = "#22d3ee";
+          ctx.lineWidth = 1.5;
+          ctx.fillRect(32, y, w - 64, 66);
+          ctx.strokeRect(32, y, w - 64, 66);
+          ctx.fillStyle = "#38bdf8";
+          ctx.font = "700 13px sans-serif";
+          ctx.fillText(`${idx + 1}. ${st.title}`, 48, y + 25);
+          ctx.fillStyle = "#cbd5e1";
+          ctx.font = "400 12px sans-serif";
+          ctx.fillText(st.detail.slice(0, 88), 48, y + 48);
+        });
+        const blob = await new Promise<Blob | null>((resolve) =>
+          canvas.toBlob(resolve, "image/png")
+        );
+        if (!blob) throw new Error("PNG export gagal");
+        triggerFileDownload(blob, filename);
+        showToast("success", `Berhasil mengunduh ${filename}`);
+      } catch {
+        showToast("info", "Gagal membuat gambar PNG. Coba susun ulang flowchart.");
+      } finally {
+        setIsDownloading(false);
+      }
+      return;
+    }
+
+    setIsDownloading(true);
+    try {
+      const { svgString, width, height } = built;
+      const padding = 28;
+      const scale = 2; // Resolusi 2x agar garis & teks tetap tajam
+      const canvasW = (width + padding * 2) * scale;
+      const canvasH = (height + padding * 2) * scale;
+
+      const svgBase64 = window.btoa(
+        unescape(encodeURIComponent(svgString))
+      );
+      const dataUrl = `data:image/svg+xml;base64,${svgBase64}`;
+
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const image = new window.Image();
+        image.crossOrigin = "anonymous";
+        image.onload = () => resolve(image);
+        image.onerror = () => reject(new Error("SVG image load failed"));
+        image.src = dataUrl;
+      });
+
+      const canvas = document.createElement("canvas");
+      canvas.width = canvasW;
+      canvas.height = canvasH;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("Canvas 2D context unavailable");
+
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(0, 0, canvasW, canvasH);
+      ctx.scale(scale, scale);
+      ctx.drawImage(img, padding, padding, width, height);
+
+      const pngBlob = await new Promise<Blob | null>((resolve, reject) => {
+        try {
+          canvas.toBlob((b) => resolve(b), "image/png");
+        } catch (err) {
+          reject(err);
+        }
+      });
+
+      if (!pngBlob) {
+        throw new Error("Canvas toBlob returned null");
+      }
+
+      triggerFileDownload(pngBlob, filename);
+      showToast("success", `Berhasil mengunduh ${filename}`);
+    } catch (err) {
+      console.warn("[TerasTech Mermaid] PNG canvas fallback ke SVG:", err);
+      handleDownloadSvg("Konversi PNG dibatasi browser.");
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
   return (
     <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#070c18]">
       {/* Toolbar */}
@@ -229,8 +474,73 @@ export function MermaidDiagramViewer({
               </>
             )}
           </button>
+
+          {/* Tombol Unduh Global (PNG 2x default + opsi SVG) */}
+          <div ref={downloadMenuRef} className="relative inline-flex items-center">
+            <button
+              type="button"
+              disabled={isLoading || isDownloading || (!svgMarkup && fallbackStages.length === 0)}
+              onClick={() => void handleDownloadPng()}
+              title={`Unduh flowchart-${toSlug(projectTitle)}.png (resolusi 2x)`}
+              className="inline-flex items-center gap-1 rounded-l-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-[10px] font-semibold text-slate-300 transition hover:border-cyan-400/40 hover:text-white disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              {isDownloading ? (
+                <Loader2 className="h-3 w-3 animate-spin text-cyan-400" />
+              ) : (
+                <Download className="h-3 w-3 text-cyan-300" />
+              )}
+              <span>Unduh</span>
+            </button>
+            <button
+              type="button"
+              disabled={isLoading || isDownloading || (!svgMarkup && fallbackStages.length === 0)}
+              onClick={() => setIsDownloadMenuOpen((prev) => !prev)}
+              aria-label="Pilih format unduhan PNG atau SVG"
+              title="Pilih format PNG atau SVG"
+              className="inline-flex items-center rounded-r-lg border border-l-0 border-white/10 bg-white/[0.04] px-1.5 py-1 text-[10px] font-semibold text-slate-300 transition hover:border-cyan-400/40 hover:text-white disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              <ChevronDown className="h-3 w-3" />
+            </button>
+
+            {isDownloadMenuOpen && (
+              <div className="absolute right-0 top-full z-30 mt-1.5 w-44 overflow-hidden rounded-xl border border-white/15 bg-slate-900/95 p-1 shadow-xl backdrop-blur-xl">
+                <button
+                  type="button"
+                  onClick={() => void handleDownloadPng()}
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[11px] font-semibold text-slate-200 transition hover:bg-cyan-500/15 hover:text-white"
+                >
+                  <FileImage className="h-3.5 w-3.5 text-cyan-400" />
+                  <span>Unduh PNG (2x Tajam)</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={!svgMarkup}
+                  onClick={() => handleDownloadSvg()}
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[11px] font-semibold text-slate-200 transition hover:bg-emerald-500/15 hover:text-white disabled:opacity-40"
+                >
+                  <FileCode2 className="h-3.5 w-3.5 text-emerald-400" />
+                  <span>Unduh SVG (Vektor)</span>
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
+
+      {/* Brief Download Toast Notification */}
+      {downloadToast && (
+        <div
+          role="status"
+          className={`flex items-center gap-2 border-b px-3.5 py-1.5 text-[11px] font-semibold ${
+            downloadToast.type === "success"
+              ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-200"
+              : "border-amber-500/25 bg-amber-500/10 text-amber-200"
+          }`}
+        >
+          <Check className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">{downloadToast.text}</span>
+        </div>
+      )}
 
       {/* Rendered Diagram or Safe Visual Fallback */}
       <div className="max-h-[380px] overflow-auto p-4">
@@ -241,6 +551,7 @@ export function MermaidDiagramViewer({
           </div>
         ) : svgMarkup ? (
           <div
+            ref={svgContainerRef}
             className="flex min-w-full justify-center transition-transform duration-200 [&_svg]:max-w-full [&_svg]:h-auto"
             style={{
               transform: `scale(${zoom})`,

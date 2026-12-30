@@ -1101,6 +1101,7 @@ export function BlueprintStudioModal({
 
               <MermaidDiagramViewer
                 code={session.flowchart.mermaidCode}
+                projectTitle={selectedConcept?.projectTitle}
                 fallbackStages={session.flowchart.keyStages}
               />
 
