@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Orkestrasi Event Sempurna dalam Satu Genggaman Terpusat |
 | **Slug URL** | `pestakita-eo` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 4 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 13.11.52 |
+| **Total Revisi Final** | 5 revisi |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 13.13.55 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pestakita-eo |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pestakita-eo&mode=live |
 
@@ -87,16 +87,19 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[13.11]** "hasil nya png, tapi gak papa cukup ubah nama tombol menjadi Unduh Surat Booking, PDF nya hilangkan" → Mengubah teks tombol Unduh Draft PDF menjadi Unduh Surat Booking dan menyesuaikan fungsi unduh untuk menghasilkan format PNG tanpa opsi PDF
-2. **[13.09]** "buatkan ketika mengklik tombol Unduh Surat Booking PDF maka PDF langsung terunduh otomatis di file manajer perangkat" → Otomatisasi unduh Surat Booking PDF menggunakan Canvas HTML5 dan unduhan file otomatis ke file manajer perangkat.
-3. **[13.07]** "ketika saya memilih sewa
+1. **[13.13]** "di Booking Berhasil Disimpan
+Kode Transaksi: CQT-9648
+ubah tombol Unduh Surat Booking PDF jadi Unduh Surat Booking" → Ubah label tombol unduh surat booking di modal sukses & helper update; Pastikan konsistensi fungsi unduh surat booking
+2. **[13.11]** "hasil nya png, tapi gak papa cukup ubah nama tombol menjadi Unduh Surat Booking, PDF nya hilangkan" → Mengubah teks tombol Unduh Draft PDF menjadi Unduh Surat Booking dan menyesuaikan fungsi unduh untuk menghasilkan format PNG tanpa opsi PDF
+3. **[13.09]** "buatkan ketika mengklik tombol Unduh Surat Booking PDF maka PDF langsung terunduh otomatis di file manajer perangkat" → Otomatisasi unduh Surat Booking PDF menggunakan Canvas HTML5 dan unduhan file otomatis ke file manajer perangkat.
+4. **[13.07]** "ketika saya memilih sewa
 Sound System Line Array 10.000W
 Perangkat audio profesional lengkap dengan sound engineer berpengalaman.
 
 Harga
 Rp 3.500.000 / hari
 kemudian lanjut ke Formulir DP, maka pilihan Pilih Paket / Layanan Utama  sudah ada isinya yang saya sewa tadi" → SINKRONISASI SEWA KE FORMULIR DP; AUTO FILL PAKET UTAMA SAAT KLIK SEWA
-4. **[13.05]** "tombol Proses ke Formulir DP tidak berfungsi" → Tambahkan fungsi proceedToBookingForm dan perbaiki logika navigasi/scroll ke formulir DP; Lengkapi fungsi helper interaktif dan render data awal secara aman
+5. **[13.05]** "tombol Proses ke Formulir DP tidak berfungsi" → Tambahkan fungsi proceedToBookingForm dan perbaiki logika navigasi/scroll ke formulir DP; Lengkapi fungsi helper interaktif dan render data awal secara aman
 
 ---
 
