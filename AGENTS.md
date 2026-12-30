@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 11.03.48 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 11.07.33 |
 | **Brand / Produk Klien** | Kos Nyaman Asri |
 | **Slug Proyek** | `kos-nyaman-asri` |
 | **Jenis Alur Bisnis** | Booking Jadwal & Slot Jam (`booking_schedule`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 2 revisi |
+| **Total Revisi** | 3 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri&mode=live |
 
@@ -53,7 +53,20 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (2)
+## 5. Riwayat Revisi Klien Terkini (3)
+
+### Revisi #3 — 11.07 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Auto-Select Unit dengan Opsi Ubah Unit di Dalam Modal):
+- Revisi modal Formulir Booking pada website Kos Nyaman Asri dengan tema light dan warna matcha.
+- Buat agar field 'Pilihan Unit' otomatis terseleksi sesuai unit yang diklik dari menu Direktori Unit, namun biarkan dropdown…
+- UI/UX: Desain ulang dropdown 'Pilihan Unit' di modal dengan badge 'Unit Terpilih' di sebelah label, memberikan…
+- Frontend: Gunakan React state hook untuk inisialisasi default unit dari card direktori (Direktori Unit 21), tetapi biarkan…
+- Backend: Pastikan tabel public.business_orders menerima data `unit_id` dinamis pada endpoint /api/orders dan…
+- Lampiran visual: Screenshot 2026-12-30 110437.png (221 KB)"
+- **Perubahan Diterapkan:**
+  - Desain ulang modal booking dengan tema light & warna matcha
+  - Implementasi auto-select unit dari direktori dengan badge 'Unit Terpilih' & dropdown opsi ubah unit
+  - Penyesuaian backend payload dengan unit_id dinamis dan integrasi order
 
 ### Revisi #2 — 11.03 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Riwayat Transaksi Masuk
