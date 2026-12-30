@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 14.08.55 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 14.12.26 |
 | **Brand / Produk Klien** | Perpustakaan Cendekia |
 | **Slug Proyek** | `perpustakaan-cendekia` |
 | **Jenis Alur Bisnis** | Pendaftaran Paket & Kuota Seat (`package_registration`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 4 revisi |
+| **Total Revisi** | 5 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=perpustakaan-cendekia |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=perpustakaan-cendekia&mode=live |
 
@@ -53,7 +53,13 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (4)
+## 5. Riwayat Revisi Klien Terkini (5)
+
+### Revisi #5 — 14.12 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "ubah nomor whatsapp nya jadi 082179783208, ubah semua yang bersangkutan dengan whatsapp"
+- **Perubahan Diterapkan:**
+  - Mengubah nomor WhatsApp default dan placeholder formulir menjadi 082179783208
+  - Menyesuaikan fungsi submitOrderToBackend untuk nomor baru
 
 ### Revisi #4 — 14.08 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "ubah nomor whatsapp nya jadi nomor pemboking yang di masukan ke formulir booking tadi"
