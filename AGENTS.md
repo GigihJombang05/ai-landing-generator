@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 11.07.33 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 11.11.11 |
 | **Brand / Produk Klien** | Kos Nyaman Asri |
 | **Slug Proyek** | `kos-nyaman-asri` |
 | **Jenis Alur Bisnis** | Booking Jadwal & Slot Jam (`booking_schedule`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 3 revisi |
+| **Total Revisi** | 4 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri&mode=live |
 
@@ -53,7 +53,19 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (3)
+## 5. Riwayat Revisi Klien Terkini (4)
+
+### Revisi #4 — 11.11 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Dual-State Booking Modal (Auto-Fill vs Manual Select)):
+- Perbarui handler event tombol '+ Booking Unit' di navbar agar membuka modal booking dengan state pilihan unit kosong (manual…
+- UI/UX: Memastikan UI modal form booking memiliki state placeholder default '-- Pilih Unit Kos --' ketika dipicu dari…
+- Frontend: Mengimplementasikan React state parameter pada fungsi openBookingModal(unitId = null). Jika unitId bernilai null…
+- Backend: Menyesuaikan payload API POST /api/orders di public.business_orders untuk menerima parameter unit_id…
+- Lampiran visual: Screenshot 2026-12-30 110826.png (36 KB)"
+- **Perubahan Diterapkan:**
+  - Implementasi Dual-State Booking Modal (Auto-Fill vs Manual Select dengan default '-- Pilih Unit Kos --')
+  - Penyesuaian handler openBookingModal(unitId = null)
+  - Sinkronisasi payload backend public.business_orders dengan parameter unit_id
 
 ### Revisi #3 — 11.07 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Fokus Revisi (Auto-Select Unit dengan Opsi Ubah Unit di Dalam Modal):
