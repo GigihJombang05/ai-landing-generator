@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 31 Desember 2026 pukul 00.52.28 |
+| **Terakhir Diperbarui** | 31 Desember 2026 pukul 00.55.40 |
 | **Brand / Produk Klien** | IndoMart Point POS |
 | **Slug Proyek** | `indomart-point-pos` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 1 revisi |
+| **Total Revisi** | 2 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=indomart-point-pos |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=indomart-point-pos&mode=live |
 
@@ -53,7 +53,44 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (1)
+## 5. Riwayat Revisi Klien Terkini (2)
+
+### Revisi #2 — 00.55 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Tolong perbaiki total `customHtml` website **IndoMart Point POS** ini agar **tampilan dan seluruh fiturnya sama persis dengan versi terang (Light Mode) khas minimarket modern** dan **semua tombol 100% bisa diklik tanpa ada kode JavaScript yang bocor ke tampilan**.
+
+### 1. Perbaikan Bug Kritis (WAJIB):
+- **Hapus seluruh penggunaan `printWindow.document.write(...)`** yang berisi tag `</script>` atau `</html>` karena itu menyebabkan kode JavaScript terpotong/bocor sebagai teks di bawah footer dan membuat semua tombol tidak berfungsi.
+- Ganti fitur cetak struk menggunakan **`window.print()`** dengan CSS **`@media print`** khusus `#printable-receipt` (lebar `80mm`).
+- Pastikan seluruh fungsi interaktif diekspos ke `window.*` (misalnya `window.switchRole`, `window.switchTab`, `window.addToCartById`, `window.changeCartQty`, `window.completeTransaction`, dll.) dan diinisialisasi di dalam `DOMContentLoaded`.
+
+### 2. Tema & Desain (Light Mode Khas Minimarket):
+- Gunakan **Tailwind CSS CDN**, **Lucide Icons CDN**, dan Google Fonts **`Plus Jakarta Sans`** (UI) + **`JetBrains Mono`** (struk).
+- Palet warna: Biru Utama **`#0052A5`**, Biru Gelap **`#003E7E`**, Kuning Aksen **`#FACC15`**, Merah Diskon **`#DC2626`**, latar belakang **`#F1F5F9`**, kartu putih **`#FFFFFF`**.
+- **Header Sticky:** Logo `IM` + `IndoMart Point POS` + badge `Live`, info shift & kasir (`Shift Pagi • Kasir: Rina Wulandari`), jam real-time WIB, nama cabang (`Cabang Surabaya Gubeng #042`), dan **Role Switcher** (`Kasir` / `Supervisor`).
+
+### 3. Fitur Lengkap Dual Role:
+**A. Role Kasir:**
+1. **Tab Kasir POS & Katalog:**
+   - Layout split-screen (kiri 7/8 kolom katalog, kanan 5/4 kolom keranjang).
+   - Input scan barcode / pencarian produk (`Enter` untuk langsung tambah) + tombol **`Coba Barcode`** + filter kategori (`Semua`, `Makanan & Snack`, `Minuman Dingin`, `Sembako`, `Kebutuhan Rumah Tangga`, `Perawatan Tubuh`, `Produk Segar / Roti`).
+   - Minimal **19 produk minimarket Indonesia** (Indomie Goreng, Chitato, Oreo, SilverQueen, Aqua, Teh Botol, Ultra Milk, Kopi Kenangan, Beras Ramos 5kg, Minyak Bimoli 2L, Gulaku, Telur, Sunlight, Rinso, Tissue Paseo stok 0, Lifebuoy, Pepsodent, Sari Roti Tawar, Sari Roti Sobek) lengkap dengan badge promo **Beli 2 Gratis 1**, **Diskon %**, dan **Harga Spesial**.
+   - **Keranjang Belanja:** tombol **Hold** / **Daftar Hold (Resume)**, hapus item, kosongkan keranjang, **Member PoinKu** (contoh HP `081234567890` - Budi Santoso Gold 450 poin, opsi *Tukar Poin*), **Tebus Murah otomatis terbuka** saat belanja `>= Rp50.000`, opsi kantong belanja `+Rp2.000`, serta rincian DPP & PPN 11%.
+   - **Modal Pembayaran:** pilihan `Tunai`, `QRIS`, `Debit/Kredit`, `E-Wallet`, tombol cepat uang pas/10rb/20rb/50rb/100rb, hitung kembalian otomatis.
+   - **Modal Struk Vertikal:** **Cetak Struk** (`@media print`), **Unduh PNG** (pakai Canvas API), dan **Kirim ke WhatsApp** (`target="_blank"`).
+2. **Tab Layanan PPOB & Keuangan:**
+   - Pilihan `Top-Up E-Wallet` (admin Rp2.500), `Pulsa & Paket Data` (Rp1.500), `Token Listrik PLN` (Rp3.000), `Bayar Tagihan` (Rp3.500), dan `Tarik / Setor Tunai` (Rp4.000) dengan tombol cepat nominal dan tombol **Masukkan ke Keranjang Kasir**.
+3. **Tab Shift & Tutup Laci:**
+   - Form Buka Shift & Modal Awal (`Rp500.000`) + kalkulasi otomatis Tutup Shift (Modal Awal + Penjualan Tunai - Tarik Tunai), rekap Non-Tunai (QRIS/Debit/E-Wallet), serta input uang fisik untuk cek status selisih (`PAS`, `LEBIH`, atau `KURANG`).
+
+**B. Role Supervisor:**
+1. **Tab Dashboard Toko:** 4 KPI cards (`Omzet Hari Ini`, `Total Transaksi`, `Rata-rata per Struk`, `Peringatan Stok Menipis`), grafik batang `Penjualan per Kategori`, dan daftar `Produk Paling Laris`.
+2. **Tab Katalog & Inventaris Stok:** Tabel master produk lengkap (SKU, Nama, Kategori, Hrg Beli, Hrg Jual, Margin, Stok, Status `Aman/Menipis/Habis`), modal **Tambah/Edit Produk**, modal **Restock / Opname**, dan tabel **Riwayat Mutasi Inventaris**.
+3. **Tab Promo & Tebus Murah:** Ubah minimal belanja Tebus Murah dan atur promo per produk (`Normal`, `Diskon %`, `Harga Spesial`, `Beli 2 Gratis 1`).
+4. **Tab Riwayat & Laporan Keuangan:** Ringkasan `Total Penjualan Kotor`, `Total HPP`, `Laba Kotor Harian`, filter pencarian/metode pembayaran, dan tombol **Lihat Struk** untuk cetak ulang."
+- **Perubahan Diterapkan:**
+  - Ubah tema total ke Light Mode khas minimarket modern (latar #F1F5F9, kartu #FFFFFF, teks gelap tajam)
+  - Ganti mekanisme cetak/struk murni menggunakan CSS @media print dan window.print() tanpa printWindow.document.write
+  - Pastikan 100% tombol interaktif aman, terhubung ke window.*, dan siap iframe
 
 ### Revisi #1 — 00.52 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Fokus Revisi (Integrasi UI/UX Full-Featured POS & PostgreSQL Sync):
