@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 11.01.55 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 11.03.48 |
 | **Brand / Produk Klien** | Kos Nyaman Asri |
 | **Slug Proyek** | `kos-nyaman-asri` |
 | **Jenis Alur Bisnis** | Booking Jadwal & Slot Jam (`booking_schedule`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 1 revisi |
+| **Total Revisi** | 2 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri&mode=live |
 
@@ -53,7 +53,18 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (1)
+## 5. Riwayat Revisi Klien Terkini (2)
+
+### Revisi #2 — 11.03 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Riwayat Transaksi Masuk
+ID Transaksi	Penghuni / Unit	Tanggal Masuk / Jatuh Tempo	Jumlah	Metode	Status
+TRX-901	Kamar K-02 (Ahmad Fauzi)	28 Okt 2024	Rp 1.750.000	Transfer BCA	Lunas
+TRX-902	Kontrakan KT-02 (Dewi Lestari)	02 Nov 2024	Rp 3.800.000	QRIS	Menunggu
+TRX-903	Kamar K-03 (Riko Pratama)	15 Nov 2024	Rp 1.200.000	Transfer Mandiri	Lunas
+TRX-904	Kamar K-06 (Sitti Rahma)	10 Nov 2024	Rp 1.750.000	Tunai	Lunas
+di halaman Rekap Keuangan buatkan kosong apabila belum ada data, dan untuk sistem pembayaran nya bagaimana, atau buatkan di pop up boking tadi saja"
+- **Perubahan Diterapkan:**
+  - Mengosongkan data transaksi keuangan awal, menambahkan pilihan metode pembayaran di popup booking, dan memastikan integrasi submit backend
 
 ### Revisi #1 — 11.01 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Unduh Rekap Keuangan Bulanan All-in (Format PDF/Excel) berhasil diproses.
