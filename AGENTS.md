@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 31 Desember 2026 pukul 00.04.32 |
+| **Terakhir Diperbarui** | 31 Desember 2026 pukul 00.08.20 |
 | **Brand / Produk Klien** | IndoMart Point POS |
 | **Slug Proyek** | `indomart-point-pos` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 3 revisi |
+| **Total Revisi** | 4 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=indomart-point-pos |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=indomart-point-pos&mode=live |
 
@@ -53,7 +53,21 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (3)
+## 5. Riwayat Revisi Klien Terkini (4)
+
+### Revisi #4 — 00.08 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Modern Executive POS & Franchise Hub (Dark Slate & Neon…):
+- Build Modern Executive POS & Franchise Hub with Dark Slate theme (#0F172A), neon cyan (#06B6D4) and yellow (#FACC15) accents,…
+- Create a high-performance cashier interface featuring multi-category instant search, smooth cart transition states, automated…
+- Wire backend integration to POST /api/orders and POST /api/sites with PostgreSQL persistence.
+- UI/UX: Menggunakan skema warna Dark Mode dengan latar belakang #0F172A, aksen neon cyan (#06B6D4) dan yellow (#FACC15).…
+- Frontend: Menambahkan filter pencarian instan multi-kategori, animasi transisi cart yang halus, kalkulator diskon member…
+- Backend: Mengonfigurasi endpoint API backend /api/sites untuk menyimpan konfigurasi cabang, serta sinkronisasi…"
+- **Perubahan Diterapkan:**
+  - Upgrade Modern Executive POS & Franchise Hub
+  - Skema Dark Slate (#0F172A) & Neon Cyan (#06B6D4) & Yellow (#FACC15)
+  - Integrasi Backend API /api/orders & /api/sites
+  - Filter Pencarian Multi-Kategori Instan & Kalkulator Diskon Member PoinKu
 
 ### Revisi #3 — 00.04 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Fokus Revisi (Full POS & PPOB Mini-Market Suite (Classic IDM Blue &…):
