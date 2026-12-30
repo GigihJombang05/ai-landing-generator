@@ -22,6 +22,7 @@ import {
   User,
   Volume2,
   VolumeX,
+  Workflow,
   X,
 } from "lucide-react";
 import {
@@ -80,6 +81,7 @@ interface ConsultantPanelProps {
   onOpenAiSettings?: () => void;
   onClose: () => void;
   onApplyRecommendation: (handoff: ConsultantHandoffPayload) => void;
+  onOpenBlueprintStudio?: (handoff: ConsultantHandoffPayload) => void;
 }
 
 const CONSULTANT_ROLE_BADGES: ConsultantAgentRole[] = [
@@ -146,7 +148,7 @@ function createInitialConsultantMessage(
     agentRoles: ["CS", "Data Analis", "UI/UX"],
     text:
       contextMode === "generator"
-        ? "Halo! Saya AI Consultant Bot (CS, Data Analis & UI/UX). Ceritakan ide bisnis lewat chat/suara atau unggah beberapa file sekaligus (gambar, PDF, CSV, Excel, dokumen) — saya akan siapkan minimal 2 opsi konsep UI/UX siap kirim ke Build Bot."
+        ? "Halo! Saya AI Consultant Bot (CS, Data Analis & UI/UX). Ceritakan ide bisnis lewat chat/suara atau unggah beberapa file sekaligus (gambar, PDF, CSV, Excel, dokumen) — saya akan siapkan minimal 2 opsi konsep UI/UX yang bisa langsung Anda Generate Website atau matangkan dulu di AI Blueprint Studio."
         : `Halo! Saya AI Consultant Bot (CS, Data Analis & UI/UX) untuk ${brandName || "website Anda"}. Ceritakan kendala atau unggah beberapa file sekaligus (gambar, PDF, CSV, Excel, dokumen) — saya siapkan 2 opsi revisi terbaik untuk Build Bot.`,
     timestamp: "Siaga",
   };
@@ -392,6 +394,7 @@ export function ConsultantPanel({
   onOpenAiSettings,
   onClose,
   onApplyRecommendation,
+  onOpenBlueprintStudio,
 }: ConsultantPanelProps) {
   const [messages, setMessages] = useState<ConsultantChatItem[]>(() => [
     createInitialConsultantMessage(contextMode, activePage?.brandName),
@@ -596,6 +599,26 @@ export function ConsultantPanel({
     return clientTexts.length > 0 ? clientTexts.join(" | ") : undefined;
   };
 
+  const buildHandoffPayload = (
+    promptText: string,
+    technicalPlan?: ConsultantTechnicalPlan,
+    optionTitle?: string
+  ): ConsultantHandoffPayload => {
+    const primaryAttachment =
+      latestAttachments.find(
+        (f) => f.dataUrl && f.dataUrl.startsWith("data:image/")
+      ) ?? latestAttachments[0];
+    return {
+      prompt: promptText,
+      clientRequest: buildClientRequestSummary(),
+      attachment: primaryAttachment,
+      attachments:
+        latestAttachments.length > 0 ? latestAttachments : undefined,
+      technicalPlan,
+      optionTitle,
+    };
+  };
+
   const handleSelectOption = (
     promptText: string,
     technicalPlan?: ConsultantTechnicalPlan,
@@ -604,19 +627,24 @@ export function ConsultantPanel({
     if (tts.isSpeaking) tts.stop();
     setSavedOptionNotice(null);
     setActiveView("chat");
-    const primaryAttachment =
-      latestAttachments.find(
-        (f) => f.dataUrl && f.dataUrl.startsWith("data:image/")
-      ) ?? latestAttachments[0];
-    onApplyRecommendation({
-      prompt: promptText,
-      clientRequest: buildClientRequestSummary(),
-      attachment: primaryAttachment,
-      attachments:
-        latestAttachments.length > 0 ? latestAttachments : undefined,
-      technicalPlan,
-      optionTitle,
-    });
+    onApplyRecommendation(
+      buildHandoffPayload(promptText, technicalPlan, optionTitle)
+    );
+    onClose();
+  };
+
+  const handleSendToBlueprintStudio = (
+    promptText: string,
+    technicalPlan?: ConsultantTechnicalPlan,
+    optionTitle?: string
+  ) => {
+    if (!onOpenBlueprintStudio) return;
+    if (tts.isSpeaking) tts.stop();
+    setSavedOptionNotice(null);
+    setActiveView("chat");
+    onOpenBlueprintStudio(
+      buildHandoffPayload(promptText, technicalPlan, optionTitle)
+    );
     onClose();
   };
 
@@ -1243,45 +1271,83 @@ export function ConsultantPanel({
                               )}
                             </div>
                             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                              <button
-                                type="button"
-                                disabled={isBusyAction}
-                                onClick={() =>
-                                  handleContinueConsultant(
-                                    opt.label,
-                                    opt.title,
-                                    opt.prompt,
-                                    opt.technicalPlan
-                                  )
-                                }
-                                className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg border px-2.5 py-2 text-[11px] font-bold transition disabled:opacity-50 ${
-                                  isFloating
-                                    ? "border-slate-600/80 bg-transparent text-slate-200 hover:border-cyan-400/70 hover:bg-cyan-500/10 hover:text-white"
-                                    : "border-slate-300 bg-white text-slate-700 hover:border-cyan-500/70 hover:bg-cyan-50 hover:text-cyan-800 dark:border-slate-600/80 dark:bg-transparent dark:text-slate-200 dark:hover:border-cyan-400/70 dark:hover:bg-cyan-500/10 dark:hover:text-white"
-                                }`}
-                              >
-                                <MessageSquare className="h-3.5 w-3.5 text-cyan-500 dark:text-cyan-400" />
-                                <span>Lanjut Consultant</span>
-                              </button>
-                              <button
-                                type="button"
-                                disabled={isBusyAction}
-                                onClick={() =>
-                                  handleSelectOption(
-                                    opt.prompt,
-                                    opt.technicalPlan,
-                                    opt.title
-                                  )
-                                }
-                                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-cyan-600 to-indigo-600 px-2.5 py-2 text-[11px] font-bold text-white shadow-xs transition hover:from-cyan-500 hover:to-indigo-500 disabled:opacity-50"
-                              >
-                                <span>
-                                  {contextMode === "revision"
-                                    ? "Lanjut ke AI Revisi"
-                                    : "Lanjut ke Prompt & Brief"}
-                                </span>
-                                <ArrowRight className="h-3.5 w-3.5" />
-                              </button>
+                              {contextMode === "generator" &&
+                              onOpenBlueprintStudio ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    disabled={isBusyAction}
+                                    onClick={() =>
+                                      handleSendToBlueprintStudio(
+                                        opt.prompt,
+                                        opt.technicalPlan,
+                                        opt.title
+                                      )
+                                    }
+                                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-cyan-500/70 bg-cyan-500/10 px-2.5 py-2 text-[11px] font-bold text-cyan-700 transition hover:border-cyan-400 hover:bg-cyan-500/20 hover:text-cyan-900 disabled:opacity-50 dark:border-cyan-400/60 dark:bg-cyan-500/10 dark:text-cyan-200 dark:hover:border-cyan-300 dark:hover:bg-cyan-500/20 dark:hover:text-white"
+                                  >
+                                    <Workflow className="h-3.5 w-3.5 shrink-0 text-cyan-500 dark:text-cyan-300" />
+                                    <span>Lanjut ke AI Blueprint Studio</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={isBusyAction}
+                                    onClick={() =>
+                                      handleSelectOption(
+                                        opt.prompt,
+                                        opt.technicalPlan,
+                                        opt.title
+                                      )
+                                    }
+                                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-cyan-600 to-indigo-600 px-2.5 py-2 text-[11px] font-bold text-white shadow-xs transition hover:from-cyan-500 hover:to-indigo-500 disabled:opacity-50"
+                                  >
+                                    <span>Generate Website</span>
+                                    <ArrowRight className="h-3.5 w-3.5" />
+                                  </button>
+                                </>
+                              ) : (
+                                <>
+                                  <button
+                                    type="button"
+                                    disabled={isBusyAction}
+                                    onClick={() =>
+                                      handleContinueConsultant(
+                                        opt.label,
+                                        opt.title,
+                                        opt.prompt,
+                                        opt.technicalPlan
+                                      )
+                                    }
+                                    className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg border px-2.5 py-2 text-[11px] font-bold transition disabled:opacity-50 ${
+                                      isFloating
+                                        ? "border-slate-600/80 bg-transparent text-slate-200 hover:border-cyan-400/70 hover:bg-cyan-500/10 hover:text-white"
+                                        : "border-slate-300 bg-white text-slate-700 hover:border-cyan-500/70 hover:bg-cyan-50 hover:text-cyan-800 dark:border-slate-600/80 dark:bg-transparent dark:text-slate-200 dark:hover:border-cyan-400/70 dark:hover:bg-cyan-500/10 dark:hover:text-white"
+                                    }`}
+                                  >
+                                    <MessageSquare className="h-3.5 w-3.5 text-cyan-500 dark:text-cyan-400" />
+                                    <span>Lanjut Consultant</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={isBusyAction}
+                                    onClick={() =>
+                                      handleSelectOption(
+                                        opt.prompt,
+                                        opt.technicalPlan,
+                                        opt.title
+                                      )
+                                    }
+                                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-cyan-600 to-indigo-600 px-2.5 py-2 text-[11px] font-bold text-white shadow-xs transition hover:from-cyan-500 hover:to-indigo-500 disabled:opacity-50"
+                                  >
+                                    <span>
+                                      {contextMode === "revision"
+                                        ? "Lanjut ke AI Revisi"
+                                        : "Generate Website"}
+                                    </span>
+                                    <ArrowRight className="h-3.5 w-3.5" />
+                                  </button>
+                                </>
+                              )}
                             </div>
                           </div>
                         </div>
@@ -1310,41 +1376,73 @@ export function ConsultantPanel({
                       >
                         {contextMode === "revision"
                           ? "Lanjutkan diskusi atau kirim rangkuman ke kolom AI Revisi?"
-                          : "Lanjutkan diskusi atau salin rangkuman ke kotak Prompt & Brief?"}
+                          : "Matangkan konsep di AI Blueprint Studio atau langsung Generate Website?"}
                       </div>
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                        <button
-                          type="button"
-                          disabled={isBusyAction}
-                          onClick={() =>
-                            handleContinueConsultant(
-                              "Rekomendasi",
-                              "Diskusi Lanjutan",
-                              msg.text
-                            )
-                          }
-                          className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg border px-2.5 py-2 text-[11px] font-bold transition disabled:opacity-50 ${
-                            isFloating
-                              ? "border-slate-600/80 bg-transparent text-slate-200 hover:border-cyan-400/70 hover:bg-cyan-500/10 hover:text-white"
-                              : "border-slate-300 bg-white text-slate-700 hover:border-cyan-500/70 hover:bg-cyan-50 hover:text-cyan-800 dark:border-slate-600/80 dark:bg-transparent dark:text-slate-200 dark:hover:border-cyan-400/70 dark:hover:bg-cyan-500/10 dark:hover:text-white"
-                          }`}
-                        >
-                          <MessageSquare className="h-3.5 w-3.5 text-cyan-500 dark:text-cyan-400" />
-                          <span>Lanjut Consultant</span>
-                        </button>
-                        <button
-                          type="button"
-                          disabled={isBusyAction}
-                          onClick={() => handleSelectOption(msg.text)}
-                          className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-cyan-600 to-indigo-600 px-2.5 py-2 text-[11px] font-bold text-white shadow-xs transition hover:from-cyan-500 hover:to-indigo-500 disabled:opacity-50"
-                        >
-                          <span>
-                            {contextMode === "revision"
-                              ? "Lanjut ke AI Revisi"
-                              : "Lanjut ke Prompt & Brief"}
-                          </span>
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </button>
+                        {contextMode === "generator" &&
+                        onOpenBlueprintStudio ? (
+                          <>
+                            <button
+                              type="button"
+                              disabled={isBusyAction}
+                              onClick={() =>
+                                handleSendToBlueprintStudio(
+                                  msg.text,
+                                  undefined,
+                                  "Rekomendasi AI Consultant"
+                                )
+                              }
+                              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-cyan-500/70 bg-cyan-500/10 px-2.5 py-2 text-[11px] font-bold text-cyan-700 transition hover:border-cyan-400 hover:bg-cyan-500/20 hover:text-cyan-900 disabled:opacity-50 dark:border-cyan-400/60 dark:bg-cyan-500/10 dark:text-cyan-200 dark:hover:border-cyan-300 dark:hover:bg-cyan-500/20 dark:hover:text-white"
+                            >
+                              <Workflow className="h-3.5 w-3.5 shrink-0 text-cyan-500 dark:text-cyan-300" />
+                              <span>Lanjut ke AI Blueprint Studio</span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={isBusyAction}
+                              onClick={() => handleSelectOption(msg.text)}
+                              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-cyan-600 to-indigo-600 px-2.5 py-2 text-[11px] font-bold text-white shadow-xs transition hover:from-cyan-500 hover:to-indigo-500 disabled:opacity-50"
+                            >
+                              <span>Generate Website</span>
+                              <ArrowRight className="h-3.5 w-3.5" />
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              disabled={isBusyAction}
+                              onClick={() =>
+                                handleContinueConsultant(
+                                  "Rekomendasi",
+                                  "Diskusi Lanjutan",
+                                  msg.text
+                                )
+                              }
+                              className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg border px-2.5 py-2 text-[11px] font-bold transition disabled:opacity-50 ${
+                                isFloating
+                                  ? "border-slate-600/80 bg-transparent text-slate-200 hover:border-cyan-400/70 hover:bg-cyan-500/10 hover:text-white"
+                                  : "border-slate-300 bg-white text-slate-700 hover:border-cyan-500/70 hover:bg-cyan-50 hover:text-cyan-800 dark:border-slate-600/80 dark:bg-transparent dark:text-slate-200 dark:hover:border-cyan-400/70 dark:hover:bg-cyan-500/10 dark:hover:text-white"
+                              }`}
+                            >
+                              <MessageSquare className="h-3.5 w-3.5 text-cyan-500 dark:text-cyan-400" />
+                              <span>Lanjut Consultant</span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={isBusyAction}
+                              onClick={() => handleSelectOption(msg.text)}
+                              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-cyan-600 to-indigo-600 px-2.5 py-2 text-[11px] font-bold text-white shadow-xs transition hover:from-cyan-500 hover:to-indigo-500 disabled:opacity-50"
+                            >
+                              <span>
+                                {contextMode === "revision"
+                                  ? "Lanjut ke AI Revisi"
+                                  : "Generate Website"}
+                              </span>
+                              <ArrowRight className="h-3.5 w-3.5" />
+                            </button>
+                          </>
+                        )}
                       </div>
                     </div>
                   )}

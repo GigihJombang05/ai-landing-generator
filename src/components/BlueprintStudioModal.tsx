@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   AlertTriangle,
@@ -130,10 +130,16 @@ const STEP_META: Array<{
   { step: 6, shortTitle: "Eksekusi", icon: Rocket },
 ];
 
+export interface BlueprintPrefillBatch {
+  id: number;
+  story: string;
+}
+
 interface BlueprintStudioModalProps {
   isOpen: boolean;
   hasGeminiKey: boolean;
   isBusyExternal?: boolean;
+  prefillStoryBatch?: BlueprintPrefillBatch | null;
   onOpenAiSettings?: () => void;
   onClose: () => void;
   onExecuteWebsite: (handoff: ConsultantHandoffPayload) => void;
@@ -506,6 +512,7 @@ export function BlueprintStudioModal({
   isOpen,
   hasGeminiKey,
   isBusyExternal = false,
+  prefillStoryBatch = null,
   onOpenAiSettings,
   onClose,
   onExecuteWebsite,
@@ -514,10 +521,13 @@ export function BlueprintStudioModal({
     createInitialSession()
   );
   const [sessionResetKey, setSessionResetKey] = useState(0);
+  const [prefilledFromConsultant, setPrefilledFromConsultant] = useState(false);
   const [isWorking, setIsWorking] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorNotice, setErrorNotice] = useState<string | null>(null);
   const [retryAction, setRetryAction] = useState<RetryActionType>(null);
+  const lastPrefillIdRef = useRef<number>(0);
+  const storyTextareaRef = useRef<HTMLTextAreaElement | null>(null);
   const geminiGuard = useGeminiGuard();
 
   const isLocked = isWorking || isBusyExternal || geminiGuard.isLocked;
@@ -527,6 +537,31 @@ export function BlueprintStudioModal({
   useEffect(() => {
     clearLegacyBlueprintStorage();
   }, []);
+
+  // Pre-fill murni in-memory ketika pengguna berpindah dari AI Consultant Bot ke AI Blueprint Studio (Tahap 1)
+  useEffect(() => {
+    if (
+      !prefillStoryBatch ||
+      prefillStoryBatch.id === lastPrefillIdRef.current ||
+      !prefillStoryBatch.story.trim()
+    ) {
+      return;
+    }
+    lastPrefillIdRef.current = prefillStoryBatch.id;
+    setSession({
+      ...createInitialSession(),
+      activeStep: 1,
+      story: prefillStoryBatch.story.trim(),
+    });
+    setSessionResetKey((prev) => prev + 1);
+    setPrefilledFromConsultant(true);
+    setErrorNotice(null);
+    setRetryAction(null);
+    setStatusMessage(null);
+    window.setTimeout(() => {
+      storyTextareaRef.current?.focus();
+    }, 90);
+  }, [prefillStoryBatch]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -573,6 +608,7 @@ export function BlueprintStudioModal({
   const handleResetSession = () => {
     setSession(createInitialSession());
     setSessionResetKey((prev) => prev + 1);
+    setPrefilledFromConsultant(false);
     setErrorNotice(null);
     setRetryAction(null);
     setStatusMessage(null);
@@ -952,7 +988,28 @@ export function BlueprintStudioModal({
                 </p>
               </div>
 
+              {prefilledFromConsultant && (
+                <div className="flex items-start justify-between gap-2 rounded-2xl border border-cyan-400/35 bg-cyan-500/10 px-3.5 py-2.5 text-xs text-cyan-100">
+                  <span>
+                    <strong className="font-bold text-cyan-300">
+                      Terisi otomatis dari AI Consultant Bot:
+                    </strong>{" "}
+                    Ringkasan konsep pilihan Anda sudah siap di bawah (sesi in-memory). Silakan tinjau/edit lalu klik{" "}
+                    <strong>Buat Konsep Visual</strong>.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setPrefilledFromConsultant(false)}
+                    aria-label="Tutup info pre-fill"
+                    className="shrink-0 text-cyan-300/70 hover:text-white"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              )}
+
               <textarea
+                ref={storyTextareaRef}
                 rows={7}
                 value={session.story}
                 onChange={(e) =>

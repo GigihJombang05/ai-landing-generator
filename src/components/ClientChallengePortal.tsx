@@ -20,7 +20,10 @@ import {
   X,
 } from "lucide-react";
 import { AIComposerBar } from "@/components/AIComposerBar";
-import { BlueprintStudioModal } from "@/components/BlueprintStudioModal";
+import {
+  BlueprintStudioModal,
+  type BlueprintPrefillBatch,
+} from "@/components/BlueprintStudioModal";
 import { ConsultantPanel } from "@/components/ConsultantPanel";
 import { useGeminiGuard } from "@/hooks/useGeminiGuard";
 import { APP_CONFIG } from "@/config/appConfig";
@@ -199,6 +202,8 @@ export function ClientChallengePortal({
   const [showConversationLog, setShowConversationLog] = useState(false);
   const [isConsultantOpen, setIsConsultantOpen] = useState(false);
   const [isBlueprintStudioOpen, setIsBlueprintStudioOpen] = useState(false);
+  const [blueprintPrefillBatch, setBlueprintPrefillBatch] =
+    useState<BlueprintPrefillBatch | null>(null);
   const geminiGuard = useGeminiGuard();
   const isActionLocked =
     isGenerating || isUnderstandingBrief || geminiGuard.isLocked;
@@ -247,7 +252,6 @@ export function ClientChallengePortal({
   };
 
   const handleUseConsultantOption = (handoff: ConsultantHandoffPayload) => {
-    // JANGAN langsung generate — pre-fill brief 3 lapis + lampiran gambar ke kotak Prompt & Brief
     const composedPrompt = composeHandoffInstruction(handoff);
     onChangeMode("chat");
     setChatInput(composedPrompt);
@@ -261,6 +265,73 @@ export function ClientChallengePortal({
       const textarea = promptSectionRef.current?.querySelector("textarea");
       textarea?.focus();
     }, 80);
+  };
+
+  const handleOpenBlueprintFromConsultant = (
+    handoff: ConsultantHandoffPayload
+  ) => {
+    const sections: string[] = [];
+    if (handoff.optionTitle?.trim()) {
+      sections.push(`Konsep Pilihan dari AI Consultant: ${handoff.optionTitle.trim()}`);
+    }
+    if (handoff.prompt?.trim()) {
+      sections.push(handoff.prompt.trim());
+    }
+    if (handoff.technicalPlan) {
+      const planLines: string[] = [];
+      if (handoff.technicalPlan.uiux?.trim()) {
+        planLines.push(`- UI/UX: ${handoff.technicalPlan.uiux.trim()}`);
+      }
+      if (handoff.technicalPlan.frontend?.trim()) {
+        planLines.push(`- Frontend: ${handoff.technicalPlan.frontend.trim()}`);
+      }
+      if (handoff.technicalPlan.backend?.trim()) {
+        planLines.push(`- Backend: ${handoff.technicalPlan.backend.trim()}`);
+      }
+      if (planLines.length > 0) {
+        sections.push(`Arah Teknis Awal:\n${planLines.join("\n")}`);
+      }
+    }
+    if (
+      handoff.clientRequest?.trim() &&
+      !handoff.prompt
+        .toLowerCase()
+        .includes(handoff.clientRequest.trim().slice(0, 40).toLowerCase())
+    ) {
+      sections.push(`Konteks Permintaan Awal: ${handoff.clientRequest.trim()}`);
+    }
+
+    const allFiles =
+      handoff.attachments && handoff.attachments.length > 0
+        ? handoff.attachments
+        : handoff.attachment
+          ? [handoff.attachment]
+          : [];
+    if (allFiles.length > 0) {
+      const fileLines = allFiles.map(
+        (f) => `- ${f.name} (${f.sizeKb} KB)`
+      );
+      const textExcerpts = allFiles
+        .filter((f) => Boolean(f.textContent?.trim()))
+        .slice(0, 3)
+        .map(
+          (f) =>
+            `[Ringkasan ${f.name}]:\n${f.textContent!.trim().slice(0, 500)}`
+        );
+      sections.push(
+        `Referensi File Terlampir (${allFiles.length} file):\n${fileLines.join("\n")}${
+          textExcerpts.length > 0 ? `\n\n${textExcerpts.join("\n\n")}` : ""
+        }`
+      );
+    }
+
+    const prefilledStory = sections.join("\n\n").trim();
+    setIsConsultantOpen(false);
+    setBlueprintPrefillBatch({
+      id: Date.now(),
+      story: prefilledStory,
+    });
+    setIsBlueprintStudioOpen(true);
   };
 
   const handleExecuteBlueprint = (handoff: ConsultantHandoffPayload) => {
@@ -730,12 +801,14 @@ export function ClientChallengePortal({
         onOpenAiSettings={onOpenAiSettings}
         onClose={() => setIsConsultantOpen(false)}
         onApplyRecommendation={handleUseConsultantOption}
+        onOpenBlueprintStudio={handleOpenBlueprintFromConsultant}
       />
 
       <BlueprintStudioModal
         isOpen={isBlueprintStudioOpen}
         hasGeminiKey={hasGeminiKey}
         isBusyExternal={isGenerating || isUnderstandingBrief}
+        prefillStoryBatch={blueprintPrefillBatch}
         onOpenAiSettings={onOpenAiSettings}
         onClose={() => setIsBlueprintStudioOpen(false)}
         onExecuteWebsite={handleExecuteBlueprint}
