@@ -2871,6 +2871,11 @@ function injectBackendBridgeIntoHtml(
 export interface TestGeminiConnectionResult {
   ok: boolean;
   message: string;
+  status?: number;
+  modelUsed?: string;
+  latencyMs?: number;
+  severity?: "success" | "warning" | "error";
+  isInvalidKey?: boolean;
 }
 
 export async function testGeminiConnection(
@@ -2880,6 +2885,8 @@ export async function testGeminiConnection(
   if (!cleanKey) {
     return {
       ok: false,
+      severity: "error",
+      isInvalidKey: true,
       message:
         "Masukkan Gemini API Key terlebih dahulu sebelum mengetes koneksi.",
     };
@@ -2888,114 +2895,196 @@ export async function testGeminiConnection(
   const pingBody = {
     contents: [
       {
-        role: "user",
-        parts: [{ text: "Balas dengan OK" }],
+        parts: [{ text: "Balas: OK" }],
       },
     ],
     generationConfig: {
-      maxOutputTokens: 10,
-      temperature: 0,
+      maxOutputTokens: 5,
     },
   };
 
-  return runWithGlobalGeminiLock("Mengetes koneksi Gemini...", async () => {
-  try {
-    let lastStatus = 0;
-    let lastDetail = "";
-    let lastErrorMessage = "";
+  let lastStatus = 0;
+  let lastTestedModel = GEMINI_MODEL_ID;
+  let hadTimeoutOrNetworkError = false;
 
-    for (let idx = 0; idx < GEMINI_MODEL_FALLBACK_CHAIN.length; idx += 1) {
-      const modelId = GEMINI_MODEL_FALLBACK_CHAIN[idx];
-      const isLastModel = idx === GEMINI_MODEL_FALLBACK_CHAIN.length - 1;
-      let result: Awaited<ReturnType<typeof postGeminiModelWithRetry>>;
-      try {
-        result = await postGeminiModelWithRetry(
-          modelId,
-          pingBody,
-          cleanKey,
-          20000,
-          { isLastFallbackModel: isLastModel }
-        );
-      } catch (err) {
-        lastErrorMessage = formatGeminiError(err);
-        console.warn(`[TerasTech Tes Koneksi] (${modelId}) ${lastErrorMessage}`);
-        continue;
-      }
+  for (let idx = 0; idx < GEMINI_MODEL_FALLBACK_CHAIN.length; idx += 1) {
+    const modelId = GEMINI_MODEL_FALLBACK_CHAIN[idx];
+    const isLastModel = idx === GEMINI_MODEL_FALLBACK_CHAIN.length - 1;
+    lastTestedModel = modelId;
 
-      if (result.ok && result.payload) {
+    const controller = new AbortController();
+    const timeoutMs = idx === 0 ? 12000 : 10000;
+    const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
+    const startedAt =
+      typeof performance !== "undefined" ? performance.now() : Date.now();
+
+    try {
+      const response = await fetch(
+        `${buildGeminiEndpoint(modelId)}?key=${encodeURIComponent(cleanKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
+          body: JSON.stringify(pingBody),
+        }
+      );
+
+      const latencyMs = Math.max(
+        1,
+        Math.round(
+          (typeof performance !== "undefined" ? performance.now() : Date.now()) -
+            startedAt
+        )
+      );
+
+      lastStatus = response.status;
+
+      if (response.ok) {
+        const payload = (await response
+          .json()
+          .catch(() => null)) as GeminiCandidateResponse | null;
         const hasCandidate =
-          Array.isArray(result.payload.candidates) &&
-          result.payload.candidates.length > 0;
-        const text = result.payload.candidates?.[0]?.content?.parts
-          ?.map((p) => p.text || "")
-          .join("")
-          .trim();
-        if (hasCandidate || text) {
+          Array.isArray(payload?.candidates) && payload.candidates.length > 0;
+        if (hasCandidate || response.status === 200) {
           return {
             ok: true,
-            message:
-              modelId === GEMINI_MODEL_ID
-                ? `Berhasil terhubung ke Google Gemini (${modelId})!`
-                : `Berhasil terhubung ke Google Gemini via model cadangan (${modelId})!`,
+            status: response.status,
+            modelUsed: modelId,
+            latencyMs,
+            severity: "success",
+            isInvalidKey: false,
+            message: `✓ Koneksi berhasil! Model ${modelId} aktif (${latencyMs} ms).`,
           };
         }
       }
 
-      lastStatus = result.status;
-      lastDetail = result.apiDetail;
-      lastErrorMessage = `HTTP ${result.status}${result.apiDetail}`;
-      console.warn(`[TerasTech Tes Koneksi] (${modelId}) ${lastErrorMessage}`);
-
-      // Langsung tampilkan pesan error asli untuk auth/key/permission error (400/401/403)
+      // 400 / 401 / 403 -> API Key tidak valid atau tidak memiliki izin (hentikan langsung)
       if (
-        result.status === 400 ||
-        result.status === 401 ||
-        result.status === 403
+        response.status === 400 ||
+        response.status === 401 ||
+        response.status === 403
       ) {
         return {
           ok: false,
-          message: `Gagal terhubung ke Gemini API (HTTP ${result.status}${result.apiDetail})`,
+          status: response.status,
+          modelUsed: modelId,
+          latencyMs,
+          severity: "error",
+          isInvalidKey: true,
+          message:
+            "API Key tidak valid atau tidak memiliki izin. Periksa kembali key dari Google AI Studio.",
         };
       }
 
-      // Lanjut ke model cadangan jika 503/429/404
+      // Coba model fallback jika dikonfigurasi saat 503 / 429 / 404
       if (
         !isLastModel &&
-        (result.status === 503 ||
-          result.status === 429 ||
-          result.status === 404)
+        (response.status === 503 ||
+          response.status === 429 ||
+          response.status === 404)
       ) {
+        console.warn(
+          `[TerasTech Tes Koneksi] (${modelId}) HTTP ${response.status} — mencoba model fallback berikutnya...`
+        );
         continue;
       }
 
-      if (result.status === 429) {
+      if (response.status === 404) {
         return {
           ok: false,
-          message: formatGeminiError(new Error(lastErrorMessage)),
+          status: 404,
+          modelUsed: modelId,
+          latencyMs,
+          severity: "error",
+          message: `Model ${modelId} tidak ditemukan di endpoint ini.`,
+        };
+      }
+
+      if (response.status === 429) {
+        return {
+          ok: false,
+          status: 429,
+          modelUsed: modelId,
+          latencyMs,
+          severity: "warning",
+          message:
+            "Kuota/rate limit tercapai sementara (HTTP 429). Tunggu beberapa detik lalu coba lagi.",
+        };
+      }
+
+      if (response.status === 503) {
+        return {
+          ok: false,
+          status: 503,
+          modelUsed: modelId,
+          latencyMs,
+          severity: "warning",
+          message:
+            "Server Gemini sedang padat sementara (HTTP 503). Key Anda valid, silakan coba lagi sebentar lagi.",
         };
       }
 
       return {
         ok: false,
-        message: `Gagal terhubung ke Gemini API (HTTP ${result.status}${result.apiDetail})`,
+        status: response.status,
+        modelUsed: modelId,
+        latencyMs,
+        severity: "error",
+        message: `Gagal terhubung ke server Gemini (HTTP ${response.status}).`,
       };
+    } catch (error) {
+      hadTimeoutOrNetworkError = true;
+      console.warn(
+        `[TerasTech Tes Koneksi] (${modelId})`,
+        error instanceof Error ? error.message : error
+      );
+      if (!isLastModel && !(error instanceof DOMException && error.name === "AbortError")) {
+        continue;
+      }
+      return {
+        ok: false,
+        severity: "error",
+        message: "Gagal menghubungi server Gemini (timeout/jaringan).",
+      };
+    } finally {
+      window.clearTimeout(timeoutId);
     }
+  }
 
+  if (lastStatus === 404) {
     return {
       ok: false,
-      message:
-        lastStatus > 0
-          ? `Gagal terhubung ke Gemini API (HTTP ${lastStatus}${lastDetail})`
-          : lastErrorMessage ||
-            "Waktu tunggu ke Gemini API habis (timeout 20 detik). Periksa koneksi internet Anda.",
-    };
-  } catch (error) {
-    return {
-      ok: false,
-      message: formatGeminiError(error),
+      status: 404,
+      severity: "error",
+      message: `Model ${lastTestedModel} tidak ditemukan di endpoint ini.`,
     };
   }
-  });
+  if (lastStatus === 429) {
+    return {
+      ok: false,
+      status: 429,
+      severity: "warning",
+      message:
+        "Kuota/rate limit tercapai sementara (HTTP 429). Tunggu beberapa detik lalu coba lagi.",
+    };
+  }
+  if (lastStatus === 503) {
+    return {
+      ok: false,
+      status: 503,
+      severity: "warning",
+      message:
+        "Server Gemini sedang padat sementara (HTTP 503). Key Anda valid, silakan coba lagi sebentar lagi.",
+    };
+  }
+
+  return {
+    ok: false,
+    severity: "error",
+    message: hadTimeoutOrNetworkError
+      ? "Gagal menghubungi server Gemini (timeout/jaringan)."
+      : "Gagal menghubungi server Gemini (timeout/jaringan).",
+  };
 }
 
 function asNonEmptyString(val: unknown): string | null {

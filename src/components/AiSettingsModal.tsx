@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
-  Clock,
   Eye,
   EyeOff,
   KeyRound,
@@ -15,7 +14,6 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { useGeminiGuard } from "@/hooks/useGeminiGuard";
 import {
   clearGeminiApiKey,
   GEMINI_MODEL_ID,
@@ -30,6 +28,8 @@ interface AiSettingsModalProps {
   onStatusChange: (hasKey: boolean) => void;
 }
 
+type EngineBadgeState = "active" | "invalid" | "local";
+
 export function AiSettingsModal({
   isOpen,
   onClose,
@@ -38,20 +38,30 @@ export function AiSettingsModal({
   const [apiKeyInput, setApiKeyInput] = useState("");
   const [showKey, setShowKey] = useState(false);
   const [hasSavedKey, setHasSavedKey] = useState(false);
+  const [engineBadge, setEngineBadge] = useState<EngineBadgeState>("local");
   const [isTesting, setIsTesting] = useState(false);
   const [feedback, setFeedback] = useState<{
-    type: "success" | "error";
+    type: "success" | "warning" | "error";
     text: string;
   } | null>(null);
-  const geminiGuard = useGeminiGuard();
-  const isActionLocked = isTesting || geminiGuard.isLocked;
+
+  const handleCloseClean = useCallback(() => {
+    setFeedback(null);
+    setIsTesting(false);
+    onClose();
+  }, [onClose]);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      setFeedback(null);
+      setIsTesting(false);
+      return;
+    }
     const syncTimer = window.setTimeout(() => {
       const existing = getGeminiApiKey();
       setApiKeyInput(existing);
       setHasSavedKey(existing.length > 0);
+      setEngineBadge(existing.length > 0 ? "active" : "local");
       setFeedback(null);
       setShowKey(false);
       setIsTesting(false);
@@ -59,7 +69,7 @@ export function AiSettingsModal({
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        onClose();
+        handleCloseClean();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -67,7 +77,7 @@ export function AiSettingsModal({
       window.clearTimeout(syncTimer);
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, handleCloseClean]);
 
   if (!isOpen) {
     return null;
@@ -80,9 +90,10 @@ export function AiSettingsModal({
     saveGeminiApiKey(cleaned);
     const active = cleaned.length > 0;
     setHasSavedKey(active);
+    setEngineBadge(active ? "active" : "local");
     onStatusChange(active);
     setFeedback({
-      type: "success",
+      type: active ? "success" : "warning",
       text: active
         ? `Gemini API Key tersimpan aman di browser. Mode AI Aktif (${GEMINI_MODEL_ID})!`
         : "API Key kosong — aplikasi menggunakan Mode Lokal (Fallback).",
@@ -93,6 +104,7 @@ export function AiSettingsModal({
     const cleaned = apiKeyInput.trim();
     setApiKeyInput(cleaned);
     if (!cleaned) {
+      setEngineBadge("local");
       setFeedback({
         type: "error",
         text: "Masukkan Gemini API Key terlebih dahulu sebelum menekan Tes Koneksi.",
@@ -107,10 +119,23 @@ export function AiSettingsModal({
       if (result.ok) {
         saveGeminiApiKey(cleaned);
         setHasSavedKey(true);
+        setEngineBadge("active");
         onStatusChange(true);
+      } else if (result.isInvalidKey || result.status === 400 || result.status === 401 || result.status === 403) {
+        setEngineBadge("invalid");
+        if (cleaned === getGeminiApiKey()) {
+          onStatusChange(false);
+        }
+      } else if (result.status === 503) {
+        setEngineBadge(hasSavedKey ? "active" : "local");
       }
+
       setFeedback({
-        type: result.ok ? "success" : "error",
+        type: result.ok
+          ? "success"
+          : result.severity === "warning"
+            ? "warning"
+            : "error",
         text: result.message,
       });
     } finally {
@@ -122,9 +147,10 @@ export function AiSettingsModal({
     clearGeminiApiKey();
     setApiKeyInput("");
     setHasSavedKey(false);
+    setEngineBadge("local");
     onStatusChange(false);
     setFeedback({
-      type: "success",
+      type: "warning",
       text: "API Key dihapus. Aplikasi kembali ke Mode Lokal (Fallback).",
     });
   };
@@ -135,7 +161,7 @@ export function AiSettingsModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="ai-settings-title"
-      onClick={onClose}
+      onClick={handleCloseClean}
     >
       <div
         className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700/80 dark:bg-slate-900"
@@ -162,7 +188,7 @@ export function AiSettingsModal({
 
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleCloseClean}
             aria-label="Tutup pengaturan AI"
             className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
           >
@@ -175,10 +201,15 @@ export function AiSettingsModal({
           <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
             Status Mesin AI:
           </span>
-          {hasSavedKey ? (
+          {engineBadge === "active" ? (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-bold text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
               <span className="h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.9)]" />
               AI Aktif (Gemini)
+            </span>
+          ) : engineBadge === "invalid" ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-100 px-2.5 py-1 text-[11px] font-bold text-rose-800 dark:bg-rose-500/20 dark:text-rose-300">
+              <span className="h-2 w-2 rounded-full bg-rose-500 shadow-[0_0_6px_rgba(244,63,94,0.85)]" />
+              API Key Tidak Valid
             </span>
           ) : (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
@@ -203,7 +234,16 @@ export function AiSettingsModal({
                 id="gemini-api-key-input"
                 type={showKey ? "text" : "password"}
                 value={apiKeyInput}
-                onChange={(e) => setApiKeyInput(e.target.value)}
+                onChange={(e) => {
+                  const nextVal = e.target.value;
+                  setApiKeyInput(nextVal);
+                  setFeedback(null);
+                  if (!nextVal.trim()) {
+                    setEngineBadge("local");
+                  } else if (engineBadge === "invalid") {
+                    setEngineBadge(hasSavedKey ? "active" : "local");
+                  }
+                }}
                 placeholder="AIzaSy..."
                 autoComplete="off"
                 className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 pr-10 font-mono text-xs text-slate-900 placeholder-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder-slate-500 dark:focus:border-emerald-400"
@@ -232,7 +272,7 @@ export function AiSettingsModal({
                 Google AI Studio
               </a>
               . Menggunakan model{" "}
-              <code className="font-mono">{GEMINI_MODEL_ID}</code> (JSON Mode).
+              <code className="font-mono">{GEMINI_MODEL_ID}</code>.
             </p>
           </div>
 
@@ -247,23 +287,7 @@ export function AiSettingsModal({
             </span>
           </div>
 
-          {feedback && (
-            <div
-              className={`flex items-start gap-2 rounded-xl border px-3 py-2 text-xs leading-relaxed ${
-                feedback.type === "success"
-                  ? "border-emerald-500/30 bg-emerald-50 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-200"
-                  : "border-rose-500/40 bg-rose-50 text-rose-800 dark:bg-rose-500/10 dark:text-rose-200"
-              }`}
-            >
-              {feedback.type === "success" ? (
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-              ) : (
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
-              )}
-              <span className="break-words">{feedback.text}</span>
-            </div>
-          )}
-
+          {/* Action Buttons: Simpan Key | Tes Koneksi | Hapus */}
           <div className="flex flex-wrap gap-2 pt-1">
             <button
               type="submit"
@@ -275,24 +299,16 @@ export function AiSettingsModal({
 
             <button
               type="button"
-              onClick={handleTestConnection}
-              disabled={isActionLocked || !apiKeyInput.trim()}
+              onClick={() => void handleTestConnection()}
+              disabled={isTesting || !apiKeyInput.trim()}
               className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-cyan-500/50 bg-cyan-50 px-3.5 py-2.5 text-xs font-bold text-cyan-800 transition hover:bg-cyan-100 disabled:cursor-not-allowed disabled:opacity-45 dark:bg-cyan-500/15 dark:text-cyan-200 dark:hover:bg-cyan-500/25"
             >
               {isTesting ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : geminiGuard.cooldownRemainingSec > 0 ? (
-                <Clock className="h-3.5 w-3.5" />
               ) : (
                 <PlugZap className="h-3.5 w-3.5" />
               )}
-              <span>
-                {isTesting
-                  ? "Mengetes..."
-                  : geminiGuard.cooldownRemainingSec > 0
-                    ? `Tunggu ${geminiGuard.cooldownRemainingSec}d`
-                    : "Tes Koneksi"}
-              </span>
+              <span>{isTesting ? "Menguji..." : "Tes Koneksi"}</span>
             </button>
 
             <button
@@ -305,6 +321,35 @@ export function AiSettingsModal({
               <span>Hapus</span>
             </button>
           </div>
+
+          {/* Connection Test / Save Result Status Box (Directly Below Action Buttons) */}
+          {feedback && (
+            <div
+              role="status"
+              className={`flex items-start gap-2 rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed ${
+                feedback.type === "success"
+                  ? "border-emerald-500/35 bg-emerald-50 text-emerald-800 dark:bg-emerald-500/12 dark:text-emerald-200"
+                  : feedback.type === "warning"
+                    ? "border-amber-500/40 bg-amber-50 text-amber-800 dark:bg-amber-500/12 dark:text-amber-200"
+                    : "border-rose-500/40 bg-rose-50 text-rose-800 dark:bg-rose-500/12 dark:text-rose-200"
+              }`}
+            >
+              {feedback.type === "success" ? (
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              ) : (
+                <AlertTriangle
+                  className={`mt-0.5 h-4 w-4 shrink-0 ${
+                    feedback.type === "warning"
+                      ? "text-amber-600 dark:text-amber-400"
+                      : "text-rose-600 dark:text-rose-400"
+                  }`}
+                />
+              )}
+              <span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]">
+                {feedback.text}
+              </span>
+            </div>
+          )}
         </form>
       </div>
     </div>
