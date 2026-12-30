@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 08.49.47 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 08.51.02 |
 | **Brand / Produk Klien** | SportArena |
 | **Slug Proyek** | `sportarena` |
 | **Jenis Alur Bisnis** | Spesifikasi Custom Order & Estimasi Harga (`custom_order`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 0 revisi |
+| **Total Revisi** | 1 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=sportarena |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=sportarena&mode=live |
 
@@ -75,10 +75,19 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
-- **Status Penyimpanan:** Metadata SEO tervalidasi, tersimpan di PostgreSQL (terastech_db), dan link Preview + Website Asli aktif.
+- **Status Penyimpanan:** Bridge submitOrderToBackend() (CQT-) & sinkronisasi PostgreSQL + WhatsApp siap.
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (0)
+## 5. Riwayat Revisi Klien Terkini (1)
 
-_Belum ada revisi tambahan dari klien. Website menggunakan hasil generate awal 3 AI Agent._
+### Revisi #1 — 08.51 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Dark Bold Agency):
+- Terapkan gaya referensi Dark Bold Agency untuk SportArena: ubah tema ke mode gelap obsidian elegan dengan aksen cyan/emas yang…
+- UI/UX: Gaya Dark Bold Agency: Dark Executive, komposisi Bento Showcase, tipografi Space Grotesk Bold.
+- Frontend: Selaraskan kartu layanan, tombol CTA, dan filter interaktif mengikuti gaya Dark Bold Agency secara responsif.
+- Backend: Simpan pembaruan paletteId (obsidian), colorMode (dark), dan fontPair ke PostgreSQL (POST /api/sites) &…"
+- **Perubahan Diterapkan:**
+  - Ubah tema ke Dark Bold Agency (Obsidian #0B0F19, aksen Cyan & Emas)
+  - Gunakan tipografi Space Grotesk & Bento Showcase
+  - Perbarui penyimpanan backend POST /api/sites untuk paletteId obsidian & colorMode dark
