@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 13.56.33 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 14.08.55 |
 | **Brand / Produk Klien** | Perpustakaan Cendekia |
 | **Slug Proyek** | `perpustakaan-cendekia` |
 | **Jenis Alur Bisnis** | Pendaftaran Paket & Kuota Seat (`package_registration`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 3 revisi |
+| **Total Revisi** | 4 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=perpustakaan-cendekia |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=perpustakaan-cendekia&mode=live |
 
@@ -53,7 +53,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (3)
+## 5. Riwayat Revisi Klien Terkini (4)
+
+### Revisi #4 — 14.08 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "ubah nomor whatsapp nya jadi nomor pemboking yang di masukan ke formulir booking tadi"
+- **Perubahan Diterapkan:**
+  - Mengarahkan nomor WhatsApp tujuan konfirmasi menggunakan nomor WhatsApp yang diinputkan pengguna pada formulir booking
 
 ### Revisi #3 — 13.56 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "buatkan langsung mengarah ke wa buka aplikasi wa"
