@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Kelola Hunian Lebih Mudah, Transparan, dan Tepat Waktu |
 | **Slug URL** | `kos-nyaman-asri` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 18 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 11.53.17 |
+| **Total Revisi Final** | 17 revisi |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 11.54.12 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri&mode=live |
 
@@ -88,15 +88,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[11.53]** "Fokus Revisi (Native Web Share API dengan Canvas Image Export):
-- Tambahkan fitur tombol 'Bagikan Struk' pada modal sukses booking unit kos.
-- Saat tombol diklik, render elemen struk kode BKG-4102 menjadi file gambar PNG menggunakan html2canvas, lalu jalankan…
-- UI/UX: Menambahkan section card preview struk dengan tombol ikon 'Share' di modal sukses booking, menggunakan palet…
-- Frontend: Menggunakan pustaka html2canvas untuk merender elemen struk menjadi file File(..., 'struk-BKG-4102.png', {type:…
-- Backend: Mencatat log status sharing pada tabel public.business_orders dengan endpoint POST /api/orders dan…
-- Lampiran visual: Screenshot 2026-12-30 112733.png (279 KB)" → Tambahkan tombol 'Bagikan Struk' dengan integrasi Native Web Share API & Canvas Image Export; Integrasi html2canvas / canvas generator untuk render struk BKG-4102 menjadi file PNG berkualitas tinggi; Backend logging sharing pada public.business_orders endpoint POST /api/orders
-2. **[11.48]** "di bagikan via wa dll tapi berbentuk gambar atau png bukan text bukan juga cetak ulang" → Ubah fungsi cetak dan share struk menjadi generator gambar PNG canvas yang ramah WhatsApp & unduh langsung
-3. **[11.47]** "hasil bagikan nya berbentuk gambar / png bukan text STRUK DIGITAL KOS NYAMAN ASRI
+1. **[11.48]** "di bagikan via wa dll tapi berbentuk gambar atau png bukan text bukan juga cetak ulang" → Ubah fungsi cetak dan share struk menjadi generator gambar PNG canvas yang ramah WhatsApp & unduh langsung
+2. **[11.47]** "hasil bagikan nya berbentuk gambar / png bukan text STRUK DIGITAL KOS NYAMAN ASRI
 
 No. Pesanan: BKG-4102
 Nama Pemesan: Mus
@@ -106,8 +99,8 @@ Metode Bayar: QRIS
 Total Biaya: Rp 1.200.000
 
 Terima kasih telah mempercayai Kos Nyaman Asri!" → Mengubah fungsi shareReceipt() dan printReceipt() untuk merender dan mengunduh struk digital sebagai file gambar PNG menggunakan HTML5 Canvas.
-4. **[11.43]** "bagikan via WA dan lainnya, bukan cetak lagi" → Mengubah fitur cetak/download struk menjadi bagikan via WhatsApp dan platform lain menggunakan Web Share API / WhatsApp Direct Link; Memperbarui fungsi shareReceipt() untuk mengirim detail struk sewa
-5. **[11.40]** "bukan berbentuk salinan clipboard
+3. **[11.43]** "bagikan via WA dan lainnya, bukan cetak lagi" → Mengubah fitur cetak/download struk menjadi bagikan via WhatsApp dan platform lain menggunakan Web Share API / WhatsApp Direct Link; Memperbarui fungsi shareReceipt() untuk mengirim detail struk sewa
+4. **[11.40]** "bukan berbentuk salinan clipboard
 *STRUK DIGITAL KOS NYAMAN ASRI*
 No. Pesanan: BKG-4102
 Nama Pemesan: Mus
@@ -118,7 +111,8 @@ Total Biaya: Rp 1.750.000
 
 Terima kasih telah mempercayai Kos Nyaman Asri!
 tapi berbentuk gambar sama seperti cetak tadi" → Ubah shareReceipt agar langsung mendownload gambar struk seperti tombol cetak; Sempurnakan render struk visual canvas
-6. **[11.37]** "buatkan tombol agar benar benar bisa di bagikan" → Menambahkan implementasi nyata tombol share receipt menggunakan Web Share API & fallback clipboard; Memperbaiki fungsi window.shareReceipt agar benar-benar interaktif dan dapat dibagikan
+5. **[11.37]** "buatkan tombol agar benar benar bisa di bagikan" → Menambahkan implementasi nyata tombol share receipt menggunakan Web Share API & fallback clipboard; Memperbaiki fungsi window.shareReceipt agar benar-benar interaktif dan dapat dibagikan
+6. **[11.30]** "tombol Bagikan masih belum berfungsi" → Memperbaiki implementasi window.shareReceipt agar menggunakan Clipboard API & Web Share API dengan fallback ramah pengguna; Memperbaiki init event listener agar terpanggil aman di semua siklus DOM
 
 ---
 
