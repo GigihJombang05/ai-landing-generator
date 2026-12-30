@@ -8,49 +8,49 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 09.57.56 |
-| **Brand / Produk Klien** | Kopi Titik Temu |
-| **Slug Proyek** | `kopi-titik-temu` |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 10.01.46 |
+| **Brand / Produk Klien** | Seduh & Peras |
+| **Slug Proyek** | `seduh-peras` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
 | **Total Revisi** | 0 revisi |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-titik-temu |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-titik-temu&mode=live |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=seduh-peras |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=seduh-peras&mode=live |
 
 ---
 
 ## 2. Prompt Asli Klien
 
-> Buatkan website untuk kedai kopi dan roastery saya bernama **Kopi Titik Temu**.
+> Buatkan aplikasi web untuk kedai kopi dan jus segar saya bernama **Seduh & Peras**.
 > Fitur yang dibutuhkan:
-> 1. Beranda & Menu Kafe: perkenalan singkat tentang biji kopi pilihan, daftar menu Espresso Based, Manual Brew, Non-Kopi, dan Makanan Ringan dengan harga yang jelas.
-> 2. Reservasi Meja & Pre-Order Kopi: pengunjung bisa pilih area duduk (Indoor/Outdoor/VIP), tanggal, jam, jumlah orang, sekaligus pesan minuman lebih awal agar tidak perlu antre. Setelah dikirim, muncul kartu bukti reservasi yang bisa diunduh.
-> 3. Kasir & Rekap Kedai: daftar reservasi & pesanan masuk yang bisa diubah statusnya, plus ringkasan total pengunjung dan pendapatan kedai hari ini.
-> Tampilannya hangat, estetik, modern minimalis dengan warna cokelat tua, krem susu, dan hitam elegan.
+> 1. Katalog Menu & Filter: kategori Kopi (Kopi Susu Gula Aren, Americano, V60, Matcha Latte), Jus Segar (Jus Alpukat, Mangga, Jambu, Jeruk Peras), dan Snack/Pastry. Ada pencarian menu dan filter kategori.
+> 2. Kasir & Custom Minuman: pembeli bisa pilih minuman, tentukan suhu (Panas/Es), ukuran gelas (Reguler/Large), level gula (Normal/Less Sugar/No Sugar), topping, lalu masukkan ke keranjang. Hitung total otomatis, pilih metode bayar (Tunai/QRIS/Transfer), dan cetak/unduh struk pesanan.
+> 3. Antrean Barista & Rekap: daftar pesanan yang sedang dibuat dengan status (Antre → Diramu → Siap Ambil → Selesai) beserta ringkasan omzet harian dan menu paling laris.
+> Tampilannya segar, modern, perpaduan warna hijau daun, cokelat kopi, dan putih krem.
 
 ---
 
 ## 3. Konteks & Brief Bisnis Terstruktur
 
-- **Nama Brand / Produk:** Kopi Titik Temu
-- **Tantangan Bisnis:** Kedai kopi dan roastery membutuhkan sistem digital terintegrasi untuk menampilkan menu, memfasilitasi reservasi meja beserta pre-order minuman, serta memudahkan manajemen rekap pesanan dan pendapatan harian kasir.
-- **Target Pasar:** Penikmat kopi urban, pekerja kreatif, komunitas lokal, dan pengunjung yang ingin memesan tempat serta minuman terlebih dahulu untuk menghindari antrean.
-- **Kebutuhan / Alur Utama:** Menampilkan menu kafe lengkap (Espresso Based, Manual Brew, Non-Kopi, Makanan Ringan), sistem reservasi meja (Indoor/Outdoor/VIP) dengan pre-order kopi & unduh bukti reservasi, serta dashboard kasir & rekap pendapatan kedai harian.
-- **Nuansa & Warna:** Hangat, estetik, dan modern minimalis dengan dominasi warna cokelat tua, krem susu, serta hitam elegan.
+- **Nama Brand / Produk:** Seduh & Peras
+- **Tantangan Bisnis:** Kedai kopi dan jus segar membutuhkan sistem digital terintegrasi untuk menangani katalog menu beragam, pemesanan kustom minuman, serta manajemen antrean barista dan rekap omzet harian secara efisien.
+- **Target Pasar:** Pekerja kantoran, mahasiswa, dan pencinta gaya hidup sehat yang mencari variasi kopi kekinian dan jus buah segar dengan proses pemesanan yang cepat.
+- **Kebutuhan / Alur Utama:** Katalog menu dengan filter kategori, sistem kasir dengan kustomisasi minuman (suhu, ukuran, level gula, topping), serta manajemen antrean barista dan rekap omzet harian.
+- **Nuansa & Warna:** Segar dan modern dengan perpaduan warna hijau daun, cokelat kopi, dan putih krem.
 
 ---
 
 ## 4. Alur Kerja & Instruksi Teknis 3 AI Agent
 
 ### 1. UI/UX Agent (Arsitek Visual & Copywriting)
-- **Fokus:** Menjaga keselarasan visual brand **Kopi Titik Temu** dengan palet **Sunset Energetic** (`sunset` — Primary `#EA580C`, Secondary `#F59E0B`) dan nuansa *Hangat, estetik, dan modern minimalis dengan dominasi warna cokelat tua, krem susu, serta hitam elegan.*.
-- **Target Audiens:** Penikmat kopi urban, pekerja kreatif, komunitas lokal, dan pengunjung yang ingin memesan tempat serta minuman terlebih dahulu untuk menghindari antrean..
-- **Keputusan Terakhir:** Design system "warm editorial" (#18181B) & 2 section dinamis dirancang oleh gemini-3.5-flash-lite.
+- **Fokus:** Menjaga keselarasan visual brand **Seduh & Peras** dengan palet **Hijau Matcha Organik** (`matcha` — Primary `#2F6B4F`, Secondary `#5B8E70`) dan nuansa *Segar dan modern dengan perpaduan warna hijau daun, cokelat kopi, dan putih krem.*.
+- **Target Audiens:** Pekerja kantoran, mahasiswa, dan pencinta gaya hidup sehat yang mencari variasi kopi kekinian dan jus buah segar dengan proses pemesanan yang cepat..
+- **Keputusan Terakhir:** Design system "emerald prestige" (#0F766E) & 2 section dinamis dirancang oleh gemini-3.5-flash-lite.
 
 ### 2. Frontend Agent (Komponen Interaktif & Business Flow)
 - **Modul Fungsional Wajib:** Katalog Produk & Keranjang Belanja (`catalog_cart`)
 - **Instruksi Teknis:** Render katalog produk/menu dengan filter kategori & pencarian, keranjang belanja real-time (`+/-`), subtotal otomatis, opsi Ambil/Delivery, dan Invoice (`INV-...`) ke `/api/orders`.
-- **Status Implementasi:** Full customHtml interaktif (64 KB) berhasil dibangun oleh gemini-3.5-flash-lite untuk Kopi Titik Temu.
+- **Status Implementasi:** Full customHtml interaktif (57 KB) berhasil dibangun oleh gemini-3.5-flash-lite untuk Seduh & Peras.
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
