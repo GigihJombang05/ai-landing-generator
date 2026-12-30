@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Sistem POS Kasir Cepat, Offline-First, dan Kontrol Shift Ketat Tanpa Selisih |
 | **Slug URL** | `indomart-point-pos` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 2 revisi |
-| **Terakhir Disinkronkan** | 31 Desember 2026 pukul 00.55.43 |
+| **Total Revisi Final** | 3 revisi |
+| **Terakhir Disinkronkan** | 31 Desember 2026 pukul 00.59.01 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=indomart-point-pos |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=indomart-point-pos&mode=live |
 
@@ -88,7 +88,28 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[00.55]** "Tolong perbaiki total `customHtml` website **IndoMart Point POS** ini agar **tampilan dan seluruh fiturnya sama persis dengan versi terang (Light Mode) khas minimarket modern** dan **semua tombol 100% bisa diklik tanpa ada kode JavaScript yang bocor ke tampilan**.
+1. **[00.58]** "Tolong perbarui struktur `customHtml` website **IndoMart Point POS** agar **halaman Kasir dan halaman Supervisor benar-benar terpisah** namun tetap berbagi data state yang sama (katalog 19 produk, stok, transaksi, mutasi, promo, member PoinKu, dan shift) dengan desain persis seperti `indomart_point_pos_final_2.html` (Light Mode: Biru `#0052A5`, Biru Gelap `#003E7E`, Kuning `#FACC15`, Merah `#DC2626`, latar `#F1F5F9`, font `Plus Jakarta Sans` & `JetBrains Mono`).
+
+### 1. Pemisahan Halaman Kasir & Supervisor:
+- Sediakan **Role Switcher** (`Kasir` / `Supervisor`) di pojok kanan atas header (plus sinkronisasi URL query/hash seperti `#kasir` dan `#supervisor` sehingga pengguna bisa langsung membuka halaman masing-masing secara terpisah).
+- **Saat di Halaman Kasir (`#kasir`):**
+  - Sembunyikan seluruh section Supervisor dari DOM tampilan aktif.
+  - Tampilkan hanya navigasi tab milik Kasir:
+    1. **Kasir POS & Katalog** (split-screen 7/8 kolom katalog + 5/4 kolom keranjang, scan barcode `Enter` + tombol `Coba Barcode`, filter kategori, 19 produk minimarket lengkap dengan promo `Beli 2 Gratis 1`, `Diskon %`, `Harga Spesial`, *Member PoinKu* + *Tukar Poin*, *Hold / Resume*, *Tebus Murah* otomatis `>= Rp50.000`, kantong belanja `+Rp2.000`, DPP & PPN 11%, modal pembayaran Tunai/QRIS/Debit/E-Wallet, serta struk vertikal dengan **Cetak Struk `@media print`**, **Unduh PNG**, dan **Kirim ke WhatsApp**).
+    2. **Layanan PPOB & Keuangan** (Top-Up E-Wallet, Pulsa & Data, Token PLN, Bayar Tagihan, Tarik/Setor Tunai dengan tombol cepat nominal & tambah ke keranjang).
+    3. **Shift & Tutup Laci** (Buka Shift & Modal Awal `Rp500.000`, Tutup Shift & rekonsiliasi uang fisik vs saldo sistem + rekap QRIS/Debit/E-Wallet).
+- **Saat di Halaman Supervisor (`#supervisor`):**
+  - Sembunyikan seluruh section Kasir dari DOM tampilan aktif.
+  - Tampilkan hanya navigasi tab milik Supervisor:
+    1. **Dashboard Toko** (4 KPI cards: Omzet Hari Ini, Total Transaksi, Rata-rata per Struk, Peringatan Stok Menipis; grafik batang Penjualan per Kategori; daftar Produk Paling Laris).
+    2. **Katalog & Inventaris Stok** (tabel master produk SKU/Nama/Kategori/Hrg Beli/Hrg Jual/Margin/Stok/Status, modal Tambah/Edit Produk, modal Restock/Opname, dan tabel Riwayat Mutasi Inventaris).
+    3. **Promo & Tebus Murah** (ubah minimal belanja Tebus Murah & atur promo per produk).
+    4. **Riwayat & Laporan Keuangan** (Total Penjualan Kotor, Total HPP, Laba Kotor Harian, filter pencarian/metode, dan tombol **Lihat Struk**).
+
+### 2. Keamanan & Stabilitas Kode (Wajib):
+- Jangan pernah menulis `printWindow.document.write(...)` yang berisi tag `</script>` atau `</html>`. Gunakan `window.print()` dengan CSS `@media print` khusus `#printable-receipt` (lebar `80mm`).
+- Ekspos seluruh fungsi event handler ke `window.*` (`window.switchRole`, `window.switchTab`, `window.addToCartById`, `window.completeTransaction`, dll.) dan jalankan inisialisasi di `DOMContentLoaded`." → Pemisahan halaman Kasir dan Supervisor via Role Switcher, URL hash router (#kasir dan #supervisor), serta sinkronisasi state global tanpa merusak fitur POS, PPOB, PoinKu, dan cetak struk.
+2. **[00.55]** "Tolong perbaiki total `customHtml` website **IndoMart Point POS** ini agar **tampilan dan seluruh fiturnya sama persis dengan versi terang (Light Mode) khas minimarket modern** dan **semua tombol 100% bisa diklik tanpa ada kode JavaScript yang bocor ke tampilan**.
 
 ### 1. Perbaikan Bug Kritis (WAJIB):
 - **Hapus seluruh penggunaan `printWindow.document.write(...)`** yang berisi tag `</script>` atau `</html>` karena itu menyebabkan kode JavaScript terpotong/bocor sebagai teks di bawah footer dan membuat semua tombol tidak berfungsi.
@@ -119,7 +140,7 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 2. **Tab Katalog & Inventaris Stok:** Tabel master produk lengkap (SKU, Nama, Kategori, Hrg Beli, Hrg Jual, Margin, Stok, Status `Aman/Menipis/Habis`), modal **Tambah/Edit Produk**, modal **Restock / Opname**, dan tabel **Riwayat Mutasi Inventaris**.
 3. **Tab Promo & Tebus Murah:** Ubah minimal belanja Tebus Murah dan atur promo per produk (`Normal`, `Diskon %`, `Harga Spesial`, `Beli 2 Gratis 1`).
 4. **Tab Riwayat & Laporan Keuangan:** Ringkasan `Total Penjualan Kotor`, `Total HPP`, `Laba Kotor Harian`, filter pencarian/metode pembayaran, dan tombol **Lihat Struk** untuk cetak ulang." → Ubah tema total ke Light Mode khas minimarket modern (latar #F1F5F9, kartu #FFFFFF, teks gelap tajam); Ganti mekanisme cetak/struk murni menggunakan CSS @media print dan window.print() tanpa printWindow.document.write; Pastikan 100% tombol interaktif aman, terhubung ke window.*, dan siap iframe
-2. **[00.52]** "Fokus Revisi (Integrasi UI/UX Full-Featured POS & PostgreSQL Sync):
+3. **[00.52]** "Fokus Revisi (Integrasi UI/UX Full-Featured POS & PostgreSQL Sync):
 - TERAPKAN seluruh UI, layout, dan fitur POS dari file indomart_point_pos_dark_full.html ke dalam website aktif.
 - Gunakan palet dark ocean #090D16, aksen biru #0052A5 dan kuning #FACC15, tipografi Plus Jakarta Sans & JetBrains Mono, serta…
 - UI/UX: Menyesuaikan layout grid kasir 12 kolom dengan panel katalog 7 kolom dan keranjang 5 kolom, menggunakan palet…
