@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 11.22.32 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 11.24.40 |
 | **Brand / Produk Klien** | Kos Nyaman Asri |
 | **Slug Proyek** | `kos-nyaman-asri` |
 | **Jenis Alur Bisnis** | Booking Jadwal & Slot Jam (`booking_schedule`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 9 revisi |
+| **Total Revisi** | 10 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri&mode=live |
 
@@ -53,7 +53,19 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (9)
+## 5. Riwayat Revisi Klien Terkini (10)
+
+### Revisi #10 — 11.24 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Cetak Struk (Thermal Print)
+Bagikan Struk (Share)
+Selesai / Tutup
+buatkan
+Cetak 
+Bagikan 
+Selesai / Tutup"
+- **Perubahan Diterapkan:**
+  - Memperbarui penamaan tombol struk dan fungsi download receipt canvas
+  - Memperbaiki handler modal sukses & cetak unduh
 
 ### Revisi #9 — 11.22 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Tulisan nya hanya Transfer BRI, Transfer BSI, QRIS, Tunai saja, untuk detailnya atau nomor nya ada di bawah nya"
