@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 11.11.11 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 11.13.37 |
 | **Brand / Produk Klien** | Kos Nyaman Asri |
 | **Slug Proyek** | `kos-nyaman-asri` |
 | **Jenis Alur Bisnis** | Booking Jadwal & Slot Jam (`booking_schedule`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 4 revisi |
+| **Total Revisi** | 5 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri&mode=live |
 
@@ -53,7 +53,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (4)
+## 5. Riwayat Revisi Klien Terkini (5)
+
+### Revisi #5 — 11.13 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "buatkan untuk Metode Pembayaran yaitu Transfer BRI (No Rekening BRI), Transfer BSI (No Rekening BSI), QRIS (Tampilkan gambar QRIS sementara dulu)"
+- **Perubahan Diterapkan:**
+  - Menambahkan metode pembayaran Transfer BRI, Transfer BSI, dan QRIS dengan tampilan gambar QRIS sementara pada form booking
 
 ### Revisi #4 — 11.11 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Fokus Revisi (Dual-State Booking Modal (Auto-Fill vs Manual Select)):
