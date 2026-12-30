@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (Perpustakaan Cendekia)
+# PRD.md — Spesifikasi Hasil Akhir Produk (IndoMart Point POS)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,59 +8,60 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | Perpustakaan Cendekia |
-| **Kategori Industri** | Pendidikan & Perpustakaan Digital |
-| **Tagline** | Jelajahi Dunia Literasi dengan Kenyamanan Ruang Hijau & Sistem Modern |
-| **Slug URL** | `perpustakaan-cendekia` |
+| **Nama Brand / Produk** | IndoMart Point POS |
+| **Kategori Industri** | Sistem Kasir & Retail Minimarket |
+| **Tagline** | Revolusi Kasir Cerdas & Manajemen Inventaris Minimarket Tanpa Hambatan |
+| **Slug URL** | `indomart-point-pos` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 5 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 14.12.29 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=perpustakaan-cendekia |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=perpustakaan-cendekia&mode=live |
+| **Total Revisi Final** | 0 revisi |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 20.41.33 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=indomart-point-pos |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=indomart-point-pos&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Bangun aplikasi web 'Perpustakaan Cendekia' (Perpustakaan Umum & Sekolah) dengan 2 role: 1. Anggota & Siswa (Fitur: Jelajah Koleksi 2000+ judul, Booking mandiri 24 jam, Riwayat Peminjaman, Kartu Anggota Digital ber-QR Code). 2. Pustakawan & Admin (Fitur: Sirkulasi Pinjam/Kembali, Kalkulasi denda otomatis, Kelola Inventaris buku termasuk status Rusak/Hilang & denda harga beli, Laporan & Buku Terpopuler, serta pengingat WA H-1). Gunakan tema Botanical / Quiet Sanctuary (Palet: #2b4c3f, #738678, #d4a373, #f4f1ea, Teks #2c3531), tipografi Lora + Plus Jakarta Sans, mode terang. Alur: Anggota cari & booking buku -> Pustakawan verifikasi sirkulasi -> Pengembalian & denda otomatis -> Laporan akhir.
-- **Masalah / Tantangan yang Diselesaikan:** Mengelola sirkulasi peminjaman ribuan buku, inventaris fisik yang rawan rusak/hilang, serta pencatatan denda secara manual yang tidak efisien bagi anggota dan pustakawan.
-- **Target Pasar Utama:** Siswa sekolah, masyarakat umum pembaca setia, serta tim pustakawan dan admin sekolah/daerah
-- **Tujuan & Konversi Utama:** Jelajah koleksi 2000+ judul, booking mandiri 24 jam, kartu anggota digital ber-QR Code, sirkulasi pinjam-kembali, kalkulator denda otomatis, kelola inventaris, laporan buku terpopuler, dan integrasi pengingat WhatsApp H-1.
+- **Prompt Acuan Klien:** Buat aplikasi web 'IndoMart Point POS' untuk sistem kasir minimarket modern dengan gaya visual Warm Editorial & Neon (Primary #FF3366, Background #0D0F18, Tipografi Plus Jakarta Sans & JetBrains Mono). Sediakan switcher role di bar atas untuk 2 role: 1) Kasir (Frontliner) dengan fitur Scan Barcode & Quick POS, Promo Otomatis, Hold & Suspend Transaksi pakai token, serta Void item via PIN Supervisor. 2) Supervisor / Kepala Toko dengan fitur Manajemen Stok & Harga, Pengaturan Promo, Monitoring Shift Kasir, Input Kas Fisik untuk Audit Selisih, dan Laporan Penjualan harian/bulanan. Ikuti alur flowchart dari shift kasir, pembayaran, monitoring supervisor, hingga manajemen stok barang secara mulus.
+- **Masalah / Tantangan yang Diselesaikan:** Mengelola transaksi kasir yang cepat, kontrol inventaris minimarket yang akurat, serta pengawasan shift kasir dan audit selisih kas secara transparan.
+- **Target Pasar Utama:** Kasir minimarket, supervisor toko, dan kepala toko modern yang membutuhkan sistem POS responsif dengan manajemen shift dan kontrol akses berbasis role.
+- **Tujuan & Konversi Utama:** Fitur Scan Barcode & Quick POS, Promo Otomatis, Hold & Suspend Transaksi, Void Item via PIN Supervisor, Manajemen Stok, Monitoring Shift, dan Laporan Penjualan.
 
 ---
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Hijau Matcha Organik (`matcha`) — Hangat, Natural & Artisanal
-  - Primary: `#2F6B4F` | Secondary: `#5B8E70` | Accent: `#C89B54`
-- **Gaya Tata Letak & Tone:** `standard` — Botanical Quiet Sanctuary yang menenangkan
-- **Hero Badge:** Perpustakaan Digital Terpadu 24/7
-- **Hero Headline:** Temukan Koleksi Pustaka Terbaik dan Kelola Sirkulasi Tanpa Batas
-- **Hero Subheadline:** Akses 2000+ judul buku, booking mandiri secara instan, dan nikmati kartu anggota digital ber-QR Code untuk kemudahan literasi Anda.
-- **Metrik Social Proof:** **98%** (Tingkat Kepuasan Klien) • **3x** (Lebih Cepat & Efisien) • **24/7** (Dukungan Responsif)
-- **CTA WhatsApp Aktif:** `Jelajah Koleksi Buku` → `https://wa.me/6281234567890?text=Halo%20Perpustakaan%20Cendekia%2C%20saya%20tertarik%20dengan%20jelajah%20koleksi%202000%2B%20judul%2C%20booking%20mandiri%2024%20jam%2C%20kartu%20anggota%20digital%20ber-qr%20code%2C%20sirkulasi%20pinjam-kembali%2C%20kalkulator%20denda%20otomatis%2C%20kelola%20inventaris%2C%20laporan%20buku%20terpopuler%2C%20dan%20integrasi%20pengingat%20whatsapp%20h-1.%20Boleh%20minta%20informasi%20lengkapnya%3F`
+- **Palet Warna:** Merah Crimson Bold (`crimson`) — Berani, Energik & Penuh Semangat
+  - Primary: `#DC2626` | Secondary: `#EF4444` | Accent: `#F59E0B`
+- **Gaya Tata Letak & Tone:** `standard` — Modern, Cepat, Efisien, dan Futuristik
+- **Hero Badge:** Sistem POS Minimarket Generasi Terbaru
+- **Hero Headline:** Kecepatan Kasir Maksimal, Kontrol Stok Tanpa Celah.
+- **Hero Subheadline:** Optimalkan transaksi harian, audit shift transparan, dan kelola inventaris minimarket Anda dalam satu platform berkinerja tinggi.
+- **Metrik Social Proof:** **100%** (Produk Berkualitas) • **Same Day** (Proses Kirim Cepat) • **4.9/5** (Ulasan Pembeli)
+- **CTA WhatsApp Aktif:** `Buka Terminal POS` → `https://wa.me/6281234567890?text=Halo%20IndoMart%20Point%20POS%2C%20saya%20tertarik%20dengan%20fitur%20scan%20barcode%20%26%20quick%20pos%2C%20promo%20otomatis%2C%20hold%20%26%20suspend%20transaksi%2C%20void%20item%20via%20pin%20supervisor%2C%20manajemen%20stok%2C%20monitoring%20shift%2C%20dan%20laporan%20penjualan.%20Boleh%20minta%20informasi%20lengkapnya%3F`
 
 ---
 
-## 4. Alur Bisnis Fungsional Produksi (`package_registration`)
+## 4. Alur Bisnis Fungsional Produksi (`catalog_cart`)
 
-- **Judul Modul:** Pilih Layanan & Mulai Konsultasi Perpustakaan Cendekia
-- **Deskripsi Modul:** Pilih paket layanan yang sesuai kebutuhan Anda, isi data singkat, dan tim kami akan segera menghubungi Anda.
+- **Judul Modul:** Katalog Produk & Keranjang Belanja IndoMart Point POS
+- **Deskripsi Modul:** Pilih produk berkualitas, tambahkan ke keranjang, dan selesaikan pesanan dengan pengiriman cepat atau ambil di toko.
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih Paket Layanan
-2. Lengkapi Data & Kebutuhan
-3. Kirim Permintaan Konsultasi
-4. Terhubung Langsung via WhatsApp
+1. Pilih Produk & Varian di Katalog
+2. Tambahkan ke Keranjang Belanja
+3. Pilih Ambil di Toko atau Pengiriman
+4. Checkout & Konfirmasi Invoice via WA
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Filsafat & Peradaban Nusantara** | Sains & Humaniora | Gratis Pinjam 7 Hari | Tersedia |
-| 2 | **Arsitektur Hijau Perkotaan** | Sains & Teknologi | Gratis Pinjam 7 Hari | Tersedia |
-| 3 | **Sastra Klasik Indonesia** | Fiksi & Sastra | Gratis Pinjam 7 Hari | Tersedia |
-| 4 | **Ekonomi Digital & UMKM** | Bisnis & Ekonomi | Gratis Pinjam 7 Hari | Tersedia |
+| 1 | **Minyak Goreng Premium 2L** | Sembako | Rp 38.500 / pouch | Tersedia |
+| 2 | **Beras Setra Ramos 5kg** | Sembako | Rp 64.000 / sak | Tersedia |
+| 3 | **Mie Instan Goreng Special** | Makanan Ringan | Rp 3.100 / bungkus | Tersedia |
+| 4 | **Susu UHT Cokelat 1L** | Minuman | Rp 18.500 / kotak | Tersedia |
+| 5 | **Air Mineral 600ml** | Minuman | Rp 3.500 / botol | Tersedia |
 
 ---
 
@@ -69,8 +70,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 ### Section Aktif
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
-3. Modul Alur Bisnis Produksi (#layanan — package_registration)
-4. Tentang Kami / About (#about — Tentang Perpustakaan Cendekia)
+3. Modul Alur Bisnis Produksi (#layanan — catalog_cart)
+4. Tentang Kami / About (#about — Tentang IndoMart Point POS)
 5. Tantangan & Solusi (#tentang)
 6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
 7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
@@ -78,33 +79,27 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Jelajah koleksi 2000** (Prioritas Utama) — Dirancang khusus di Perpustakaan Cendekia untuk mendukung jelajah koleksi 2000 secara cepat, rapi, dan nyaman bagi siswa sekolah.
-2. **Judul** (Siap Pakai) — Dirancang khusus di Perpustakaan Cendekia untuk mendukung judul secara cepat, rapi, dan nyaman bagi siswa sekolah.
-3. **Strategi Tepat Sasaran** (Tailored Plan) — Setiap rekomendasi dirancang mengikuti profil target pasar dan kebutuhan spesifik bisnis Anda.
-4. **Eksekusi Cepat & Responsif** (Fast Delivery) — Respon cepat dan implementasi terukur agar Anda segera merasakan dampak positifnya.
+1. **Scan Barcode & Quick POS** (Prioritas Utama) — Dirancang khusus di IndoMart Point POS untuk mendukung scan barcode & quick pos secara cepat, rapi, dan nyaman bagi kasir minimarket.
+2. **Promo Otomatis** (Siap Pakai) — Dirancang khusus di IndoMart Point POS untuk mendukung promo otomatis secara cepat, rapi, dan nyaman bagi kasir minimarket.
+3. **Kurasi Produk Terpilih** (Quality Check) — Setiap produk melalui pengecekan kualitas terlebih dahulu sebelum dikirim ke pelanggan.
+4. **Checkout Keranjang Cepat** (Praktis) — Susun pesanan dalam sekali klik dan langsung terima invoice beserta konfirmasi WhatsApp.
 
 ---
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[14.12]** "ubah nomor whatsapp nya jadi 082179783208, ubah semua yang bersangkutan dengan whatsapp" → Mengubah nomor WhatsApp default dan placeholder formulir menjadi 082179783208; Menyesuaikan fungsi submitOrderToBackend untuk nomor baru
-2. **[14.08]** "ubah nomor whatsapp nya jadi nomor pemboking yang di masukan ke formulir booking tadi" → Mengarahkan nomor WhatsApp tujuan konfirmasi menggunakan nomor WhatsApp yang diinputkan pengguna pada formulir booking
-3. **[13.56]** "buatkan langsung mengarah ke wa buka aplikasi wa" → Mengubah URL WhatsApp pada submit order agar langsung membuka aplikasi WhatsApp (wa.me) dengan format teks yang rapi
-4. **[13.55]** "api.whatsapp.com diblokir.
-api.whatsapp.com menolak untuk terhubung.
-ERR_BLOCKED_BY_RESPONSE" → Mengganti domain api.whatsapp.com/wa.me yang diblokir dengan fallback aman wa.link atau mailto/copy clipboard interaktif; Memperbaiki fungsionalitas submit WhatsApp
-5. **[13.53]** "di bagian pop upBooking Berhasil Dicatat buatkan di tombol Kirim Konfirmasi ke WhatsApp menuju ke nomor pembooking ( contoh Alex, WA : 082179783208 )" → Memperbarui tombol Kirim Konfirmasi ke WhatsApp di pop up booking agar mengarah ke nomor pembooking yang diinput (contoh: 082179783208)
+- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
 
 ---
 
 ## 7. Integrasi Backend PostgreSQL & Arsitektur Teknis
 
-- **Engine Arsitektur AI:** Gemini AI (`gemini-3.5-flash-lite`) • Visual Tone: **emerald prestige**
+- **Engine Arsitektur AI:** Gemini AI (`gemini-3.5-flash-lite`) • Visual Tone: **dark bold**
 - **Spesifikasi Backend Website (`backendSpec`):**
-  - **Entity Type:** `booking`
-  - **Prefix Kode Transaksi:** `REG-`
+  - **Entity Type:** `order`
+  - **Prefix Kode Transaksi:** `ORD-`
   - **API Endpoint Transaksi:** `https://terastech-api.vercel.app/api/orders`
-  - **Field Form Dinamis:** Judul Buku Pilihan (`book_title`, `select`, wajib), Nomor Anggota / NIS (`member_id`, `text`, wajib), Tanggal Ambil / Booking (`borrow_date`, `date`, wajib), Nomor WhatsApp Aktif (`whatsapp_number`, `text`, wajib)
+  - **Field Form Dinamis:** Scan Barcode / SKU (`barcode`, `text`, wajib), Jumlah Beli (`quantity`, `number`, wajib), Metode Pembayaran (`payment_method`, `select`, wajib)
 - **Frontend:** Next.js App Router + TypeScript + Tailwind CSS (Static Export: `output: 'export'`, `basePath: '/ai-landing-generator'`).
 - **Backend REST API:** `NEXT_PUBLIC_API_URL` (lokal `http://localhost:4000` atau production Vercel) terhubung ke PostgreSQL (`terastech_db`).
 - **Endpoint Aktif:**
