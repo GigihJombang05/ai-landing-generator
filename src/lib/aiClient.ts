@@ -1673,102 +1673,111 @@ export function prepareIframeHtml(
     bodyFont?: string;
   }
 ): string {
-  let html = cleanGeneratedHtml(rawHtml, options)
-    .replace(/<base\b[^>]*>/gi, "")
-    .replace(/<meta\b[^>]*http-equiv=["']?refresh["']?[^>]*>/gi, "")
-    // Cegah iframe kosong atau iframe yang menanam halaman /site/ secara rekursif (penyebab toolbar ganda)
-    .replace(
-      /<iframe\b[^>]*\bsrc\s*=\s*["']?(?:\s*|\/|\.?\/|[^"']*\/site\/?(?:\?[^"']*)?)["']?[^>]*>[\s\S]*?<\/iframe>/gi,
-      ""
-    )
-    .replace(
-      /<script[^>]*data-terastech-nav-guard="true"[^>]*>[\s\S]*?<\/script>/gi,
-      ""
-    );
+  if (typeof rawHtml !== "string" || !rawHtml.trim()) {
+    return "<!DOCTYPE html><html lang=\"id\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"><title>TerasTech Preview</title></head><body style=\"font-family:sans-serif;padding:24px;color:#0f172a;\">Konten website sedang dimuat...</body></html>";
+  }
 
-  // Ganti pemanggilan location.reload() di dalam script inline agar tidak me-reload halaman /site/ di dalam iframe
-  html = html.replace(
-    /(<script\b[^>]*>)([\s\S]*?)(<\/script>)/gi,
-    (_m, open: string, body: string, close: string) => {
-      if (!body.trim() || /\bsrc\s*=/i.test(open)) return `${open}${body}${close}`;
-      const safeBody = body.replace(
-        /(?:\bwindow\.)?\blocation\.reload\s*\([^)]*\)/g,
-        "(typeof init==='function'?init():typeof initApp==='function'?initApp():void 0)"
+  try {
+    let trimmed = rawHtml
+      .replace(/<!--\s*TERASTECH_CHANGES:[\s\S]*?-->/gi, "")
+      .replace(/<!--\s*TERASTECH_REPLY:[\s\S]*?-->/gi, "")
+      .trim();
+
+    // Hapus pembungkus markdown fence jika masih tersisa di awal/akhir
+    trimmed = trimmed
+      .replace(/^```(?:html)?\s*\r?\n?/i, "")
+      .replace(/\r?\n?\s*```$/i, "")
+      .trim();
+
+    // Jika customHtml sudah berupa dokumen HTML lengkap (<!DOCTYPE html> / <html>...</html>),
+    // langsung lewatkan tanpa membungkus ulang agar struktur asli website klien tidak rusak.
+    const isCompleteHtmlDoc =
+      /(?:<!doctype\s+html|<html[\s>])/i.test(trimmed) &&
+      /<body[\s>]/i.test(trimmed);
+
+    let html = isCompleteHtmlDoc
+      ? trimmed
+      : cleanGeneratedHtml(trimmed, options);
+
+    // Pastikan tidak ada <base>, <meta http-equiv="refresh">, atau nav-guard lama yang duplikat
+    html = html
+      .replace(/<base\b[^>]*>/gi, "")
+      .replace(/<meta\b[^>]*http-equiv=["']?refresh["']?[^>]*>/gi, "")
+      .replace(
+        /<script[^>]*data-terastech-nav-guard="true"[^>]*>[\s\S]*?<\/script>/gi,
+        ""
       );
-      return `${open}${safeBody}${close}`;
-    }
-  );
 
-  const navGuardScript = `
+    // Pastikan ada penutup </body></html> yang valid jika belum ada
+    if (!/<\/body>/i.test(html)) {
+      if (/<\/html>/i.test(html)) {
+        const lastHtmlIdx = html.toLowerCase().lastIndexOf("</html>");
+        html = `${html.slice(0, lastHtmlIdx)}\n</body>\n${html.slice(lastHtmlIdx)}`;
+      } else {
+        html = `${html}\n</body>\n</html>`;
+      }
+    }
+
+    const navGuardScript = `
 <script data-terastech-nav-guard="true">
 (function () {
-  // Cegah programmatic form.submit() tanpa action eksternal me-reload parent /site/?id=...
   try {
-    var origFormSubmit = HTMLFormElement.prototype.submit;
-    HTMLFormElement.prototype.submit = function () {
-      var action = (this.getAttribute('action') || '').trim();
-      if (!action || action.startsWith('#') || !/^https?:/i.test(action)) {
+    document.addEventListener('click', function (e) {
+      var targetEl = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!targetEl) return;
+      var rawHref = (targetEl.getAttribute('href') || '').trim();
+
+      // 0. Izinkan unduhan file (<a download>, blob:, data:) langsung masuk ke Downloads / File Manager
+      if (targetEl.hasAttribute('download') || /^(blob:|data:)/i.test(rawHref)) {
         return;
       }
-      return origFormSubmit.apply(this, arguments);
-    };
-  } catch (err) {}
 
-  document.addEventListener('click', function (e) {
-    var targetEl = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-    if (!targetEl) return;
-    var rawHref = (targetEl.getAttribute('href') || '').trim();
+      // 1. Link anchor (#...) atau kosong/root -> smooth scroll di dalam iframe, JANGAN pernah reload /site/
+      if (!rawHref || rawHref.startsWith('#') || rawHref === '/' || rawHref === './') {
+        e.preventDefault();
+        if (!rawHref || rawHref === '#' || rawHref === '/' || rawHref === './') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        var target = null;
+        try {
+          target = document.querySelector(rawHref);
+        } catch (err) {}
+        if (!target && rawHref.length > 1) {
+          target = document.getElementById(rawHref.slice(1));
+        }
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        return;
+      }
 
-    // 0. Izinkan unduhan file (<a download>, blob:, data:) langsung masuk ke folder Downloads / File Manager
-    if (targetEl.hasAttribute('download') || /^(blob:|data:)/i.test(rawHref)) {
-      return;
-    }
+      // 2. Link eksternal (WhatsApp, website luar, mailto, tel) -> buka di tab baru agar tidak menimpa iframe
+      if (/^(https?:|mailto:|tel:)/i.test(rawHref)) {
+        if (/^https?:/i.test(rawHref)) {
+          targetEl.setAttribute('target', '_blank');
+          targetEl.setAttribute('rel', 'noopener noreferrer');
+        }
+        return;
+      }
 
-    // 1. Semua link anchor (#...) atau link kosong/root -> smooth scroll di dalam iframe, JANGAN pernah reload /site/
-    if (!rawHref || rawHref.startsWith('#') || rawHref === '/' || rawHref === './') {
-      e.preventDefault();
-      if (!rawHref || rawHref === '#' || rawHref === '/' || rawHref === './') {
+      // 3. Cegah navigasi relatif (mis. ?id=..., /site/..., index.html) me-reload halaman /site/ di dalam iframe
+      if (!/^javascript:/i.test(rawHref)) {
+        e.preventDefault();
         window.scrollTo({ top: 0, behavior: 'smooth' });
-        return;
       }
-      var target = null;
-      try {
-        target = document.querySelector(rawHref);
-      } catch (err) {}
-      if (!target && rawHref.length > 1) {
-        target = document.getElementById(rawHref.slice(1));
-      }
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-      return;
-    }
+    });
 
-    // 2. Link eksternal (WhatsApp, website luar, mailto, tel) -> buka di tab baru agar tidak menimpa iframe
-    if (/^(https?:|mailto:|tel:)/i.test(rawHref)) {
-      if (/^https?:/i.test(rawHref)) {
-        targetEl.setAttribute('target', '_blank');
-        targetEl.setAttribute('rel', 'noopener noreferrer');
+    // Cegah form HTML tanpa action eksternal melakukan full reload ke parent URL /site/?id=...
+    document.addEventListener('submit', function (e) {
+      var form = e.target;
+      if (!form || form.tagName !== 'FORM') return;
+      var action = (form.getAttribute('action') || '').trim();
+      if (!action || action.startsWith('#') || !/^https?:/i.test(action)) {
+        e.preventDefault();
       }
-      return;
-    }
-
-    // 3. Cegah navigasi relatif (mis. ?id=..., /site/..., index.html) me-reload halaman /site/ di dalam iframe
-    if (!/^javascript:/i.test(rawHref)) {
-      e.preventDefault();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  }, true);
-
-  // Cegah form HTML tanpa handler JS melakukan full reload ke parent URL /site/?id=...
-  document.addEventListener('submit', function (e) {
-    var form = e.target;
-    if (!form || form.tagName !== 'FORM') return;
-    var action = (form.getAttribute('action') || '').trim();
-    if (!action || action.startsWith('#') || !/^https?:/i.test(action)) {
-      e.preventDefault();
-    }
-  }, true);
+    });
+  } catch (err) {}
 
   // Helper global download gambar struk (.png) otomatis ke File Manager / folder Downloads (laptop & HP)
   if (typeof window.downloadReceiptImage !== 'function') {
@@ -1906,13 +1915,16 @@ export function prepareIframeHtml(
 })();
 </script>`;
 
-  if (/<\/body>/i.test(html)) {
-    html = html.replace(/<\/body>/i, `${navGuardScript}\n</body>`);
-  } else {
-    html = `${html}\n${navGuardScript}`;
+    // Sisipkan tepat sebelum tag </body> TERAKHIR dengan slice (aman dari $-token dan string JS)
+    const lastBodyCloseIdx = html.toLowerCase().lastIndexOf("</body>");
+    if (lastBodyCloseIdx >= 0) {
+      return `${html.slice(0, lastBodyCloseIdx)}${navGuardScript}\n${html.slice(lastBodyCloseIdx)}`;
+    }
+    return `${html}\n${navGuardScript}`;
+  } catch (err) {
+    console.error("[TerasTech prepareIframeHtml] Gagal memproses customHtml:", err);
+    return rawHtml;
   }
-
-  return html;
 }
 
 function extractCleanHtmlDocument(

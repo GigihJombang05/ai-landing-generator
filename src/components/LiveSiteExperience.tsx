@@ -110,14 +110,7 @@ export function LiveSiteExperience() {
     "cache"
   );
   const [isLoaded, setIsLoaded] = useState(false);
-  const [isEmbeddedInIframe, setIsEmbeddedInIframe] = useState<boolean>(() => {
-    if (typeof window === "undefined") return false;
-    try {
-      return window.self !== window.top;
-    } catch {
-      return true;
-    }
-  });
+  const [isEmbeddedInIframe, setIsEmbeddedInIframe] = useState<boolean>(false);
   const [viewport, setViewport] = useState<"desktop" | "mobile">("desktop");
   const [showTopBar, setShowTopBar] = useState(true);
   const [interactionMode, setInteractionMode] =

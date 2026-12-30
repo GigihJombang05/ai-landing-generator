@@ -88,13 +88,23 @@ export function LiveWebsiteView({
   const hasCustomHtml = Boolean(
     page.customHtml && page.customHtml.trim().length > 100
   );
-  const preparedIframeHtml = useMemo(
-    () =>
-      hasCustomHtml && page.customHtml
-        ? prepareIframeHtml(page.customHtml, { title: page.brandName })
-        : "",
-    [hasCustomHtml, page.customHtml, page.brandName]
-  );
+  const preparedIframeHtml = useMemo(() => {
+    if (!hasCustomHtml || !page.customHtml) return "";
+    try {
+      const processed = prepareIframeHtml(page.customHtml, {
+        title: page.brandName,
+      });
+      return processed && processed.trim().length > 0
+        ? processed
+        : page.customHtml;
+    } catch (err) {
+      console.error(
+        "[TerasTech LiveWebsiteView] Error menyiapkan customHtml untuk iframe:",
+        err
+      );
+      return page.customHtml;
+    }
+  }, [hasCustomHtml, page.customHtml, page.brandName]);
   const [iframeOrderBanner, setIframeOrderBanner] = useState<{
     code: string;
     syncedToDb: boolean;
@@ -298,7 +308,7 @@ export function LiveWebsiteView({
   };
 
   const renderWebsite = () => {
-    if (hasCustomHtml && page.customHtml) {
+    if (hasCustomHtml && page.customHtml && preparedIframeHtml.trim().length > 0) {
       const iframeHeightClass = isLiveMode
         ? "h-screen"
         : isMobile
