@@ -1675,14 +1675,45 @@ export function prepareIframeHtml(
 ): string {
   let html = cleanGeneratedHtml(rawHtml, options)
     .replace(/<base\b[^>]*>/gi, "")
+    .replace(/<meta\b[^>]*http-equiv=["']?refresh["']?[^>]*>/gi, "")
+    // Cegah iframe kosong atau iframe yang menanam halaman /site/ secara rekursif (penyebab toolbar ganda)
+    .replace(
+      /<iframe\b[^>]*\bsrc\s*=\s*["']?(?:\s*|\/|\.?\/|[^"']*\/site\/?(?:\?[^"']*)?)["']?[^>]*>[\s\S]*?<\/iframe>/gi,
+      ""
+    )
     .replace(
       /<script[^>]*data-terastech-nav-guard="true"[^>]*>[\s\S]*?<\/script>/gi,
       ""
     );
 
+  // Ganti pemanggilan location.reload() di dalam script inline agar tidak me-reload halaman /site/ di dalam iframe
+  html = html.replace(
+    /(<script\b[^>]*>)([\s\S]*?)(<\/script>)/gi,
+    (_m, open: string, body: string, close: string) => {
+      if (!body.trim() || /\bsrc\s*=/i.test(open)) return `${open}${body}${close}`;
+      const safeBody = body.replace(
+        /(?:\bwindow\.)?\blocation\.reload\s*\([^)]*\)/g,
+        "(typeof init==='function'?init():typeof initApp==='function'?initApp():void 0)"
+      );
+      return `${open}${safeBody}${close}`;
+    }
+  );
+
   const navGuardScript = `
 <script data-terastech-nav-guard="true">
 (function () {
+  // Cegah programmatic form.submit() tanpa action eksternal me-reload parent /site/?id=...
+  try {
+    var origFormSubmit = HTMLFormElement.prototype.submit;
+    HTMLFormElement.prototype.submit = function () {
+      var action = (this.getAttribute('action') || '').trim();
+      if (!action || action.startsWith('#') || !/^https?:/i.test(action)) {
+        return;
+      }
+      return origFormSubmit.apply(this, arguments);
+    };
+  } catch (err) {}
+
   document.addEventListener('click', function (e) {
     var targetEl = e.target && e.target.closest ? e.target.closest('a[href]') : null;
     if (!targetEl) return;
@@ -1727,7 +1758,7 @@ export function prepareIframeHtml(
       e.preventDefault();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-  });
+  }, true);
 
   // Cegah form HTML tanpa handler JS melakukan full reload ke parent URL /site/?id=...
   document.addEventListener('submit', function (e) {
@@ -1737,7 +1768,7 @@ export function prepareIframeHtml(
     if (!action || action.startsWith('#') || !/^https?:/i.test(action)) {
       e.preventDefault();
     }
-  });
+  }, true);
 
   // Helper global download gambar struk (.png) otomatis ke File Manager / folder Downloads (laptop & HP)
   if (typeof window.downloadReceiptImage !== 'function') {
@@ -3494,12 +3525,12 @@ export async function applyRevisionWithAI(
 
 ATURAN WAJIB MODE SCRIPT_ONLY:
 1. JANGAN tulis ulang HTML atau CSS (<head>, <nav>, <section>, <footer>)! Kembalikan HANYA blok <script>...</script> lengkap terbaru yang akan menggantikan seluruh <script> inline lama di halaman.
-2. Periksa semua atribut \`id="..."\`, \`onclick="..."\`, \`oninput="..."\`, dan \`onchange="..."\` pada HTML yang diberikan:
-   - SETIAP fungsi yang dipanggil dari HTML WAJIB dideklarasikan lengkap di **global scope** (top-level \`function namaFungsi(...)\` atau \`window.namaFungsi = function(...)\`, BUKAN di dalam IIFE) agar tidak pernah muncul \`ReferenceError\`.
-   - WAJIB gunakan inisialisasi awal aman untuk \`about:srcdoc\`:
-     \`document.addEventListener('DOMContentLoaded', initApp); if (document.readyState !== 'loading') initApp();\`
-     sehingga data array (menu, katalog, meja, jadwal, KDS, keranjang) langsung ter-render dan tidak kosong saat halaman dibuka.
-   - Panggil \`if (window.lucide) lucide.createIcons();\` setelah render awal dan setelah update DOM.
+2. Periksa semua atribut \`id="..."\`, \`onclick="..."\`, \`oninput="..."\`, \`onchange="..."\`, dan \`onsubmit="..."\` pada HTML yang diberikan:
+   - **Global Scope (\`window.*\`):** SETIAP fungsi event handler yang dipanggil dari HTML WAJIB dideklarasikan di **scope global** (\`window.namaFungsi = function(...)\` atau top-level \`function namaFungsi(...)\`, BUKAN di dalam IIFE) agar tidak pernah memicu \`ReferenceError\`.
+   - **Data Contoh Awal Otomatis:** Jika aplikasi berupa kasir, klinik, apotek, pendaftaran, reservasi, atau dashboard, otomatis sertakan **3–6 data contoh awal** realistis di dalam script agar tampilan langsung hidup (tidak kosong melompong).
+   - **Inisialisasi Aman di \`about:srcdoc\`:** Panggil fungsi render awal (\`init\`) dan \`if (window.lucide) lucide.createIcons();\` di akhir \`<script>\` menggunakan pola:
+     \`document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();\`
+   - **Fitur Cetak / Download Ramah \`iframe\`:** Untuk cetak struk/nota/kartu antrean/kwitansi, gunakan HTML5 \`<canvas>\` (atau \`window.downloadReceiptImage(elOrLines, filename)\`) untuk membuat & mengunduh file \`.png\` langsung ke perangkat (atau fallback aman ke \`window.print()\`). JANGAN pernah memanggil \`location.reload()\`.
    - Pertahankan pemanggilan \`window.submitOrderToBackend(payload)\` saat checkout/booking/order.
 3. Tulis JavaScript seefisien mungkin (ringkas, tanpa komentar panjang, tanpa data dummy berlebih yang tidak diminta) agar seluruh \`<script>...</script>\` selesai dalam 1 kali respons.
 4. FORMAT OUTPUT KETAT:
@@ -3621,11 +3652,13 @@ Tulis JavaScript seefisien mungkin (ringkas, tanpa komentar panjang, tanpa data 
 ATURAN WAJIB:
 1. Terima kode HTML saat ini dan instruksi revisi klien (bisa berupa perubahan desain/warna/tipografi, tata letak, teks, harga, atau penambahan fitur interaktif baru).
 2. Terapkan SEMUA perubahan yang diminta dengan kualitas agensi premium tanpa merusak fitur interaktif yang sudah bekerja maupun pemanggilan \`window.submitOrderToBackend(payload)\`.
-3. **ATURAN JAVASCRIPT ANTI-ERROR & EFISIENSI TOKEN (WAJIB DIPATUHI 100%):**
-   - SETIAP fungsi yang dipanggil melalui \`onclick="..."\`, \`oninput="..."\`, atau \`onchange="..."\` di HTML WAJIB dideklarasikan lengkap di **global scope** (top-level \`function namaFungsi(...)\` atau \`window.namaFungsi = function(...)\`, BUKAN tersembunyi di dalam IIFE) — dilarang ada satu pun handler yang terlewat atau \`undefined\`.
-   - WAJIB gunakan \`addEventListener\` (\`document.addEventListener('DOMContentLoaded', initApp)\` + fallback langsung \`if (document.readyState !== 'loading') initApp();\`) agar seluruh array data (menu, katalog, meja, jadwal) selalu langsung ter-render saat \`about:srcdoc\` dimuat.
-   - Tulis kode HTML, Tailwind, dan JS secara ringkas, bersih, dan efisien (tanpa komentar panjang atau spasi/baris kosong berlebihan) agar tidak melebihi batas token.
-   - Jangan biarkan kode terpotong — wajib selesai utuh hingga penutup \`</script></body></html>\`.
+3. **ATURAN TEKNIS JAVASCRIPT WAJIB (ANTI-ERROR DI \`about:srcdoc\` & RAMAH \`iframe\`):**
+   - **Single-File Lengkap & Ringkas:** Output murni HTML5 + Tailwind CSS CDN + Lucide Icons CDN + Vanilla JS yang ringkas, bersih, tanpa komentar panjang, dan **wajib tuntas sampai \`</script></body></html>\`** (JANGAN pernah pakai \`location.reload()\` atau \`<iframe src="">\`).
+   - **Global Scope (\`window.*\`):** Semua fungsi event handler yang dipanggil dari atribut HTML (\`onclick\`, \`oninput\`, \`onchange\`, \`onsubmit\`, dll.) **wajib** dideklarasikan di scope global (\`window.namaFungsi = ...\` atau top-level \`function namaFungsi()\`, BUKAN di dalam IIFE) agar tidak pernah memicu \`ReferenceError\`.
+   - **Data Contoh Awal Otomatis:** Jika aplikasi berupa kasir, klinik, apotek, pendaftaran, reservasi, atau dashboard, otomatis sertakan **3–6 data contoh awal** realistis di dalam script agar tampilan langsung hidup saat pertama dibuka (tidak kosong melompong).
+   - **Inisialisasi Aman di \`about:srcdoc\`:** Panggil fungsi render awal (\`init\`) dan \`if (window.lucide) lucide.createIcons();\` di akhir \`<script>\` dengan pola:
+     \`document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();\`
+   - **Fitur Cetak / Download Ramah \`iframe\`:** Untuk cetak struk/nota/kartu antrean/kwitansi, gunakan HTML5 \`<canvas>\` (atau \`window.downloadReceiptImage(elOrLines, filename)\`) untuk membuat & mengunduh file \`.png\` langsung ke perangkat (atau fallback aman ke \`window.print()\`).
 4. ${hasUploadedImage ? `Klien melampirkan gambar (${attachment!.name}). Analisis warna/gaya visual dari gambar tersebut; jika klien meminta memasang foto/logo yang di-upload ke website, gunakan string persis \`{{UPLOADED_IMAGE}}\` pada atribut src="\`{{UPLOADED_IMAGE}}\`" (JANGAN tulis base64 mentah).` : "Pertahankan gambar/placeholder `{{PRESERVED_DATA_IMG_...}}` atau URL gambar valid yang sudah ada."}
 5. FORMAT OUTPUT KETAT:
    Baris 1: <!-- TERASTECH_CHANGES: Perubahan 1 | Perubahan 2 | Perubahan 3 -->
@@ -6188,22 +6221,24 @@ STANDAR DESAIN & TEKNIS WAJIB:
 3. GAMBAR VALID & ANTI-BROKEN:
    - Gunakan HANYA URL gambar terverifikasi berikut (dengan \`onerror="this.style.display='none'"\` di dalam kontainer gradien elegan) atau CSS gradient + abstract glass shapes + mockup UI interaktif — DILARANG menaruh URL broken atau kotak abu-abu kosong:
 ${curatedImagesList.map((u, idx) => `   ${idx + 1}. ${u}`).join("\n")}
-4. FITUR INTERAKTIF WAJIB HIDUP & ATURAN JAVASCRIPT KETAT (ANTI-ERROR DI \`about:srcdoc\`):
-   - Bangun modul interaktif nyata sesuai permintaan klien dengan kode Vanilla JS **ringkas, rapi, tanpa komentar panjang** (pakai array data JS + render DOM dinamis):
+4. FITUR INTERAKTIF WAJIB HIDUP & ATURAN TEKNIS JAVASCRIPT WAJIB (BERLAKU OTOMATIS MESKI PROMPT KLIEN BAHASA SEHARI-HARI):
+   - Bangun modul interaktif nyata sesuai konteks bisnis klien dengan kode Vanilla JS **ringkas, bersih, tanpa komentar panjang** (pakai array data JS + render DOM dinamis):
      * POS / Kasir Resto: pilih nomor meja, tab kategori + cari menu, tambah/hapus keranjang, split bill Tunai/QRIS, preview struk dapur/kasir live.
+     * Klinik / Apotek / Pendaftaran / Dashboard: antrean pasien/peserta, pilih poli/dokter/obat, form pendaftaran/resep, status live.
      * Kalkulator / Custom Order: slider/dropdown bahan, ukuran & qty, hitung estimasi Rp real-time.
      * Booking / Jadwal: pilih layanan/unit, tanggal, slot jam clickable, ringkasan booking.
      * Katalog / E-commerce: tab kategori, pencarian live, modal detail produk, keranjang drawer.
-   - **WAJIB DEKLARASI GLOBAL SCOPE LENGKAP:** SETIAP fungsi yang dipanggil melalui atribut \`onclick="..."\`, \`oninput="..."\`, atau \`onchange="..."\` di HTML **WAJIB dideklarasikan lengkap di global scope** (top-level \`function namaFungsi(...)\` atau \`window.namaFungsi = function(...)\` di dalam \`<script>\`, JANGAN dibungkus IIFE yang menyembunyikannya) — periksa ulang agar **TIDAK ADA** satu pun fungsi yang terlewat atau \`undefined\`!
-   - **WAJIB INISIALISASI AWAL DENGAN \`addEventListener\`:** Buat satu fungsi \`initApp()\` yang langsung me-render seluruh data array awal (menu, katalog, meja, jadwal/slot, testimoni, kalkulator) + memanggil \`if (window.lucide) lucide.createIcons();\`, lalu jalankan dengan pola aman untuk \`about:srcdoc\`:
-     \`document.addEventListener('DOMContentLoaded', initApp); if (document.readyState !== 'loading') initApp();\`
-     sehingga data array **selalu langsung muncul** begitu \`about:srcdoc\` dimuat!
+   - **Data Contoh Awal Otomatis (WAJIB):** Jika aplikasi berupa kasir, klinik, apotek, pendaftaran, reservasi, katalog, atau dashboard, otomatis sertakan **3–6 data contoh awal** yang realistis & relevan di dalam script agar tampilan langsung hidup saat pertama kali dibuka (tidak kosong melompong).
+   - **Global Scope (\`window.*\` — WAJIB):** Semua fungsi event handler yang dipanggil dari atribut HTML (\`onclick\`, \`oninput\`, \`onchange\`, \`onsubmit\`, dll.) **WAJIB** dideklarasikan di scope global (\`window.namaFungsi = function(...)\` atau top-level \`function namaFungsi(...)\` di dalam \`<script>\`, JANGAN dibungkus IIFE yang menyembunyikannya) agar tidak pernah memicu \`ReferenceError\`.
+   - **Inisialisasi Aman di \`about:srcdoc\` (WAJIB):** Buat fungsi \`init()\` yang langsung me-render seluruh data awal + memanggil \`if (window.lucide) lucide.createIcons();\`, lalu panggil di akhir \`<script>\` dengan pola persis:
+     \`document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();\`
+   - **Fitur Cetak / Download Ramah \`iframe\` (WAJIB):** Jika klien meminta fitur cetak struk, nota, kartu antrean, tiket, atau kwitansi, gunakan HTML5 \`<canvas>\` (atau panggil \`window.downloadReceiptImage(elOrLines, filename)\`) untuk membuat & mengunduh file \`.png\` langsung ke perangkat (atau fallback aman ke \`window.print()\`). DILARANG menggunakan \`location.reload()\` atau \`<iframe src="">\` di dalam kode website klien.
    - Saat submit/checkout/booking/order, WAJIB panggil \`const res = await window.submitOrderToBackend({ customerName, customerPhone, itemName, totalAmount, tableNumber, paymentMethod, date, slotTime, cartItems, notes });\` lalu tampilkan modal/kartu konfirmasi berisi kode transaksi \`res.code\` dan tombol WhatsApp \`res.whatsappUrl\`.
 5. RESPONSIF PENUH:
    - \`overflow-x-hidden\` pada \`<body>\`, grid adaptif (\`grid-cols-1 md:grid-cols-2 lg:grid-cols-3\`), \`overflow-x-auto\` untuk tabel, dan menu hamburger mobile berfungsi penuh.
-6. OUTPUT KETAT & EFISIENSI TOKEN (DILARANG TERPOTONG):
-   - Tulis kode HTML, Tailwind, dan JS secara ringkas, bersih, dan efisien (tanpa komentar panjang atau spasi/baris kosong berlebihan) agar tidak melebihi batas token.
-   - Seluruh dokumen **WAJIB selesai utuh** dari \`<!DOCTYPE html>\` hingga penutup \`</script></body></html>\` — **JANGAN pernah memotong kode** sebelum \`</script></body></html>\`, tanpa wrapper markdown dan tanpa teks penjelasan di luar HTML.`;
+6. SINGLE-FILE LENGKAP & RINGKAS (DILARANG TERPOTONG):
+   - Output murni **single-file HTML5 + Tailwind CSS CDN + Lucide Icons CDN + Vanilla JS** yang ringkas, bersih, tanpa komentar panjang atau spasi/baris kosong berlebihan agar tidak melebihi batas token.
+   - Seluruh dokumen **WAJIB tuntas sampai \`</script></body></html>\`** — tanpa wrapper markdown dan tanpa teks penjelasan di luar HTML.`;
 
   const customAppUserPrompt = `Permintaan Klien: "${options?.rawUserPrompt || `${aiBrandName} — ${brief.businessChallenge}. Target: ${brief.targetAudience}. Kebutuhan: ${brief.primaryGoal}`}"${consultantContextBlock}${attachmentHint}
 

@@ -110,6 +110,14 @@ export function LiveSiteExperience() {
     "cache"
   );
   const [isLoaded, setIsLoaded] = useState(false);
+  const [isEmbeddedInIframe, setIsEmbeddedInIframe] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      return window.self !== window.top;
+    } catch {
+      return true;
+    }
+  });
   const [viewport, setViewport] = useState<"desktop" | "mobile">("desktop");
   const [showTopBar, setShowTopBar] = useState(true);
   const [interactionMode, setInteractionMode] =
@@ -145,6 +153,14 @@ export function LiveSiteExperience() {
   } | null>(null);
 
   const tts = useSpeechSynthesis("id-ID");
+
+  useEffect(() => {
+    try {
+      setIsEmbeddedInIframe(window.self !== window.top);
+    } catch {
+      setIsEmbeddedInIframe(true);
+    }
+  }, []);
   const siteRecordRef = useRef<StoredSiteRecord | null>(null);
   const interactionModeRef = useRef<InteractionMode>(interactionMode);
   const isRevisingRef = useRef(false);
@@ -991,8 +1007,9 @@ export function LiveSiteExperience() {
     );
   }
 
-  // Clean Live Website Mode (?id=<slug>&mode=live): 100% pure client website without any generator toolbar/widget
-  if (isLiveMode) {
+  // Clean Live Website Mode (?id=<slug>&mode=live) OR embedded inside iframe:
+  // 100% pure client website — NEVER render duplicate editor toolbar or floating AI widgets!
+  if (isLiveMode || isEmbeddedInIframe) {
     return (
       <main className="min-h-screen w-full">
         <LiveWebsiteView
