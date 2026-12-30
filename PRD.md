@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (RestoPOS & KDS)
+# PRD.md — Spesifikasi Hasil Akhir Produk (SportArena)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,89 +8,91 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | RestoPOS & KDS |
-| **Kategori Industri** | Sistem Kasir & Dapur Restoran |
-| **Tagline** | Sinkronisasi Sempurna Kasir dan Dapur untuk Restoran Modern |
-| **Slug URL** | `restopos-kds` |
-| **Status Publikasi** | Published (03.42) |
-| **Total Revisi Final** | 22 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 03.42.00 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=restopos-kds&mode=live |
+| **Nama Brand / Produk** | SportArena |
+| **Kategori Industri** | Reservasi & Manajemen Venue Olahraga |
+| **Tagline** | Sistem Booking Lapangan & Manajemen Venue Olahraga Real-Time |
+| **Slug URL** | `sportarena` |
+| **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
+| **Total Revisi Final** | 0 revisi |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 08.49.49 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=sportarena |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=sportarena&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buatkan aplikasi web Single Page **RestoPOS & KDS** (Kasir Restoran, Dapur KDS, dan Rekap Finansial) dalam 1 file HTML5 menggunakan Tailwind CSS CDN, Lucide Icons CDN, dan Vanilla JavaScript. Tulis kode yang ringkas, rapi, dan tanpa komentar panjang agar tuntas hingga `</script></body></html>`.
+- **Prompt Acuan Klien:** Buatkan aplikasi web Single Page **SportArena - Aplikasi Reservasi Lapangan Olahraga** (Booking Lapangan, Manajemen Jadwal, & Kasir Sewa) dalam 1 file HTML5 + Tailwind CSS CDN + Lucide Icons CDN + Vanilla JS yang **ringkas, bersih, dan bebas komentar panjang** agar kode selesai penuh sampai `</script></body></html>`.
 
-### Desain & Navigasi
-- Gaya SaaS modern dan bersih dengan font `Plus Jakarta Sans`, warna utama emerald (`#059669`), serta latar slate terang (`#F8FAFC`).
-- Header sticky berisi logo **RestoPOS & KDS**, 3 tab navigasi (**Kasir POS**, **Dapur KDS** dengan badge jumlah invoice aktif, dan **Rekap Finansial**), serta jam digital real-time.
-- Responsif penuh untuk layar desktop kasir maupun smartphone.
+### Desain & Navigasi:
+- Gaya modern sporty & premium SaaS, font `Plus Jakarta Sans`, warna utama electric indigo (`#4F46E5`), emerald (`#10B981`), dan latar slate bersih (`#F8FAFC`).
+- Header sticky: logo **SportArena**, 3 tab navigasi (**Pilih Lapangan & Booking**, **Jadwal & Status Lapangan**, **Laporan Sewa & Kasir**), serta jam digital real-time.
+- Responsif penuh untuk desktop & smartphone.
 
-### 1. Modul Kasir POS (FOH)
-- Layout 2 kolom: katalog menu di kiri, keranjang sticky di kanan.
-- Tampilkan 10 menu dalam kategori `Makanan`, `Minuman`, dan `Paket`: Lele Goreng Kriuk, Ayam Bakar Madu, Nasi Goreng Spesial, Tahu & Tempe Goreng, Es Teh Manis Jumbo, Es Jeruk Segar, Kopi Susu Gula Aren, Air Mineral, Paket Lele + Es Teh, dan Paket Ayam + Es Jeruk.
-- Sediakan pencarian real-time dan filter kategori (**Semua**, **Makanan**, **Minuman**, **Paket**).
-- Keranjang mendukung multi-menu, kontrol qty (`-`/`+`), hapus item, catatan singkat per item, tombol **Reset**, serta perhitungan otomatis **Subtotal**, **Pajak Resto (10%)**, dan **Total Bayar**.
-- Sediakan pilihan **Nomor Meja** (Meja 01–12 / Takeaway) dan metode bayar (**Tunai**, **Transfer**, **QRIS**).
-- Khusus **Tunai**, tampilkan tombol nominal cepat (**Uang Pas**, **10rb**, **20rb**, **50rb**, **100rb**), input nominal manual, dan perhitungan **kembalian otomatis**.
-- Saat **Selesai & Cetak Struk** diklik, buat nomor invoice unik (`INV-XXXX`), tampilkan modal **preview struk thermal 58mm/80mm** dengan tombol `window.print()`, lalu otomatis masukkan transaksi ke **Dapur KDS** dan **Rekap Finansial**.
+### 1. Tab Pilih Lapangan & Booking:
+- Filter jenis olahraga: **Semua**, **Futsal**, **Badminton**, **Mini Soccer**, **Tennis**.
+- Tampilkan minimal 6 lapangan (contoh: Lapangan Futsal Vinyl, Futsal Interlock, Badminton Court A, Badminton Court B, Mini Soccer Turf, Tennis Hardcourt) lengkap dengan harga per jam, fasilitas, status ketersediaan, dan foto/ikon representatif.
+- Form booking interaktif (sticky sidebar di kanan):
+  - Nama Pemesan, No. WhatsApp, Pilih Tanggal, Jam Mulai & Selesai (durasi jam), serta Nomor Lapangan.
+  - Perhitungan otomatis: Durasi x Harga Lapangan + biaya sewa raket/sepatu opsional = **Total Tagihan**.
+  - Pilihan metode bayar: **Transfer Bank**, **QRIS**, dan **Tunai di Kasir**.
+  - Tombol **Konfirmasi Booking**: menghasilkan kode booking unik (`RSV-XXXX`), otomatis menampilkan modal **E-Kwitansi / Bukti Booking siap cetak & unduh sebagai gambar (.png via HTML5 canvas)**, serta langsung memperbarui status jadwal lapangan.
 
-### 2. Modul Dapur KDS (Batch Cooking)
-- **Rekap Produksi Massal Otomatis:** jumlahkan otomatis seluruh item dari semua invoice berstatus `Antre` dan `Dimasak` (contoh: *"Lele Goreng Kriuk: 17 porsi perlu dimasak"*).
-- **Antrean Per Invoice/Meja:** tampilkan kartu tiap invoice berisi nomor meja, waktu masuk, daftar menu beserta catatan, dan tombol ubah status (**Antre → Dimasak → Siap Antar → Selesai**). Saat status berubah menjadi `Siap Antar` atau `Selesai`, angka pada Rekap Produksi otomatis berkurang.
-- Sertakan 3 invoice contoh awal berstatus `Antre` atau `Dimasak` agar fitur agregasi langsung terlihat saat halaman dibuka.
+### 2. Tab Jadwal & Status Lapangan (Time Grid):
+- Tampilan grid waktu per jam (07:00 - 23:00) untuk seluruh lapangan.
+- Kartu blok waktu yang menunjukkan lapangan mana saja yang sedang **Booked (Terisi)**, **Pending Konfirmasi**, atau **Available (Kosong)**.
+- Tombol aksi cepat di setiap booking: **Batalkan**, **Ubah Jam**, atau **Check-In (Mulai Main)**.
+- Sertakan 3 data contoh booking aktif agar grid jadwal langsung terlihat penuh dan fungsional saat dibuka.
 
-### 3. Modul Rekap Finansial
-- Kartu ringkasan otomatis: **Total Omzet**, **Total Transaksi**, dan **Menu Terlaris**.
-- Rincian pemasukan berdasarkan metode pembayaran (**Tunai**, **Transfer**, **QRIS**).
-- Tabel riwayat invoice lengkap yang responsif (`overflow-x-auto`).
+### 3. Tab Laporan Sewa & Kasir (Finansial):
+- Kartu KPI: **Total Pendapatan Hari Ini**, **Total Jam Terpakai**, **Tingkat Okupansi Lapangan (%)**, dan **Lapangan Paling Favorit**.
+- Grafik mini/progress bar distribusi pemesanan per jenis olahraga.
+- Tabel riwayat transaksi lengkap dengan filter status pembayaran, detail waktu, dan tombol cetak ulang bukti bayar.
 
-### Aturan Teknis Wajib
-- Tulis HTML, CSS, dan JS secara efisien tanpa komentar panjang atau baris kosong berlebih.
-- Deklarasikan seluruh fungsi secara global (`window.*`): `switchTab`, `renderMenu`, `filterCategory`, `addToCart`, `updateQty`, `removeItem`, `clearCart`, `setPaymentMethod`, `setQuickCash`, `calculateChange`, `checkoutOrder`, `closeReceiptModal`, `updateOrderStatus`, `renderKDS`, dan `renderFinancials`.
-- Jalankan inisialisasi (`renderMenu()`, `renderKDS()`, `renderFinancials()`, `updateClock()`, `lucide.createIcons()`) langsung di akhir `<script>` dan tutup dengan `</script></body></html>`.
-- **Masalah / Tantangan yang Diselesaikan:** Restoran sering mengalami kesulitan dalam sinkronisasi pesanan antara kasir (FOH) dan dapur (BOH), menyebabkan antrean lama dan kesalahan pencatatan.
-- **Target Pasar Utama:** Pemilik restoran, kafe, rumah makan, dan kasir profesional yang membutuhkan sistem POS dan KDS terintegrasi.
-- **Tujuan & Konversi Utama:** Kasir POS multi-kategori, Dapur KDS rekap produksi massal, cetak struk thermal, dan rekap finansial otomatis.
+### Aturan Teknis Wajib:
+- Tulis HTML, CSS, dan JS secara ringkas dan efisien tanpa komentar panjang atau spasi berlebih agar tidak terpotong batas token.
+- Gunakan data contoh awal (3 booking aktif) agar seluruh fitur langsung hidup saat dibuka.
+- Deklarasikan seluruh fungsi secara global (`window.*`): `switchTab`, `renderVenues`, `filterCategory`, `selectVenue`, `calculateTotal`, `confirmBooking`, `downloadReceiptPng`, `renderScheduleGrid`, `renderFinancials`, dan `cancelBooking`.
+- Jalankan inisialisasi (`renderVenues()`, `renderScheduleGrid()`, `renderFinancials()`, `lucide.createIcons()`) langsung di akhir `<script>` dan tutup dengan `</script></body></html>`.
+- **Masalah / Tantangan yang Diselesaikan:** Kesulitan mengelola reservasi lapangan olahraga secara real-time, menghindari bentrok jadwal, serta mencatat laporan keuangan sewa secara manual.
+- **Target Pasar Utama:** Pengelola dan pemilik venue olahraga (futsal, badminton, mini soccer, tenis) serta komunitas dan pemain yang ingin booking cepat
+- **Tujuan & Konversi Utama:** Sistem booking lapangan interaktif, manajemen jadwal time grid, kalkulator harga otomatis, kasir sewa, dan export e-kwitansi PNG
 
 ---
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Hijau Matcha Organik (`matcha`) — Hangat, Natural & Artisanal
-  - Primary: `#2F6B4F` | Secondary: `#5B8E70` | Accent: `#C89B54`
-- **Gaya Tata Letak & Tone:** `standard` — Profesional, Cepat, Efisien
-- **Hero Badge:** Solusi Restoran All-in-One
-- **Hero Headline:** Sinkronisasi Kasir FOH dan Dapur KDS Tanpa Hambatan
-- **Hero Subheadline:** Kelola pesanan dari meja hingga dapur secara real-time dengan rekap finansial otomatis dan cetak struk instan.
-- **Metrik Social Proof:** **4.9/5** (Rating Pelanggan Lokal) • **< 5 Mnt** (Siap Ambil Pre-Order) • **100%** (Bahan Premium Pilihan)
-- **CTA WhatsApp Aktif:** `Buka Kasir POS` → `https://wa.me/6281234567890?text=Halo%20RestoPOS%20%26%20KDS%2C%20saya%20tertarik%20dengan%20kasir%20pos%20multi-kategori%2C%20dapur%20kds%20rekap%20produksi%20massal%2C%20cetak%20struk%20thermal%2C%20dan%20rekap%20finansial%20otomatis.%20Boleh%20minta%20informasi%20lengkapnya%3F`
+- **Palet Warna:** Ungu Royal Tech (`royal`) — Inovatif, Futuristik & Eksklusif
+  - Primary: `#6D28D9` | Secondary: `#8B5CF6` | Accent: `#EC4899`
+- **Gaya Tata Letak & Tone:** `standard` — Profesional, modern, energik, dan efisien
+- **Hero Badge:** SportArena SaaS v2.5
+- **Hero Headline:** Kelola Reservasi Lapangan dan Jadwal Venue Tanpa Bentrok
+- **Hero Subheadline:** Platform terintegrasi untuk booking lapangan, time grid interaktif, kalkulator otomatis, dan laporan kasir sewa secara real-time.
+- **Metrik Social Proof:** **99.8%** (Akurasi Pencatatan Stok) • **3 Detik** (Proses Cetak Struk) • **Otomatis** (Rekap Laporan Harian)
+- **CTA WhatsApp Aktif:** `Mulai Booking Lapangan` → `https://wa.me/6281234567890?text=Halo%20SportArena%2C%20saya%20tertarik%20dengan%20sistem%20booking%20lapangan%20interaktif%2C%20manajemen%20jadwal%20time%20grid%2C%20kalkulator%20harga%20otomatis%2C%20kasir%20sewa%2C%20dan%20export%20e-kwitansi%20png.%20Boleh%20minta%20informasi%20lengkapnya%3F`
 
 ---
 
-## 4. Alur Bisnis Fungsional Produksi (`catalog_cart`)
+## 4. Alur Bisnis Fungsional Produksi (`custom_order`)
 
-- **Judul Modul:** Jadwalkan Survei Lokasi & Cek Tipe Unit
-- **Deskripsi Modul:** Pilih tipe unit di RestoPOS & KDS dan atur jadwal kunjungan langsung bersama konsultan resmi kami.
-- **Slot Jam Operasional:** `09:00`, `11:00`, `13:30`, `15:00`, `16:30`
+- **Judul Modul:** Cek Jadwal & Booking Lapangan Futsal
+- **Deskripsi Modul:** Pilih lapangan futsal, tanggal main, dan slot jam kosong secara real-time di SportArena.
+- **Slot Jam Operasional:** `08:00 - 09:00`, `09:00 - 10:00`, `10:00 - 11:00`, `13:00 - 14:00`, `15:00 - 16:00`, `16:00 - 17:00`, `18:00 - 19:00`, `19:00 - 20:00`, `20:00 - 21:00`, `21:00 - 22:00`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih Tipe Unit / Cluster
-2. Pilih Tanggal & Jam Survei
+1. Pilih Lapangan & Tanggal Main
+2. Pilih Slot Jam Tersedia
 3. Isi Nama & Nomor WhatsApp
-4. Terima Konfirmasi Jadwal Survei
+4. Terima Kode Booking Instan
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Lele Goreng Kriuk** | Makanan | Rp 22.000 / porsi | Tersedia |
-| 2 | **Ayam Bakar Madu** | Makanan | Rp 30.000 / porsi | Tersedia |
-| 3 | **Es Teh Manis Jumbo** | Minuman | Rp 5.000 / gelas | Tersedia |
-| 4 | **Paket Lele + Es Teh** | Paket | Rp 25.000 / paket | Tersedia |
+| 1 | **Lapangan Futsal Vinyl** | Futsal | Rp 150.000 / jam | Tersedia |
+| 2 | **Badminton Court A** | Badminton | Rp 60.000 / jam | Tersedia |
+| 3 | **Mini Soccer Turf** | Mini Soccer | Rp 350.000 / jam | Tersedia |
+| 4 | **Tennis Hardcourt** | Tennis | Rp 120.000 / jam | Tersedia |
 
 ---
 
@@ -99,8 +101,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 ### Section Aktif
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
-3. Modul Alur Bisnis Produksi (#layanan — catalog_cart)
-4. Tentang Kami / About (#about — Tentang RestoPOS & KDS)
+3. Modul Alur Bisnis Produksi (#layanan — custom_order)
+4. Tentang Kami / About (#about — Tentang SportArena)
 5. Tantangan & Solusi (#tentang)
 6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
 7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
@@ -108,62 +110,27 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Kasir POS multi-kategori** (Prioritas Utama) — Dirancang khusus di RestoPOS & KDS untuk mendukung kasir pos multi-kategori secara cepat, rapi, dan nyaman bagi pemilik restoran.
-2. **Dapur KDS rekap produksi massal** (Siap Pakai) — Dirancang khusus di RestoPOS & KDS untuk mendukung dapur kds rekap produksi massal secara cepat, rapi, dan nyaman bagi pemilik restoran.
-3. **Signature Artisanal Recipe** (Fresh Brewed) — Menggunakan bahan pilihan yang diseduh fresh per pesanan untuk menjaga aroma dan tekstur terbaik.
-4. **Express Pre-Order Tanpa Antre** (Hemat 15 Menit) — Pesan sebelum berangkat dan langsung ambil di kasir tanpa perlu menunggu lama di jam sibuk.
+1. **Booking lapangan interaktif** (Prioritas Utama) — Dirancang khusus di SportArena untuk mendukung booking lapangan interaktif secara cepat, rapi, dan nyaman bagi pengelola dan pemilik venue olahraga (futsal.
+2. **Manajemen jadwal time grid** (Siap Pakai) — Dirancang khusus di SportArena untuk mendukung manajemen jadwal time grid secara cepat, rapi, dan nyaman bagi pengelola dan pemilik venue olahraga (futsal.
+3. **Kasir Cepat & Cetak Struk Instan** (3 Detik/Transaksi) — Antarmuka kasir ringan untuk melayani banyak transaksi harian tanpa antrean panjang.
+4. **Kontrol Stok Real-Time Anti Selisih** (Zero Selisih) — Peringatan stok menipis otomatis dan riwayat keluar-masuk barang yang transparan.
 
 ---
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[02.16]** "sudah bisa semua, sekarang perbagus tampilan perhalaman yaitu Kasir POS, Dapus KDS, dan Rekap Finansial" → Menyempurnakan Tampilan Kasir POS, Dapur KDS, dan Rekap Finansial dengan desain UI modern, kartu interaktif, badge dinamis, dan layout grid yang responsif dan elegan.
-2. **[02.13]** "Fokus Revisi (Aesthetic Thermal Card & Direct Share):
-- Ganti modal struk menjadi pop-up kartu digital bergaya modern dengan efek backdrop blur dan bayangan card yang mendalam.
-- Hilangkan label ukuran 80mm.
-- Sediakan tombol aksi 'Unduh Gambar' beresolusi tinggi dan tombol 'Bagikan' dengan optimasi fungsi render canvas agar gambar…
-- UI/UX: Desain popup menggunakan gaya kartu struk digital (digital receipt card) dengan latar belakang blur transparan…
-- Frontend: Menambahkan state toggle untuk format tampilan struk serta integrasi library canvas dengan penanganan error CORS…
-- Backend: Menambahkan endpoint log ekspor gambar /api/receipt-logs untuk merekam frekuensi unduh struk oleh kasir…
-- Lampiran visual: Screenshot 2026-12-30 021209.png (211 KB)" → Desain ulang modal struk menjadi pop-up kartu digital modern dengan efek backdrop blur dan bayangan card mendalam; Menghilangkan label ukuran 80mm dan mengganti teks tombol menjadi Unduh Gambar & Bagikan; Menambahkan fitur direct share dan backend endpoint /api/receipt-logs untuk pencatatan ekspor
-3. **[02.07]** "Fokus Revisi (Perbaikan Native HTML Canvas API):
-- Perbaiki modul cetak struk pada RestoPOS & KDS.
-- Hapus penggunaan library html2canvas yang error, ganti dengan murni HTML5 Canvas 2D Context rendering berukuran 80mm (lebar…
-- Pastikan tombol 'Cetak Struk 80mm' memicu unduhan file gambar struk dengan nama file 'struk-[no_transaksi].png'.
-- UI/UX: Mempercantik preview modal struk dengan border radius halus, background putih bersih, dan tombol 'Cetak Struk…
-- Frontend: Menulis ulang fungsi render menggunakan tag <canvas> HTML5 murni: menggambar teks, garis putus-putus, dan total…
-- Backend: Menyimpan log status cetak struk dengan kode prefix ORD- ke tabel public.business_orders dengan payload…
-- Lampiran visual: Screenshot 2026-12-30 020548.png (133 KB)" → Penghapusan html2canvas; Implementasi HTML5 Canvas 2D API 80mm; Penambahan unduhan struk otomatis; Perbaikan UI/UX Modal Struk & Backend Log
-4. **[02.03]** "Fokus Revisi (Modul HTML2Canvas Export Struk Tengah):
-- Hapus fitur cetak PDF pada modul keranjang RestoPOS, ganti dengan tombol 'Cetak Gambar' menggunakan HTML2Canvas.
-- Buat tampilan struk di dalam canvas berukuran tetap 1 halaman dengan perataan teks rata tengah halaman dan justify untuk item…
-- UI/UX: Mengganti tombol PDF di area action cart/checkout dengan tombol 'Cetak Gambar' (ikon kamera/gambar). Tampilan…
-- Frontend: Integrasi library html2canvas pada komponen struk. Menambahkan state loading saat gambar dirender, tombol…
-- Backend: Menyesuaikan payload API public.business_orders dengan kode transaksi ORD- untuk mencatat log cetak…
-- Lampiran visual: TerasTech _ AI Landing Page Generator.pdf (44 KB)" → Integrasi html2canvas untuk export struk cetak gambar 80mm; Penyesuaian payload API public.business_orders dengan kode transaksi ORD- dan status log
-5. **[02.01]** "Fokus Revisi (A4/Letter Centered Receipt Box with Scale-to-Fit):
-- Revisi tampilan cetak PDF menggunakan kontainer terpusat dengan transform translate agar struk tercetak di tengah halaman kertas…
-- UI/UX: Membuat preview dokumen A4/Letter di layar dengan kartu struk fisik di tengah layar berlatar belakang kontras,…
-- Frontend: Mengimplementasikan script JS window.print() yang memanggil stylesheet khusus `@media print { body * {…
-- Backend: Menyesuaikan payload API `/api/payment-proofs` dan `/api/orders` agar merender data order ke dalam…
-- Lampiran visual: TerasTech _ AI Landing Page Generator.pdf (44 KB)" → Implementasi cetak struk A4/Letter berpusat dengan transform scale-to-fit & update payload backend /api/payment-proofs dan /api/orders; Perbaikan styling CSS media print dan preview dokumen struk terpusat
-6. **[02.00]** "Fokus Revisi (Thermal CSS Centered & Strict Single-Page):
-- Revisi layout cetak PDF pada modul RestoPOS agar hasil cetak struk berada tepat di tengah halaman (centered) dengan perataan…
-- UI/UX: Menata layout preview cetak di browser agar membungkus struk dengan wrapper flexbox center, menggunakan margin…
-- Frontend: Menggunakan `@media print { @page { size: 80mm auto; margin: 0; } body { display: flex; justify-content: center;…
-- Backend: Memperbarui endpoint generate PDF di backend untuk mengirim header CSS inline `size: 80mm; margin: 0…
-- Lampiran visual: TerasTech _ AI Landing Page Generator.pdf (44 KB)" → Thermal receipt centering & flexbox wrapper fix; Global scope function bindings
+- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
 
 ---
 
 ## 7. Integrasi Backend PostgreSQL & Arsitektur Teknis
 
-- **Engine Arsitektur AI:** Gemini AI (`gemini-3.5-flash-lite`) • Visual Tone: **emerald prestige**
+- **Engine Arsitektur AI:** Gemini AI (`gemini-3.5-flash-lite`) • Visual Tone: **clean corporate**
 - **Spesifikasi Backend Website (`backendSpec`):**
-  - **Entity Type:** `order`
-  - **Prefix Kode Transaksi:** `ORD-`
+  - **Entity Type:** `booking`
+  - **Prefix Kode Transaksi:** `CQT-`
   - **API Endpoint Transaksi:** `https://terastech-api.vercel.app/api/orders`
-  - **Field Form Dinamis:** Nomor Meja (`table_number`, `select`, wajib), Metode Pembayaran (`payment_method`, `select`, wajib)
+  - **Field Form Dinamis:** No. WhatsApp (`customerphone`, `text`, wajib), Tanggal Main (`bookingdate`, `date`, wajib), Jam Mulai (`starttime`, `select`, wajib), Durasi (Jam) (`duration`, `number`, wajib)
 - **Frontend:** Next.js App Router + TypeScript + Tailwind CSS (Static Export: `output: 'export'`, `basePath: '/ai-landing-generator'`).
 - **Backend REST API:** `NEXT_PUBLIC_API_URL` (lokal `http://localhost:4000` atau production Vercel) terhubung ke PostgreSQL (`terastech_db`).
 - **Endpoint Aktif:**
