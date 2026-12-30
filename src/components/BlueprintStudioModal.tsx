@@ -1,0 +1,1473 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  ClipboardCheck,
+  Clock,
+  FileSpreadsheet,
+  GitBranch,
+  KeyRound,
+  LayoutTemplate,
+  Loader2,
+  MessageSquareText,
+  Palette,
+  RefreshCw,
+  Rocket,
+  RotateCcw,
+  Sparkles,
+  Workflow,
+  X,
+} from "lucide-react";
+import { MermaidDiagramViewer } from "@/components/MermaidDiagramViewer";
+import { useGeminiGuard } from "@/hooks/useGeminiGuard";
+import {
+  GEMINI_MODEL_ID,
+  generateBlueprintAuditWithAI,
+  generateBlueprintConceptWithAI,
+  generateBlueprintFinalAnalysisWithAI,
+  generateBlueprintFlowchartWithAI,
+  type BlueprintAuditResult,
+  type BlueprintFinalAnalysis,
+  type BlueprintFlowchartResult,
+  type BlueprintVisualConcept,
+  type ConsultantHandoffPayload,
+} from "@/lib/aiClient";
+
+const STORAGE_KEY = "terastech_blueprint_studio_v1";
+const MAX_CONCEPT_GENERATES = 3;
+
+type BlueprintStep = 1 | 2 | 3 | 4 | 5 | 6;
+
+interface BlueprintSessionState {
+  activeStep: BlueprintStep;
+  story: string;
+  concepts: BlueprintVisualConcept[];
+  selectedConceptId: string | null;
+  conceptGenerateCount: number;
+  flowchart: BlueprintFlowchartResult | null;
+  audit: BlueprintAuditResult | null;
+  auditAnswers: Record<string, string>;
+  auditNotes: string;
+  auditAgreed: boolean;
+  finalAnalysis: BlueprintFinalAnalysis | null;
+}
+
+const INITIAL_SESSION: BlueprintSessionState = {
+  activeStep: 1,
+  story: "",
+  concepts: [],
+  selectedConceptId: null,
+  conceptGenerateCount: 0,
+  flowchart: null,
+  audit: null,
+  auditAnswers: {},
+  auditNotes: "",
+  auditAgreed: false,
+  finalAnalysis: null,
+};
+
+const STEP_META: Array<{
+  step: BlueprintStep;
+  shortTitle: string;
+  icon: typeof MessageSquareText;
+}> = [
+  { step: 1, shortTitle: "Curhat & Ide", icon: MessageSquareText },
+  { step: 2, shortTitle: "Konsep Visual", icon: LayoutTemplate },
+  { step: 3, shortTitle: "Flowchart", icon: GitBranch },
+  { step: 4, shortTitle: "Audit & Q&A", icon: ClipboardCheck },
+  { step: 5, shortTitle: "Analisa Akhir", icon: FileSpreadsheet },
+  { step: 6, shortTitle: "Eksekusi", icon: Rocket },
+];
+
+const QUICK_STORY_STARTERS = [
+  {
+    label: "Klinik & Apotek",
+    text: "Saya punya klinik kesehatan dan apotek. Saya ingin website dengan pendaftaran antrean pasien online per poli, katalog obat & resep apotek, keranjang beli obat, cetak kartu antrean & struk PNG, serta rekap harian.",
+  },
+  {
+    label: "Kasir Resto + Dapur",
+    text: "Saya butuh aplikasi web kasir restoran dan layar dapur (KDS). Pelayan pilih nomor meja, pilih menu makanan/minuman, hitung subtotal + pajak, bayar QRIS/Tunai, cetak struk PNG, dan pesanan langsung muncul di tab Dapur.",
+  },
+  {
+    label: "Portal Pesantren / Kursus",
+    text: "Saya ingin membuat portal pendaftaran santri/peserta baru lengkap dengan profil lembaga, pilihan program & biaya, formulir pendaftaran online berkode unik, cek status pendaftaran, dan konfirmasi WhatsApp.",
+  },
+  {
+    label: "Percetakan & Custom Order",
+    text: "Usaha saya percetakan digital dan kemasan custom. Saya ingin kalkulator estimasi harga cetak (pilih produk, bahan, ukuran, jumlah), galeri hasil cetak, form pesan custom, dan cetak nota PNG.",
+  },
+];
+
+interface BlueprintStudioModalProps {
+  isOpen: boolean;
+  hasGeminiKey: boolean;
+  isBusyExternal?: boolean;
+  onOpenAiSettings?: () => void;
+  onClose: () => void;
+  onExecuteWebsite: (handoff: ConsultantHandoffPayload) => void;
+}
+
+function loadSavedSession(): BlueprintSessionState {
+  if (typeof window === "undefined") return INITIAL_SESSION;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return INITIAL_SESSION;
+    const parsed = JSON.parse(raw) as Partial<BlueprintSessionState>;
+    return {
+      ...INITIAL_SESSION,
+      ...parsed,
+      concepts: Array.isArray(parsed.concepts)
+        ? parsed.concepts.slice(0, MAX_CONCEPT_GENERATES)
+        : [],
+      conceptGenerateCount: Math.min(
+        MAX_CONCEPT_GENERATES,
+        Math.max(0, Number(parsed.conceptGenerateCount) || 0)
+      ),
+      auditAnswers:
+        parsed.auditAnswers && typeof parsed.auditAnswers === "object"
+          ? parsed.auditAnswers
+          : {},
+    };
+  } catch {
+    return INITIAL_SESSION;
+  }
+}
+
+function VisualConceptMockup({
+  concept,
+}: {
+  concept: BlueprintVisualConcept;
+}) {
+  const { palette, heroPreview, navItems, sections } = concept;
+  const mutedText = palette.isDark
+    ? "rgba(226,232,240,0.72)"
+    : "rgba(51,65,85,0.78)";
+  const subtleBorder = palette.isDark
+    ? "rgba(255,255,255,0.12)"
+    : "rgba(15,23,42,0.1)";
+
+  return (
+    <div className="overflow-hidden rounded-2xl border border-white/15 bg-slate-950 shadow-2xl">
+      {/* Mini Browser Window Chrome */}
+      <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-slate-900/95 px-3.5 py-2">
+        <div className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
+          <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
+          <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
+        </div>
+        <div className="truncate rounded-full border border-white/10 bg-white/[0.04] px-3 py-0.5 font-mono text-[10px] text-slate-300">
+          Visual Wireframe • {concept.styleTag}
+        </div>
+        <div className="flex items-center gap-1">
+          {[palette.primary, palette.secondary, palette.accent].map(
+            (hex, idx) => (
+              <span
+                key={`${concept.id}-swatch-${idx}`}
+                title={hex}
+                className="h-3 w-3 rounded-full ring-1 ring-white/25"
+                style={{ backgroundColor: hex }}
+              />
+            )
+          )}
+        </div>
+      </div>
+
+      {/* Live Interactive Visual Mockup Surface */}
+      <div
+        className="max-h-[400px] overflow-y-auto p-4 sm:p-5"
+        style={{
+          backgroundColor: palette.background,
+          color: palette.text,
+        }}
+      >
+        {/* Mockup Glass Navbar */}
+        <div
+          className="flex flex-wrap items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 backdrop-blur-md"
+          style={{
+            backgroundColor: palette.isDark
+              ? "rgba(15,23,42,0.82)"
+              : "rgba(255,255,255,0.88)",
+            border: `1px solid ${subtleBorder}`,
+          }}
+        >
+          <div className="flex items-center gap-2">
+            <span
+              className="flex h-6 w-6 items-center justify-center rounded-lg text-[10px] font-black text-white"
+              style={{
+                background: `linear-gradient(135deg, ${palette.primary}, ${palette.accent})`,
+              }}
+            >
+              {concept.title.slice(0, 1).toUpperCase()}
+            </span>
+            <span className="max-w-[160px] truncate text-xs font-extrabold">
+              {concept.title.replace(/^Konsep #\d+\s*—\s*/i, "")}
+            </span>
+          </div>
+
+          <div className="hidden items-center gap-3 text-[10px] font-semibold sm:flex">
+            {navItems.map((nav, i) => (
+              <span
+                key={`${concept.id}-nav-${i}`}
+                style={{ color: i === 0 ? palette.primary : mutedText }}
+              >
+                {nav}
+              </span>
+            ))}
+          </div>
+
+          <span
+            className="rounded-lg px-2.5 py-1 text-[10px] font-bold text-white"
+            style={{ backgroundColor: palette.primary }}
+          >
+            {heroPreview.primaryCta}
+          </span>
+        </div>
+
+        {/* Mockup Split Hero with Ambient Gradient & Metrics */}
+        <div
+          className="mt-4 grid grid-cols-1 gap-4 rounded-2xl p-4 sm:grid-cols-12 sm:p-5"
+          style={{
+            background: palette.isDark
+              ? `linear-gradient(135deg, ${palette.surface}, ${palette.primary}26)`
+              : `linear-gradient(135deg, ${palette.surface}, ${palette.primary}14)`,
+            border: `1px solid ${subtleBorder}`,
+          }}
+        >
+          <div className="space-y-2.5 sm:col-span-7">
+            <span
+              className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold"
+              style={{
+                backgroundColor: `${palette.primary}20`,
+                color: palette.primary,
+              }}
+            >
+              <Sparkles className="h-2.5 w-2.5" />
+              {heroPreview.badge}
+            </span>
+            <h3 className="text-base font-extrabold leading-tight tracking-tight sm:text-lg">
+              {heroPreview.headline}
+            </h3>
+            <p className="text-[11px] leading-relaxed" style={{ color: mutedText }}>
+              {heroPreview.subheadline}
+            </p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <span
+                className="rounded-lg px-3 py-1.5 text-[10px] font-bold text-white shadow-sm"
+                style={{ backgroundColor: palette.primary }}
+              >
+                {heroPreview.primaryCta} →
+              </span>
+              <span
+                className="rounded-lg px-3 py-1.5 text-[10px] font-bold"
+                style={{
+                  border: `1px solid ${subtleBorder}`,
+                  backgroundColor: palette.surface,
+                }}
+              >
+                {heroPreview.secondaryCta}
+              </span>
+            </div>
+          </div>
+
+          {/* Right Preview Panel + SVG Mini Chart/Wireframe */}
+          <div
+            className="flex flex-col justify-between gap-2.5 rounded-xl p-3 sm:col-span-5"
+            style={{
+              backgroundColor: palette.surface,
+              border: `1px solid ${subtleBorder}`,
+            }}
+          >
+            <div className="flex items-center justify-between text-[10px] font-bold">
+              <span>Preview Panel Aktif</span>
+              <span
+                className="rounded-full px-2 py-0.5 text-[9px]"
+                style={{
+                  backgroundColor: `${palette.accent}22`,
+                  color: palette.accent,
+                }}
+              >
+                Live UI
+              </span>
+            </div>
+
+            {/* Crisp SVG Visual Wireframe Accent */}
+            <svg
+              viewBox="0 0 220 68"
+              className="w-full rounded-lg"
+              aria-hidden="true"
+            >
+              <rect
+                x="0"
+                y="0"
+                width="220"
+                height="68"
+                rx="8"
+                fill={palette.isDark ? "#0f172a" : "#f1f5f9"}
+              />
+              <rect
+                x="10"
+                y="12"
+                width="60"
+                height="8"
+                rx="4"
+                fill={palette.primary}
+                opacity="0.85"
+              />
+              <rect
+                x="10"
+                y="26"
+                width="105"
+                height="6"
+                rx="3"
+                fill={palette.text}
+                opacity="0.25"
+              />
+              <rect
+                x="10"
+                y="38"
+                width="82"
+                height="18"
+                rx="6"
+                fill={palette.primary}
+                opacity="0.22"
+              />
+              <rect
+                x="100"
+                y="38"
+                width="52"
+                height="18"
+                rx="6"
+                fill={palette.accent}
+                opacity="0.25"
+              />
+              <circle cx="186" cy="34" r="18" fill={palette.primary} opacity="0.18" />
+              <path
+                d="M178 35 L184 41 L195 28"
+                stroke={palette.accent}
+                strokeWidth="3"
+                fill="none"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+
+            <div className="grid grid-cols-3 gap-1.5">
+              {heroPreview.highlightMetrics.slice(0, 3).map((m, idx) => (
+                <div
+                  key={`${concept.id}-metric-${idx}`}
+                  className="rounded-lg p-1.5 text-center"
+                  style={{
+                    backgroundColor: palette.isDark
+                      ? "rgba(255,255,255,0.04)"
+                      : "rgba(15,23,42,0.035)",
+                  }}
+                >
+                  <div
+                    className="truncate text-[10px] font-extrabold"
+                    style={{ color: palette.primary }}
+                  >
+                    {m.value}
+                  </div>
+                  <div
+                    className="truncate text-[8px]"
+                    style={{ color: mutedText }}
+                  >
+                    {m.label}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Mockup Section Blueprints */}
+        <div className="mt-4 space-y-3">
+          {sections.map((sec, sIdx) => (
+            <div key={`${concept.id}-sec-${sIdx}`} className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="text-xs font-extrabold">{sec.title}</div>
+                  {sec.subtitle && (
+                    <div className="text-[10px]" style={{ color: mutedText }}>
+                      {sec.subtitle}
+                    </div>
+                  )}
+                </div>
+                <span
+                  className="rounded-full px-2 py-0.5 text-[9px] font-bold"
+                  style={{
+                    backgroundColor: `${palette.secondary}1f`,
+                    color: palette.primary,
+                  }}
+                >
+                  {sec.layoutTag}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                {sec.cards.map((card, cIdx) => (
+                  <div
+                    key={`${concept.id}-card-${sIdx}-${cIdx}`}
+                    className="rounded-xl p-3"
+                    style={{
+                      backgroundColor: palette.surface,
+                      border: `1px solid ${subtleBorder}`,
+                    }}
+                  >
+                    <div className="flex items-center justify-between gap-1.5">
+                      <span className="truncate text-[11px] font-bold">
+                        {card.title}
+                      </span>
+                      <span
+                        className="shrink-0 rounded-md px-1.5 py-0.5 text-[8px] font-bold"
+                        style={{
+                          backgroundColor: `${palette.accent}20`,
+                          color: palette.accent,
+                        }}
+                      >
+                        {card.meta}
+                      </span>
+                    </div>
+                    <p
+                      className="mt-1 line-clamp-2 text-[10px] leading-snug"
+                      style={{ color: mutedText }}
+                    >
+                      {card.desc}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function BlueprintStudioModal({
+  isOpen,
+  hasGeminiKey,
+  isBusyExternal = false,
+  onOpenAiSettings,
+  onClose,
+  onExecuteWebsite,
+}: BlueprintStudioModalProps) {
+  const [session, setSession] = useState<BlueprintSessionState>(INITIAL_SESSION);
+  const [hydrated, setHydrated] = useState(false);
+  const [isWorking, setIsWorking] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [errorNotice, setErrorNotice] = useState<string | null>(null);
+  const geminiGuard = useGeminiGuard();
+
+  const isLocked = isWorking || isBusyExternal || geminiGuard.isLocked;
+
+  useEffect(() => {
+    setSession(loadSavedSession());
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated || typeof window === "undefined") return;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [session, hydrated]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
+
+  if (!isOpen || typeof document === "undefined") {
+    return null;
+  }
+
+  const selectedConcept =
+    session.concepts.find((c) => c.id === session.selectedConceptId) ??
+    session.concepts[session.concepts.length - 1] ??
+    null;
+
+  const remainingConceptChanges = Math.max(
+    0,
+    MAX_CONCEPT_GENERATES - session.conceptGenerateCount
+  );
+
+  const highestUnlockedStep: BlueprintStep = session.finalAnalysis
+    ? 6
+    : session.audit
+      ? 4
+      : session.flowchart
+        ? 3
+        : session.concepts.length > 0
+          ? 2
+          : 1;
+
+  const handleResetSession = () => {
+    setSession(INITIAL_SESSION);
+    setErrorNotice(null);
+    setStatusMessage(null);
+    if (typeof window !== "undefined") {
+      try {
+        window.localStorage.removeItem(STORAGE_KEY);
+      } catch {
+        // Ignore
+      }
+    }
+  };
+
+  // Tahap 1 -> 2 & Tahap 2 Ganti Konsep (maks. 3x)
+  const handleGenerateConcept = async () => {
+    const cleanStory = session.story.trim();
+    if (!cleanStory || isLocked) return;
+    if (session.conceptGenerateCount >= MAX_CONCEPT_GENERATES) return;
+
+    const nextAttempt = session.conceptGenerateCount + 1;
+    setIsWorking(true);
+    setErrorNotice(null);
+    setStatusMessage(`Menyusun Konsep Visual #${nextAttempt} dari 3...`);
+
+    try {
+      const res = await generateBlueprintConceptWithAI({
+        story: cleanStory,
+        attemptNumber: nextAttempt,
+        previousConceptTitles: session.concepts.map((c) => c.title),
+      });
+
+      if (res.errorMessage) {
+        setErrorNotice(res.errorMessage);
+      }
+
+      setSession((prev) => ({
+        ...prev,
+        activeStep: 2,
+        concepts: [...prev.concepts, res.concept].slice(0, MAX_CONCEPT_GENERATES),
+        selectedConceptId: res.concept.id,
+        conceptGenerateCount: Math.min(
+          MAX_CONCEPT_GENERATES,
+          prev.conceptGenerateCount + 1
+        ),
+        // Reset downstream steps when a brand-new concept is generated
+        flowchart: null,
+        audit: null,
+        finalAnalysis: null,
+      }));
+    } finally {
+      setIsWorking(false);
+      setStatusMessage(null);
+    }
+  };
+
+  // Tahap 2 -> 3 (Flowchart Mermaid)
+  const handleGenerateFlowchart = async () => {
+    if (!selectedConcept || isLocked) return;
+    setIsWorking(true);
+    setErrorNotice(null);
+    setStatusMessage("Merancang diagram Flowchart Mermaid.js...");
+
+    try {
+      const res = await generateBlueprintFlowchartWithAI({
+        story: session.story,
+        concept: selectedConcept,
+      });
+      if (res.errorMessage) {
+        setErrorNotice(res.errorMessage);
+      }
+      setSession((prev) => ({
+        ...prev,
+        activeStep: 3,
+        flowchart: res,
+        audit: null,
+        finalAnalysis: null,
+      }));
+    } finally {
+      setIsWorking(false);
+      setStatusMessage(null);
+    }
+  };
+
+  // Tahap 3 -> 4 (Audit & Pertanyaan Kekurangan)
+  const handleGenerateAudit = async () => {
+    if (!selectedConcept || !session.flowchart || isLocked) return;
+    setIsWorking(true);
+    setErrorNotice(null);
+    setStatusMessage("Mengaudit konsep visual & flowchart untuk mencari kekurangan...");
+
+    try {
+      const res = await generateBlueprintAuditWithAI({
+        story: session.story,
+        concept: selectedConcept,
+        flowchart: session.flowchart,
+      });
+      if (res.errorMessage) {
+        setErrorNotice(res.errorMessage);
+      }
+      setSession((prev) => ({
+        ...prev,
+        activeStep: 4,
+        audit: res,
+        auditAgreed: false,
+        finalAnalysis: null,
+      }));
+    } finally {
+      setIsWorking(false);
+      setStatusMessage(null);
+    }
+  };
+
+  // Tahap 4 -> 5 (Analisa Akhir & Spesifikasi)
+  const handleGenerateFinalAnalysis = async () => {
+    if (!selectedConcept || !session.flowchart || !session.audit || isLocked) {
+      return;
+    }
+    setIsWorking(true);
+    setErrorNotice(null);
+    setStatusMessage("Merangkum Analisa Akhir & Spesifikasi 3 Lapis...");
+
+    try {
+      const res = await generateBlueprintFinalAnalysisWithAI({
+        story: session.story,
+        concept: selectedConcept,
+        flowchart: session.flowchart,
+        auditQuestions: session.audit.questions,
+        clientAnswers: session.auditAnswers,
+        clientExtraNotes: session.auditNotes,
+      });
+      if (res.errorMessage) {
+        setErrorNotice(res.errorMessage);
+      }
+      setSession((prev) => ({
+        ...prev,
+        activeStep: 5,
+        auditAgreed: true,
+        finalAnalysis: res,
+      }));
+    } finally {
+      setIsWorking(false);
+      setStatusMessage(null);
+    }
+  };
+
+  // Tahap 6: Eksekusi Website Sekarang -> langsung jalankan 3-Agent Generator TerasTech!
+  const handleExecuteNow = () => {
+    if (!session.finalAnalysis || isLocked) return;
+    const analysis = session.finalAnalysis;
+    const handoff: ConsultantHandoffPayload = {
+      prompt: analysis.executionPrompt,
+      clientRequest: session.story.trim().slice(0, 350),
+      technicalPlan: analysis.technicalPlan,
+      optionTitle: analysis.projectTitle,
+    };
+    onClose();
+    onExecuteWebsite(handoff);
+  };
+
+  const modalContent = (
+    <div
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/80 p-3 backdrop-blur-md sm:p-5"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="blueprint-studio-title"
+      onClick={onClose}
+    >
+      <div
+        className="flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#090e1c]/95 text-slate-100 shadow-[0_32px_120px_rgba(0,0,0,0.75)] backdrop-blur-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Top Header (Fixed) */}
+        <div className="shrink-0 border-b border-white/10 bg-slate-950/80 px-4 py-3.5 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500/25 via-cyan-500/20 to-indigo-500/25 text-emerald-300 ring-1 ring-emerald-400/35">
+                <Workflow className="h-5 w-5" />
+              </div>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2
+                    id="blueprint-studio-title"
+                    className="text-sm font-extrabold tracking-tight text-white sm:text-base"
+                  >
+                    AI Blueprint Studio
+                  </h2>
+                  <span className="rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
+                    {GEMINI_MODEL_ID}
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-400">
+                  Konsultasi Visual (maks. 3x) → Flowchart Mermaid → Audit &amp; Q&amp;A → Analisa Akhir → Eksekusi Website
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              {session.story.trim().length > 0 && (
+                <button
+                  type="button"
+                  disabled={isLocked}
+                  onClick={handleResetSession}
+                  title="Mulai sesi blueprint baru dari awal"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-semibold text-slate-300 transition hover:border-rose-400/40 hover:bg-rose-500/10 hover:text-rose-200 disabled:opacity-45"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Reset Sesi</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Tutup AI Blueprint Studio"
+                className="rounded-xl border border-white/10 bg-white/[0.04] p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* 6-Stage Interactive Stepper */}
+          <div className="mt-3.5 grid grid-cols-3 gap-1.5 sm:grid-cols-6">
+            {STEP_META.map((item) => {
+              const Icon = item.icon;
+              const isCurrent = session.activeStep === item.step;
+              const isReached = item.step <= highestUnlockedStep;
+              const isDone = item.step < session.activeStep && isReached;
+              return (
+                <button
+                  key={item.step}
+                  type="button"
+                  disabled={!isReached || isWorking}
+                  onClick={() => {
+                    if (isReached) {
+                      setSession((prev) => ({ ...prev, activeStep: item.step }));
+                    }
+                  }}
+                  className={`flex items-center justify-center gap-1.5 rounded-xl border px-2 py-1.5 text-[10px] font-bold transition-all ${
+                    isCurrent
+                      ? "border-cyan-400/60 bg-gradient-to-r from-emerald-500/20 to-cyan-500/20 text-white shadow-[0_0_20px_rgba(34,211,238,0.18)]"
+                      : isDone
+                        ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:border-emerald-400/50"
+                        : isReached
+                          ? "border-white/15 bg-white/[0.04] text-slate-200 hover:border-cyan-400/40"
+                          : "cursor-not-allowed border-white/[0.05] bg-white/[0.02] text-slate-500"
+                  }`}
+                >
+                  {isDone ? (
+                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                  ) : (
+                    <Icon className="h-3.5 w-3.5 shrink-0" />
+                  )}
+                  <span className="truncate">
+                    {item.step}. {item.shortTitle}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Scrollable Stage Body */}
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
+          {/* Global HTTP 429 Cooldown Banner */}
+          {geminiGuard.cooldownRemainingSec > 0 && (
+            <div className="flex items-start gap-2 rounded-2xl border border-amber-500/45 bg-amber-500/12 px-4 py-2.5 text-xs text-amber-200">
+              <Clock className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+              <span>
+                Cooldown kuota Gemini API (HTTP 429) aktif — aman melanjutkan dalam{" "}
+                <strong className="font-extrabold">
+                  {geminiGuard.cooldownRemainingSec} detik
+                </strong>
+                .
+              </span>
+            </div>
+          )}
+
+          {/* Error / API Key Info Banner */}
+          {errorNotice && (
+            <div className="flex flex-wrap items-start justify-between gap-2 rounded-2xl border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-100">
+              <div className="flex min-w-0 flex-1 items-start gap-2">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                <span className="break-words">{errorNotice}</span>
+              </div>
+              {!hasGeminiKey && onOpenAiSettings && (
+                <button
+                  type="button"
+                  onClick={onOpenAiSettings}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-amber-500/20 px-2.5 py-1 text-[11px] font-bold text-amber-100 hover:bg-amber-500/30"
+                >
+                  <KeyRound className="h-3.5 w-3.5" />
+                  <span>Atur API Key</span>
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Active Working Progress Indicator */}
+          {isWorking && statusMessage && (
+            <div className="flex items-center gap-3 rounded-2xl border border-cyan-400/35 bg-cyan-500/10 px-4 py-3 text-xs font-semibold text-cyan-200">
+              <Loader2 className="h-4 w-4 shrink-0 animate-spin text-cyan-300" />
+              <span>{statusMessage}</span>
+            </div>
+          )}
+
+          {/* ==================== TAHAP 1: CURHAT & IDE AWAL ==================== */}
+          {session.activeStep === 1 && (
+            <div className="space-y-4">
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3 py-0.5 text-[11px] font-bold text-cyan-300">
+                  TAHAP 1 DARI 6 • CURHAT &amp; IDE AWAL
+                </span>
+                <h3 className="mt-2 text-lg font-extrabold text-white sm:text-xl">
+                  Ceritakan Kebutuhan Website Anda dengan Bahasa Sehari-Hari
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-slate-400">
+                  Bebas curhat soal jenis usaha, alur kerja harian, target pengguna, fitur yang diinginkan, sampai gaya tampilan yang disukai — tanpa perlu istilah teknis.
+                </p>
+              </div>
+
+              <textarea
+                rows={7}
+                value={session.story}
+                onChange={(e) =>
+                  setSession((prev) => ({ ...prev, story: e.target.value }))
+                }
+                placeholder="Contoh: Saya punya usaha klinik & apotek keluarga. Saya butuh website agar pasien bisa daftar antrean online sesuai poli, cek katalog obat apotek, bayar QRIS/tunai, cetak kartu antrean & struk PNG, lalu ada halaman rekap harian untuk admin. Saya suka tampilan bersih modern warna hijau toska..."
+                className="w-full rounded-2xl border border-white/15 bg-slate-950/90 p-4 text-sm leading-relaxed text-white placeholder-slate-500 outline-none transition focus:border-cyan-400/60 focus:ring-2 focus:ring-cyan-400/20"
+              />
+
+              <div className="space-y-2">
+                <div className="text-[11px] font-semibold text-slate-400">
+                  Atau mulai cepat dari contoh curhatan bisnis:
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {QUICK_STORY_STARTERS.map((starter) => (
+                    <button
+                      key={starter.label}
+                      type="button"
+                      disabled={isLocked}
+                      onClick={() =>
+                        setSession((prev) => ({ ...prev, story: starter.text }))
+                      }
+                      className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:border-emerald-400/50 hover:bg-emerald-500/10 hover:text-emerald-200 disabled:opacity-45"
+                    >
+                      + {starter.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ==================== TAHAP 2: VISUALISASI KONSEP (MAKS 3X) ==================== */}
+          {session.activeStep === 2 && (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3 py-0.5 text-[11px] font-bold text-cyan-300">
+                    TAHAP 2 DARI 6 • VISUALISASI KONSEP &amp; ALUR
+                  </span>
+                  <h3 className="mt-1.5 text-lg font-extrabold text-white">
+                    Pratinjau Konsep Visual &amp; Wireframe Interaktif
+                  </h3>
+                </div>
+
+                {/* Strict 3x Quota Counter Badge */}
+                <div
+                  className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-extrabold ${
+                    remainingConceptChanges > 0
+                      ? "border-emerald-400/35 bg-emerald-500/15 text-emerald-300"
+                      : "border-amber-400/40 bg-amber-500/15 text-amber-200"
+                  }`}
+                >
+                  <Palette className="h-3.5 w-3.5" />
+                  <span>
+                    Sisa ganti konsep: {remainingConceptChanges} /{" "}
+                    {MAX_CONCEPT_GENERATES}
+                  </span>
+                </div>
+              </div>
+
+              {/* Concept Version Tabs (Konsep #1, #2, #3) */}
+              {session.concepts.length > 0 && (
+                <div className="flex flex-wrap items-center gap-2">
+                  {session.concepts.map((c, idx) => {
+                    const isSelected = selectedConcept?.id === c.id;
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() =>
+                          setSession((prev) => ({
+                            ...prev,
+                            selectedConceptId: c.id,
+                          }))
+                        }
+                        className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                          isSelected
+                            ? "border-cyan-400 bg-cyan-500/15 text-white shadow-sm"
+                            : "border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/25"
+                        }`}
+                      >
+                        <span
+                          className="h-3 w-3 rounded-full"
+                          style={{ backgroundColor: c.palette.primary }}
+                        />
+                        <span>Konsep #{idx + 1}</span>
+                        <span className="hidden text-[10px] font-medium text-slate-400 sm:inline">
+                          ({c.styleTag.split("•")[0].trim()})
+                        </span>
+                        {isSelected && <Check className="h-3.5 w-3.5 text-cyan-300" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {selectedConcept ? (
+                <div className="space-y-3">
+                  <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-extrabold text-white">
+                        {selectedConcept.title}
+                      </span>
+                      <span className="font-mono text-[10px] text-cyan-300">
+                        Font: {selectedConcept.typography}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-slate-300">
+                      {selectedConcept.summary}
+                    </p>
+                  </div>
+
+                  <VisualConceptMockup concept={selectedConcept} />
+                </div>
+              ) : (
+                <div className="rounded-2xl border border-dashed border-white/15 p-8 text-center text-xs text-slate-400">
+                  Belum ada konsep visual. Kembali ke Tahap 1 untuk mulai membuat konsep.
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ==================== TAHAP 3: FLOWCHART MERMAID ==================== */}
+          {session.activeStep === 3 && session.flowchart && (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3 py-0.5 text-[11px] font-bold text-cyan-300">
+                    TAHAP 3 DARI 6 • FLOWCHART ALUR WEBSITE
+                  </span>
+                  <h3 className="mt-1.5 text-lg font-extrabold text-white">
+                    Alur Halaman, Transaksi &amp; Laporan
+                  </h3>
+                  <p className="mt-0.5 text-xs text-slate-400">
+                    {session.flowchart.flowSummary}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  disabled={isLocked}
+                  onClick={() => void handleGenerateFlowchart()}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-cyan-400/50 hover:text-white disabled:opacity-45"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  <span>Susun Ulang Flowchart</span>
+                </button>
+              </div>
+
+              <MermaidDiagramViewer
+                code={session.flowchart.mermaidCode}
+                fallbackStages={session.flowchart.keyStages}
+              />
+
+              {/* Key Stages Breakdown */}
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                {session.flowchart.keyStages.map((stage, idx) => (
+                  <div
+                    key={`stage-${idx}`}
+                    className="rounded-xl border border-white/10 bg-white/[0.03] p-3"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-cyan-500/20 font-mono text-[10px] font-bold text-cyan-300">
+                        {stage.step}
+                      </span>
+                      <span className="text-xs font-bold text-white">
+                        {stage.title}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400">
+                      {stage.detail}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* ==================== TAHAP 4: AUDIT & TANYA-JAWAB ==================== */}
+          {session.activeStep === 4 && session.audit && (
+            <div className="space-y-4">
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3 py-0.5 text-[11px] font-bold text-cyan-300">
+                  TAHAP 4 DARI 6 • AUDIT &amp; TANYA-JAWAB KEKURANGAN
+                </span>
+                <h3 className="mt-1.5 text-lg font-extrabold text-white">
+                  Audit Rencana &amp; Konfirmasi Kebutuhan Klien
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-slate-300">
+                  {session.audit.auditSummary}
+                </p>
+              </div>
+
+              {/* Strengths vs Potential Gaps */}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.07] p-3.5">
+                  <div className="text-xs font-extrabold text-emerald-300">
+                    Yang Sudah Kuat
+                  </div>
+                  <ul className="mt-2 space-y-1.5 text-[11px] text-slate-200">
+                    {session.audit.strengths.map((s, idx) => (
+                      <li key={`str-${idx}`} className="flex items-start gap-1.5">
+                        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                        <span>{s}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="rounded-2xl border border-amber-500/25 bg-amber-500/[0.07] p-3.5">
+                  <div className="text-xs font-extrabold text-amber-300">
+                    Hal yang Perlu Dikonfirmasi
+                  </div>
+                  <ul className="mt-2 space-y-1.5 text-[11px] text-slate-200">
+                    {session.audit.potentialGaps.map((g, idx) => (
+                      <li key={`gap-${idx}`} className="flex items-start gap-1.5">
+                        <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
+                        <span>{g}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              {/* 3-5 Targeted Questions with Quick-Select Chips */}
+              <div className="space-y-3">
+                {session.audit.questions.map((q, idx) => {
+                  const val = session.auditAnswers[q.id] || "";
+                  return (
+                    <div
+                      key={q.id}
+                      className="rounded-2xl border border-white/10 bg-white/[0.03] p-4"
+                    >
+                      <label
+                        htmlFor={`audit-q-${q.id}`}
+                        className="block text-xs font-bold text-white"
+                      >
+                        {idx + 1}. {q.question}
+                      </label>
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {q.quickOptions.map((opt) => {
+                          const isPicked = val === opt;
+                          return (
+                            <button
+                              key={`${q.id}-${opt}`}
+                              type="button"
+                              onClick={() =>
+                                setSession((prev) => ({
+                                  ...prev,
+                                  auditAnswers: {
+                                    ...prev.auditAnswers,
+                                    [q.id]: opt,
+                                  },
+                                }))
+                              }
+                              className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold transition ${
+                                isPicked
+                                  ? "border-cyan-400 bg-cyan-500/20 text-cyan-200"
+                                  : "border-white/10 bg-slate-900/80 text-slate-300 hover:border-cyan-400/50"
+                              }`}
+                            >
+                              {opt}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <input
+                        id={`audit-q-${q.id}`}
+                        type="text"
+                        value={val}
+                        onChange={(e) =>
+                          setSession((prev) => ({
+                            ...prev,
+                            auditAnswers: {
+                              ...prev.auditAnswers,
+                              [q.id]: e.target.value,
+                            },
+                          }))
+                        }
+                        placeholder={q.placeholder}
+                        className="mt-2.5 w-full rounded-xl border border-white/10 bg-slate-950/90 px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-cyan-400/60"
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Extra Client Notes */}
+              <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+                <label
+                  htmlFor="audit-extra-notes"
+                  className="block text-xs font-bold text-white"
+                >
+                  Catatan Tambahan / Revisi Khusus (Opsional)
+                </label>
+                <textarea
+                  id="audit-extra-notes"
+                  rows={2}
+                  value={session.auditNotes}
+                  onChange={(e) =>
+                    setSession((prev) => ({ ...prev, auditNotes: e.target.value }))
+                  }
+                  placeholder="Tulis bagian yang masih kurang, nama brand resmi, nomor WA, atau fitur tambahan yang ingin dipastikan ada..."
+                  className="mt-2 w-full rounded-xl border border-white/10 bg-slate-950/90 px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-cyan-400/60"
+                />
+              </div>
+
+              {/* Agreement Checkbox */}
+              <label className="flex cursor-pointer items-start gap-2.5 rounded-2xl border border-emerald-400/30 bg-emerald-500/10 p-3.5 text-xs text-emerald-100">
+                <input
+                  type="checkbox"
+                  checked={session.auditAgreed}
+                  onChange={(e) =>
+                    setSession((prev) => ({
+                      ...prev,
+                      auditAgreed: e.target.checked,
+                    }))
+                  }
+                  className="mt-0.5 h-4 w-4 rounded border-emerald-400 accent-emerald-500"
+                />
+                <span>
+                  Saya telah meninjau konsep visual, flowchart, serta catatan audit di atas dan setuju untuk menyusun{" "}
+                  <strong>Analisa Akhir &amp; Spesifikasi Website</strong>.
+                </span>
+              </label>
+            </div>
+          )}
+
+          {/* ==================== TAHAP 5: ANALISA AKHIR & SPESIFIKASI ==================== */}
+          {session.activeStep === 5 && session.finalAnalysis && (
+            <div className="space-y-4">
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3 py-0.5 text-[11px] font-bold text-emerald-300">
+                  TAHAP 5 DARI 6 • ANALISA AKHIR &amp; SPESIFIKASI
+                </span>
+                <h3 className="mt-1.5 text-lg font-extrabold text-white">
+                  {session.finalAnalysis.projectTitle}
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-slate-300">
+                  {session.finalAnalysis.executiveSummary}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-cyan-300">
+                    Target Pengguna
+                  </div>
+                  <p className="mt-1 text-xs text-slate-200">
+                    {session.finalAnalysis.targetUsers}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-cyan-300">
+                    Arah Visual &amp; Tipografi
+                  </div>
+                  <p className="mt-1 text-xs text-slate-200">
+                    {session.finalAnalysis.visualDirection}
+                  </p>
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                  Daftar Fitur Inti &amp; Alur Bisnis
+                </div>
+                <p className="mt-1 font-mono text-[11px] text-cyan-200">
+                  {session.finalAnalysis.businessFlowSummary}
+                </p>
+                <ul className="mt-2.5 grid grid-cols-1 gap-1.5 text-xs text-slate-200 sm:grid-cols-2">
+                  {session.finalAnalysis.coreFeatures.map((feat, idx) => (
+                    <li key={`feat-${idx}`} className="flex items-start gap-2">
+                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* 3-Layer Technical Spec Card */}
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                <div className="rounded-xl border border-cyan-500/25 bg-cyan-500/[0.07] p-3">
+                  <div className="text-[10px] font-extrabold uppercase text-cyan-300">
+                    Agent 1 • UI/UX
+                  </div>
+                  <p className="mt-1 text-[11px] leading-relaxed text-slate-200">
+                    {session.finalAnalysis.technicalPlan.uiux}
+                  </p>
+                </div>
+                <div className="rounded-xl border border-indigo-500/25 bg-indigo-500/[0.07] p-3">
+                  <div className="text-[10px] font-extrabold uppercase text-indigo-300">
+                    Agent 2 • Frontend
+                  </div>
+                  <p className="mt-1 text-[11px] leading-relaxed text-slate-200">
+                    {session.finalAnalysis.technicalPlan.frontend}
+                  </p>
+                </div>
+                <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.07] p-3">
+                  <div className="text-[10px] font-extrabold uppercase text-emerald-300">
+                    Agent 3 • Backend
+                  </div>
+                  <p className="mt-1 text-[11px] leading-relaxed text-slate-200">
+                    {session.finalAnalysis.technicalPlan.backend}
+                  </p>
+                </div>
+              </div>
+
+              {/* Compact Execution Prompt Preview */}
+              <div className="rounded-2xl border border-white/10 bg-slate-950/90 p-3.5">
+                <div className="mb-1.5 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <span>Prompt Handoff Ringkas (Siap Eksekusi)</span>
+                  <span className="font-mono text-cyan-300">
+                    {session.finalAnalysis.executionPrompt.length} kar.
+                  </span>
+                </div>
+                <p className="text-xs leading-relaxed text-slate-300">
+                  {session.finalAnalysis.executionPrompt}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* ==================== TAHAP 6: EKSEKUSI WEBSITE ==================== */}
+          {session.activeStep === 6 && session.finalAnalysis && (
+            <div className="mx-auto max-w-2xl space-y-5 py-4 text-center">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-emerald-500/25 via-cyan-500/25 to-indigo-500/25 text-emerald-300 ring-1 ring-emerald-400/40 shadow-[0_0_40px_rgba(16,185,129,0.22)]">
+                <Rocket className="h-8 w-8" />
+              </div>
+
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3 py-0.5 text-[11px] font-bold text-emerald-300">
+                  TAHAP 6 DARI 6 • SIAP EKSEKUSI PRODUKSI
+                </span>
+                <h3 className="mt-2.5 text-2xl font-extrabold tracking-tight text-white">
+                  Blueprint &ldquo;{session.finalAnalysis.projectTitle}&rdquo; Siap Dibangun!
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
+                  Klik tombol di bawah untuk langsung menyerahkan seluruh spesifikasi 3 lapis ini ke orkestrasi <strong>UI/UX Agent → Frontend Agent → Backend Agent</strong> TerasTech.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5 text-left sm:grid-cols-4">
+                {[
+                  { label: "Konsep Visual", val: selectedConcept?.styleTag.split("•")[0].trim() || "Siap" },
+                  { label: "Flowchart Alur", val: `${session.flowchart?.keyStages.length || 5} Tahap` },
+                  { label: "Audit Klien", val: "Disetujui" },
+                  { label: "Spesifikasi 3 Lapis", val: "Tervalidasi" },
+                ].map((badge) => (
+                  <div
+                    key={badge.label}
+                    className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.07] p-3"
+                  >
+                    <div className="flex items-center gap-1 text-[10px] font-bold text-emerald-300">
+                      <CheckCircle2 className="h-3 w-3 shrink-0" />
+                      <span>{badge.label}</span>
+                    </div>
+                    <div className="mt-1 truncate text-xs font-extrabold text-white">
+                      {badge.val}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="pt-2">
+                <button
+                  type="button"
+                  disabled={isLocked}
+                  onClick={handleExecuteNow}
+                  className="inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-indigo-500 px-8 text-sm font-extrabold text-slate-950 shadow-[0_12px_40px_rgba(34,211,238,0.35)] transition hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-55"
+                >
+                  <Rocket className="h-4 w-4" />
+                  <span>Eksekusi Website Sekarang</span>
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Bottom Action Footer (Fixed) */}
+        <div className="shrink-0 border-t border-white/10 bg-slate-950/90 px-4 py-3.5 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            {/* Back Button */}
+            <div>
+              {session.activeStep > 1 && (
+                <button
+                  type="button"
+                  disabled={isWorking}
+                  onClick={() =>
+                    setSession((prev) => ({
+                      ...prev,
+                      activeStep: Math.max(1, prev.activeStep - 1) as BlueprintStep,
+                    }))
+                  }
+                  className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-4 text-xs font-bold text-slate-200 transition hover:bg-white/10 disabled:opacity-45"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <span>Kembali</span>
+                </button>
+              )}
+            </div>
+
+            {/* Stage-Specific Primary Actions */}
+            <div className="flex flex-wrap items-center gap-2">
+              {session.activeStep === 1 && (
+                <button
+                  type="button"
+                  disabled={
+                    isLocked ||
+                    session.story.trim().length < 10 ||
+                    session.conceptGenerateCount >= MAX_CONCEPT_GENERATES
+                  }
+                  onClick={() => void handleGenerateConcept()}
+                  className="inline-flex h-10 items-center gap-2 rounded-full bg-gradient-to-r from-emerald-500 via-cyan-500 to-indigo-600 px-6 text-xs font-extrabold text-white shadow-lg shadow-cyan-500/25 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+                >
+                  {isWorking ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Sparkles className="h-4 w-4" />
+                  )}
+                  <span>
+                    {geminiGuard.cooldownRemainingSec > 0
+                      ? `Tunggu ${geminiGuard.cooldownRemainingSec}d`
+                      : "Buat Konsep Visual"}
+                  </span>
+                </button>
+              )}
+
+              {session.activeStep === 2 && (
+                <>
+                  <button
+                    type="button"
+                    disabled={isLocked || remainingConceptChanges <= 0}
+                    onClick={() => void handleGenerateConcept()}
+                    title={
+                      remainingConceptChanges <= 0
+                        ? "Batas maksimal 3x ganti konsep telah tercapai"
+                        : "Generate variasi konsep visual berbeda"
+                    }
+                    className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] px-4 text-xs font-bold text-slate-100 transition hover:border-cyan-400/50 hover:bg-cyan-500/10 disabled:cursor-not-allowed disabled:opacity-45"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" />
+                    <span>
+                      {remainingConceptChanges <= 0
+                        ? "Batas 3/3 Tercapai"
+                        : `Ganti Konsep Gambar (${remainingConceptChanges} sisa)`}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={isLocked || !selectedConcept}
+                    onClick={() => void handleGenerateFlowchart()}
+                    className="inline-flex h-10 items-center gap-2 rounded-full bg-gradient-to-r from-emerald-500 via-cyan-500 to-indigo-600 px-5 text-xs font-extrabold text-white shadow-lg shadow-cyan-500/25 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {isWorking ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <GitBranch className="h-4 w-4" />
+                    )}
+                    <span>Pilih &amp; Lanjut ke Flowchart</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                </>
+              )}
+
+              {session.activeStep === 3 && (
+                <button
+                  type="button"
+                  disabled={isLocked || !session.flowchart}
+                  onClick={() => void handleGenerateAudit()}
+                  className="inline-flex h-10 items-center gap-2 rounded-full bg-gradient-to-r from-emerald-500 via-cyan-500 to-indigo-600 px-5 text-xs font-extrabold text-white shadow-lg shadow-cyan-500/25 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {isWorking ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <ClipboardCheck className="h-4 w-4" />
+                  )}
+                  <span>Lanjut ke Audit &amp; Revisi Rencana</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              )}
+
+              {session.activeStep === 4 && (
+                <button
+                  type="button"
+                  disabled={isLocked || !session.auditAgreed}
+                  onClick={() => void handleGenerateFinalAnalysis()}
+                  className="inline-flex h-10 items-center gap-2 rounded-full bg-gradient-to-r from-emerald-500 via-cyan-500 to-indigo-600 px-5 text-xs font-extrabold text-white shadow-lg shadow-cyan-500/25 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {isWorking ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <CheckCircle2 className="h-4 w-4" />
+                  )}
+                  <span>Saya Setuju &amp; Lanjut ke Analisa</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              )}
+
+              {session.activeStep === 5 && (
+                <button
+                  type="button"
+                  disabled={isLocked || !session.finalAnalysis}
+                  onClick={() =>
+                    setSession((prev) => ({ ...prev, activeStep: 6 }))
+                  }
+                  className="inline-flex h-10 items-center gap-2 rounded-full bg-gradient-to-r from-emerald-500 via-cyan-500 to-indigo-600 px-6 text-xs font-extrabold text-white shadow-lg shadow-cyan-500/25 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <Rocket className="h-4 w-4" />
+                  <span>Lanjut ke Eksekusi Website</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              )}
+
+              {session.activeStep === 6 && (
+                <button
+                  type="button"
+                  disabled={isLocked || !session.finalAnalysis}
+                  onClick={handleExecuteNow}
+                  className="inline-flex h-10 items-center gap-2 rounded-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-indigo-500 px-6 text-xs font-extrabold text-slate-950 shadow-lg shadow-cyan-500/30 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <Rocket className="h-4 w-4" />
+                  <span>Eksekusi Website Sekarang</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  return createPortal(modalContent, document.body);
+}

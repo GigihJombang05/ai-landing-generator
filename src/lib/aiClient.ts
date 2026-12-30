@@ -6615,3 +6615,749 @@ Bangun tampilan visual yang WAH, modern, dan premium (Plus Jakarta Sans, gradasi
   };
   });
 }
+
+// ============================================================================
+// AI BLUEPRINT STUDIO (6-STAGE VISUAL CONCEPT, MERMAID FLOWCHART, AUDIT, ANALYSIS)
+// Uses centralized Gemini helper (gemini-3.5-flash-lite + 429 cooldown + 503 backoff + lock)
+// ============================================================================
+
+export interface BlueprintVisualConcept {
+  id: string;
+  attemptNumber: number;
+  title: string;
+  styleTag: string;
+  summary: string;
+  typography: string;
+  palette: {
+    primary: string;
+    secondary: string;
+    accent: string;
+    background: string;
+    surface: string;
+    text: string;
+    isDark: boolean;
+  };
+  navItems: string[];
+  heroPreview: {
+    badge: string;
+    headline: string;
+    subheadline: string;
+    primaryCta: string;
+    secondaryCta: string;
+    highlightMetrics: Array<{ label: string; value: string }>;
+  };
+  sections: Array<{
+    title: string;
+    subtitle: string;
+    layoutTag: string;
+    cards: Array<{ title: string; meta: string; desc: string }>;
+  }>;
+  wireframeSvg?: string;
+}
+
+export interface BlueprintConceptResponse {
+  concept: BlueprintVisualConcept;
+  usedGemini: boolean;
+  errorMessage?: string;
+}
+
+export interface BlueprintFlowchartResult {
+  mermaidCode: string;
+  flowSummary: string;
+  keyStages: Array<{ step: string; title: string; detail: string }>;
+  usedGemini: boolean;
+  errorMessage?: string;
+}
+
+export interface BlueprintAuditQuestion {
+  id: string;
+  question: string;
+  placeholder: string;
+  quickOptions: string[];
+}
+
+export interface BlueprintAuditResult {
+  auditSummary: string;
+  strengths: string[];
+  potentialGaps: string[];
+  questions: BlueprintAuditQuestion[];
+  usedGemini: boolean;
+  errorMessage?: string;
+}
+
+export interface BlueprintFinalAnalysis {
+  projectTitle: string;
+  executiveSummary: string;
+  targetUsers: string;
+  visualDirection: string;
+  coreFeatures: string[];
+  businessFlowSummary: string;
+  technicalPlan: ConsultantTechnicalPlan;
+  executionPrompt: string;
+  usedGemini: boolean;
+  errorMessage?: string;
+}
+
+function buildLocalBlueprintConceptFallback(
+  story: string,
+  attemptNumber: number
+): BlueprintVisualConcept {
+  const intent = classifyIntentWithScore(story);
+  const presets = [
+    {
+      styleTag: "Modern SaaS • Clean Glass",
+      typography: "Plus Jakarta Sans + Inter",
+      palette: {
+        primary: "#0284c7",
+        secondary: "#0369a1",
+        accent: "#10b981",
+        background: "#f8fafc",
+        surface: "#ffffff",
+        text: "#0f172a",
+        isDark: false,
+      },
+    },
+    {
+      styleTag: "Dark Executive • Neon Cyan",
+      typography: "Space Grotesk + Inter",
+      palette: {
+        primary: "#06b6d4",
+        secondary: "#4f46e5",
+        accent: "#f59e0b",
+        background: "#090d16",
+        surface: "#111827",
+        text: "#f8fafc",
+        isDark: true,
+      },
+    },
+    {
+      styleTag: "Warm Editorial • Boutique",
+      typography: "Playfair Display + DM Sans",
+      palette: {
+        primary: "#0f766e",
+        secondary: "#115e59",
+        accent: "#d97706",
+        background: "#fafaf9",
+        surface: "#ffffff",
+        text: "#1c1917",
+        isDark: false,
+      },
+    },
+  ];
+  const chosen = presets[(attemptNumber - 1) % presets.length];
+  const snippet = story.trim().slice(0, 72) || intent.domainLabel;
+
+  return {
+    id: `bp-concept-${Date.now()}-${attemptNumber}`,
+    attemptNumber,
+    title: `Konsep #${attemptNumber} — ${intent.domainLabel} (${chosen.styleTag.split("•")[0].trim()})`,
+    styleTag: chosen.styleTag,
+    summary: `Tata letak visual terstruktur untuk ${intent.domainLabel} berbasis kebutuhan klien: "${snippet}".`,
+    typography: chosen.typography,
+    palette: chosen.palette,
+    navItems: ["Beranda", "Layanan & Fitur", "Alur Transaksi", "Laporan"],
+    heroPreview: {
+      badge: `${intent.domainLabel} • Siap Pakai`,
+      headline: `Kelola ${intent.domainLabel} Lebih Cepat, Rapi & Modern`,
+      subheadline: `Dirancang khusus dari kebutuhan Anda agar operasional, pencatatan, dan layanan pelanggan berjalan mulus dalam satu layar.`,
+      primaryCta: "Mulai Transaksi",
+      secondaryCta: "Lihat Alur",
+      highlightMetrics: [
+        { label: "Respon Sistem", value: "Real-time" },
+        { label: "Perangkat", value: "HP & Laptop" },
+        { label: "Bukti / Struk", value: "PNG & WA" },
+      ],
+    },
+    sections: [
+      {
+        title: "Modul Operasional Utama",
+        subtitle: "Tampilan interaktif langsung siap pakai dengan data contoh awal",
+        layoutTag: "Bento Grid 3 Kolom",
+        cards: [
+          {
+            title: "Katalog / Layanan Aktif",
+            meta: "Filter & Pencarian Live",
+            desc: "Menampilkan daftar produk, paket, atau layanan lengkap dengan harga & status.",
+          },
+          {
+            title: "Proses Transaksi / Pendaftaran",
+            meta: "Validasi Otomatis",
+            desc: "Form terstruktur dengan kalkulasi total otomatis & pembuatan kode unik.",
+          },
+          {
+            title: "Rekap & Cetak Struk PNG",
+            meta: "Canvas PNG + WhatsApp",
+            desc: "Riwayat transaksi rapi dengan tombol unduh bukti gambar PNG & kirim WA.",
+          },
+        ],
+      },
+    ],
+  };
+}
+
+export async function generateBlueprintConceptWithAI(input: {
+  story: string;
+  attemptNumber: number;
+  previousConceptTitles?: string[];
+}): Promise<BlueprintConceptResponse> {
+  const cleanedStory = input.story.trim();
+  const fallback = buildLocalBlueprintConceptFallback(
+    cleanedStory,
+    input.attemptNumber
+  );
+  const apiKey = getGeminiApiKey();
+
+  if (!apiKey) {
+    return {
+      concept: fallback,
+      usedGemini: false,
+      errorMessage: `Gemini API Key belum diatur — menampilkan konsep lokal. Isi API Key untuk visual konsep asli dari ${GEMINI_MODEL_ID}.`,
+    };
+  }
+
+  const prevTitles = (input.previousConceptTitles || []).filter(Boolean);
+  const prevNote =
+    prevTitles.length > 0
+      ? `\nKonsep sebelumnya (WAJIB buat gaya visual, palet, dan komposisi yang BERBEDA TOTAL dari daftar ini): ${prevTitles.join(" | ")}`
+      : "";
+
+  const systemPrompt = `Kamu adalah Principal UI/UX Architect di AI Blueprint Studio TerasTech.
+Dari curhatan bisnis klien (bahasa sehari-hari), rancang SATU konsep visual website yang WAH, modern, dan berbeda setiap percobaan.
+Keluarkan HANYA 1 objek JSON valid:
+{
+  "title": "Judul konsep visual kreatif (maks 60 karakter)",
+  "styleTag": "Contoh: Modern SaaS • Emerald Glass / Dark Executive • Cyan Neon / Warm Boutique",
+  "summary": "Ringkasan konsep visual 1-2 kalimat konkret dalam Bahasa Indonesia",
+  "typography": "Contoh: Plus Jakarta Sans + Inter",
+  "palette": {
+    "primary": "#hex",
+    "secondary": "#hex",
+    "accent": "#hex",
+    "background": "#hex (permukaan halus non-polos, mis #f8fafc atau #090d16)",
+    "surface": "#hex",
+    "text": "#hex",
+    "isDark": true | false
+  },
+  "navItems": ["4 menu navigasi spesifik sesuai bisnis klien"],
+  "heroPreview": {
+    "badge": "Badge singkat kredibel",
+    "headline": "Headline 6-11 kata tajam",
+    "subheadline": "1-2 kalimat jelas",
+    "primaryCta": "Label tombol utama",
+    "secondaryCta": "Label tombol sekunder",
+    "highlightMetrics": [
+      { "label": "Metrik 1", "value": "Nilai 1" },
+      { "label": "Metrik 2", "value": "Nilai 2" },
+      { "label": "Metrik 3", "value": "Nilai 3" }
+    ]
+  },
+  "sections": [
+    {
+      "title": "Judul section utama 1",
+      "subtitle": "Penjelasan singkat",
+      "layoutTag": "Contoh: Bento Grid / Split Interactive / Kanban Dashboard",
+      "cards": [
+        { "title": "Kartu 1", "meta": "Badge/Harga/Status", "desc": "Deskripsi singkat 1 kalimat" },
+        { "title": "Kartu 2", "meta": "Badge/Harga/Status", "desc": "Deskripsi singkat 1 kalimat" },
+        { "title": "Kartu 3", "meta": "Badge/Harga/Status", "desc": "Deskripsi singkat 1 kalimat" }
+      ]
+    },
+    {
+      "title": "Judul section utama 2",
+      "subtitle": "Penjelasan singkat",
+      "layoutTag": "Contoh: Interactive Form / Live Rekap",
+      "cards": [
+        { "title": "Fitur A", "meta": "Tag", "desc": "Deskripsi singkat" },
+        { "title": "Fitur B", "meta": "Tag", "desc": "Deskripsi singkat" }
+      ]
+    }
+  ]
+}`;
+
+  const userPrompt = `Curhatan & kebutuhan klien:
+"${cleanedStory}"
+Percobaan konsep ke-${input.attemptNumber} dari maksimal 3.${prevNote}`;
+
+  try {
+    const raw = await runWithGlobalGeminiLock(
+      `AI Blueprint Studio merancang konsep visual #${input.attemptNumber}...`,
+      () =>
+        callGeminiJson<Partial<BlueprintVisualConcept>>(
+          systemPrompt,
+          userPrompt,
+          apiKey,
+          undefined,
+          45000,
+          { temperature: 0.72, maxOutputTokens: 2048 }
+        )
+    );
+
+    const isHex = (v: unknown, fb: string) =>
+      typeof v === "string" && /^#[0-9a-f]{3,8}$/i.test(v.trim())
+        ? v.trim()
+        : fb;
+
+    const concept: BlueprintVisualConcept = {
+      id: `bp-concept-${Date.now()}-${input.attemptNumber}`,
+      attemptNumber: input.attemptNumber,
+      title: asNonEmptyString(raw.title) || fallback.title,
+      styleTag: asNonEmptyString(raw.styleTag) || fallback.styleTag,
+      summary: asNonEmptyString(raw.summary) || fallback.summary,
+      typography: asNonEmptyString(raw.typography) || fallback.typography,
+      palette: {
+        primary: isHex(raw.palette?.primary, fallback.palette.primary),
+        secondary: isHex(raw.palette?.secondary, fallback.palette.secondary),
+        accent: isHex(raw.palette?.accent, fallback.palette.accent),
+        background: isHex(raw.palette?.background, fallback.palette.background),
+        surface: isHex(raw.palette?.surface, fallback.palette.surface),
+        text: isHex(raw.palette?.text, fallback.palette.text),
+        isDark:
+          typeof raw.palette?.isDark === "boolean"
+            ? raw.palette.isDark
+            : fallback.palette.isDark,
+      },
+      navItems:
+        Array.isArray(raw.navItems) && raw.navItems.length >= 2
+          ? raw.navItems
+              .filter((x): x is string => typeof x === "string" && x.trim().length > 0)
+              .slice(0, 5)
+          : fallback.navItems,
+      heroPreview: {
+        badge: asNonEmptyString(raw.heroPreview?.badge) || fallback.heroPreview.badge,
+        headline:
+          asNonEmptyString(raw.heroPreview?.headline) || fallback.heroPreview.headline,
+        subheadline:
+          asNonEmptyString(raw.heroPreview?.subheadline) ||
+          fallback.heroPreview.subheadline,
+        primaryCta:
+          asNonEmptyString(raw.heroPreview?.primaryCta) ||
+          fallback.heroPreview.primaryCta,
+        secondaryCta:
+          asNonEmptyString(raw.heroPreview?.secondaryCta) ||
+          fallback.heroPreview.secondaryCta,
+        highlightMetrics:
+          Array.isArray(raw.heroPreview?.highlightMetrics) &&
+          raw.heroPreview!.highlightMetrics.length > 0
+            ? raw.heroPreview!.highlightMetrics.slice(0, 3).map((m, idx) => ({
+                label:
+                  asNonEmptyString(m?.label) ||
+                  fallback.heroPreview.highlightMetrics[idx]?.label ||
+                  "Metrik",
+                value:
+                  asNonEmptyString(m?.value) ||
+                  fallback.heroPreview.highlightMetrics[idx]?.value ||
+                  "Aktif",
+              }))
+            : fallback.heroPreview.highlightMetrics,
+      },
+      sections:
+        Array.isArray(raw.sections) && raw.sections.length > 0
+          ? raw.sections.slice(0, 3).map((sec, sIdx) => ({
+              title: asNonEmptyString(sec?.title) || `Modul ${sIdx + 1}`,
+              subtitle: asNonEmptyString(sec?.subtitle) || "",
+              layoutTag: asNonEmptyString(sec?.layoutTag) || "Modern Grid",
+              cards:
+                Array.isArray(sec?.cards) && sec.cards.length > 0
+                  ? sec.cards.slice(0, 4).map((c, cIdx) => ({
+                      title: asNonEmptyString(c?.title) || `Item ${cIdx + 1}`,
+                      meta: asNonEmptyString(c?.meta) || "Aktif",
+                      desc: asNonEmptyString(c?.desc) || "",
+                    }))
+                  : fallback.sections[0].cards,
+            }))
+          : fallback.sections,
+    };
+
+    return { concept, usedGemini: true };
+  } catch (error) {
+    const errMsg = formatGeminiError(error);
+    console.warn("[TerasTech Blueprint Concept] Error:", errMsg);
+    return {
+      concept: fallback,
+      usedGemini: false,
+      errorMessage: errMsg,
+    };
+  }
+}
+
+export async function generateBlueprintFlowchartWithAI(input: {
+  story: string;
+  concept: BlueprintVisualConcept;
+}): Promise<BlueprintFlowchartResult> {
+  const fallbackStages = [
+    {
+      step: "1",
+      title: "Halaman Utama & Navigasi",
+      detail: `Pengunjung masuk ke ${input.concept.title}, melihat hero & memilih menu utama.`,
+    },
+    {
+      step: "2",
+      title: "Pilih Layanan / Produk / Form",
+      detail: "Pengguna memfilter katalog, memilih item/jadwal, atau mengisi data pendaftaran.",
+    },
+    {
+      step: "3",
+      title: "Ringkasan & Konfirmasi Pembayaran",
+      detail: "Sistem menghitung total otomatis, memilih metode bayar (QRIS/Tunai/Transfer).",
+    },
+    {
+      step: "4",
+      title: "Kode Transaksi & Struk PNG / WhatsApp",
+      detail: "Kode unik diterbitkan, struk PNG dapat diunduh, dan notifikasi dikirim ke WhatsApp.",
+    },
+    {
+      step: "5",
+      title: "Rekap & Laporan Tersimpan",
+      detail: "Data transaksi tercatat di rekap dashboard dan tersinkronisasi ke database.",
+    },
+  ];
+
+  const fallbackMermaid = `flowchart TD
+  A["Pengunjung Buka Website"] --> B["Pilih Menu & Layanan Utama"]
+  B --> C["Isi Form / Keranjang / Jadwal"]
+  C --> D{"Konfirmasi & Pembayaran"}
+  D -->|QRIS / Transfer / Tunai| E["Terbitkan Kode Transaksi & Struk PNG"]
+  E --> F["Kirim Notifikasi WhatsApp & Simpan Rekap"]`;
+
+  const apiKey = getGeminiApiKey();
+  if (!apiKey) {
+    return {
+      mermaidCode: fallbackMermaid,
+      flowSummary: `Alur end-to-end dari halaman utama hingga rekap transaksi untuk ${input.concept.title}.`,
+      keyStages: fallbackStages,
+      usedGemini: false,
+      errorMessage: `Gemini API Key belum diatur — menampilkan flowchart lokal.`,
+    };
+  }
+
+  const systemPrompt = `Kamu adalah System Analyst di AI Blueprint Studio TerasTech.
+Buat diagram flowchart Mermaid.js (\`flowchart TD\`) yang menggambarkan alur lengkap website klien dari halaman utama, tombol navigasi, proses pendaftaran/pemesanan/kasir, pembayaran/validasi, cetak struk/WA, hingga laporan/rekap.
+
+ATURAN KETAT MERMAID.JS:
+- Wajib diawali \`flowchart TD\`
+- Gunakan 6–9 node dengan ID singkat (A, B, C, D, ...) dan WAJIB bungkus SEMUA label teks dalam tanda kutip ganda, contoh: \`A["Buka Halaman Utama"] --> B["Pilih Layanan"]\`
+- DILARANG memakai tag HTML, tanda kutip ganda di dalam label, atau markdown fence \`\`\` di dalam field \`mermaidCode\`.
+
+Keluarkan HANYA 1 objek JSON valid:
+{
+  "mermaidCode": "flowchart TD\\n  A[\\"Label\\"] --> B[\\"Label\\"]...",
+  "flowSummary": "Ringkasan alur kerja 1-2 kalimat dalam Bahasa Indonesia",
+  "keyStages": [
+    { "step": "1", "title": "Nama Tahap", "detail": "Penjelasan singkat 1 kalimat" }
+  ]
+}`;
+
+  const userPrompt = `Curhatan klien: "${input.story.trim().slice(0, 900)}"
+Konsep visual terpilih: ${JSON.stringify({
+    title: input.concept.title,
+    navItems: input.concept.navItems,
+    primaryCta: input.concept.heroPreview.primaryCta,
+    sections: input.concept.sections.map((s) => s.title),
+  })}`;
+
+  try {
+    const raw = await runWithGlobalGeminiLock(
+      "AI Blueprint Studio menyusun flowchart Mermaid...",
+      () =>
+        callGeminiJson<{
+          mermaidCode?: string;
+          flowSummary?: string;
+          keyStages?: Array<{ step?: string; title?: string; detail?: string }>;
+        }>(systemPrompt, userPrompt, apiKey, undefined, 45000, {
+          temperature: 0.35,
+          maxOutputTokens: 1800,
+        })
+    );
+
+    const mermaidCode =
+      asNonEmptyString(raw.mermaidCode)
+        ?.replace(/^```(?:mermaid)?\s*/i, "")
+        .replace(/\s*```$/i, "")
+        .trim() || fallbackMermaid;
+
+    const keyStages =
+      Array.isArray(raw.keyStages) && raw.keyStages.length >= 3
+        ? raw.keyStages.slice(0, 6).map((st, idx) => ({
+            step: asNonEmptyString(st?.step) || String(idx + 1),
+            title: asNonEmptyString(st?.title) || `Tahap ${idx + 1}`,
+            detail: asNonEmptyString(st?.detail) || "",
+          }))
+        : fallbackStages;
+
+    return {
+      mermaidCode,
+      flowSummary:
+        asNonEmptyString(raw.flowSummary) ||
+        `Alur kerja lengkap untuk ${input.concept.title}.`,
+      keyStages,
+      usedGemini: true,
+    };
+  } catch (error) {
+    const errMsg = formatGeminiError(error);
+    console.warn("[TerasTech Blueprint Flowchart] Error:", errMsg);
+    return {
+      mermaidCode: fallbackMermaid,
+      flowSummary: `Alur kerja lengkap untuk ${input.concept.title}.`,
+      keyStages: fallbackStages,
+      usedGemini: false,
+      errorMessage: errMsg,
+    };
+  }
+}
+
+export async function generateBlueprintAuditWithAI(input: {
+  story: string;
+  concept: BlueprintVisualConcept;
+  flowchart: BlueprintFlowchartResult;
+}): Promise<BlueprintAuditResult> {
+  const fallback: BlueprintAuditResult = {
+    auditSummary:
+      "Konsep visual dan alur flowchart sudah solid. Sebelum kami merangkum spesifikasi akhir, mohon konfirmasi beberapa detail operasional penting berikut:",
+    strengths: [
+      `Struktur tampilan "${input.concept.title}" selaras dengan kebutuhan utama bisnis.`,
+      `Alur kerja (${input.flowchart.keyStages.length} tahap) sudah mencakup proses inti hingga pencatatan rekap.`,
+    ],
+    potentialGaps: [
+      "Perlu kepastian metode pembayaran & format bukti/struk yang diinginkan.",
+      "Perlu konfirmasi apakah ada data tambahan atau peran admin khusus.",
+    ],
+    questions: [
+      {
+        id: "q1",
+        question: "Apakah alur halaman & urutan proses di flowchart sudah sesuai operasional harian Anda?",
+        placeholder: "Contoh: Sudah pas, atau tambahkan tahap verifikasi admin...",
+        quickOptions: ["Sudah pas", "Tambah tahap konfirmasi admin", "Buat lebih ringkas"],
+      },
+      {
+        id: "q2",
+        question: "Untuk bukti transaksi/pendaftaran, apakah perlu cetak struk PNG + WhatsApp atau cukup WhatsApp saja?",
+        placeholder: "Contoh: Perlu cetak struk PNG & kirim otomatis ke WhatsApp...",
+        quickOptions: ["Struk PNG + WhatsApp", "Cukup WhatsApp saja", "Struk PNG + Cetak Printer"],
+      },
+      {
+        id: "q3",
+        question: "Apakah perlu fitur laporan rekap harian/filter status di dalam dashboard?",
+        placeholder: "Contoh: Ya, butuh rekap omzet harian & filter status...",
+        quickOptions: ["Ya, butuh rekap harian", "Cukup riwayat sederhana", "Tambah filter kategori"],
+      },
+      {
+        id: "q4",
+        question: "Bagian mana yang dirasa masih kurang atau ingin ditegaskan sebelum website dibangun?",
+        placeholder: "Tulis catatan tambahan atau ketik 'Tidak ada, lanjutkan'...",
+        quickOptions: ["Sudah lengkap, lanjutkan", "Tambahkan promo/diskon", "Tambahkan nomor WA resmi"],
+      },
+    ],
+    usedGemini: false,
+  };
+
+  const apiKey = getGeminiApiKey();
+  if (!apiKey) {
+    return {
+      ...fallback,
+      errorMessage: `Gemini API Key belum diatur — menampilkan pertanyaan audit standar.`,
+    };
+  }
+
+  const systemPrompt = `Kamu adalah Senior Product Auditor di AI Blueprint Studio TerasTech.
+Audit konsep visual & flowchart klien secara objektif, lalu susun 3–5 pertanyaan terarah dalam Bahasa Indonesia yang mudah dijawab klien awam (tanpa istilah teknis rumit) untuk memastikan tidak ada fitur yang terlewat sebelum website dieksekusi.
+
+Keluarkan HANYA 1 objek JSON valid:
+{
+  "auditSummary": "Ringkasan audit 1-2 kalimat ramah & objektif",
+  "strengths": ["2-3 kelebihan rencana saat ini"],
+  "potentialGaps": ["2-3 potensi kekurangan/hal yang perlu dikonfirmasi"],
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Pertanyaan singkat & konkret untuk klien",
+      "placeholder": "Contoh jawaban singkat...",
+      "quickOptions": ["Opsi cepat 1", "Opsi cepat 2", "Opsi cepat 3"]
+    }
+  ]
+}`;
+
+  const userPrompt = `Curhatan klien: "${input.story.trim().slice(0, 800)}"
+Konsep terpilih: ${input.concept.title} (${input.concept.styleTag}) — Menu: ${input.concept.navItems.join(", ")}
+Ringkasan Flowchart: ${input.flowchart.flowSummary}
+Tahap Flowchart: ${input.flowchart.keyStages.map((s) => `${s.step}. ${s.title}`).join(" -> ")}`;
+
+  try {
+    const raw = await runWithGlobalGeminiLock(
+      "AI Blueprint Studio mengaudit konsep & flowchart...",
+      () =>
+        callGeminiJson<Partial<BlueprintAuditResult>>(
+          systemPrompt,
+          userPrompt,
+          apiKey,
+          undefined,
+          45000,
+          { temperature: 0.4, maxOutputTokens: 1800 }
+        )
+    );
+
+    const questions: BlueprintAuditQuestion[] =
+      Array.isArray(raw.questions) && raw.questions.length >= 3
+        ? raw.questions.slice(0, 5).map((q, idx) => ({
+            id: asNonEmptyString(q?.id) || `q${idx + 1}`,
+            question:
+              asNonEmptyString(q?.question) ||
+              fallback.questions[idx % fallback.questions.length].question,
+            placeholder:
+              asNonEmptyString(q?.placeholder) || "Tulis jawaban atau catatan Anda...",
+            quickOptions:
+              Array.isArray(q?.quickOptions) && q.quickOptions.length > 0
+                ? q.quickOptions
+                    .filter((o): o is string => typeof o === "string" && o.trim().length > 0)
+                    .slice(0, 3)
+                : ["Sudah sesuai", "Perlu disesuaikan"],
+          }))
+        : fallback.questions;
+
+    return {
+      auditSummary: asNonEmptyString(raw.auditSummary) || fallback.auditSummary,
+      strengths:
+        Array.isArray(raw.strengths) && raw.strengths.length > 0
+          ? raw.strengths.filter((s): s is string => typeof s === "string").slice(0, 3)
+          : fallback.strengths,
+      potentialGaps:
+        Array.isArray(raw.potentialGaps) && raw.potentialGaps.length > 0
+          ? raw.potentialGaps.filter((s): s is string => typeof s === "string").slice(0, 3)
+          : fallback.potentialGaps,
+      questions,
+      usedGemini: true,
+    };
+  } catch (error) {
+    const errMsg = formatGeminiError(error);
+    console.warn("[TerasTech Blueprint Audit] Error:", errMsg);
+    return {
+      ...fallback,
+      errorMessage: errMsg,
+    };
+  }
+}
+
+export async function generateBlueprintFinalAnalysisWithAI(input: {
+  story: string;
+  concept: BlueprintVisualConcept;
+  flowchart: BlueprintFlowchartResult;
+  auditQuestions: BlueprintAuditQuestion[];
+  clientAnswers: Record<string, string>;
+  clientExtraNotes: string;
+}): Promise<BlueprintFinalAnalysis> {
+  const answersSummary = input.auditQuestions
+    .map((q) => {
+      const ans = (input.clientAnswers[q.id] || "").trim();
+      return ans ? `- ${q.question} => ${ans}` : null;
+    })
+    .filter(Boolean)
+    .join("\n");
+
+  const fallback: BlueprintFinalAnalysis = {
+    projectTitle: input.concept.title.replace(/^Konsep #\d+\s*—\s*/i, ""),
+    executiveSummary: `Website produksi siap pakai berdasarkan kebutuhan klien dengan gaya visual ${input.concept.styleTag}, navigasi SPA hidup, dan alur bisnis terstruktur (${input.flowchart.flowSummary}).`,
+    targetUsers: "Pelanggan utama & tim operasional bisnis (responsif HP dan Laptop)",
+    visualDirection: `${input.concept.styleTag} • Font ${input.concept.typography} • Warna primer ${input.concept.palette.primary} & aksen ${input.concept.palette.accent}`,
+    coreFeatures: [
+      ...input.concept.navItems.map((n) => `Navigasi SPA aktif: ${n}`),
+      ...input.flowchart.keyStages.slice(0, 3).map((s) => `${s.title}: ${s.detail}`),
+    ].slice(0, 6),
+    businessFlowSummary: input.flowchart.keyStages
+      .map((s) => s.title)
+      .join(" → "),
+    technicalPlan: {
+      uiux: `Terapkan gaya ${input.concept.styleTag}, tipografi ${input.concept.typography}, palet ${input.concept.palette.primary}/${input.concept.palette.accent} (${input.concept.palette.isDark ? "dark" : "light"} mode), navbar glassmorphism, dan kartu interaktif.`,
+      frontend: `Bangun modul interaktif sesuai flowchart (${input.flowchart.keyStages.map((s) => s.title).join(", ")}), 3–6 data contoh awal, cetak struk PNG via Canvas, serta navigasi SPA aktif.`,
+      backend: `Integrasikan submitOrderToBackend() ke PostgreSQL (POST /api/orders), kode transaksi unik otomatis, dan notifikasi WhatsApp.`,
+    },
+    executionPrompt: `Buatkan website bisnis "${input.concept.title.replace(/^Konsep #\d+\s*—\s*/i, "")}" sesuai kebutuhan berikut: ${input.story.trim().slice(0, 350)}. Gaya visual: ${input.concept.styleTag} (${input.concept.palette.primary}, ${input.concept.palette.accent}, ${input.concept.typography}). Alur utama: ${input.flowchart.keyStages.map((s) => s.title).join(" -> ")}.${input.clientExtraNotes.trim() ? ` Catatan revisi audit klien: ${input.clientExtraNotes.trim().slice(0, 180)}.` : ""}`,
+    usedGemini: false,
+  };
+
+  const apiKey = getGeminiApiKey();
+  if (!apiKey) {
+    return {
+      ...fallback,
+      errorMessage: `Gemini API Key belum diatur — menampilkan rangkuman analisa lokal.`,
+    };
+  }
+
+  const systemPrompt = `Kamu adalah Principal Solutions Architect di AI Blueprint Studio TerasTech.
+Rangkum seluruh hasil diskusi (curhatan awal + konsep visual terpilih + flowchart + jawaban audit klien) menjadi dokumen Analisa & Spesifikasi Website yang PADAT, TERSTRUKTUR, dan RINGKAS (hemat token) siap dieksekusi oleh 3 AI Agent (UI/UX → Frontend → Backend).
+
+Keluarkan HANYA 1 objek JSON valid:
+{
+  "projectTitle": "Nama proyek/brand yang bersih & profesional",
+  "executiveSummary": "Ringkasan tujuan & nilai website dalam 2 kalimat tajam",
+  "targetUsers": "Segmen pengguna utama (1 kalimat)",
+  "visualDirection": "Arah visual, palet warna hex, mode terang/gelap, dan tipografi (1 kalimat)",
+  "coreFeatures": ["5-6 poin fitur inti konkret yang wajib dibangun"],
+  "businessFlowSummary": "Ringkasan alur pengguna singkat (Tahap A -> Tahap B -> Tahap C -> Tahap D)",
+  "technicalPlan": {
+    "uiux": "Spesifikasi ringkas UI/UX (maks 160 karakter)",
+    "frontend": "Spesifikasi ringkas Frontend & interaksi (maks 160 karakter)",
+    "backend": "Spesifikasi ringkas Backend, data & integrasi WA/PNG (maks 160 karakter)"
+  },
+  "executionPrompt": "Prompt eksekusi siap pakai untuk generator TerasTech (padat, lengkap, maks 750 karakter, langsung mencakup brand, kebutuhan bisnis, gaya visual, alur flowchart, dan hasil jawaban audit klien)"
+}`;
+
+  const userPrompt = `Curhatan awal: "${input.story.trim().slice(0, 800)}"
+Konsep terpilih: ${input.concept.title} | ${input.concept.styleTag} | Font: ${input.concept.typography} | Palet: ${input.concept.palette.primary}, ${input.concept.palette.accent}, mode=${input.concept.palette.isDark ? "dark" : "light"} | Menu: ${input.concept.navItems.join(", ")}
+Flowchart: ${input.flowchart.keyStages.map((s) => `${s.step}. ${s.title} (${s.detail})`).join(" | ")}
+Jawaban Audit Klien:
+${answersSummary || "- Klien menyetujui rencana tanpa perubahan besar"}
+Catatan tambahan klien: "${input.clientExtraNotes.trim().slice(0, 350) || "Tidak ada"}"`;
+
+  try {
+    const raw = await runWithGlobalGeminiLock(
+      "AI Blueprint Studio merangkum analisa akhir...",
+      () =>
+        callGeminiJson<Partial<BlueprintFinalAnalysis>>(
+          systemPrompt,
+          userPrompt,
+          apiKey,
+          undefined,
+          45000,
+          { temperature: 0.35, maxOutputTokens: 2048 }
+        )
+    );
+
+    return {
+      projectTitle: asNonEmptyString(raw.projectTitle) || fallback.projectTitle,
+      executiveSummary:
+        asNonEmptyString(raw.executiveSummary) || fallback.executiveSummary,
+      targetUsers: asNonEmptyString(raw.targetUsers) || fallback.targetUsers,
+      visualDirection:
+        asNonEmptyString(raw.visualDirection) || fallback.visualDirection,
+      coreFeatures:
+        Array.isArray(raw.coreFeatures) && raw.coreFeatures.length > 0
+          ? raw.coreFeatures
+              .filter((f): f is string => typeof f === "string" && f.trim().length > 0)
+              .slice(0, 7)
+          : fallback.coreFeatures,
+      businessFlowSummary:
+        asNonEmptyString(raw.businessFlowSummary) || fallback.businessFlowSummary,
+      technicalPlan: {
+        uiux: asNonEmptyString(raw.technicalPlan?.uiux) || fallback.technicalPlan.uiux,
+        frontend:
+          asNonEmptyString(raw.technicalPlan?.frontend) ||
+          fallback.technicalPlan.frontend,
+        backend:
+          asNonEmptyString(raw.technicalPlan?.backend) ||
+          fallback.technicalPlan.backend,
+      },
+      executionPrompt:
+        (asNonEmptyString(raw.executionPrompt) || fallback.executionPrompt).slice(
+          0,
+          900
+        ),
+      usedGemini: true,
+    };
+  } catch (error) {
+    const errMsg = formatGeminiError(error);
+    console.warn("[TerasTech Blueprint Final Analysis] Error:", errMsg);
+    return {
+      ...fallback,
+      errorMessage: errMsg,
+    };
+  }
+}

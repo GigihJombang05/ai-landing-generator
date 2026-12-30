@@ -16,9 +16,11 @@ import {
   SlidersHorizontal,
   Sparkles,
   VolumeX,
+  Workflow,
   X,
 } from "lucide-react";
 import { AIComposerBar } from "@/components/AIComposerBar";
+import { BlueprintStudioModal } from "@/components/BlueprintStudioModal";
 import { ConsultantPanel } from "@/components/ConsultantPanel";
 import { useGeminiGuard } from "@/hooks/useGeminiGuard";
 import { APP_CONFIG } from "@/config/appConfig";
@@ -196,6 +198,7 @@ export function ClientChallengePortal({
   const [showBriefEditor, setShowBriefEditor] = useState(false);
   const [showConversationLog, setShowConversationLog] = useState(false);
   const [isConsultantOpen, setIsConsultantOpen] = useState(false);
+  const [isBlueprintStudioOpen, setIsBlueprintStudioOpen] = useState(false);
   const geminiGuard = useGeminiGuard();
   const isActionLocked =
     isGenerating || isUnderstandingBrief || geminiGuard.isLocked;
@@ -258,6 +261,14 @@ export function ClientChallengePortal({
       const textarea = promptSectionRef.current?.querySelector("textarea");
       textarea?.focus();
     }, 80);
+  };
+
+  const handleExecuteBlueprint = (handoff: ConsultantHandoffPayload) => {
+    setIsBlueprintStudioOpen(false);
+    setConsultantPrefillNotice(false);
+    setConsultantHandoff(null);
+    setChatInput("");
+    onGenerate(handoff.prompt, handoff);
   };
 
   const clientMessagesCount = chatMessages.filter(
@@ -621,20 +632,35 @@ export function ClientChallengePortal({
                 )}
               </div>
 
-              {/* Bottom Toolbar: LEFT = AI Consultant | RIGHT = Generate Website */}
+              {/* Bottom Toolbar: LEFT = AI Consultant + AI Blueprint Studio | RIGHT = Generate Website */}
               <div className="flex flex-col gap-2.5 border-t border-slate-200/70 pt-3.5 dark:border-white/[0.08] sm:flex-row sm:items-center sm:justify-between">
-                <button
-                  type="button"
-                  onClick={() => setIsConsultantOpen(true)}
-                  title="Konsultasi ide, upload referensi desain (.jpg/.png/.pdf), dan dapatkan 2 opsi UI/UX"
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-cyan-500/35 bg-cyan-50/80 px-5 text-xs font-bold text-cyan-900 transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400 hover:bg-cyan-100/80 hover:shadow-md dark:border-white/15 dark:bg-white/[0.04] dark:text-cyan-200 dark:hover:border-cyan-400/50 dark:hover:bg-cyan-500/10 sm:text-sm"
-                >
-                  <Bot className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
-                  <span>AI Consultant</span>
-                  <span className="hidden rounded-full bg-cyan-500/15 px-2 py-0.5 text-[10px] font-semibold text-cyan-700 dark:bg-cyan-400/15 dark:text-cyan-300 md:inline">
-                    2 Opsi UI/UX
-                  </span>
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsConsultantOpen(true)}
+                    title="Konsultasi ide, upload referensi desain (.jpg/.png/.pdf), dan dapatkan 2 opsi UI/UX"
+                    className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full border border-cyan-500/35 bg-cyan-50/80 px-4 text-xs font-bold text-cyan-900 backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400 hover:bg-cyan-100/80 hover:shadow-md dark:border-white/15 dark:bg-white/[0.04] dark:text-cyan-200 dark:hover:border-cyan-400/50 dark:hover:bg-cyan-500/10 sm:flex-initial sm:px-5 sm:text-sm"
+                  >
+                    <Bot className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
+                    <span>AI Consultant</span>
+                    <span className="hidden rounded-full bg-cyan-500/15 px-2 py-0.5 text-[10px] font-semibold text-cyan-700 dark:bg-cyan-400/15 dark:text-cyan-300 xl:inline">
+                      2 Opsi UI/UX
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsBlueprintStudioOpen(true)}
+                    title="Konsultasi Visual Bertahap: Konsep Visual (3x), Flowchart Mermaid, Audit, Analisa & Eksekusi Website"
+                    className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full border border-emerald-500/35 bg-emerald-50/80 px-4 text-xs font-bold text-emerald-900 backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-400 hover:bg-emerald-100/80 hover:shadow-md dark:border-emerald-400/25 dark:bg-emerald-500/[0.08] dark:text-emerald-200 dark:hover:border-emerald-400/55 dark:hover:bg-emerald-500/15 sm:flex-initial sm:px-5 sm:text-sm"
+                  >
+                    <Workflow className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                    <span>AI Blueprint Studio</span>
+                    <span className="hidden rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300 xl:inline">
+                      6 Tahap
+                    </span>
+                  </button>
+                </div>
 
                 <button
                   type="submit"
@@ -701,6 +727,15 @@ export function ClientChallengePortal({
         onOpenAiSettings={onOpenAiSettings}
         onClose={() => setIsConsultantOpen(false)}
         onApplyRecommendation={handleUseConsultantOption}
+      />
+
+      <BlueprintStudioModal
+        isOpen={isBlueprintStudioOpen}
+        hasGeminiKey={hasGeminiKey}
+        isBusyExternal={isGenerating || isUnderstandingBrief}
+        onOpenAiSettings={onOpenAiSettings}
+        onClose={() => setIsBlueprintStudioOpen(false)}
+        onExecuteWebsite={handleExecuteBlueprint}
       />
     </div>
   );
