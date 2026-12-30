@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Revolusi Kasir Cerdas & Manajemen Inventaris Minimarket Tanpa Hambatan |
 | **Slug URL** | `indomart-point-pos` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 20.41.33 |
+| **Total Revisi Final** | 1 revisi |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 22.23.08 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=indomart-point-pos |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=indomart-point-pos&mode=live |
 
@@ -88,7 +88,12 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
+1. **[22.23]** "Fokus Revisi (Full-Stack Kasir POS & Supervisor Store Dashboard (Sesuai…):
+- Terapkan sistem IndoMart Point POS secara menyeluruh sesuai 7 referensi gambar: aktifkan tab Beranda Kasir (dengan banner Tebus…
+- UI/UX: Gunakan skema warna dark mode dengan aksen crimson, layout dual-panel desktop dengan preview mobile PWA di…
+- Frontend: Implementasikan interaksi keranjang belanja real-time, pencarian barcode/SKU, form PPOB (Top-Up E-Wallet, Pulsa,…
+- Backend: Simpan state transaksi ke public.business_orders dengan kode transaksi ORD-/INV-/BKG-/REG-, catat…
+- 7 lampiran referensi: Gemini_Generated_Image_f4e14b1e6efd3ff2.jpeg, Gemini_Generated_Image_f4e14b1e6efd3ff2 (1).jpeg, Gemini_Generated_Image_f4e14b1e6efd3ff2 (2).jpeg (+4 file lainnya)" → Integrasi penuh sistem IndoMart Point POS dengan Banner Tebus Murah, Layanan PPOB interaktif (Pulsa/PLN/E-Wallet), Dual-Panel Desktop & PWA Mobile Preview, serta Backend State Simulation ke public.business_orders dengan kode ORD-/INV-/BKG-/REG-
 
 ---
 
