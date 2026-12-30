@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 31 Desember 2026 pukul 00.55.40 |
+| **Terakhir Diperbarui** | 31 Desember 2026 pukul 00.58.59 |
 | **Brand / Produk Klien** | IndoMart Point POS |
 | **Slug Proyek** | `indomart-point-pos` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 2 revisi |
+| **Total Revisi** | 3 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=indomart-point-pos |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=indomart-point-pos&mode=live |
 
@@ -53,7 +53,32 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (2)
+## 5. Riwayat Revisi Klien Terkini (3)
+
+### Revisi #3 — 00.58 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Tolong perbarui struktur `customHtml` website **IndoMart Point POS** agar **halaman Kasir dan halaman Supervisor benar-benar terpisah** namun tetap berbagi data state yang sama (katalog 19 produk, stok, transaksi, mutasi, promo, member PoinKu, dan shift) dengan desain persis seperti `indomart_point_pos_final_2.html` (Light Mode: Biru `#0052A5`, Biru Gelap `#003E7E`, Kuning `#FACC15`, Merah `#DC2626`, latar `#F1F5F9`, font `Plus Jakarta Sans` & `JetBrains Mono`).
+
+### 1. Pemisahan Halaman Kasir & Supervisor:
+- Sediakan **Role Switcher** (`Kasir` / `Supervisor`) di pojok kanan atas header (plus sinkronisasi URL query/hash seperti `#kasir` dan `#supervisor` sehingga pengguna bisa langsung membuka halaman masing-masing secara terpisah).
+- **Saat di Halaman Kasir (`#kasir`):**
+  - Sembunyikan seluruh section Supervisor dari DOM tampilan aktif.
+  - Tampilkan hanya navigasi tab milik Kasir:
+    1. **Kasir POS & Katalog** (split-screen 7/8 kolom katalog + 5/4 kolom keranjang, scan barcode `Enter` + tombol `Coba Barcode`, filter kategori, 19 produk minimarket lengkap dengan promo `Beli 2 Gratis 1`, `Diskon %`, `Harga Spesial`, *Member PoinKu* + *Tukar Poin*, *Hold / Resume*, *Tebus Murah* otomatis `>= Rp50.000`, kantong belanja `+Rp2.000`, DPP & PPN 11%, modal pembayaran Tunai/QRIS/Debit/E-Wallet, serta struk vertikal dengan **Cetak Struk `@media print`**, **Unduh PNG**, dan **Kirim ke WhatsApp**).
+    2. **Layanan PPOB & Keuangan** (Top-Up E-Wallet, Pulsa & Data, Token PLN, Bayar Tagihan, Tarik/Setor Tunai dengan tombol cepat nominal & tambah ke keranjang).
+    3. **Shift & Tutup Laci** (Buka Shift & Modal Awal `Rp500.000`, Tutup Shift & rekonsiliasi uang fisik vs saldo sistem + rekap QRIS/Debit/E-Wallet).
+- **Saat di Halaman Supervisor (`#supervisor`):**
+  - Sembunyikan seluruh section Kasir dari DOM tampilan aktif.
+  - Tampilkan hanya navigasi tab milik Supervisor:
+    1. **Dashboard Toko** (4 KPI cards: Omzet Hari Ini, Total Transaksi, Rata-rata per Struk, Peringatan Stok Menipis; grafik batang Penjualan per Kategori; daftar Produk Paling Laris).
+    2. **Katalog & Inventaris Stok** (tabel master produk SKU/Nama/Kategori/Hrg Beli/Hrg Jual/Margin/Stok/Status, modal Tambah/Edit Produk, modal Restock/Opname, dan tabel Riwayat Mutasi Inventaris).
+    3. **Promo & Tebus Murah** (ubah minimal belanja Tebus Murah & atur promo per produk).
+    4. **Riwayat & Laporan Keuangan** (Total Penjualan Kotor, Total HPP, Laba Kotor Harian, filter pencarian/metode, dan tombol **Lihat Struk**).
+
+### 2. Keamanan & Stabilitas Kode (Wajib):
+- Jangan pernah menulis `printWindow.document.write(...)` yang berisi tag `</script>` atau `</html>`. Gunakan `window.print()` dengan CSS `@media print` khusus `#printable-receipt` (lebar `80mm`).
+- Ekspos seluruh fungsi event handler ke `window.*` (`window.switchRole`, `window.switchTab`, `window.addToCartById`, `window.completeTransaction`, dll.) dan jalankan inisialisasi di `DOMContentLoaded`."
+- **Perubahan Diterapkan:**
+  - Pemisahan halaman Kasir dan Supervisor via Role Switcher, URL hash router (#kasir dan #supervisor), serta sinkronisasi state global tanpa merusak fitur POS, PPOB, PoinKu, dan cetak struk.
 
 ### Revisi #2 — 00.55 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Tolong perbaiki total `customHtml` website **IndoMart Point POS** ini agar **tampilan dan seluruh fiturnya sama persis dengan versi terang (Light Mode) khas minimarket modern** dan **semua tombol 100% bisa diklik tanpa ada kode JavaScript yang bocor ke tampilan**.
