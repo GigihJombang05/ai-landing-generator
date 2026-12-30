@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 31 Desember 2026 pukul 00.09.44 |
+| **Terakhir Diperbarui** | 31 Desember 2026 pukul 00.13.20 |
 | **Brand / Produk Klien** | IndoMart Point POS |
 | **Slug Proyek** | `indomart-point-pos` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 3 revisi |
+| **Total Revisi** | 4 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=indomart-point-pos |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=indomart-point-pos&mode=live |
 
@@ -53,7 +53,19 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (3)
+## 5. Riwayat Revisi Klien Terkini (4)
+
+### Revisi #4 — 00.13 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Supervisor & Cashier Dual Dashboard POS):
+- GELAR arsitektur Supervisor & Cashier Dashboard untuk IndoMart Point POS.
+- Gunakan palet ocean dengan mode tampilan dual desktop & mobile PWA.
+- Sediakan fitur Dashboard Omzet, Manajemen Stok & Mutasi, Shift & Tutup Laci Kasir, serta modul PPOB & Keuangan lengkap.
+- UI/UX: Desain halaman supervisor dengan tab Dashboard Omzet, Katalog Inventaris Stok, Laporan Keuangan, dan Shift Tutup…
+- Frontend: State management role switcher (Cashier vs Supervisor), grafik interaktif penjualan per kategori, filter metode…
+- Backend: Penyimpanan data shift kasir, mutasi stok, laporan laba kotor, dan rekapitulasi transaksi harian di…
+lampiran referensi: Gemini_Generated_Image_f4e14b1e6efd3ff2 (6).jpeg, Gemini_Generated_Image_f4e14b1e6efd3ff2…"
+- **Perubahan Diterapkan:**
+  - Arsitektur Dual Dashboard POS ditingkatkan dengan mode Ocean Deep, toggle tampilan Desktop vs Mobile PWA preview interaktif, modul laporan keuangan laba kotor, manajemen stok mutasi & shift kasir live.
 
 ### Revisi #3 — 00.04 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Fokus Revisi (Full POS & PPOB Mini-Market Suite (Classic IDM Blue &…):
