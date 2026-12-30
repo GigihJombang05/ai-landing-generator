@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Jelajahi Dunia Literasi dengan Kenyamanan Ruang Hijau & Sistem Modern |
 | **Slug URL** | `perpustakaan-cendekia` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 4 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 14.08.58 |
+| **Total Revisi Final** | 5 revisi |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 14.12.29 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=perpustakaan-cendekia |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=perpustakaan-cendekia&mode=live |
 
@@ -87,12 +87,13 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[14.08]** "ubah nomor whatsapp nya jadi nomor pemboking yang di masukan ke formulir booking tadi" → Mengarahkan nomor WhatsApp tujuan konfirmasi menggunakan nomor WhatsApp yang diinputkan pengguna pada formulir booking
-2. **[13.56]** "buatkan langsung mengarah ke wa buka aplikasi wa" → Mengubah URL WhatsApp pada submit order agar langsung membuka aplikasi WhatsApp (wa.me) dengan format teks yang rapi
-3. **[13.55]** "api.whatsapp.com diblokir.
+1. **[14.12]** "ubah nomor whatsapp nya jadi 082179783208, ubah semua yang bersangkutan dengan whatsapp" → Mengubah nomor WhatsApp default dan placeholder formulir menjadi 082179783208; Menyesuaikan fungsi submitOrderToBackend untuk nomor baru
+2. **[14.08]** "ubah nomor whatsapp nya jadi nomor pemboking yang di masukan ke formulir booking tadi" → Mengarahkan nomor WhatsApp tujuan konfirmasi menggunakan nomor WhatsApp yang diinputkan pengguna pada formulir booking
+3. **[13.56]** "buatkan langsung mengarah ke wa buka aplikasi wa" → Mengubah URL WhatsApp pada submit order agar langsung membuka aplikasi WhatsApp (wa.me) dengan format teks yang rapi
+4. **[13.55]** "api.whatsapp.com diblokir.
 api.whatsapp.com menolak untuk terhubung.
 ERR_BLOCKED_BY_RESPONSE" → Mengganti domain api.whatsapp.com/wa.me yang diblokir dengan fallback aman wa.link atau mailto/copy clipboard interaktif; Memperbaiki fungsionalitas submit WhatsApp
-4. **[13.53]** "di bagian pop upBooking Berhasil Dicatat buatkan di tombol Kirim Konfirmasi ke WhatsApp menuju ke nomor pembooking ( contoh Alex, WA : 082179783208 )" → Memperbarui tombol Kirim Konfirmasi ke WhatsApp di pop up booking agar mengarah ke nomor pembooking yang diinput (contoh: 082179783208)
+5. **[13.53]** "di bagian pop upBooking Berhasil Dicatat buatkan di tombol Kirim Konfirmasi ke WhatsApp menuju ke nomor pembooking ( contoh Alex, WA : 082179783208 )" → Memperbarui tombol Kirim Konfirmasi ke WhatsApp di pop up booking agar mengarah ke nomor pembooking yang diinput (contoh: 082179783208)
 
 ---
 
