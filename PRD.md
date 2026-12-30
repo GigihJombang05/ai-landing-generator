@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (Dapur Manis)
+# PRD.md — Spesifikasi Hasil Akhir Produk (Kopi Titik Temu)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,29 +8,29 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | Dapur Manis |
-| **Kategori Industri** | Bakery & Artisan Pastry |
-| **Tagline** | Freshly Baked Happiness for Every Special Moment |
-| **Slug URL** | `dapur-manis` |
+| **Nama Brand / Produk** | Kopi Titik Temu |
+| **Kategori Industri** | Kedai Kopi & Roastery |
+| **Tagline** | Ruang temu rasa, cerita, dan secangkir kopi terbaik. |
+| **Slug URL** | `kopi-titik-temu` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
 | **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 09.42.59 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=dapur-manis |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=dapur-manis&mode=live |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 09.45.53 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-titik-temu |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-titik-temu&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buatkan aplikasi web untuk toko kue dan roti pre-order saya bernama **Dapur Manis**.
+- **Prompt Acuan Klien:** Buatkan website untuk kedai kopi dan roastery saya bernama **Kopi Titik Temu**.
 Fitur yang dibutuhkan:
-1. Katalog Kue: tampilkan menu Roti Sobek, Brownies Panggang, Kue Tart Ulang Tahun, Nastar, Donat Kentang, dan Snack Box dengan filter kategori dan pencarian.
-2. Keranjang & Pre-Order: pembeli bisa pilih beberapa kue, atur jumlah, tulis catatan (misalnya ucapan di kue tart), pilih tanggal pengambilan/pengiriman, metode bayar (Transfer/QRIS/COD), lalu unduh nota pesanan.
-3. Daftar Pesanan & Rekap: tabel pesanan masuk yang bisa diubah statusnya (Baru → Diproses → Siap Ambil → Selesai) beserta ringkasan omzet dan kue terlaris.
-Tampilannya hangat, estetik, warna krem lembut dan cokelat karamel.
-- **Masalah / Tantangan yang Diselesaikan:** Kesulitan mengelola pesanan kue pre-order secara manual via chat WhatsApp, mulai dari pencatatan tanggal pengiriman, catatan khusus ucapan tart, hingga rekap omzet harian.
-- **Target Pasar Utama:** Pecinta kuliner, ibu rumah tangga, dan masyarakat urban yang membutuhkan kue dan roti segar untuk acara keluarga, ulang tahun, arisan, maupun konsumsi harian.
-- **Tujuan & Konversi Utama:** Katalog kue interaktif, sistem keranjang pre-order dengan pilihan tanggal pengiriman dan catatan khusus, metode pembayaran QRIS/Transfer/COD, serta panel rekap status pesanan untuk penjual.
+1. Beranda & Menu Kafe: perkenalan singkat tentang biji kopi pilihan, daftar menu Espresso Based, Manual Brew, Non-Kopi, dan Makanan Ringan dengan harga yang jelas.
+2. Reservasi Meja & Pre-Order Kopi: pengunjung bisa pilih area duduk (Indoor/Outdoor/VIP), tanggal, jam, jumlah orang, sekaligus pesan minuman lebih awal agar tidak perlu antre. Setelah dikirim, muncul kartu bukti reservasi yang bisa diunduh.
+3. Kasir & Rekap Kedai: daftar reservasi & pesanan masuk yang bisa diubah statusnya, plus ringkasan total pengunjung dan pendapatan kedai hari ini.
+Tampilannya hangat, estetik, modern minimalis dengan warna cokelat tua, krem susu, dan hitam elegan.
+- **Masalah / Tantangan yang Diselesaikan:** Kesulitan mengelola antrean pesanan, reservasi meja secara manual, serta pencatatan rekapitulasi omzet kedai harian.
+- **Target Pasar Utama:** Penikmat kopi modern, pekerja remote, mahasiswa, dan komunitas urban yang mencari tempat nongkrong estetik serta efisiensi waktu pemesanan.
+- **Tujuan & Konversi Utama:** Katalog menu interaktif, sistem reservasi meja dengan pilihan area (Indoor/Outdoor/VIP) dan pre-order minuman, kartu bukti reservasi digital, serta dashboard kasir untuk rekap pesanan dan pendapatan harian.
 
 ---
 
@@ -38,35 +38,34 @@ Tampilannya hangat, estetik, warna krem lembut dan cokelat karamel.
 
 - **Palet Warna:** Sunset Energetic (`sunset`) — Berani, Kreatif & Dinamis
   - Primary: `#EA580C` | Secondary: `#F59E0B` | Accent: `#0F172A`
-- **Gaya Tata Letak & Tone:** `standard` — Hangat, ramah, dan menggugah selera
-- **Hero Badge:** Freshly Baked Daily
-- **Hero Headline:** Kue dan Roti Artisan Lezat untuk Setiap Momen Spesial Anda
-- **Hero Subheadline:** Pesan langsung dari oven kami. Dibuat dari bahan premium pilihan tanpa bahan pengawet.
+- **Gaya Tata Letak & Tone:** `standard` — Hangat, estetik, dan kasual
+- **Hero Badge:** Ruang Ngopi Estetik & Produktif
+- **Hero Headline:** Temukan Momen Terbaikmu Bersama Secangkir Kopi Pilihan
+- **Hero Subheadline:** Pesan meja favoritmu dan nikmati pre-order kopi tanpa antre di Kopi Titik Temu.
 - **Metrik Social Proof:** **4.9/5** (Rating Pelanggan Lokal) • **< 5 Mnt** (Siap Ambil Pre-Order) • **100%** (Bahan Premium Pilihan)
-- **CTA WhatsApp Aktif:** `Pesan Kue Sekarang` → `https://wa.me/6281234567890?text=Halo%20Dapur%20Manis%2C%20saya%20tertarik%20dengan%20katalog%20kue%20interaktif%2C%20sistem%20keranjang%20pre-order%20dengan%20pilihan%20tanggal%20pengiriman%20dan%20catatan%20khusus%2C%20metode%20pembayaran%20qris%2Ftransfer%2Fcod%2C%20serta%20panel%20rekap%20status%20pesanan%20untuk%20penjual.%20Boleh%20minta%20informasi%20lengkapnya%3F`
+- **CTA WhatsApp Aktif:** `Reservasi & Pre-Order` → `https://wa.me/6281234567890?text=Halo%20Kopi%20Titik%20Temu%2C%20saya%20tertarik%20dengan%20katalog%20menu%20interaktif%2C%20sistem%20reservasi%20meja%20dengan%20pilihan%20area%20(indoor%2Foutdoor%2Fvip)%20dan%20pre-order%20minuman%2C%20kartu%20bukti%20reservasi%20digital%2C%20serta%20dashboard%20kasir%20untuk%20rekap%20pesanan%20dan%20pendapatan%20harian.%20Boleh%20minta%20informasi%20lengkapnya%3F`
 
 ---
 
 ## 4. Alur Bisnis Fungsional Produksi (`catalog_cart`)
 
-- **Judul Modul:** Jadwalkan Survei Lokasi & Cek Tipe Unit
-- **Deskripsi Modul:** Pilih tipe unit di Dapur Manis dan atur jadwal kunjungan langsung bersama konsultan resmi kami.
-- **Slot Jam Operasional:** `09:00`, `11:00`, `13:30`, `15:00`, `16:30`
+- **Judul Modul:** Pilih Paket Sistem & Perangkat Kopi Titik Temu
+- **Deskripsi Modul:** Susun paket aplikasi kasir, perangkat printer, dan pelatihan tim sesuai skala usaha Anda.
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih Tipe Unit / Cluster
-2. Pilih Tanggal & Jam Survei
-3. Isi Nama & Nomor WhatsApp
-4. Terima Konfirmasi Jadwal Survei
+1. Pilih Paket Aplikasi / Hardware
+2. Cek Estimasi Biaya di Keranjang
+3. Isi Nama Usaha & Jumlah Cabang
+4. Checkout & Jadwalkan Aktivasi via WA
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Kue Tart Ulang Tahun Custom** | Tart | Rp 250.000 / loyang | Tersedia |
-| 2 | **Brownies Panggang Fudgy** | Brownies | Rp 85.000 / box | Tersedia |
-| 3 | **Roti Sobek Klasik** | Roti | Rp 45.000 / bungkus | Tersedia |
-| 4 | **Snack Box Arisan** | Paket | Rp 25.000 / pax | Tersedia |
+| 1 | **Es Kopi Susu Titik Temu** | Espresso Based | Rp 28.000 / cup | Tersedia |
+| 2 | **V60 Manual Brew Single Origin** | Manual Brew | Rp 35.000 / cup | Tersedia |
+| 3 | **Matcha Velvet Latte** | Non-Kopi | Rp 32.000 / cup | Tersedia |
+| 4 | **Croissant Butter Classic** | Makanan Ringan | Rp 25.000 / pcs | Tersedia |
 
 ---
 
@@ -76,7 +75,7 @@ Tampilannya hangat, estetik, warna krem lembut dan cokelat karamel.
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
 3. Modul Alur Bisnis Produksi (#layanan — catalog_cart)
-4. Tentang Kami / About (#about — Tentang Dapur Manis)
+4. Tentang Kami / About (#about — Tentang Kopi Titik Temu)
 5. Tantangan & Solusi (#tentang)
 6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
 7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
@@ -84,8 +83,8 @@ Tampilannya hangat, estetik, warna krem lembut dan cokelat karamel.
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Katalog kue interaktif** (Prioritas Utama) — Dirancang khusus di Dapur Manis untuk mendukung katalog kue interaktif secara cepat, rapi, dan nyaman bagi pecinta kuliner.
-2. **Sistem keranjang pre-order dengan pilihan tanggal pe** (Siap Pakai) — Dirancang khusus di Dapur Manis untuk mendukung sistem keranjang pre-order dengan pilihan tanggal pengiriman secara cepat, rapi, dan nyaman bagi pecinta kuliner.
+1. **Katalog menu interaktif** (Prioritas Utama) — Dirancang khusus di Kopi Titik Temu untuk mendukung katalog menu interaktif secara cepat, rapi, dan nyaman bagi penikmat kopi modern.
+2. **Sistem reservasi meja dengan pilihan area (Indoor/Ou** (Siap Pakai) — Dirancang khusus di Kopi Titik Temu untuk mendukung sistem reservasi meja dengan pilihan area (indoor/outdoor/vip) secara cepat, rapi, dan nyaman bagi penikmat kopi modern.
 3. **Signature Artisanal Recipe** (Fresh Brewed) — Menggunakan bahan pilihan yang diseduh fresh per pesanan untuk menjaga aroma dan tekstur terbaik.
 4. **Express Pre-Order Tanpa Antre** (Hemat 15 Menit) — Pesan sebelum berangkat dan langsung ambil di kasir tanpa perlu menunggu lama di jam sibuk.
 
@@ -101,10 +100,10 @@ Tampilannya hangat, estetik, warna krem lembut dan cokelat karamel.
 
 - **Engine Arsitektur AI:** Gemini AI (`gemini-3.5-flash-lite`) • Visual Tone: **warm editorial**
 - **Spesifikasi Backend Website (`backendSpec`):**
-  - **Entity Type:** `order`
-  - **Prefix Kode Transaksi:** `ORD-`
+  - **Entity Type:** `booking`
+  - **Prefix Kode Transaksi:** `BKG-`
   - **API Endpoint Transaksi:** `https://terastech-api.vercel.app/api/orders`
-  - **Field Form Dinamis:** Nomor WhatsApp (`customerphone`, `text`, wajib), Tanggal Pengambilan / Kirim (`deliverydate`, `date`, wajib), Catatan Khusus / Ucapan Tart (`specialnotes`, `textarea`), Metode Pembayaran (`paymentmethod`, `select`, wajib)
+  - **Field Form Dinamis:** Nomor WhatsApp (`customerphone`, `text`, wajib), Tanggal Kedatangan (`bookingdate`, `date`, wajib), Pilihan Area (`areachoice`, `select`, wajib), Jumlah Orang (`guestcount`, `number`, wajib)
 - **Frontend:** Next.js App Router + TypeScript + Tailwind CSS (Static Export: `output: 'export'`, `basePath: '/ai-landing-generator'`).
 - **Backend REST API:** `NEXT_PUBLIC_API_URL` (lokal `http://localhost:4000` atau production Vercel) terhubung ke PostgreSQL (`terastech_db`).
 - **Endpoint Aktif:**
