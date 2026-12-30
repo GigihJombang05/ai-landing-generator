@@ -41,7 +41,12 @@ import {
   type ConsultantHandoffPayload,
 } from "@/lib/aiClient";
 
-const STORAGE_KEY = "terastech_blueprint_studio_v3";
+const LEGACY_BLUEPRINT_STORAGE_PREFIX = "terastech_blueprint_studio";
+const LEGACY_BLUEPRINT_STORAGE_KEYS = [
+  "terastech_blueprint_studio_v1",
+  "terastech_blueprint_studio_v2",
+  "terastech_blueprint_studio_v3",
+];
 const MAX_CONCEPT_GENERATES = 3;
 
 type BlueprintStep = 1 | 2 | 3 | 4 | 5 | 6;
@@ -61,19 +66,56 @@ interface BlueprintSessionState {
   finalAnalysis: BlueprintFinalAnalysis | null;
 }
 
-const INITIAL_SESSION: BlueprintSessionState = {
-  activeStep: 1,
-  story: "",
-  concepts: [],
-  selectedConceptId: null,
-  conceptGenerateCount: 0,
-  flowchart: null,
-  audit: null,
-  auditAnswers: {},
-  auditNotes: "",
-  auditAgreed: false,
-  finalAnalysis: null,
-};
+function createInitialSession(): BlueprintSessionState {
+  return {
+    activeStep: 1,
+    story: "",
+    concepts: [],
+    selectedConceptId: null,
+    conceptGenerateCount: 0,
+    flowchart: null,
+    audit: null,
+    auditAnswers: {},
+    auditNotes: "",
+    auditAgreed: false,
+    finalAnalysis: null,
+  };
+}
+
+function clearLegacyBlueprintStorage(): void {
+  if (typeof window === "undefined") return;
+  const storages: Storage[] = [];
+  try {
+    if (window.localStorage) storages.push(window.localStorage);
+  } catch {
+    // Ignore storage access errors
+  }
+  try {
+    if (window.sessionStorage) storages.push(window.sessionStorage);
+  } catch {
+    // Ignore storage access errors
+  }
+
+  for (const storage of storages) {
+    try {
+      for (const key of LEGACY_BLUEPRINT_STORAGE_KEYS) {
+        storage.removeItem(key);
+      }
+      const matchingKeys: string[] = [];
+      for (let i = 0; i < storage.length; i += 1) {
+        const key = storage.key(i);
+        if (key && key.startsWith(LEGACY_BLUEPRINT_STORAGE_PREFIX)) {
+          matchingKeys.push(key);
+        }
+      }
+      for (const key of matchingKeys) {
+        storage.removeItem(key);
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  }
+}
 
 const STEP_META: Array<{
   step: BlueprintStep;
@@ -95,38 +137,6 @@ interface BlueprintStudioModalProps {
   onOpenAiSettings?: () => void;
   onClose: () => void;
   onExecuteWebsite: (handoff: ConsultantHandoffPayload) => void;
-}
-
-function loadSavedSession(): BlueprintSessionState {
-  if (typeof window === "undefined") return INITIAL_SESSION;
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return INITIAL_SESSION;
-    const parsed = JSON.parse(raw) as Partial<BlueprintSessionState>;
-    const validConcepts = Array.isArray(parsed.concepts)
-      ? parsed.concepts
-          .filter(
-            (c): c is BlueprintVisualConcept =>
-              Boolean(c) && Array.isArray(c.roles) && c.roles.length > 0
-          )
-          .slice(0, MAX_CONCEPT_GENERATES)
-      : [];
-    return {
-      ...INITIAL_SESSION,
-      ...parsed,
-      concepts: validConcepts,
-      conceptGenerateCount: Math.min(
-        MAX_CONCEPT_GENERATES,
-        Math.max(0, Number(parsed.conceptGenerateCount) || 0)
-      ),
-      auditAnswers:
-        parsed.auditAnswers && typeof parsed.auditAnswers === "object"
-          ? parsed.auditAnswers
-          : {},
-    };
-  } catch {
-    return INITIAL_SESSION;
-  }
 }
 
 function MultiRoleVisualMockup({
@@ -500,8 +510,10 @@ export function BlueprintStudioModal({
   onClose,
   onExecuteWebsite,
 }: BlueprintStudioModalProps) {
-  const [session, setSession] = useState<BlueprintSessionState>(INITIAL_SESSION);
-  const [hydrated, setHydrated] = useState(false);
+  const [session, setSession] = useState<BlueprintSessionState>(() =>
+    createInitialSession()
+  );
+  const [sessionResetKey, setSessionResetKey] = useState(0);
   const [isWorking, setIsWorking] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorNotice, setErrorNotice] = useState<string | null>(null);
@@ -510,19 +522,11 @@ export function BlueprintStudioModal({
 
   const isLocked = isWorking || isBusyExternal || geminiGuard.isLocked;
 
+  // Hapus sisa data lama AI Blueprint Studio di localStorage/sessionStorage agar
+  // sesi selalu bersih saat halaman di-refresh (tanpa menyentuh API key / website tersimpan).
   useEffect(() => {
-    setSession(loadSavedSession());
-    setHydrated(true);
+    clearLegacyBlueprintStorage();
   }, []);
-
-  useEffect(() => {
-    if (!hydrated || typeof window === "undefined") return;
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [session, hydrated]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -557,18 +561,22 @@ export function BlueprintStudioModal({
           ? 2
           : 1;
 
+  const hasSessionData =
+    session.activeStep > 1 ||
+    session.story.trim().length > 0 ||
+    session.concepts.length > 0 ||
+    Boolean(session.flowchart) ||
+    Boolean(session.audit) ||
+    Boolean(session.finalAnalysis) ||
+    Boolean(errorNotice);
+
   const handleResetSession = () => {
-    setSession(INITIAL_SESSION);
+    setSession(createInitialSession());
+    setSessionResetKey((prev) => prev + 1);
     setErrorNotice(null);
     setRetryAction(null);
     setStatusMessage(null);
-    if (typeof window !== "undefined") {
-      try {
-        window.localStorage.removeItem(STORAGE_KEY);
-      } catch {
-        // Ignore
-      }
-    }
+    clearLegacyBlueprintStorage();
   };
 
   // Tahap 1 -> 2 & Tahap 2 Ganti Konsep (HANYA tombol ini yang memakai kuota 3x!)
@@ -797,7 +805,7 @@ export function BlueprintStudioModal({
             </div>
 
             <div className="flex items-center gap-2">
-              {session.story.trim().length > 0 && (
+              {hasSessionData && (
                 <button
                   type="button"
                   disabled={isLocked}
@@ -1062,7 +1070,10 @@ export function BlueprintStudioModal({
                     </p>
                   </div>
 
-                  <MultiRoleVisualMockup concept={selectedConcept} />
+                  <MultiRoleVisualMockup
+                    key={`${sessionResetKey}-${selectedConcept.id}`}
+                    concept={selectedConcept}
+                  />
                 </div>
               ) : (
                 <div className="rounded-2xl border border-dashed border-white/15 p-8 text-center text-xs text-slate-400">
@@ -1100,6 +1111,7 @@ export function BlueprintStudioModal({
               </div>
 
               <MermaidDiagramViewer
+                key={`${sessionResetKey}-${session.flowchart.mermaidCode.length}`}
                 code={session.flowchart.mermaidCode}
                 projectTitle={selectedConcept?.projectTitle}
                 fallbackStages={session.flowchart.keyStages}
