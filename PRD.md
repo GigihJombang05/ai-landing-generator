@@ -9,12 +9,12 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | Field | Spesifikasi Final |
 | :--- | :--- |
 | **Nama Brand / Produk** | IndoMart Point POS |
-| **Kategori Industri** | Retail Minimarket & PPOB Hub |
-| **Tagline** | Sistem POS Ritel Modern dengan Kontrol Shift dan Otorisasi Ketat |
+| **Kategori Industri** | Kasir Minimarket Enterprise & POS |
+| **Tagline** | Sistem POS Kasir Cepat, Offline-First, dan Kontrol Shift Ketat Tanpa Selisih |
 | **Slug URL** | `indomart-point-pos` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 5 revisi |
-| **Terakhir Disinkronkan** | 31 Desember 2026 pukul 00.16.55 |
+| **Total Revisi Final** | 0 revisi |
+| **Terakhir Disinkronkan** | 31 Desember 2026 pukul 00.30.00 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=indomart-point-pos |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=indomart-point-pos&mode=live |
 
@@ -22,10 +22,10 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buatkan website aplikasi 'IndoMart Point POS' untuk domain Retail Minimarket & PPOB Hub. Terapkan gaya visual Dark Executive (Background #090d16, Primary #1D4ED8, Secondary #FACC15, Accent #16A34A, font Plus Jakarta Sans & JetBrains Mono). Sediakan role switcher untuk 2 role: 1) Kasir (Frontliner) dengan fitur Katalog Produk, PPOB & E-Wallet, Floating Drawer Keranjang, dan Stepper Pembayaran multi-metode serta validasi PoinKu; 2) Supervisor / Manager dengan fitur Omzet Harian, Manajemen Restock, Mutasi Stok, dan otorisasi PIN Supervisor untuk void/limit shift. Ikuti alur flowchart dari inisiasi shift kasir, transaksi keranjang, pembayaran QRIS/Tunai, hingga monitoring laporan supervisor. Terapkan hasil audit klien: wajib PIN Supervisor untuk void PPOB, mutasi stok otomatis masuk laporan penyesuaian, dan limit transaksi harian per kasir.
-- **Masalah / Tantangan yang Diselesaikan:** Mengelola transaksi ritel minimarket dan layanan PPOB yang cepat dengan kontrol otorisasi ketat untuk mencegah selisih kas dan kesalahan mutasi stok.
-- **Target Pasar Utama:** Kasir minimarket, frontliner PPOB, serta Supervisor atau Manager operasional toko harian
-- **Tujuan & Konversi Utama:** Role switcher instan Kasir dan Supervisor, katalog produk retail, PPOB & E-wallet, floating drawer keranjang, stepper pembayaran multi-metode, manajemen restock, mutasi stok otomatis, dan otorisasi PIN Supervisor untuk void transaksi.
+- **Prompt Acuan Klien:** Buat website enterprise POS 'IndoMart Point POS' kategori Kasir Minimarket Enterprise dengan 2 role: Kasir Terminal (Fitur: Penjualan POS, Scan Barcode, Hold Transaction 5 Slot dengan token struk sementara, Kalkulator Kembalian Visual, Sinkronisasi LocalStorage offline-first) dan Supervisor & Manager (Fitur: Audit Stok Opname dengan validasi selisih, Laporan Laba Rugi, Rekonsiliasi Shift blind count, Manajemen Promo & Otorisasi PIN Void/Diskon). Gaya visual: Corporate Deep Navy (#003E7E), Electric Blue (#1D4ED8), Amber Yellow (#EAB308), Background #090d16, Surface #111827, teks putih/terang, tipografi Plus Jakarta Sans dan JetBrains Mono. Alur flowchart: Buka sesi -> Scan/Hold transaksi -> Sinkronisasi & rekonsiliasi shift -> Laporan keuangan. Jawab audit klien: konflik stok offline ditangani antrean timestamp + validasi supervisor, void/diskon wajib PIN supervisor, rekonsiliasi shift memakai blind count fisik.
+- **Masalah / Tantangan yang Diselesaikan:** Mengelola transaksi kasir yang cepat secara offline-first serta meminimalkan risiko selisih stok dan kecurangan shift melalui kontrol supervisor yang ketat.
+- **Target Pasar Utama:** Kasir terminal, supervisor minimarket, dan manajer operasional enterprise
+- **Tujuan & Konversi Utama:** Penjualan POS scan barcode, hold transaction, sinkronisasi offline-first, audit stok opname, rekonsiliasi shift blind count, dan otorisasi PIN void/diskon
 
 ---
 
@@ -33,34 +33,35 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 - **Palet Warna:** Biru Ocean Modern (`ocean`) — Bersih, Profesional & Terpercaya
   - Primary: `#0F62FE` | Secondary: `#0EA5E9` | Accent: `#14B8A6`
-- **Gaya Tata Letak & Tone:** `standard` — Profesional, Cepat, dan Berotoritas
-- **Hero Badge:** Enterprise POS & PPOB Hub
-- **Hero Headline:** Kelola Transaksi Ritel dan Mutasi Stok dengan Kecepatan Maksimal
-- **Hero Subheadline:** Sistem Point of Sales tablet-first dengan role switcher instan, otorisasi PIN Supervisor, dan integrasi pembayaran multi-metode.
-- **Metrik Social Proof:** **4.9/5** (Rating Pelanggan Lokal) • **< 5 Mnt** (Siap Ambil Pre-Order) • **100%** (Bahan Premium Pilihan)
-- **CTA WhatsApp Aktif:** `Buka Sesi Kasir` → `https://wa.me/6281234567890?text=Halo%20IndoMart%20Point%20POS%2C%20saya%20tertarik%20dengan%20role%20switcher%20instan%20kasir%20dan%20supervisor%2C%20katalog%20produk%20retail%2C%20ppob%20%26%20e-wallet%2C%20floating%20drawer%20keranjang%2C%20stepper%20pembayaran%20multi-metode%2C%20manajemen%20restock%2C%20mutasi%20stok%20otomatis%2C%20dan%20otorisasi%20pin%20supervisor%20untuk%20void%20transaksi.%20Boleh%20minta%20informasi%20lengkapnya%3F`
+- **Gaya Tata Letak & Tone:** `standard` — Profesional, Berteknologi Tinggi, Aman
+- **Hero Badge:** Enterprise POS & Shift Audit System
+- **Hero Headline:** Solusi Kasir Cepat Berbasis Offline-First dan Kontrol Supervisor Ketat
+- **Hero Subheadline:** Optimalkan transaksi harian minimarket Anda dengan scan barcode instan, manajemen hold transaksi, serta rekonsiliasi shift blind count anti-selisih.
+- **Metrik Social Proof:** **100%** (Produk Berkualitas) • **Same Day** (Proses Kirim Cepat) • **4.9/5** (Ulasan Pembeli)
+- **CTA WhatsApp Aktif:** `Uji Coba Demo POS` → `https://wa.me/6281234567890?text=Halo%20IndoMart%20Point%20POS%2C%20saya%20tertarik%20dengan%20penjualan%20pos%20scan%20barcode%2C%20hold%20transaction%2C%20sinkronisasi%20offline-first%2C%20audit%20stok%20opname%2C%20rekonsiliasi%20shift%20blind%20count%2C%20dan%20otorisasi%20pin%20void%2Fdiskon.%20Boleh%20minta%20informasi%20lengkapnya%3F`
 
 ---
 
 ## 4. Alur Bisnis Fungsional Produksi (`catalog_cart`)
 
-- **Judul Modul:** Pilih Paket Sistem & Perangkat IndoMart Point POS
-- **Deskripsi Modul:** Susun paket aplikasi kasir, perangkat printer, dan pelatihan tim sesuai skala usaha Anda.
+- **Judul Modul:** Katalog Produk & Keranjang Belanja IndoMart Point POS
+- **Deskripsi Modul:** Pilih produk berkualitas, tambahkan ke keranjang, dan selesaikan pesanan dengan pengiriman cepat atau ambil di toko.
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih Paket Aplikasi / Hardware
-2. Cek Estimasi Biaya di Keranjang
-3. Isi Nama Usaha & Jumlah Cabang
-4. Checkout & Jadwalkan Aktivasi via WA
+1. Pilih Produk & Varian di Katalog
+2. Tambahkan ke Keranjang Belanja
+3. Pilih Ambil di Toko atau Pengiriman
+4. Checkout & Konfirmasi Invoice via WA
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Paket Sembako Keluarga (Beras 5kg + Minyak)** | Katalog Retail | Rp 85.000 / paket | Tersedia |
-| 2 | **Token Listrik PLN 100.000** | PPOB & E-Wallet | Rp 102.500 / transaksi | Tersedia |
-| 3 | **Top-up Saldo GoPay / OVO** | PPOB & E-Wallet | Rp 50.000 / topup | Tersedia |
-| 4 | **Minuman Isotonik 500ml** | Katalog Retail | Rp 7.500 / botol | Tersedia |
+| 1 | **Scan Barcode POS Terminal** | Kasir Terminal | Rp 1.500.000 / bulan | Tersedia |
+| 2 | **Offline-First Sync Engine** | Infrastruktur | Rp 750.000 / bulan | Tersedia |
+| 3 | **Audit Stok Opname** | Supervisor | Rp 1.200.000 / bulan | Tersedia |
+| 4 | **Rekonsiliasi Shift Blind Count** | Manajemen Keuangan | Rp 900.000 / bulan | Tersedia |
+| 5 | **Otorisasi PIN Void & Diskon** | Keamanan | Rp 500.000 / bulan | Tersedia |
 
 ---
 
@@ -78,51 +79,16 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Role switcher instan Kasir** (Prioritas Utama) — Dirancang khusus di IndoMart Point POS untuk mendukung role switcher instan kasir secara cepat, rapi, dan nyaman bagi kasir minimarket.
-2. **Supervisor** (Siap Pakai) — Dirancang khusus di IndoMart Point POS untuk mendukung supervisor secara cepat, rapi, dan nyaman bagi kasir minimarket.
-3. **Signature Artisanal Recipe** (Fresh Brewed) — Menggunakan bahan pilihan yang diseduh fresh per pesanan untuk menjaga aroma dan tekstur terbaik.
-4. **Express Pre-Order Tanpa Antre** (Hemat 15 Menit) — Pesan sebelum berangkat dan langsung ambil di kasir tanpa perlu menunggu lama di jam sibuk.
+1. **Penjualan POS scan barcode** (Prioritas Utama) — Dirancang khusus di IndoMart Point POS untuk mendukung penjualan pos scan barcode secara cepat, rapi, dan nyaman bagi kasir terminal.
+2. **Hold transaction** (Siap Pakai) — Dirancang khusus di IndoMart Point POS untuk mendukung hold transaction secara cepat, rapi, dan nyaman bagi kasir terminal.
+3. **Kurasi Produk Terpilih** (Quality Check) — Setiap produk melalui pengecekan kualitas terlebih dahulu sebelum dikirim ke pelanggan.
+4. **Checkout Keranjang Cepat** (Praktis) — Susun pesanan dalam sekali klik dan langsung terima invoice beserta konfirmasi WhatsApp.
 
 ---
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[00.16]** "Fokus Revisi (Full POS & Minimarket Ecosystem (Ocean Dark Theme)):
-- TERAPKAN arsitektur IndoMart Point POS sesuai file indomart_point_pos.html dan referensi gambar.
-- Gunakan tema ocean dark (#0052A5, #FACC15), font Plus Jakarta Sans & JetBrains Mono.
-- Bangun fitur lengkap: Kasir POS dengan barcode scanner & keranjang, manajemen inventaris stok, kelola promo & tebus murah,…
-- UI/UX: Layout dual-pane POS kasir dengan kategori, keranjang belanja interaktif, indikator stok menipis, serta toggle…
-- Frontend: Implementasi logika keranjang dinamis, kalkulator kembalian otomatis, fitur hold transaksi, pencarian barcode…
-- Backend: Integrasi endpoint POST /api/sites untuk konfigurasi toko, public.business_orders untuk transaksi…
-lampiran referensi: Gemini_Generated_Image_f4e14b1e6efd3ff2…" → Tema Ocean Dark (#0052A5, #FACC15); Fitur POS Kasir Lengkap & Keranjang Dinamis; Kalkulator Kembalian Otomatis & Hold Transaksi; Integrasi PostgreSQL & API Sites
-2. **[00.13]** "Fokus Revisi (Supervisor & Cashier Dual Dashboard POS):
-- GELAR arsitektur Supervisor & Cashier Dashboard untuk IndoMart Point POS.
-- Gunakan palet ocean dengan mode tampilan dual desktop & mobile PWA.
-- Sediakan fitur Dashboard Omzet, Manajemen Stok & Mutasi, Shift & Tutup Laci Kasir, serta modul PPOB & Keuangan lengkap.
-- UI/UX: Desain halaman supervisor dengan tab Dashboard Omzet, Katalog Inventaris Stok, Laporan Keuangan, dan Shift Tutup…
-- Frontend: State management role switcher (Cashier vs Supervisor), grafik interaktif penjualan per kategori, filter metode…
-- Backend: Penyimpanan data shift kasir, mutasi stok, laporan laba kotor, dan rekapitulasi transaksi harian di…
-lampiran referensi: Gemini_Generated_Image_f4e14b1e6efd3ff2 (6).jpeg, Gemini_Generated_Image_f4e14b1e6efd3ff2…" → Arsitektur Dual Dashboard POS ditingkatkan dengan mode Ocean Deep, toggle tampilan Desktop vs Mobile PWA preview interaktif, modul laporan keuangan laba kotor, manajemen stok mutasi & shift kasir live.
-3. **[00.04]** "Fokus Revisi (Full POS & PPOB Mini-Market Suite (Classic IDM Blue &…):
-- Build Full POS & PPOB Mini-Market Suite using Tailwind CSS with official IndoMart palette (IDM Blue #0052A5, IDM Yellow #FACC15,…
-- Implement 2-column POS layout with active barcode scanner simulation, category pills, member PoinKu lookup, Hold/Recall…
-- Connect all checkout actions to POST /api/orders with format REG-POS-[timestamp] and persist transaction logs in PostgreSQL table…
-- UI/UX: Memakai palet ocean (IDM Blue #0052A5, IDM Yellow #FACC15, Red #DC2626) dengan mode dark/light yang bersih.…
-- Frontend: Mengaktifkan state keranjang belanja real-time, fungsi scan barcode, kalkulator kembalian otomatis, tombol…
-Backend: Menghubungkan tombol checkout ke tabel public.business_orders dengan format kode…" → Fix POS State & Barcode Scanner; Implement Full POS & PPOB Checkout flow to public.business_orders
-4. **[23.40]** "Fokus Revisi (Pemisahan Role Dinamis berbasis Autentikasi Kasir &…):
-- Terapkan pemisahan menu dinamis sesuai role: Role Kasir menampilkan tab Beranda Kasir, Layanan PPOB, dan Shift & Laci (seperti…
-- Role Supervisor menampilkan tab Dashboard Toko, Katalog & Inventaris Stok, Promo & Tebus Murah, dan Riwayat & Laporan Keuangan…
-- Gunakan palet ocean dark mode dan integrasikan state router berbasis otentikasi role.
-- UI/UX: Membuat 2 layout terpisah: Layout Kasir dengan bilah atas (Beranda Kasir, Layanan PPOB, Shift & Laci) serta…
-- Frontend: Implementasi state manajemen role (auth.role === 'cashier' | 'supervisor') yang mengatur render komponen React…
-- Backend: Pembaruan endpoint PostgreSQL di /api/sites untuk menyimpan role-based configuration, pencatatan…
-lampiran referensi: Gemini_Gen…" → Implementasi Pemisahan Role Dinamis (Kasir vs Supervisor); Palet Ocean Dark Mode & Layout Terpisah; Integrasi State Router Auth Role & Sub-tab Dinamis Sesuai Referensi
-5. **[23.36]** "Fokus Revisi (Industrial Sharp Studio):
-- Terapkan gaya referensi Industrial Sharp Studio untuk IndoMart Point POS: gunakan tema warna merah crimson kontras tinggi dengan…
-- UI/UX: Gaya Industrial Sharp Studio: High-Contrast, komposisi Full-Bleed Banner, tipografi Space Grotesk + Mono.
-- Frontend: Selaraskan kartu layanan, tombol CTA, dan filter interaktif mengikuti gaya Industrial Sharp Studio secara…
-- Backend: Simpan pembaruan paletteId (crimson), colorMode (light), dan fontPair ke PostgreSQL (POST /api/sites) &…" → Gaya Industrial Sharp Studio Crimson; Sinkronisasi Backend & State API POS
+- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
 
 ---
 
@@ -133,7 +99,7 @@ lampiran referensi: Gemini_Gen…" → Implementasi Pemisahan Role Dinamis (Kasi
   - **Entity Type:** `order`
   - **Prefix Kode Transaksi:** `ORD-`
   - **API Endpoint Transaksi:** `https://terastech-api.vercel.app/api/orders`
-  - **Field Form Dinamis:** ID Kasir (`cashier_id`, `text`, wajib), Metode Pembayaran (`payment_method`, `select`, wajib), PIN Supervisor (Jika Void) (`supervisor_pin`, `number`)
+  - **Field Form Dinamis:** Nomor WhatsApp (`customerphone`, `text`, wajib), Paket / Modul POS (`item`, `select`, wajib), Nomor Shift / Terminal (`shiftid`, `text`, wajib)
 - **Frontend:** Next.js App Router + TypeScript + Tailwind CSS (Static Export: `output: 'export'`, `basePath: '/ai-landing-generator'`).
 - **Backend REST API:** `NEXT_PUBLIC_API_URL` (lokal `http://localhost:4000` atau production Vercel) terhubung ke PostgreSQL (`terastech_db`).
 - **Endpoint Aktif:**
