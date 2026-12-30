@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 20.41.30 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 22.23.05 |
 | **Brand / Produk Klien** | IndoMart Point POS |
 | **Slug Proyek** | `indomart-point-pos` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 0 revisi |
+| **Total Revisi** | 1 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=indomart-point-pos |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=indomart-point-pos&mode=live |
 
@@ -49,10 +49,18 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
-- **Status Penyimpanan:** Metadata SEO tervalidasi, tersimpan di PostgreSQL (terastech_db), dan link Preview + Website Asli aktif.
+- **Status Penyimpanan:** Bridge submitOrderToBackend() (ORD-) & sinkronisasi PostgreSQL + WhatsApp siap.
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (0)
+## 5. Riwayat Revisi Klien Terkini (1)
 
-_Belum ada revisi tambahan dari klien. Website menggunakan hasil generate awal 3 AI Agent._
+### Revisi #1 — 22.23 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Full-Stack Kasir POS & Supervisor Store Dashboard (Sesuai…):
+- Terapkan sistem IndoMart Point POS secara menyeluruh sesuai 7 referensi gambar: aktifkan tab Beranda Kasir (dengan banner Tebus…
+- UI/UX: Gunakan skema warna dark mode dengan aksen crimson, layout dual-panel desktop dengan preview mobile PWA di…
+- Frontend: Implementasikan interaksi keranjang belanja real-time, pencarian barcode/SKU, form PPOB (Top-Up E-Wallet, Pulsa,…
+- Backend: Simpan state transaksi ke public.business_orders dengan kode transaksi ORD-/INV-/BKG-/REG-, catat…
+- 7 lampiran referensi: Gemini_Generated_Image_f4e14b1e6efd3ff2.jpeg, Gemini_Generated_Image_f4e14b1e6efd3ff2 (1).jpeg, Gemini_Generated_Image_f4e14b1e6efd3ff2 (2).jpeg (+4 file lainnya)"
+- **Perubahan Diterapkan:**
+  - Integrasi penuh sistem IndoMart Point POS dengan Banner Tebus Murah, Layanan PPOB interaktif (Pulsa/PLN/E-Wallet), Dual-Panel Desktop & PWA Mobile Preview, serta Backend State Simulation ke public.business_orders dengan kode ORD-/INV-/BKG-/REG-
