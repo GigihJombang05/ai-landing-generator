@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 23.36.22 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 23.40.53 |
 | **Brand / Produk Klien** | IndoMart Point POS |
 | **Slug Proyek** | `indomart-point-pos` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 1 revisi |
+| **Total Revisi** | 2 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=indomart-point-pos |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=indomart-point-pos&mode=live |
 
@@ -53,7 +53,21 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (1)
+## 5. Riwayat Revisi Klien Terkini (2)
+
+### Revisi #2 — 23.40 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Pemisahan Role Dinamis berbasis Autentikasi Kasir &…):
+- Terapkan pemisahan menu dinamis sesuai role: Role Kasir menampilkan tab Beranda Kasir, Layanan PPOB, dan Shift & Laci (seperti…
+- Role Supervisor menampilkan tab Dashboard Toko, Katalog & Inventaris Stok, Promo & Tebus Murah, dan Riwayat & Laporan Keuangan…
+- Gunakan palet ocean dark mode dan integrasikan state router berbasis otentikasi role.
+- UI/UX: Membuat 2 layout terpisah: Layout Kasir dengan bilah atas (Beranda Kasir, Layanan PPOB, Shift & Laci) serta…
+- Frontend: Implementasi state manajemen role (auth.role === 'cashier' | 'supervisor') yang mengatur render komponen React…
+- Backend: Pembaruan endpoint PostgreSQL di /api/sites untuk menyimpan role-based configuration, pencatatan…
+lampiran referensi: Gemini_Gen…"
+- **Perubahan Diterapkan:**
+  - Implementasi Pemisahan Role Dinamis (Kasir vs Supervisor)
+  - Palet Ocean Dark Mode & Layout Terpisah
+  - Integrasi State Router Auth Role & Sub-tab Dinamis Sesuai Referensi
 
 ### Revisi #1 — 23.36 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Fokus Revisi (Industrial Sharp Studio):
