@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 11.53.14 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 11.54.12 |
 | **Brand / Produk Klien** | Kos Nyaman Asri |
 | **Slug Proyek** | `kos-nyaman-asri` |
 | **Jenis Alur Bisnis** | Booking Jadwal & Slot Jam (`booking_schedule`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 18 revisi |
+| **Total Revisi** | 17 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri&mode=live |
 
@@ -53,20 +53,7 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (18)
-
-### Revisi #18 — 11.53 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
-- **Instruksi Klien:** "Fokus Revisi (Native Web Share API dengan Canvas Image Export):
-- Tambahkan fitur tombol 'Bagikan Struk' pada modal sukses booking unit kos.
-- Saat tombol diklik, render elemen struk kode BKG-4102 menjadi file gambar PNG menggunakan html2canvas, lalu jalankan…
-- UI/UX: Menambahkan section card preview struk dengan tombol ikon 'Share' di modal sukses booking, menggunakan palet…
-- Frontend: Menggunakan pustaka html2canvas untuk merender elemen struk menjadi file File(..., 'struk-BKG-4102.png', {type:…
-- Backend: Mencatat log status sharing pada tabel public.business_orders dengan endpoint POST /api/orders dan…
-- Lampiran visual: Screenshot 2026-12-30 112733.png (279 KB)"
-- **Perubahan Diterapkan:**
-  - Tambahkan tombol 'Bagikan Struk' dengan integrasi Native Web Share API & Canvas Image Export
-  - Integrasi html2canvas / canvas generator untuk render struk BKG-4102 menjadi file PNG berkualitas tinggi
-  - Backend logging sharing pada public.business_orders endpoint POST /api/orders
+## 5. Riwayat Revisi Klien Terkini (17)
 
 ### Revisi #17 — 11.48 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "di bagikan via wa dll tapi berbentuk gambar atau png bukan text bukan juga cetak ulang"
