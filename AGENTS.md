@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 11.35.34 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 11.36.35 |
 | **Brand / Produk Klien** | Kos Nyaman Asri |
 | **Slug Proyek** | `kos-nyaman-asri` |
 | **Jenis Alur Bisnis** | Booking Jadwal & Slot Jam (`booking_schedule`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 13 revisi |
+| **Total Revisi** | 12 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri&mode=live |
 
@@ -53,21 +53,7 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (13)
-
-### Revisi #13 — 11.35 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
-- **Instruksi Klien:** "Fokus Revisi (Web Share API Native (Browser Share Sheet)):
-- Update modal struk digital pada website Kos Nyaman Asri dengan tema matcha (hex #2d4f3c).
-- Ketika tombol 'Bagikan' diklik, jalankan fungsi Web Share API (`navigator.share`) untuk memunculkan share sheet native…
-- Sediakan fallback tombol salin tautan dan simpan log sharing ke endpoint POST /api/orders.
-- UI/UX: Menambahkan tombol 'Bagikan' dengan ikon share standar di modal struk berpalet matcha (#2d4f3c). Tata letak grid…
-- Frontend: Implementasi fungsi JavaScript `if (navigator.share) { navigator.share({ title: 'Struk Kos Nyaman Asri', text:…
-- Backend: Mencatat event share log pada tabel `public.business_orders` (kolom metadata jsonb) via endpoint `POST…
-- Lampiran visual: Screenshot 2026-12-30 112733.png (279 KB)"
-- **Perubahan Diterapkan:**
-  - Tema matcha #2d4f3c pada modal struk
-  - Native Web Share API dengan fallback salin tautan
-  - Log sharing JSONB ke POST /api/orders
+## 5. Riwayat Revisi Klien Terkini (12)
 
 ### Revisi #12 — 11.30 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "tombol Bagikan masih belum berfungsi"
