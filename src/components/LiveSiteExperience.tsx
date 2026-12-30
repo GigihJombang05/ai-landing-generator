@@ -337,10 +337,17 @@ export function LiveSiteExperience() {
           scrollTargetId,
           usedGemini,
           engineUsed,
+          modelUsed,
           errorMessage,
         } = aiResult;
         const summary =
           changes.length > 0 ? changes.join(" • ") : reply;
+
+        if (modelUsed) {
+          console.info(
+            `[TerasTech AI Revisi] Model Gemini berhasil dipakai: ${modelUsed}`
+          );
+        }
 
         if (errorMessage) {
           setLastErrorNotice(errorMessage);
@@ -348,7 +355,9 @@ export function LiveSiteExperience() {
 
         const engineBadgeLabel =
           engineUsed === "gemini"
-            ? "Gemini AI"
+            ? modelUsed
+              ? `Gemini (${modelUsed})`
+              : "Gemini AI"
             : engineUsed === "local_fallback"
               ? "Fallback Lokal"
               : "Mode Lokal";
@@ -365,6 +374,7 @@ export function LiveSiteExperience() {
             changes: [],
             didChange: false,
             engineUsed,
+            modelUsed,
             errorNotice: errorMessage,
             timestamp: nowLabel,
           };
@@ -573,6 +583,7 @@ export function LiveSiteExperience() {
             changes,
             didChange: true,
             engineUsed,
+            modelUsed,
             errorNotice: errorMessage,
             timestamp: nowLabel,
           };

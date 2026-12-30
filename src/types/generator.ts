@@ -534,6 +534,7 @@ export interface RevisionRecord {
   changes?: string[];
   didChange?: boolean;
   engineUsed?: "gemini" | "local" | "local_fallback";
+  modelUsed?: string;
   errorNotice?: string;
   timestamp: string;
 }

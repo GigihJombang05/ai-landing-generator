@@ -58,8 +58,44 @@ import type {
 } from "@/types/generator";
 
 export const GEMINI_API_KEY_STORAGE = "ai_lp_gemini_key";
-export const GEMINI_MODEL_ID = "gemini-3.5-flash-lite";
-export const GEMINI_MODEL_FALLBACK_CHAIN: readonly string[] = [GEMINI_MODEL_ID];
+
+const DEFAULT_PRIMARY_GEMINI_MODEL = "gemini-3.5-flash-lite";
+const DEFAULT_FALLBACK_GEMINI_MODELS: readonly string[] = [
+  "gemini-2.5-flash",
+  "gemini-2.5-flash-lite",
+];
+
+export const GEMINI_MODEL_ID =
+  (
+    process.env.NEXT_PUBLIC_GEMINI_MODEL ||
+    process.env.GEMINI_MODEL ||
+    DEFAULT_PRIMARY_GEMINI_MODEL
+  ).trim() || DEFAULT_PRIMARY_GEMINI_MODEL;
+
+function resolveGeminiFallbackChain(): readonly string[] {
+  const rawFallbackEnv = (
+    process.env.NEXT_PUBLIC_GEMINI_FALLBACK_MODELS ||
+    process.env.GEMINI_FALLBACK_MODELS ||
+    ""
+  ).trim();
+  const parsedFallbacks = rawFallbackEnv
+    ? rawFallbackEnv
+        .split(",")
+        .map((m) => m.trim())
+        .filter(Boolean)
+    : [...DEFAULT_FALLBACK_GEMINI_MODELS];
+
+  const chain: string[] = [GEMINI_MODEL_ID];
+  for (const model of parsedFallbacks) {
+    if (model && !chain.includes(model)) {
+      chain.push(model);
+    }
+  }
+  return chain;
+}
+
+export const GEMINI_MODEL_FALLBACK_CHAIN: readonly string[] =
+  resolveGeminiFallbackChain();
 
 // ============================================================================
 // GLOBAL GEMINI REQUEST LOCK, HTTP 429 COOLDOWN & TOKEN COMPACTION HELPER
@@ -273,11 +309,12 @@ export function compactContextForGemini(
     rawLen += html.length;
     let working = html;
 
-    // 1. Ekstrak sementara inline data:image base64 agar tidak menghabiskan TPM
+    // 1. Ekstrak sementara inline base64 / data URI panjang (gambar, SVG inline, font, PDF)
+    // agar tidak dikirim ulang tanpa perlu dan tidak membakar puluhan ribu token
     if (options?.preserveDataImages !== false) {
       let imgIdx = 0;
       working = working.replace(
-        /data:image\/[a-zA-Z0-9.+-]+;base64,[A-Za-z0-9+/=]{120,}/g,
+        /data:(?:image\/[a-zA-Z0-9.+-]+|[a-zA-Z0-9.+-]+\/[a-zA-Z0-9.+-]+);(?:base64,[A-Za-z0-9+/=]{120,}|charset=[^"'\s>]{120,})/g,
         (match) => {
           const token = `{{PRESERVED_DATA_IMG_${imgIdx}}}`;
           preservedDataImages[token] = match;
@@ -760,7 +797,7 @@ function formatGeminiError(error: unknown): string {
       return `Batas kuota token Gemini API (HTTP 429 / TPM 250.000/menit) terlampaui. Silakan tunggu ${remSec} detik lagi sebelum mencoba kembali.`;
     }
     if (/HTTP 503|UNAVAILABLE|overloaded|high demand/i.test(msg)) {
-      return `Server Gemini API sedang padat sementara (HTTP 503). Sistem sudah melakukan retry otomatis (jeda 2d → 5d) — silakan klik Coba Lagi beberapa saat lagi.`;
+      return `Server Gemini API sedang padat sementara (HTTP 503). Sistem sudah melakukan 3x retry otomatis (jeda 2d → 5d → 10d) dan mencoba model cadangan (${GEMINI_MODEL_FALLBACK_CHAIN.join(" → ")}) — silakan klik Coba Lagi beberapa saat lagi.`;
     }
     if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) {
       return "Tidak dapat terhubung ke server Gemini API (gangguan jaringan/offline).";
@@ -864,7 +901,10 @@ async function postGeminiModelWithRetry(
   modelId: string,
   body: Record<string, unknown>,
   cleanKey: string,
-  timeoutMs: number
+  timeoutMs: number,
+  retryOpts?: {
+    isLastFallbackModel?: boolean;
+  }
 ): Promise<{
   ok: boolean;
   status: number;
@@ -872,6 +912,8 @@ async function postGeminiModelWithRetry(
   apiDetail: string;
   retryAfterSec?: number;
 }> {
+  const isLastFallbackModel = retryOpts?.isLastFallbackModel !== false;
+
   // 1. Hormati global HTTP 429 cooldown sebelum mengirim fetch baru agar TPM tidak terus terbakar
   const activeCooldownSec = getGlobalGeminiCooldownRemainingSec();
   if (activeCooldownSec > 0) {
@@ -884,8 +926,8 @@ async function postGeminiModelWithRetry(
     };
   }
 
-  // Exponential backoff khusus HTTP 503 (high demand): jeda bertahap 2 detik -> 5 detik
-  const http503BackoffMs = [2000, 5000] as const;
+  // Exponential backoff khusus HTTP 503 (overloaded/high demand): 3x percobaan bertahap 2s -> 5s -> 10s + jitter acak
+  const http503BackoffMs = [2000, 5000, 10000] as const;
   let lastStatus = 0;
   let lastDetail = "";
 
@@ -935,20 +977,27 @@ async function postGeminiModelWithRetry(
         }
         lastDetail = apiDetail;
 
-        // Pada HTTP 429 (TPM/RPM limit): DILARANG auto-retry langsung di detik yang sama!
-        // Parse "Please retry in Xs" dan aktifkan global cooldown agar UI menampilkan countdown.
+        // Pada HTTP 429 (TPM/RPM limit):
+        // Jika masih ada model cadangan di GEMINI_MODEL_FALLBACK_CHAIN, JANGAN kunci cooldown dulu agar fallback bisa langsung dicoba.
+        // Baru aktifkan global cooldown jika model terakhir di rantai juga terkena HTTP 429.
         if (response.status === 429) {
           const retryAfterSec = parseRetryAfterSeconds(
             apiDetail,
             response.headers.get("retry-after")
           );
-          triggerGlobalGeminiCooldown(
-            retryAfterSec,
-            `Rate limit Gemini API (${modelId}) tercapai. Tunggu ${retryAfterSec} detik lagi.`
-          );
-          console.warn(
-            `[TerasTech Gemini 429 Cooldown] Global cooldown diaktifkan selama ${retryAfterSec}s (${modelId}).`
-          );
+          if (isLastFallbackModel) {
+            triggerGlobalGeminiCooldown(
+              retryAfterSec,
+              `Rate limit Gemini API (${modelId}) tercapai. Tunggu ${retryAfterSec} detik lagi.`
+            );
+            console.warn(
+              `[TerasTech Gemini 429 Cooldown] Global cooldown diaktifkan selama ${retryAfterSec}s (${modelId}).`
+            );
+          } else {
+            console.warn(
+              `[TerasTech Gemini 429 Fallback] (${modelId}) HTTP 429 — akan beralih ke model cadangan berikutnya.`
+            );
+          }
           return {
             ok: false,
             status: 429,
@@ -958,14 +1007,15 @@ async function postGeminiModelWithRetry(
           };
         }
 
-        // Exponential backoff HANYA untuk gangguan server padat HTTP 503: 2 detik -> 5 detik
+        // Exponential backoff 3x untuk HTTP 503: 2s -> 5s -> 10s + random jitter (0-800ms)
         if (response.status === 503 && attempt < http503BackoffMs.length) {
-          const delayMs = http503BackoffMs[attempt];
-          const delaySec = Math.round(delayMs / 1000);
-          globalBusyLabel = `Server Gemini sibuk (503) — retry otomatis #${attempt + 1} dalam ${delaySec}d...`;
+          const jitterMs = Math.floor(Math.random() * 800);
+          const delayMs = http503BackoffMs[attempt] + jitterMs;
+          const delaySec = Number((delayMs / 1000).toFixed(1));
+          globalBusyLabel = `Server Gemini (${modelId}) sibuk (503) — retry #${attempt + 1}/${http503BackoffMs.length} dalam ${delaySec}d...`;
           notifyGeminiGuardListeners();
           console.warn(
-            `[TerasTech Gemini 503 Backoff] (${modelId}) HTTP 503 — menunggu ${delaySec}s sebelum retry #${attempt + 1}/${http503BackoffMs.length}...`
+            `[TerasTech Gemini 503 Backoff] (${modelId}) HTTP 503 — menunggu ${delayMs}ms sebelum retry #${attempt + 1}/${http503BackoffMs.length}...`
           );
           await sleepMs(delayMs);
           continue;
@@ -997,7 +1047,7 @@ async function postGeminiModelWithRetry(
   }
 }
 
-async function callGeminiJson<T>(
+async function callGeminiJsonWithMeta<T>(
   systemPrompt: string,
   userPrompt: string,
   apiKey: string,
@@ -1008,7 +1058,7 @@ async function callGeminiJson<T>(
     topP?: number;
     maxOutputTokens?: number;
   }
-): Promise<T> {
+): Promise<{ data: T; modelUsed: string }> {
   const cleanKey = apiKey.trim();
   if (!cleanKey) {
     throw new Error("Gemini API Key kosong.");
@@ -1038,14 +1088,17 @@ async function callGeminiJson<T>(
 
   let lastError: Error | null = null;
 
-  for (const modelId of GEMINI_MODEL_FALLBACK_CHAIN) {
+  for (let idx = 0; idx < GEMINI_MODEL_FALLBACK_CHAIN.length; idx += 1) {
+    const modelId = GEMINI_MODEL_FALLBACK_CHAIN[idx];
+    const isLastModel = idx === GEMINI_MODEL_FALLBACK_CHAIN.length - 1;
     let result: Awaited<ReturnType<typeof postGeminiModelWithRetry>>;
     try {
       result = await postGeminiModelWithRetry(
         modelId,
         requestBody,
         cleanKey,
-        timeoutMs
+        timeoutMs,
+        { isLastFallbackModel: isLastModel }
       );
     } catch (err) {
       // Jangan lakukan auto-cancel / timeout ganda pada model cadangan jika sudah timeout
@@ -1064,7 +1117,12 @@ async function callGeminiJson<T>(
         console.warn(`[TerasTech Gemini] ${lastError.message}`);
         continue;
       }
-      return safeParseJsonObject<T>(rawText);
+      if (modelId !== GEMINI_MODEL_ID) {
+        console.info(
+          `[TerasTech Gemini Fallback] Berhasil menggunakan model cadangan: ${modelId}`
+        );
+      }
+      return { data: safeParseJsonObject<T>(rawText), modelUsed: modelId };
     }
 
     lastError = new Error(
@@ -1072,12 +1130,19 @@ async function callGeminiJson<T>(
     );
     console.warn(`[TerasTech Gemini] ${lastError.message}`);
 
-    // Try next fallback model sequentially on 503 (overloaded), 429 (rate limit), or 404 (unavailable model)
+    // Coba otomatis model cadangan berikutnya saat 503 (overloaded), 429 (rate limit), atau 404 (unavailable model)
     if (
-      result.status === 503 ||
-      result.status === 429 ||
-      result.status === 404
+      !isLastModel &&
+      (result.status === 503 ||
+        result.status === 429 ||
+        result.status === 404)
     ) {
+      const nextModel = GEMINI_MODEL_FALLBACK_CHAIN[idx + 1];
+      globalBusyLabel = `Model ${modelId} sibuk (${result.status}) — beralih otomatis ke ${nextModel}...`;
+      notifyGeminiGuardListeners();
+      console.info(
+        `[TerasTech Gemini Fallback] (${modelId}) HTTP ${result.status} → mencoba model cadangan ${nextModel}...`
+      );
       continue;
     }
 
@@ -1089,6 +1154,29 @@ async function callGeminiJson<T>(
     lastError ??
     new Error("Semua model Gemini tidak tersedia sementara waktu.")
   );
+}
+
+async function callGeminiJson<T>(
+  systemPrompt: string,
+  userPrompt: string,
+  apiKey: string,
+  attachment?: ConsultantAttachmentMeta | ConsultantAttachmentMeta[],
+  timeoutMs = 30000,
+  generationOpts?: {
+    temperature?: number;
+    topP?: number;
+    maxOutputTokens?: number;
+  }
+): Promise<T> {
+  const res = await callGeminiJsonWithMeta<T>(
+    systemPrompt,
+    userPrompt,
+    apiKey,
+    attachment,
+    timeoutMs,
+    generationOpts
+  );
+  return res.data;
 }
 
 function stripMarkdownFencesFromChunk(raw: string): string {
@@ -1325,14 +1413,17 @@ async function callGeminiText(
 
   let lastError: Error | null = null;
 
-  for (const modelId of GEMINI_MODEL_FALLBACK_CHAIN) {
+  for (let idx = 0; idx < GEMINI_MODEL_FALLBACK_CHAIN.length; idx += 1) {
+    const modelId = GEMINI_MODEL_FALLBACK_CHAIN[idx];
+    const isLastModel = idx === GEMINI_MODEL_FALLBACK_CHAIN.length - 1;
     let result: Awaited<ReturnType<typeof postGeminiModelWithRetry>>;
     try {
       result = await postGeminiModelWithRetry(
         modelId,
         requestBody,
         cleanKey,
-        timeoutMs
+        timeoutMs,
+        { isLastFallbackModel: isLastModel }
       );
     } catch (err) {
       lastError = err instanceof Error ? err : new Error(String(err));
@@ -1494,6 +1585,12 @@ Lanjutkan tepat dari karakter terakhir JavaScript/HTML tanpa mengulang kode sebe
         });
       }
 
+      if (modelId !== GEMINI_MODEL_ID) {
+        console.info(
+          `[TerasTech Gemini Text Fallback] Berhasil menggunakan model cadangan: ${modelId}`
+        );
+      }
+
       return {
         text: combinedText,
         modelUsed: modelId,
@@ -1508,10 +1605,17 @@ Lanjutkan tepat dari karakter terakhir JavaScript/HTML tanpa mengulang kode sebe
     console.warn(`[TerasTech Gemini Text] ${lastError.message}`);
 
     if (
-      result.status === 503 ||
-      result.status === 429 ||
-      result.status === 404
+      !isLastModel &&
+      (result.status === 503 ||
+        result.status === 429 ||
+        result.status === 404)
     ) {
+      const nextModel = GEMINI_MODEL_FALLBACK_CHAIN[idx + 1];
+      globalBusyLabel = `Model ${modelId} sibuk (${result.status}) — beralih otomatis ke ${nextModel}...`;
+      notifyGeminiGuardListeners();
+      console.info(
+        `[TerasTech Gemini Text Fallback] (${modelId}) HTTP ${result.status} → mencoba model cadangan ${nextModel}...`
+      );
       continue;
     }
 
@@ -2324,10 +2428,15 @@ function extractCleanHtmlDocument(
 }
 
 function stripBackendBridgeFromHtml(html: string): string {
-  return html.replace(
-    /<script[^>]*data-terastech-bridge="true"[^>]*>[\s\S]*?<\/script>/gi,
-    ""
-  );
+  return html
+    .replace(
+      /<script[^>]*data-terastech-bridge="true"[^>]*>[\s\S]*?<\/script>/gi,
+      ""
+    )
+    .replace(
+      /<script[^>]*data-terastech-nav-guard="true"[^>]*>[\s\S]*?<\/script>/gi,
+      ""
+    );
 }
 
 function injectBackendBridgeIntoHtml(
@@ -2521,14 +2630,17 @@ export async function testGeminiConnection(
     let lastDetail = "";
     let lastErrorMessage = "";
 
-    for (const modelId of GEMINI_MODEL_FALLBACK_CHAIN) {
+    for (let idx = 0; idx < GEMINI_MODEL_FALLBACK_CHAIN.length; idx += 1) {
+      const modelId = GEMINI_MODEL_FALLBACK_CHAIN[idx];
+      const isLastModel = idx === GEMINI_MODEL_FALLBACK_CHAIN.length - 1;
       let result: Awaited<ReturnType<typeof postGeminiModelWithRetry>>;
       try {
         result = await postGeminiModelWithRetry(
           modelId,
           pingBody,
           cleanKey,
-          20000
+          20000,
+          { isLastFallbackModel: isLastModel }
         );
       } catch (err) {
         lastErrorMessage = formatGeminiError(err);
@@ -2560,13 +2672,6 @@ export async function testGeminiConnection(
       lastErrorMessage = `HTTP ${result.status}${result.apiDetail}`;
       console.warn(`[TerasTech Tes Koneksi] (${modelId}) ${lastErrorMessage}`);
 
-      if (result.status === 429) {
-        return {
-          ok: false,
-          message: formatGeminiError(new Error(lastErrorMessage)),
-        };
-      }
-
       // Langsung tampilkan pesan error asli untuk auth/key/permission error (400/401/403)
       if (
         result.status === 400 ||
@@ -2579,9 +2684,21 @@ export async function testGeminiConnection(
         };
       }
 
-      // Lanjut ke model cadangan jika 404/503
-      if (result.status === 503 || result.status === 404) {
+      // Lanjut ke model cadangan jika 503/429/404
+      if (
+        !isLastModel &&
+        (result.status === 503 ||
+          result.status === 429 ||
+          result.status === 404)
+      ) {
         continue;
+      }
+
+      if (result.status === 429) {
+        return {
+          ok: false,
+          message: formatGeminiError(new Error(lastErrorMessage)),
+        };
       }
 
       return {
@@ -2912,6 +3029,7 @@ export interface ApplyRevisionWithAIResult {
   scrollTargetId?: string;
   usedGemini: boolean;
   engineUsed: "gemini" | "local" | "local_fallback";
+  modelUsed?: string;
   errorMessage?: string;
 }
 
@@ -3994,6 +4112,7 @@ Tulis JavaScript seefisien mungkin (ringkas, tanpa komentar panjang, tanpa data 
           reply,
           usedGemini: true,
           engineUsed: "gemini",
+          modelUsed: scriptRes.modelUsed,
         };
       } catch (error) {
         const errorMessage = formatGeminiError(error);
@@ -4120,6 +4239,7 @@ ${cleanSourceHtml}`;
         reply,
         usedGemini: true,
         engineUsed: "gemini",
+        modelUsed: revRes.modelUsed,
       };
     } catch (error) {
       const errorMessage = formatGeminiError(error);
@@ -4275,10 +4395,10 @@ Instruksi revisi klien:
 "${cleaned}"`;
 
   try {
-    const aiRes = await runWithGlobalGeminiLock(
+    const aiResWithMeta = await runWithGlobalGeminiLock(
       "AI Revisi sedang memproses perubahan...",
       () =>
-        callGeminiJson<GeminiRevisionJson>(
+        callGeminiJsonWithMeta<GeminiRevisionJson>(
           systemPrompt,
           userPrompt,
           apiKey,
@@ -4286,6 +4406,8 @@ Instruksi revisi klien:
           90000
         )
     );
+    const aiRes = aiResWithMeta.data;
+    const jsonModelUsed = aiResWithMeta.modelUsed;
 
     const incomingSite = aiRes.updatedSite ?? aiRes.patch;
     if (!incomingSite || typeof incomingSite !== "object") {
@@ -4346,6 +4468,7 @@ Instruksi revisi klien:
       scrollTargetId: didChange ? scrollTargetId : undefined,
       usedGemini: true,
       engineUsed: "gemini",
+      modelUsed: jsonModelUsed,
     };
   } catch (error) {
     const errorMessage = formatGeminiError(error);
@@ -5567,12 +5690,15 @@ Keluarkan HANYA 1 objek JSON valid:
     let modelUsed = "";
     let lastErrorText = "";
 
-    for (const modelId of GEMINI_MODEL_FALLBACK_CHAIN) {
+    for (let idx = 0; idx < GEMINI_MODEL_FALLBACK_CHAIN.length; idx += 1) {
+      const modelId = GEMINI_MODEL_FALLBACK_CHAIN[idx];
+      const isLastModel = idx === GEMINI_MODEL_FALLBACK_CHAIN.length - 1;
       const result = await postGeminiModelWithRetry(
         modelId,
         requestBody,
         apiKey.trim(),
-        60000
+        60000,
+        { isLastFallbackModel: isLastModel }
       );
       if (result.ok && result.payload) {
         const rawText =
@@ -5580,6 +5706,11 @@ Keluarkan HANYA 1 objek JSON valid:
         if (rawText) {
           aiRes = safeParseJsonObject<GeminiConsultantJson>(rawText);
           modelUsed = modelId;
+          if (modelId !== GEMINI_MODEL_ID) {
+            console.info(
+              `[TerasTech AI Consultant Fallback] Berhasil menggunakan model cadangan: ${modelId}`
+            );
+          }
           break;
         }
         lastErrorText = `Model ${modelId} mengembalikan respons kosong.`;
@@ -5589,12 +5720,21 @@ Keluarkan HANYA 1 objek JSON valid:
       lastErrorText = `Gemini API (${modelId}) HTTP ${result.status}${result.apiDetail}`;
       console.warn(`[TerasTech AI Consultant] ${lastErrorText}`);
 
-      if (result.status === 429) {
-        break;
+      if (
+        !isLastModel &&
+        (result.status === 503 ||
+          result.status === 429 ||
+          result.status === 404)
+      ) {
+        const nextModel = GEMINI_MODEL_FALLBACK_CHAIN[idx + 1];
+        globalBusyLabel = `Model ${modelId} sibuk (${result.status}) — beralih otomatis ke ${nextModel}...`;
+        notifyGeminiGuardListeners();
+        console.info(
+          `[TerasTech AI Consultant Fallback] (${modelId}) HTTP ${result.status} → mencoba model cadangan ${nextModel}...`
+        );
+        continue;
       }
-      if (result.status !== 503 && result.status !== 404) {
-        break;
-      }
+      break;
     }
 
     if (!aiRes || !asNonEmptyString(aiRes.reply)) {

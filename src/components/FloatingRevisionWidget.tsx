@@ -330,9 +330,16 @@ export function FloatingRevisionWidget({
                           </>
                         )}
                       </div>
-                      <span className="text-[9px] text-slate-400">
+                      <span
+                        title={
+                          rev.modelUsed
+                            ? `Model berhasil dipakai: ${rev.modelUsed}`
+                            : undefined
+                        }
+                        className="rounded-md bg-slate-800/80 px-1.5 py-0.5 font-mono text-[9px] text-cyan-300"
+                      >
                         {rev.engineUsed === "gemini"
-                          ? "Gemini"
+                          ? rev.modelUsed || "Gemini"
                           : rev.engineUsed === "local_fallback"
                             ? "Fallback"
                             : "Lokal"}
