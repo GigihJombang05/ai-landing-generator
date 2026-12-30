@@ -1170,12 +1170,20 @@ export function LiveSiteExperience() {
             // Ringkas otomatis ke 5-7 poin aksi inti (<=800 karakter) agar hemat token, cepat, & user mudah pilih 1 fokus dulu
             const conciseInstruction = composeRevisionHandoffInstruction(handoff, 800);
             setRevisionDraftInput(conciseInstruction);
+            const totalAttachments =
+              handoff.attachments && handoff.attachments.length > 0
+                ? handoff.attachments.length
+                : handoff.attachment
+                  ? 1
+                  : 0;
             setRevisionAttachment(handoff.attachment ?? null);
             setRevisionTechnicalPlan(handoff.technicalPlan ?? null);
             setRevisionPrefillNotice(
-              handoff.attachment
-                ? `Ringkasan poin aksi inti + lampiran "${handoff.attachment.name}" siap (hemat token). Anda bisa pilih 1 fokus dulu atau langsung tekan Kirim.`
-                : "Ringkasan poin aksi inti (maks. 5–7 poin ringkas) sudah diisi. Anda bisa mengedit/memilih 1 fokus dulu lalu tekan Kirim."
+              totalAttachments > 1
+                ? `Ringkasan poin aksi inti + ${totalAttachments} lampiran (${handoff.attachment?.name || "file"}, +${totalAttachments - 1} lainnya) siap (hemat token). Anda bisa pilih 1 fokus dulu atau langsung tekan Kirim.`
+                : handoff.attachment
+                  ? `Ringkasan poin aksi inti + lampiran "${handoff.attachment.name}" siap (hemat token). Anda bisa pilih 1 fokus dulu atau langsung tekan Kirim.`
+                  : "Ringkasan poin aksi inti (maks. 5–7 poin ringkas) sudah diisi. Anda bisa mengedit/memilih 1 fokus dulu lalu tekan Kirim."
             );
             setIsConsultantOpen(false);
             setIsRevisionWidgetOpen(true);

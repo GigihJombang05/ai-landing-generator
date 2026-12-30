@@ -384,10 +384,13 @@ export function ClientChallengePortal({
                       )}
                       <div className="min-w-0 flex-1">
                         <div className="truncate font-bold">
-                          {consultantHandoff.attachment.name}
+                          {consultantHandoff.attachments &&
+                          consultantHandoff.attachments.length > 1
+                            ? `${consultantHandoff.attachments.length} file terlampir (${consultantHandoff.attachment.name}, +${consultantHandoff.attachments.length - 1} lainnya)`
+                            : consultantHandoff.attachment.name}
                         </div>
                         <div className="text-[10px] opacity-80">
-                          Referensi visual ikut diteruskan ke 3 AI Agent •{" "}
+                          Referensi ikut diteruskan ke 3 AI Agent •{" "}
                           {consultantHandoff.attachment.sizeKb} KB
                         </div>
                       </div>

@@ -390,10 +390,12 @@ function restorePreservedDataImages(
 }
 
 export interface ConsultantAttachmentMeta {
+  id?: string;
   name: string;
   type: string;
   sizeKb: number;
   dataUrl?: string;
+  textContent?: string;
 }
 
 export interface ConsultantTechnicalPlan {
@@ -406,6 +408,7 @@ export interface ConsultantHandoffPayload {
   prompt: string;
   clientRequest?: string;
   attachment?: ConsultantAttachmentMeta;
+  attachments?: ConsultantAttachmentMeta[];
   technicalPlan?: ConsultantTechnicalPlan;
   optionTitle?: string;
 }
@@ -472,10 +475,28 @@ export function composeRevisionHandoffInstruction(
     pushUniqueBullet("Backend", handoff.technicalPlan.backend, 105);
   }
 
-  // 3. Tambahkan lampiran jika ada
-  if (handoff.attachment?.name) {
+  // 3. Tambahkan lampiran jika ada (dukung single maupun multi-file)
+  const handoffAttachments =
+    handoff.attachments && handoff.attachments.length > 0
+      ? handoff.attachments
+      : handoff.attachment
+        ? [handoff.attachment]
+        : [];
+  if (handoffAttachments.length === 1) {
     bullets.push(
-      `- Lampiran visual: ${handoff.attachment.name} (${handoff.attachment.sizeKb} KB)`
+      `- Lampiran referensi: ${handoffAttachments[0].name} (${handoffAttachments[0].sizeKb} KB)`
+    );
+  } else if (handoffAttachments.length > 1) {
+    const names = handoffAttachments
+      .slice(0, 3)
+      .map((f) => f.name)
+      .join(", ");
+    const extra =
+      handoffAttachments.length > 3
+        ? ` (+${handoffAttachments.length - 3} file lainnya)`
+        : "";
+    bullets.push(
+      `- ${handoffAttachments.length} lampiran referensi: ${names}${extra}`
     );
   }
 
@@ -531,41 +552,91 @@ export function composeHandoffInstruction(
       parts.push(`Permintaan Asli Klien: ${reqSnippet}`);
     }
   }
-  if (handoff.attachment?.name) {
+  const handoffAttachments =
+    handoff.attachments && handoff.attachments.length > 0
+      ? handoff.attachments
+      : handoff.attachment
+        ? [handoff.attachment]
+        : [];
+  if (handoffAttachments.length === 1) {
     parts.push(
-      `Lampiran Visual Referensi: ${handoff.attachment.name} (${handoff.attachment.sizeKb} KB)`
+      `Lampiran Referensi: ${handoffAttachments[0].name} (${handoffAttachments[0].sizeKb} KB)`
+    );
+  } else if (handoffAttachments.length > 1) {
+    parts.push(
+      `Lampiran Referensi (${handoffAttachments.length} file): ${handoffAttachments
+        .map((f) => `${f.name} (${f.sizeKb} KB)`)
+        .join(", ")}`
     );
   }
   return parts.join("\n\n").trim();
 }
 
+function normalizeAttachmentList(
+  attachmentOrList?: ConsultantAttachmentMeta | ConsultantAttachmentMeta[]
+): ConsultantAttachmentMeta[] {
+  if (!attachmentOrList) return [];
+  return Array.isArray(attachmentOrList)
+    ? attachmentOrList.filter(Boolean)
+    : [attachmentOrList];
+}
+
 function buildGeminiUserParts(
   userPrompt: string,
-  attachment?: ConsultantAttachmentMeta
+  attachmentOrList?: ConsultantAttachmentMeta | ConsultantAttachmentMeta[]
 ): Array<Record<string, unknown>> {
-  const parts: Array<Record<string, unknown>> = [{ text: userPrompt }];
-  if (
-    attachment?.dataUrl &&
-    /^data:(image\/(jpeg|jpg|png|webp)|application\/pdf);base64,/i.test(
-      attachment.dataUrl
-    )
-  ) {
-    const commaIdx = attachment.dataUrl.indexOf(",");
-    if (commaIdx > 0) {
-      const header = attachment.dataUrl.slice(0, commaIdx);
-      const base64Data = attachment.dataUrl.slice(commaIdx + 1);
-      const mimeMatch = header.match(/data:([^;]+);base64/i);
-      if (base64Data) {
-        parts.push({
-          inlineData: {
-            mimeType: mimeMatch ? mimeMatch[1] : "image/png",
-            data: base64Data,
-          },
-        });
+  const attachments = normalizeAttachmentList(attachmentOrList);
+  const textDocSnippets: string[] = [];
+  const binaryParts: Array<Record<string, unknown>> = [];
+
+  for (const attachment of attachments) {
+    // 1. Gambar (.jpg, .jpeg, .png, .webp) & PDF (.pdf) -> kirim sebagai inlineData base64
+    if (
+      attachment?.dataUrl &&
+      /^data:(image\/(jpeg|jpg|png|webp)|application\/pdf);base64,/i.test(
+        attachment.dataUrl
+      )
+    ) {
+      const commaIdx = attachment.dataUrl.indexOf(",");
+      if (commaIdx > 0) {
+        const header = attachment.dataUrl.slice(0, commaIdx);
+        const base64Data = attachment.dataUrl.slice(commaIdx + 1);
+        const mimeMatch = header.match(/data:([^;]+);base64/i);
+        if (base64Data) {
+          binaryParts.push({
+            inlineData: {
+              mimeType: mimeMatch ? mimeMatch[1] : "image/png",
+              data: base64Data,
+            },
+          });
+        }
       }
+      continue;
+    }
+
+    // 2. File berbasis teks (.txt, .md, .csv) -> sertakan isinya rapi ke konteks prompt
+    if (attachment?.textContent && attachment.textContent.trim().length > 0) {
+      const safeSnippet = attachment.textContent.trim().slice(0, 6000);
+      textDocSnippets.push(
+        `--- ISI FILE LAMPIRAN: ${attachment.name} (${attachment.sizeKb} KB) ---\n${safeSnippet}\n--- AKHIR FILE: ${attachment.name} ---`
+      );
+      continue;
+    }
+
+    // 3. Dokumen Office (.xlsx, .doc, .docx) -> sertakan metadata file agar tetap dianalisis dalam konteks
+    if (attachment?.name) {
+      textDocSnippets.push(
+        `[Dokumen Terlampir: ${attachment.name} • Tipe: ${attachment.type || "dokumen"} • Ukuran: ${attachment.sizeKb} KB]`
+      );
     }
   }
-  return parts;
+
+  const finalPrompt =
+    textDocSnippets.length > 0
+      ? `${userPrompt}\n\n${textDocSnippets.join("\n\n")}`
+      : userPrompt;
+
+  return [{ text: finalPrompt }, ...binaryParts];
 }
 
 function buildGeminiEndpoint(modelId: string): string {
@@ -930,7 +1001,7 @@ async function callGeminiJson<T>(
   systemPrompt: string,
   userPrompt: string,
   apiKey: string,
-  attachment?: ConsultantAttachmentMeta,
+  attachment?: ConsultantAttachmentMeta | ConsultantAttachmentMeta[],
   timeoutMs = 30000,
   generationOpts?: {
     temperature?: number;
@@ -1207,7 +1278,7 @@ async function callGeminiText(
   userPrompt: string,
   apiKey: string,
   options?: {
-    attachment?: ConsultantAttachmentMeta;
+    attachment?: ConsultantAttachmentMeta | ConsultantAttachmentMeta[];
     maxOutputTokens?: number;
     temperature?: number;
     topP?: number;
@@ -4919,6 +4990,7 @@ export interface ConsultWithAIInput {
   history: ConsultantHistoryMessage[];
   currentSite?: LandingPageData;
   attachment?: ConsultantAttachmentMeta;
+  attachments?: ConsultantAttachmentMeta[];
 }
 
 export interface ConsultWithAIResult {
@@ -4974,9 +5046,21 @@ function buildLocalConsultantFallback(
 ): ConsultWithAIResult {
   const raw = input.message.trim();
   const lower = raw.toLowerCase();
-  const attachmentNote = input.attachment
-    ? `Lampiran "${input.attachment.name}" (${input.attachment.sizeKb} KB) telah dicatat dan siap diteruskan ke Build Bot. `
-    : "";
+  const allAttachments =
+    input.attachments && input.attachments.length > 0
+      ? input.attachments
+      : input.attachment
+        ? [input.attachment]
+        : [];
+  const attachmentNote =
+    allAttachments.length === 1
+      ? `Lampiran "${allAttachments[0].name}" (${allAttachments[0].sizeKb} KB) telah dicatat dan siap diteruskan ke Build Bot. `
+      : allAttachments.length > 1
+        ? `${allAttachments.length} lampiran (${allAttachments
+            .slice(0, 3)
+            .map((f) => f.name)
+            .join(", ")}${allAttachments.length > 3 ? `, +${allAttachments.length - 3} lainnya` : ""}) telah dicatat dan siap diteruskan ke Build Bot. `
+        : "";
 
   if (input.mode === "revision" && input.currentSite) {
     const site = input.currentSite;
@@ -5327,10 +5411,17 @@ export async function consultWithAI(
   input: ConsultWithAIInput
 ): Promise<ConsultWithAIResult> {
   const cleaned = input.message.trim();
-  if (!cleaned && !input.attachment) {
+  const allAttachments: ConsultantAttachmentMeta[] =
+    input.attachments && input.attachments.length > 0
+      ? input.attachments
+      : input.attachment
+        ? [input.attachment]
+        : [];
+
+  if (!cleaned && allAttachments.length === 0) {
     return {
       reply:
-        "Ceritakan bisnis, kendala, atau unggah referensi desain (.jpg/.png/.pdf) — saya akan merumuskan solusi teknis 3 lapis (UI/UX, Frontend, Backend).",
+        "Ceritakan bisnis, kendala, atau unggah beberapa file sekaligus (gambar, PDF, CSV, Excel, dokumen) — saya akan merumuskan solusi teknis 3 lapis (UI/UX, Frontend, Backend).",
       agentRoles: ["CS", "Data Analis", "UI/UX"],
       options: [],
       usedGemini: false,
@@ -5349,16 +5440,16 @@ export async function consultWithAI(
     input.mode === "generator"
       ? `Kamu adalah Principal Solutions Architect & AI Consultant Bot dari TerasTech yang menggabungkan keahlian CS, Data Analis, UI/UX Designer, Frontend Engineer, dan Backend Engineer.
 ATURAN WAJIB (RESPONS HARUS TAJAM, KONKRET, DAN TIDAK LUGU):
-1. Setiap kali klien mengirim permintaan (teks, transkrip voice, atau gambar/PDF), WAJIB rumuskan minimal 2 OPSI BERBEDA (Opsi 1 & Opsi 2) dengan pendekatan teknis konkret dalam 3 LAPIS pada field "technicalPlan":
+1. Setiap kali klien mengirim permintaan (teks, transkrip voice, atau beberapa file lampiran sekaligus: gambar, PDF, CSV, TXT, MD, Excel, dokumen), WAJIB rumuskan minimal 2 OPSI BERBEDA (Opsi 1 & Opsi 2) dengan pendekatan teknis konkret dalam 3 LAPIS pada field "technicalPlan":
    - "uiux": Struktur layout spesifik, hierarki hero (split/full-bleed/centered), palet warna (sebutkan warna & hex/mood), pasangan tipografi, section yang dibangun, serta responsivitas HP & Desktop.
    - "frontend": Komponen interaktif nyata (keranjang belanja/kalkulator harga/stepper booking/filter kategori), validasi form, state manajemen, transisi UI, dan strategi gambar relevan.
    - "backend": Tabel PostgreSQL (public.sites, public.business_orders, public.payment_proofs, public.prompt_history), endpoint API nyata (POST /api/sites, POST /api/orders, GET /api/orders/:slug, POST /api/payment-proofs), prefix kode transaksi sesuai bisnis (REG-/INV-/BKG-/ORD-/KNS-), serta sinkronisasi lintas perangkat.
-2. Jika klien melampirkan GAMBAR referensi desain / produk / logo / screenshot, WAJIB analisis isi gambar tersebut secara nyata (warna dominan, gaya visual, struktur layout, atau jenis produk di gambar) dan sebutkan hasil pengamatannya di "reply" & "technicalPlan.uiux".
+2. Jika klien melampirkan SATU ATAU BANYAK FILE (gambar referensi desain/produk/logo/screenshot, dokumen PDF, data CSV/TXT/MD, atau dokumen bisnis), WAJIB analisis SEMUA lampiran tersebut secara komprehensif (warna dominan, gaya visual, struktur layout, daftar produk/harga dari CSV/PDF/dokumen) dan sebutkan temuannya secara spesifik di "reply", "technicalPlan", dan "prompt".
 3. Setiap opsi WAJIB memiliki "prompt" lengkap & eksekutif yang siap langsung dimasukkan ke Prompt & Brief untuk men-generate website produksi.
 
 Keluarkan HANYA 1 objek JSON valid:
 {
-  "reply": "Analisis tajam, konkret & ramah dalam Bahasa Indonesia (2-3 kalimat, merujuk langsung permintaan klien & gambar bila ada)",
+  "reply": "Analisis tajam, konkret & ramah dalam Bahasa Indonesia (2-3 kalimat, merujuk langsung permintaan klien & seluruh file lampiran bila ada)",
   "agentRoles": ["CS", "Data Analis", "UI/UX"],
   "suggestedFlowLabel": "Label singkat alur bisnis utama + prefix kode transaksi",
   "options": [
@@ -5396,12 +5487,12 @@ ATURAN WAJIB (RESPONS HARUS TAJAM, KONKRET, DAN TIDAK LUGU):
    - "uiux": Perubahan konkret pada layout, hierarki hero, palet warna/customTheme, tipografi, section yang ditambah/diubah, serta responsivitas HP/Desktop.
    - "frontend": Perubahan komponen interaktif, validasi form, state (keranjang/kalkulator/slot booking/filter kategori), animasi, dan integrasi gambar relevan (atau pemasangan gambar yang baru di-upload klien bila diminta).
    - "backend": Perubahan payload/data website di PostgreSQL (POST /api/sites), transaksi di public.business_orders (/api/orders, kode REG-/INV-/BKG-/ORD-/KNS-), /api/payment-proofs, dan sinkronisasi AGENTS.md/PRD.md.
-2. Jika klien melampirkan GAMBAR (referensi desain / foto produk / logo / screenshot), WAJIB analisis detail visual gambar tersebut (warna dominan, suasana, tata letak, objek) dan jadikan acuan konkret di "reply", "technicalPlan", dan "prompt".
+2. Jika klien melampirkan SATU ATAU BANYAK FILE (gambar referensi desain/foto produk/logo/screenshot, dokumen PDF, data CSV/TXT/MD, atau dokumen bisnis), WAJIB analisis seluruh lampiran tersebut (warna dominan, suasana, tata letak, daftar item/harga/data dari dokumen) dan jadikan acuan konkret di "reply", "technicalPlan", dan "prompt".
 3. Field "prompt" WAJIB berupa perintah revisi terstruktur, spesifik, dan langsung bisa dieksekusi oleh AI Revisi (sebutkan target warna/hex, judul, paket/harga, section, tipografi, atau pemasangan gambar secara eksplisit — DILARANG kalimat obrolan kabur).
 
 Keluarkan HANYA 1 objek JSON valid:
 {
-  "reply": "Audit tajam & konkret terhadap website aktif + lampiran gambar klien dalam Bahasa Indonesia (2-3 kalimat)",
+  "reply": "Audit tajam & konkret terhadap website aktif + seluruh file lampiran klien dalam Bahasa Indonesia (2-3 kalimat)",
   "agentRoles": ["CS", "Data Analis", "UI/UX"],
   "suggestedFlowLabel": "Fokus revisi 3 lapis",
   "options": [
@@ -5446,19 +5537,25 @@ Keluarkan HANYA 1 objek JSON valid:
       ? `\nKonteks Website Aktif:\n- Brand: ${input.currentSite.brandName}\n- Kategori: ${input.currentSite.categoryLabel}\n- Domain: ${input.currentSite.domainCategory ?? "umum"}\n- Palet: ${input.currentSite.paletteId}\n- Color Mode: ${input.currentSite.colorMode ?? "light"}\n- Font Pair: ${input.currentSite.fontPair ?? "sans"}\n- Flow Bisnis: ${resolveBusinessFlow(input.currentSite).businessFlowType} (${resolveBusinessFlow(input.currentSite).businessFlowTitle})\n- Jumlah Item/Paket: ${resolveBusinessFlow(input.currentSite).businessFlowItems.length}\n- Promo: ${input.currentSite.promoBanner.enabled ? "Aktif" : "Belum"}\n- About: ${input.currentSite.showAbout ? "Aktif" : "Belum"}\n- FAQ: ${input.currentSite.showFaq ? "Aktif" : "Belum"}\n`
       : "";
 
-  const attachmentContext = input.attachment
-    ? `\nLampiran file klien: ${input.attachment.name} (${input.attachment.type}, ${input.attachment.sizeKb} KB). Wajib analisis visual/isi lampiran ini.\n`
-    : "";
+  const attachmentContext =
+    allAttachments.length > 0
+      ? `\nDaftar ${allAttachments.length} file lampiran klien (WAJIB analisis semuanya secara menyeluruh):\n${allAttachments
+          .map(
+            (att, idx) =>
+              `${idx + 1}. ${att.name} (${att.type || "file"}, ${att.sizeKb} KB)`
+          )
+          .join("\n")}\n`
+      : "";
 
   const userPrompt = `${siteContext}${attachmentContext}${historySummary ? `Riwayat percakapan terakhir:\n${historySummary}\n\n` : ""}Pesan klien terbaru:
-"${cleaned || "Analisis lampiran gambar ini dan berikan 2 opsi teknis lengkap 3 lapis (UI/UX, Frontend, Backend)."}"`;
+"${cleaned || `Analisis ${allAttachments.length > 1 ? `${allAttachments.length} file lampiran` : "lampiran file"} ini dan berikan 2 opsi teknis lengkap 3 lapis (UI/UX, Frontend, Backend).`}"`;
 
   return runWithGlobalGeminiLock("AI Consultant sedang menganalisis...", async () => {
   try {
     const requestBody = {
       systemInstruction: { parts: [{ text: systemPrompt }] },
       contents: [
-        { role: "user", parts: buildGeminiUserParts(userPrompt, input.attachment) },
+        { role: "user", parts: buildGeminiUserParts(userPrompt, allAttachments) },
       ],
       generationConfig: {
         responseMimeType: "application/json",

@@ -8,13 +8,17 @@ import {
   ArrowRight,
   Bot,
   Check,
+  FileCode2,
+  FileSpreadsheet,
   FileText,
   KeyRound,
   LayoutTemplate,
   Loader2,
   MessageSquare,
   Palette,
+  Paperclip,
   Sparkles,
+  UploadCloud,
   User,
   Volume2,
   VolumeX,
@@ -22,7 +26,10 @@ import {
 } from "lucide-react";
 import {
   AIComposerBar,
+  formatAttachmentSize,
+  getAttachmentCategory,
   type ComposerAttachment,
+  type DroppedFilesBatch,
 } from "@/components/AIComposerBar";
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
 import { useGeminiGuard } from "@/hooks/useGeminiGuard";
@@ -51,6 +58,7 @@ interface ConsultantChatItem {
   agentRoles?: ConsultantAgentRole[];
   options?: ConsultantDesignOption[];
   attachment?: ComposerAttachment;
+  attachments?: ComposerAttachment[];
   usedGemini?: boolean;
   modelUsed?: string;
   errorMessage?: string;
@@ -138,8 +146,8 @@ function createInitialConsultantMessage(
     agentRoles: ["CS", "Data Analis", "UI/UX"],
     text:
       contextMode === "generator"
-        ? "Halo! Saya AI Consultant Bot (CS, Data Analis & UI/UX). Ceritakan ide bisnis lewat chat/suara atau unggah referensi desain (.jpg, .png, .pdf) — saya akan siapkan minimal 2 opsi konsep UI/UX siap kirim ke Build Bot."
-        : `Halo! Saya AI Consultant Bot (CS, Data Analis & UI/UX) untuk ${brandName || "website Anda"}. Ceritakan kendala atau unggah referensi desain (.jpg, .png, .pdf) — saya siapkan 2 opsi revisi terbaik untuk Build Bot.`,
+        ? "Halo! Saya AI Consultant Bot (CS, Data Analis & UI/UX). Ceritakan ide bisnis lewat chat/suara atau unggah beberapa file sekaligus (gambar, PDF, CSV, Excel, dokumen) — saya akan siapkan minimal 2 opsi konsep UI/UX siap kirim ke Build Bot."
+        : `Halo! Saya AI Consultant Bot (CS, Data Analis & UI/UX) untuk ${brandName || "website Anda"}. Ceritakan kendala atau unggah beberapa file sekaligus (gambar, PDF, CSV, Excel, dokumen) — saya siapkan 2 opsi revisi terbaik untuk Build Bot.`,
     timestamp: "Siaga",
   };
 }
@@ -402,9 +410,13 @@ export function ConsultantPanel({
     technicalPlan?: ConsultantTechnicalPlan;
   } | null>(null);
   const [composerDraft, setComposerDraft] = useState("");
-  const [latestAttachment, setLatestAttachment] = useState<
-    ComposerAttachment | undefined
-  >(undefined);
+  const [latestAttachments, setLatestAttachments] = useState<
+    ComposerAttachment[]
+  >([]);
+  const [droppedFilesBatch, setDroppedFilesBatch] =
+    useState<DroppedFilesBatch | null>(null);
+  const [isDraggingPanel, setIsDraggingPanel] = useState(false);
+  const panelDragDepthRef = useRef(0);
   const [aiErrorNotice, setAiErrorNotice] = useState<string | null>(null);
 
   const designReferences = useMemo(
@@ -466,11 +478,19 @@ export function ConsultantPanel({
     async (
       rawText: string,
       source: "chat" | "voice",
-      attachment?: ComposerAttachment
+      attachment?: ComposerAttachment,
+      attachments?: ComposerAttachment[]
     ) => {
       const cleaned = rawText.trim();
+      const incomingList: ComposerAttachment[] =
+        attachments && attachments.length > 0
+          ? attachments
+          : attachment
+            ? [attachment]
+            : [];
+
       if (
-        (!cleaned && !attachment) ||
+        (!cleaned && incomingList.length === 0) ||
         isThinkingRef.current ||
         isGeminiGlobalLocked()
       ) {
@@ -480,17 +500,28 @@ export function ConsultantPanel({
       isThinkingRef.current = true;
       setIsThinking(true);
 
-      if (attachment) {
-        setLatestAttachment(attachment);
+      if (incomingList.length > 0) {
+        setLatestAttachments(incomingList);
       }
+
+      const primaryIncoming =
+        incomingList.find(
+          (f) => f.dataUrl && f.dataUrl.startsWith("data:image/")
+        ) ?? incomingList[0];
 
       const userMsg: ConsultantChatItem = {
         id: `c-user-${Date.now()}`,
         role: "user",
         text:
           cleaned ||
-          `Lampiran referensi: ${attachment?.name || "Dokumen"}`,
-        attachment,
+          (incomingList.length === 1
+            ? `Lampiran file: ${incomingList[0].name}`
+            : `${incomingList.length} file terlampir: ${incomingList
+                .slice(0, 3)
+                .map((f) => f.name)
+                .join(", ")}${incomingList.length > 3 ? ` (+${incomingList.length - 3} lainnya)` : ""}`),
+        attachment: primaryIncoming,
+        attachments: incomingList.length > 0 ? incomingList : undefined,
         timestamp: formatNowTime(),
       };
       const withUser = [...messagesRef.current, userMsg];
@@ -505,14 +536,21 @@ export function ConsultantPanel({
             text: item.text,
           }));
 
-        const effectiveAttachment = attachment ?? latestAttachment;
+        const effectiveAttachments =
+          incomingList.length > 0 ? incomingList : latestAttachments;
+        const effectivePrimary =
+          effectiveAttachments.find(
+            (f) => f.dataUrl && f.dataUrl.startsWith("data:image/")
+          ) ?? effectiveAttachments[0];
 
         const res = await consultWithAI({
           mode: contextMode,
           message: cleaned,
           history: historyPayload,
           currentSite: activePage,
-          attachment: effectiveAttachment,
+          attachment: effectivePrimary,
+          attachments:
+            effectiveAttachments.length > 0 ? effectiveAttachments : undefined,
         });
 
         setAiErrorNotice(res.errorMessage ?? null);
@@ -541,7 +579,7 @@ export function ConsultantPanel({
         setIsThinking(false);
       }
     },
-    [contextMode, activePage, latestAttachment, tts]
+    [contextMode, activePage, latestAttachments, tts]
   );
 
   const handleCloseSafe = () => {
@@ -566,14 +604,60 @@ export function ConsultantPanel({
     if (tts.isSpeaking) tts.stop();
     setSavedOptionNotice(null);
     setActiveView("chat");
+    const primaryAttachment =
+      latestAttachments.find(
+        (f) => f.dataUrl && f.dataUrl.startsWith("data:image/")
+      ) ?? latestAttachments[0];
     onApplyRecommendation({
       prompt: promptText,
       clientRequest: buildClientRequestSummary(),
-      attachment: latestAttachment,
+      attachment: primaryAttachment,
+      attachments:
+        latestAttachments.length > 0 ? latestAttachments : undefined,
       technicalPlan,
       optionTitle,
     });
     onClose();
+  };
+
+  const handlePanelDragEnter = (event: React.DragEvent<HTMLDivElement>) => {
+    if (isReferenceView || isThinking || geminiGuard.isLocked) return;
+    if (!event.dataTransfer.types.includes("Files")) return;
+    event.preventDefault();
+    event.stopPropagation();
+    panelDragDepthRef.current += 1;
+    setIsDraggingPanel(true);
+  };
+
+  const handlePanelDragOver = (event: React.DragEvent<HTMLDivElement>) => {
+    if (isReferenceView || isThinking || geminiGuard.isLocked) return;
+    if (!event.dataTransfer.types.includes("Files")) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+
+  const handlePanelDragLeave = (event: React.DragEvent<HTMLDivElement>) => {
+    if (isReferenceView) return;
+    event.preventDefault();
+    event.stopPropagation();
+    panelDragDepthRef.current = Math.max(0, panelDragDepthRef.current - 1);
+    if (panelDragDepthRef.current === 0) {
+      setIsDraggingPanel(false);
+    }
+  };
+
+  const handlePanelDrop = (event: React.DragEvent<HTMLDivElement>) => {
+    if (isReferenceView || isThinking || geminiGuard.isLocked) return;
+    event.preventDefault();
+    event.stopPropagation();
+    panelDragDepthRef.current = 0;
+    setIsDraggingPanel(false);
+    const dropped = event.dataTransfer.files
+      ? Array.from(event.dataTransfer.files)
+      : [];
+    if (dropped.length > 0) {
+      setDroppedFilesBatch({ id: Date.now(), files: dropped });
+    }
   };
 
   const handleDiscussReference = (item: DesignReferenceItem) => {
@@ -615,7 +699,7 @@ export function ConsultantPanel({
 
   const panelContent = (
     <div
-      className={`flex flex-col overflow-hidden rounded-2xl border shadow-2xl transition-[width,max-width] duration-200 ${
+      className={`relative flex flex-col overflow-hidden rounded-2xl border shadow-2xl transition-[width,max-width] duration-200 ${
         isFloating
           ? isReferenceView
             ? "h-[min(calc(100dvh-5.5rem),620px)] max-h-[calc(100dvh-5.5rem)] w-[calc(100vw-2rem)] max-w-[660px] border-white/10 bg-[#0b1020]/95 text-slate-100 shadow-[0_20px_70px_rgba(0,0,0,0.65)] backdrop-blur-xl"
@@ -623,7 +707,25 @@ export function ConsultantPanel({
           : "h-[min(calc(100dvh-5.5rem),660px)] max-h-[calc(100dvh-5.5rem)] w-full max-w-2xl border-slate-200/85 bg-white text-slate-900 dark:border-white/10 dark:bg-[#0c1324] dark:text-slate-100"
       }`}
       onClick={(e) => e.stopPropagation()}
+      onDragEnter={handlePanelDragEnter}
+      onDragOver={handlePanelDragOver}
+      onDragLeave={handlePanelDragLeave}
+      onDrop={handlePanelDrop}
     >
+      {/* Full-Panel Drag & Drop Multi-File Overlay */}
+      {!isReferenceView && isDraggingPanel && (
+        <div className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-cyan-400 bg-slate-950/85 p-6 text-center backdrop-blur-sm">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-500/20 text-cyan-300 ring-1 ring-cyan-400/40">
+            <UploadCloud className="h-6 w-6" />
+          </div>
+          <div className="text-sm font-extrabold text-white">
+            Lepaskan Banyak File Sekaligus di Sini
+          </div>
+          <div className="max-w-xs text-[11px] text-cyan-200/90">
+            Mendukung gambar (.jpg, .png, .webp), PDF, CSV, Excel (.xlsx), TXT, MD, dan Word (.doc/.docx)
+          </div>
+        </div>
+      )}
       {/* Header with CS, Data Analis, UI/UX Role Badges */}
       <div
         className={`shrink-0 border-b ${
@@ -974,29 +1076,64 @@ export function ConsultantPanel({
                   </div>
                 )}
 
-                {/* Uploaded File Preview inside User Bubble */}
-                {!isAssistant && msg.attachment && (
-                  <div className="flex items-center gap-2 rounded-xl bg-white/15 px-2.5 py-1.5 text-[11px]">
-                    {msg.attachment.dataUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={msg.attachment.dataUrl}
-                        alt={msg.attachment.name}
-                        className="h-8 w-8 shrink-0 rounded-md object-cover"
-                      />
-                    ) : (
-                      <FileText className="h-4 w-4 shrink-0" />
-                    )}
-                    <div className="min-w-0">
-                      <div className="truncate font-semibold">
-                        {msg.attachment.name}
+                {/* Uploaded File(s) Summary inside User Bubble (Single or Multi-File) */}
+                {!isAssistant &&
+                  (() => {
+                    const msgFiles =
+                      msg.attachments && msg.attachments.length > 0
+                        ? msg.attachments
+                        : msg.attachment
+                          ? [msg.attachment]
+                          : [];
+                    if (msgFiles.length === 0) return null;
+                    return (
+                      <div className="space-y-1.5">
+                        {msgFiles.length > 1 && (
+                          <div className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold">
+                            <Paperclip className="h-3 w-3" />
+                            <span>{msgFiles.length} file terlampir</span>
+                          </div>
+                        )}
+                        <div className="flex flex-wrap gap-1.5">
+                          {msgFiles.map((file, fileIdx) => {
+                            const cat = getAttachmentCategory(file);
+                            const isImg =
+                              cat === "image" &&
+                              Boolean(file.dataUrl?.startsWith("data:image/"));
+                            return (
+                              <div
+                                key={file.id || `${msg.id}-att-${fileIdx}`}
+                                className="flex max-w-full items-center gap-2 rounded-xl bg-white/15 px-2.5 py-1.5 text-[11px]"
+                              >
+                                {isImg ? (
+                                  // eslint-disable-next-line @next/next/no-img-element
+                                  <img
+                                    src={file.dataUrl}
+                                    alt={file.name}
+                                    className="h-8 w-8 shrink-0 rounded-md object-cover"
+                                  />
+                                ) : cat === "spreadsheet" ? (
+                                  <FileSpreadsheet className="h-4 w-4 shrink-0 text-emerald-200" />
+                                ) : cat === "text" ? (
+                                  <FileCode2 className="h-4 w-4 shrink-0 text-cyan-200" />
+                                ) : (
+                                  <FileText className="h-4 w-4 shrink-0 text-white/90" />
+                                )}
+                                <div className="min-w-0">
+                                  <div className="max-w-[165px] truncate font-semibold">
+                                    {file.name}
+                                  </div>
+                                  <div className="text-[9px] opacity-80">
+                                    {formatAttachmentSize(file.sizeKb)}
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
                       </div>
-                      <div className="text-[9px] opacity-80">
-                        {msg.attachment.sizeKb} KB
-                      </div>
-                    </div>
-                  </div>
-                )}
+                    );
+                  })()}
 
                 <p className="whitespace-pre-line">{msg.text}</p>
 
@@ -1092,9 +1229,11 @@ export function ConsultantPanel({
                               }`}
                             >
                               <span>
-                                {latestAttachment
-                                  ? `Lampiran "${latestAttachment.name}" ikut diteruskan`
-                                  : "Pilih langkah selanjutnya:"}
+                                {latestAttachments.length === 1
+                                  ? `Lampiran "${latestAttachments[0].name}" ikut diteruskan`
+                                  : latestAttachments.length > 1
+                                    ? `${latestAttachments.length} lampiran (${latestAttachments[0].name}, +${latestAttachments.length - 1} lainnya) ikut diteruskan`
+                                    : "Pilih langkah selanjutnya:"}
                               </span>
                               {isSavedDraft && (
                                 <span className="inline-flex items-center gap-1 text-cyan-600 dark:text-cyan-300">
@@ -1364,11 +1503,12 @@ export function ConsultantPanel({
           allowUpload={true}
           value={composerDraft}
           onValueChange={setComposerDraft}
-          placeholder="Ceritakan bisnis Anda atau lampirkan referensi .jpg/.png/.pdf..."
+          droppedFilesBatch={droppedFilesBatch}
+          placeholder="Ceritakan bisnis Anda atau unggah beberapa file sekaligus (gambar, PDF, CSV, Excel, dokumen)..."
           isProcessing={isThinking}
-          onSubmit={(text, source, attachment) => {
+          onSubmit={(text, source, attachment, attachments) => {
             setComposerDraft("");
-            void handleSendMessage(text, source, attachment);
+            void handleSendMessage(text, source, attachment, attachments);
           }}
         />
       </div>

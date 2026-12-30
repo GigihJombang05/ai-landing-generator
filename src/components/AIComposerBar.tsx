@@ -1,25 +1,36 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
   ArrowUp,
   Clock,
+  FileCode2,
+  FileSpreadsheet,
   FileText,
   Loader2,
   Mic,
   MicOff,
   Paperclip,
+  Plus,
+  UploadCloud,
   X,
 } from "lucide-react";
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
 import { useGeminiGuard } from "@/hooks/useGeminiGuard";
 
 export interface ComposerAttachment {
+  id?: string;
   name: string;
   type: string;
   sizeKb: number;
   dataUrl?: string;
+  textContent?: string;
+}
+
+export interface DroppedFilesBatch {
+  id: number;
+  files: File[];
 }
 
 interface AIComposerBarProps {
@@ -30,20 +41,134 @@ interface AIComposerBarProps {
   placeholder: string;
   isProcessing?: boolean;
   resetSignal?: number;
+  droppedFilesBatch?: DroppedFilesBatch | null;
   onSubmit: (
     text: string,
     source: "chat" | "voice",
-    attachment?: ComposerAttachment
+    attachment?: ComposerAttachment,
+    attachments?: ComposerAttachment[]
   ) => void;
 }
+
+const ACCEPTED_EXTENSIONS = [
+  ".jpg",
+  ".jpeg",
+  ".png",
+  ".webp",
+  ".pdf",
+  ".txt",
+  ".md",
+  ".csv",
+  ".xlsx",
+  ".doc",
+  ".docx",
+];
 
 const ACCEPTED_MIME_TYPES = new Set([
   "image/jpeg",
   "image/jpg",
   "image/png",
+  "image/webp",
   "application/pdf",
+  "text/plain",
+  "text/markdown",
+  "text/csv",
+  "application/csv",
+  "application/vnd.ms-excel",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 ]);
-const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
+
+const ACCEPT_ATTR = [
+  ...ACCEPTED_EXTENSIONS,
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "application/pdf",
+  "text/plain",
+  "text/markdown",
+  "text/csv",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+].join(",");
+
+const MAX_SINGLE_FILE_BYTES = 8 * 1024 * 1024; // 8 MB per file
+const MAX_TOTAL_UPLOAD_BYTES = 18 * 1024 * 1024; // 18 MB total
+const MAX_ATTACHED_FILES = 10;
+const MAX_TEXT_CONTENT_CHARS = 6000;
+
+export function formatAttachmentSize(sizeKb: number): string {
+  if (sizeKb >= 1024) {
+    return `${(sizeKb / 1024).toFixed(1)} MB`;
+  }
+  return `${Math.max(1, Math.round(sizeKb))} KB`;
+}
+
+export function getAttachmentCategory(
+  file: Pick<ComposerAttachment, "name" | "type">
+): "image" | "pdf" | "spreadsheet" | "text" | "doc" {
+  const lowerName = file.name.toLowerCase();
+  const lowerType = (file.type || "").toLowerCase();
+  if (
+    lowerType.startsWith("image/") ||
+    /\.(jpg|jpeg|png|webp)$/i.test(lowerName)
+  ) {
+    return "image";
+  }
+  if (lowerType.includes("pdf") || lowerName.endsWith(".pdf")) {
+    return "pdf";
+  }
+  if (
+    lowerName.endsWith(".csv") ||
+    lowerName.endsWith(".xlsx") ||
+    lowerType.includes("spreadsheet") ||
+    lowerType.includes("excel") ||
+    lowerType.includes("csv")
+  ) {
+    return "spreadsheet";
+  }
+  if (
+    lowerName.endsWith(".txt") ||
+    lowerName.endsWith(".md") ||
+    lowerType.startsWith("text/")
+  ) {
+    return "text";
+  }
+  return "doc";
+}
+
+function getExtensionBadge(name: string): string {
+  const dotIdx = name.lastIndexOf(".");
+  if (dotIdx < 0 || dotIdx === name.length - 1) return "FILE";
+  return name.slice(dotIdx + 1).toUpperCase().slice(0, 4);
+}
+
+function readFileAsDataUrl(file: File): Promise<string | undefined> {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () =>
+      resolve(typeof reader.result === "string" ? reader.result : undefined);
+    reader.onerror = () => resolve(undefined);
+    reader.readAsDataURL(file);
+  });
+}
+
+function readFileAsText(file: File): Promise<string | undefined> {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        resolve(reader.result.slice(0, MAX_TEXT_CONTENT_CHARS));
+      } else {
+        resolve(undefined);
+      }
+    };
+    reader.onerror = () => resolve(undefined);
+    reader.readAsText(file, "utf-8");
+  });
+}
 
 export function AIComposerBar({
   surface = "auto",
@@ -53,12 +178,15 @@ export function AIComposerBar({
   placeholder,
   isProcessing = false,
   resetSignal = 0,
+  droppedFilesBatch = null,
   onSubmit,
 }: AIComposerBarProps) {
   const isControlled =
     typeof value === "string" && typeof onValueChange === "function";
   const [internalText, setInternalText] = useState("");
-  const [attachment, setAttachment] = useState<ComposerAttachment | null>(null);
+  const [attachedFiles, setAttachedFiles] = useState<ComposerAttachment[]>([]);
+  const [isReadingFiles, setIsReadingFiles] = useState(false);
+  const [isDraggingLocal, setIsDraggingLocal] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [usedVoiceForDraft, setUsedVoiceForDraft] = useState(false);
   const geminiGuard = useGeminiGuard();
@@ -66,12 +194,19 @@ export function AIComposerBar({
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const attachedFilesRef = useRef<ComposerAttachment[]>(attachedFiles);
+  const lastProcessedBatchIdRef = useRef<number>(0);
+  const dragDepthRef = useRef<number>(0);
   const baseDraftBeforeVoiceRef = useRef<string>("");
   const suppressNextVoiceCommitRef = useRef<boolean>(false);
   const lastTranscriptRef = useRef<{ text: string; at: number }>({
     text: "",
     at: 0,
   });
+
+  useEffect(() => {
+    attachedFilesRef.current = attachedFiles;
+  }, [attachedFiles]);
 
   const textValue = isControlled ? value : internalText;
   const setTextValue = (next: string) => {
@@ -109,7 +244,6 @@ export function AIComposerBar({
       const combined = existing ? `${existing} ${cleaned}` : cleaned;
       setTextValue(combined);
       setUsedVoiceForDraft(true);
-      // Focus textarea so client can review/edit transcript before clicking Send/Generate
       window.setTimeout(() => {
         textareaRef.current?.focus();
       }, 60);
@@ -140,7 +274,7 @@ export function AIComposerBar({
     clearSpeechErrorRef.current();
     const timer = window.setTimeout(() => {
       setInternalText("");
-      setAttachment(null);
+      setAttachedFiles([]);
       setUploadError(null);
       setUsedVoiceForDraft(false);
     }, 0);
@@ -163,74 +297,227 @@ export function AIComposerBar({
     el.style.height = `${nextHeight}px`;
   }, [effectiveDisplayValue]);
 
+  const processIncomingFiles = useCallback(async (fileList: File[]) => {
+    if (!allowUpload || fileList.length === 0) return;
+
+    setIsReadingFiles(true);
+    const errors: string[] = [];
+    const current = [...attachedFilesRef.current];
+    let currentTotalBytes = current.reduce(
+      (sum, item) => sum + item.sizeKb * 1024,
+      0
+    );
+    const nextAdditions: ComposerAttachment[] = [];
+
+    try {
+      for (const file of fileList) {
+        if (current.length + nextAdditions.length >= MAX_ATTACHED_FILES) {
+          errors.push(
+            `Maksimal ${MAX_ATTACHED_FILES} file per pengiriman.`
+          );
+          break;
+        }
+
+        const lowerName = file.name.toLowerCase();
+        const validExtension = ACCEPTED_EXTENSIONS.some((ext) =>
+          lowerName.endsWith(ext)
+        );
+        if (!ACCEPTED_MIME_TYPES.has(file.type) && !validExtension) {
+          errors.push(
+            `"${file.name}" tidak didukung (dukung gambar .jpg/.png/.webp, PDF, TXT, MD, CSV, XLSX, DOC/DOCX).`
+          );
+          continue;
+        }
+
+        if (file.size > MAX_SINGLE_FILE_BYTES) {
+          errors.push(`"${file.name}" melebihi batas 8 MB per file.`);
+          continue;
+        }
+
+        if (currentTotalBytes + file.size > MAX_TOTAL_UPLOAD_BYTES) {
+          errors.push(
+            `"${file.name}" dilewati karena total lampiran melebihi batas aman 18 MB.`
+          );
+          continue;
+        }
+
+        const sizeKb = Math.max(1, Math.round(file.size / 1024));
+        const isDuplicate = [...current, ...nextAdditions].some(
+          (item) => item.name === file.name && item.sizeKb === sizeKb
+        );
+        if (isDuplicate) {
+          continue;
+        }
+
+        const isImage =
+          file.type.startsWith("image/") ||
+          /\.(jpg|jpeg|png|webp)$/i.test(lowerName);
+        const isPdf =
+          file.type === "application/pdf" || lowerName.endsWith(".pdf");
+        const isTextReadable =
+          lowerName.endsWith(".txt") ||
+          lowerName.endsWith(".md") ||
+          lowerName.endsWith(".csv") ||
+          file.type === "text/plain" ||
+          file.type === "text/markdown" ||
+          file.type === "text/csv" ||
+          file.type === "application/csv";
+
+        let dataUrl: string | undefined;
+        let textContent: string | undefined;
+
+        if (isImage || isPdf) {
+          dataUrl = await readFileAsDataUrl(file);
+        } else if (isTextReadable) {
+          textContent = await readFileAsText(file);
+        }
+
+        const fallbackMime = isPdf
+          ? "application/pdf"
+          : isImage
+            ? "image/png"
+            : lowerName.endsWith(".csv")
+              ? "text/csv"
+              : lowerName.endsWith(".md")
+                ? "text/markdown"
+                : lowerName.endsWith(".txt")
+                  ? "text/plain"
+                  : lowerName.endsWith(".xlsx")
+                    ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                    : lowerName.endsWith(".docx")
+                      ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                      : "application/octet-stream";
+
+        nextAdditions.push({
+          id: `att-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          name: file.name,
+          type: file.type || fallbackMime,
+          sizeKb,
+          dataUrl,
+          textContent,
+        });
+        currentTotalBytes += file.size;
+      }
+
+      if (nextAdditions.length > 0) {
+        setAttachedFiles((prev) => [...prev, ...nextAdditions]);
+      }
+      setUploadError(errors.length > 0 ? errors[0] : null);
+    } finally {
+      setIsReadingFiles(false);
+    }
+  }, [allowUpload]);
+
+  // Terima batch file hasil drag & drop dari container parent (ConsultantPanel)
+  useEffect(() => {
+    if (
+      !droppedFilesBatch ||
+      droppedFilesBatch.id === lastProcessedBatchIdRef.current ||
+      droppedFilesBatch.files.length === 0
+    ) {
+      return;
+    }
+    lastProcessedBatchIdRef.current = droppedFilesBatch.id;
+    void processIncomingFiles(droppedFilesBatch.files);
+  }, [droppedFilesBatch, processIncomingFiles]);
+
   const isDarkSurface = surface === "dark";
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
+    const picked = event.target.files ? Array.from(event.target.files) : [];
     event.target.value = "";
-    if (!file) return;
+    if (picked.length === 0) return;
+    void processIncomingFiles(picked);
+  };
 
-    const lowerName = file.name.toLowerCase();
-    const validExtension =
-      lowerName.endsWith(".jpg") ||
-      lowerName.endsWith(".jpeg") ||
-      lowerName.endsWith(".png") ||
-      lowerName.endsWith(".pdf");
-
-    if (!ACCEPTED_MIME_TYPES.has(file.type) && !validExtension) {
-      setUploadError("Format file didukung: .jpg, .png, atau .pdf.");
-      return;
-    }
-
-    if (file.size > MAX_UPLOAD_BYTES) {
-      setUploadError("Ukuran file maksimal 5 MB.");
-      return;
-    }
-
+  const handleRemoveFile = (idOrIndex: string | number) => {
+    setAttachedFiles((prev) =>
+      prev.filter((item, idx) =>
+        typeof idOrIndex === "string" && item.id
+          ? item.id !== idOrIndex
+          : idx !== idOrIndex
+      )
+    );
     setUploadError(null);
-    const sizeKb = Math.max(1, Math.round(file.size / 1024));
+  };
 
-    if (file.type.startsWith("image/") || /\.(jpg|jpeg|png)$/i.test(lowerName)) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        setAttachment({
-          name: file.name,
-          type: file.type || "image/png",
-          sizeKb,
-          dataUrl: typeof reader.result === "string" ? reader.result : undefined,
-        });
-      };
-      reader.readAsDataURL(file);
-    } else {
-      setAttachment({
-        name: file.name,
-        type: file.type || "application/pdf",
-        sizeKb,
-      });
+  const handleDragEnter = (event: React.DragEvent<HTMLDivElement>) => {
+    if (!allowUpload || effectiveBusy) return;
+    if (!event.dataTransfer.types.includes("Files")) return;
+    event.preventDefault();
+    event.stopPropagation();
+    dragDepthRef.current += 1;
+    setIsDraggingLocal(true);
+  };
+
+  const handleDragOver = (event: React.DragEvent<HTMLDivElement>) => {
+    if (!allowUpload || effectiveBusy) return;
+    if (!event.dataTransfer.types.includes("Files")) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+
+  const handleDragLeave = (event: React.DragEvent<HTMLDivElement>) => {
+    if (!allowUpload) return;
+    event.preventDefault();
+    event.stopPropagation();
+    dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+    if (dragDepthRef.current === 0) {
+      setIsDraggingLocal(false);
+    }
+  };
+
+  const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
+    if (!allowUpload || effectiveBusy) return;
+    event.preventDefault();
+    event.stopPropagation();
+    dragDepthRef.current = 0;
+    setIsDraggingLocal(false);
+    const dropped = event.dataTransfer.files
+      ? Array.from(event.dataTransfer.files)
+      : [];
+    if (dropped.length > 0) {
+      void processIncomingFiles(dropped);
     }
   };
 
   const triggerSubmit = () => {
     const finalText = effectiveDisplayValue.trim();
-    if ((!finalText && !attachment) || effectiveBusy) return;
+    const filesToSend = allowUpload ? attachedFiles : [];
+    if ((!finalText && filesToSend.length === 0) || effectiveBusy || isReadingFiles) {
+      return;
+    }
     const wasListening = speech.isListening;
     if (wasListening) {
       suppressNextVoiceCommitRef.current = true;
       baseDraftBeforeVoiceRef.current = "";
       speech.stopListening();
     }
+
     const payloadText =
       finalText ||
-      (attachment
-        ? `Tolong analisis file lampiran "${attachment.name}" dan berikan rekomendasi desain UI/UX terbaik.`
-        : "");
+      (filesToSend.length === 1
+        ? `Tolong analisis file lampiran "${filesToSend[0].name}" dan berikan rekomendasi desain UI/UX serta fitur terbaik.`
+        : filesToSend.length > 1
+          ? `Tolong analisis ${filesToSend.length} file lampiran (${filesToSend
+              .slice(0, 3)
+              .map((f) => f.name)
+              .join(", ")}${filesToSend.length > 3 ? `, +${filesToSend.length - 3} lainnya` : ""}) dan berikan rekomendasi desain UI/UX, Frontend, dan Backend terbaik.`
+          : "");
+
+    const primaryAttachment =
+      filesToSend.find(
+        (f) => f.dataUrl && f.dataUrl.startsWith("data:image/")
+      ) ?? filesToSend[0];
+
     onSubmit(
       payloadText,
       usedVoiceForDraft || wasListening ? "voice" : "chat",
-      allowUpload && attachment ? attachment : undefined
+      primaryAttachment,
+      filesToSend.length > 0 ? filesToSend : undefined
     );
     setTextValue("");
-    setAttachment(null);
+    setAttachedFiles([]);
     setUploadError(null);
     setUsedVoiceForDraft(false);
   };
@@ -247,12 +534,31 @@ export function AIComposerBar({
     }
   };
 
+  const totalSizeKb = attachedFiles.reduce((sum, f) => sum + f.sizeKb, 0);
   const canSend =
-    (effectiveDisplayValue.trim().length > 0 || Boolean(attachment)) &&
-    !effectiveBusy;
+    (effectiveDisplayValue.trim().length > 0 ||
+      (allowUpload && attachedFiles.length > 0)) &&
+    !effectiveBusy &&
+    !isReadingFiles;
 
   return (
-    <div className="space-y-2">
+    <div
+      className="relative space-y-2"
+      onDragEnter={handleDragEnter}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+    >
+      {/* Local Drag & Drop Highlight Overlay */}
+      {allowUpload && isDraggingLocal && (
+        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center rounded-2xl border-2 border-dashed border-cyan-400 bg-slate-950/85 backdrop-blur-xs">
+          <div className="flex items-center gap-2 text-xs font-bold text-cyan-200">
+            <UploadCloud className="h-4 w-4 text-cyan-400" />
+            <span>Lepaskan beberapa file untuk melampirkan</span>
+          </div>
+        </div>
+      )}
+
       {/* Global HTTP 429 Cooldown Banner */}
       {geminiGuard.cooldownRemainingSec > 0 && (
         <div className="flex items-start gap-2 rounded-xl border border-amber-500/45 bg-amber-500/12 px-3 py-2 text-[11px] font-medium leading-relaxed text-amber-800 dark:text-amber-200">
@@ -266,7 +572,8 @@ export function AIComposerBar({
           </span>
         </div>
       )}
-      {/* Live Voice Listening Pill — Friendly for Slow/Paused Speech + Easy Mobile Tap */}
+
+      {/* Live Voice Listening Pill */}
       {speech.isListening && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-[11px] font-semibold text-rose-600 dark:text-rose-200">
           <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -293,55 +600,106 @@ export function AIComposerBar({
       {(uploadError || speech.errorMessage) && (
         <div className="flex items-start gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 px-3 py-1.5 text-[11px] text-amber-700 dark:text-amber-200">
           <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
-          <span>{uploadError || speech.errorMessage}</span>
+          <span className="min-w-0 flex-1 break-words">
+            {uploadError || speech.errorMessage}
+          </span>
         </div>
       )}
 
-      {/* Attachment Preview Chip (Strictly ONLY when allowUpload === true) */}
-      {allowUpload && attachment && (
-        <div
-          className={`flex items-center justify-between gap-2.5 rounded-xl border px-3 py-2 ${
-            isDarkSurface
-              ? "border-cyan-500/35 bg-slate-900/90 text-slate-200"
-              : "border-cyan-500/30 bg-cyan-50/60 text-slate-800 dark:border-cyan-500/30 dark:bg-slate-900 dark:text-slate-200"
-          }`}
-        >
-          <div className="flex min-w-0 items-center gap-2.5">
-            {attachment.dataUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={attachment.dataUrl}
-                alt={attachment.name}
-                className="h-9 w-9 shrink-0 rounded-lg border border-black/10 object-cover dark:border-white/15"
-              />
-            ) : (
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-rose-500/15 text-rose-500">
-                <FileText className="h-4 w-4" />
-              </div>
-            )}
-            <div className="min-w-0">
-              <div className="truncate text-xs font-semibold">
-                {attachment.name}
-              </div>
-              <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                {attachment.type.includes("pdf") ? "Dokumen PDF" : "Referensi Gambar"}{" "}
-                • {attachment.sizeKb} KB
-              </div>
-            </div>
-          </div>
+      {/* Horizontal Scrollable Multi-File Preview Strip (Strictly ONLY when allowUpload === true) */}
+      {allowUpload && attachedFiles.length > 0 && (
+        <div className="flex items-stretch gap-2 overflow-x-auto pb-1">
+          {attachedFiles.map((file, idx) => {
+            const category = getAttachmentCategory(file);
+            const isImagePreview =
+              category === "image" &&
+              Boolean(file.dataUrl?.startsWith("data:image/"));
+            const extBadge = getExtensionBadge(file.name);
 
-          <button
-            type="button"
-            onClick={() => setAttachment(null)}
-            aria-label="Hapus lampiran"
-            className="rounded-lg p-1 text-slate-400 transition hover:bg-rose-500/15 hover:text-rose-500"
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
+            return (
+              <div
+                key={file.id || `${file.name}-${idx}`}
+                className={`group relative flex w-[178px] shrink-0 items-center gap-2 rounded-xl border px-2.5 py-2 transition ${
+                  isDarkSurface
+                    ? "border-cyan-500/35 bg-slate-900/95 text-slate-200"
+                    : "border-cyan-500/30 bg-cyan-50/70 text-slate-800 dark:border-cyan-500/30 dark:bg-slate-900/95 dark:text-slate-200"
+                }`}
+              >
+                {isImagePreview ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={file.dataUrl}
+                    alt={file.name}
+                    className="h-10 w-10 shrink-0 rounded-lg border border-black/10 object-cover dark:border-white/15"
+                  />
+                ) : (
+                  <div
+                    className={`flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-lg text-[8px] font-extrabold ${
+                      category === "pdf"
+                        ? "bg-rose-500/15 text-rose-500"
+                        : category === "spreadsheet"
+                          ? "bg-emerald-500/15 text-emerald-500"
+                          : category === "text"
+                            ? "bg-cyan-500/15 text-cyan-500"
+                            : "bg-indigo-500/15 text-indigo-500"
+                    }`}
+                  >
+                    {category === "spreadsheet" ? (
+                      <FileSpreadsheet className="h-4 w-4" />
+                    ) : category === "text" ? (
+                      <FileCode2 className="h-4 w-4" />
+                    ) : (
+                      <FileText className="h-4 w-4" />
+                    )}
+                    <span className="mt-0.5 leading-none">{extBadge}</span>
+                  </div>
+                )}
+
+                <div className="min-w-0 flex-1 pr-3">
+                  <div
+                    title={file.name}
+                    className="truncate text-[11px] font-semibold leading-tight"
+                  >
+                    {file.name}
+                  </div>
+                  <div className="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400">
+                    {formatAttachmentSize(file.sizeKb)}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleRemoveFile(file.id ?? idx)}
+                  aria-label={`Hapus ${file.name}`}
+                  title={`Hapus ${file.name}`}
+                  className="absolute right-1.5 top-1.5 rounded-md p-0.5 text-slate-400 transition hover:bg-rose-500/20 hover:text-rose-500"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            );
+          })}
+
+          {/* Far-Right Card Button: + Tambah File Lagi */}
+          {attachedFiles.length < MAX_ATTACHED_FILES && (
+            <button
+              type="button"
+              disabled={effectiveBusy || isReadingFiles}
+              onClick={() => fileInputRef.current?.click()}
+              className={`flex shrink-0 flex-col items-center justify-center gap-1 rounded-xl border border-dashed px-3 py-2 text-[10px] font-bold transition active:scale-95 disabled:opacity-45 ${
+                isDarkSurface
+                  ? "border-cyan-400/45 bg-cyan-500/10 text-cyan-200 hover:border-cyan-300 hover:bg-cyan-500/20"
+                  : "border-cyan-500/45 bg-cyan-50/70 text-cyan-700 hover:border-cyan-500 hover:bg-cyan-100/70 dark:border-cyan-400/45 dark:bg-cyan-500/10 dark:text-cyan-200 dark:hover:bg-cyan-500/20"
+              }`}
+            >
+              <Plus className="h-4 w-4" />
+              <span className="whitespace-nowrap">Tambah File Lagi</span>
+            </button>
+          )}
         </div>
       )}
 
-      {/* Unified Capsule Bar: [Upload (Consultant only)] -> [Mic] -> [Textarea] -> [Send] */}
+      {/* Unified Capsule Bar: [📎 + Multi (Consultant only)] -> [Mic] -> [Textarea] -> [Send] */}
       <form
         onSubmit={handleFormSubmit}
         className={`flex items-end gap-2 rounded-2xl border p-2.5 shadow-sm transition-all duration-200 focus-within:border-cyan-400/60 focus-within:shadow-[0_0_24px_rgba(34,211,238,0.14)] focus-within:ring-2 focus-within:ring-cyan-400/15 ${
@@ -350,31 +708,42 @@ export function AIComposerBar({
             : "border-slate-200/90 bg-white dark:border-white/10 dark:bg-[#080d1a]/95"
         }`}
       >
-        {/* 1. [Upload] — ONLY for AI Consultant Bot (allowUpload={true}) */}
+        {/* 1. [📎 + Multi Upload] — ONLY for AI Consultant Bot (allowUpload={true}) */}
         {allowUpload && (
           <>
             <input
               ref={fileInputRef}
               type="file"
-              accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
+              multiple
+              accept={ACCEPT_ATTR}
               onChange={handleFileChange}
               className="hidden"
             />
             <button
               type="button"
-              disabled={effectiveBusy}
+              disabled={effectiveBusy || isReadingFiles}
               onClick={() => fileInputRef.current?.click()}
-              title="Unggah referensi desain / brief (.jpg, .png, .pdf)"
-              aria-label="Unggah file referensi (.jpg, .png, .pdf)"
-              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-all duration-200 active:scale-95 disabled:opacity-45 ${
-                attachment
-                  ? "border-cyan-500/60 bg-cyan-500/15 text-cyan-500"
+              title="Unggah beberapa file sekaligus (gambar .jpg/.png/.webp, PDF, TXT, MD, CSV, XLSX, DOC/DOCX)"
+              aria-label="Unggah beberapa file sekaligus"
+              className={`relative flex h-9 shrink-0 items-center justify-center gap-1 rounded-xl border px-2.5 text-[11px] font-bold transition-all duration-200 active:scale-95 disabled:opacity-45 ${
+                attachedFiles.length > 0
+                  ? "border-cyan-500/60 bg-cyan-500/15 text-cyan-600 dark:text-cyan-300"
                   : isDarkSurface
-                    ? "border-slate-700/80 bg-slate-800/80 text-slate-300 hover:border-cyan-400/60 hover:text-cyan-300"
-                    : "border-slate-200 bg-slate-50 text-slate-600 hover:border-cyan-400 hover:text-cyan-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-cyan-400/60 dark:hover:text-cyan-300"
+                    ? "border-slate-700/80 bg-slate-800/80 text-slate-200 hover:border-cyan-400/60 hover:text-cyan-300"
+                    : "border-slate-200 bg-slate-50 text-slate-700 hover:border-cyan-400 hover:text-cyan-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-cyan-400/60 dark:hover:text-cyan-300"
               }`}
             >
-              <Paperclip className="h-4 w-4" />
+              {isReadingFiles ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Paperclip className="h-3.5 w-3.5" />
+              )}
+              <span>+ Multi</span>
+              {attachedFiles.length > 0 && (
+                <span className="ml-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-cyan-500 px-1 font-mono text-[9px] font-extrabold text-slate-950">
+                  {attachedFiles.length}
+                </span>
+              )}
             </button>
           </>
         )}
@@ -460,6 +829,40 @@ export function AIComposerBar({
           )}
         </button>
       </form>
+
+      {/* Bottom Multi-File Status / Safe Limit Helper Indicator */}
+      {allowUpload && (
+        <div
+          className={`flex flex-wrap items-center justify-between gap-2 px-1 text-[10px] ${
+            isDarkSurface
+              ? "text-slate-400"
+              : "text-slate-500 dark:text-slate-400"
+          }`}
+        >
+          {attachedFiles.length > 0 ? (
+            <>
+              <span className="font-semibold text-cyan-600 dark:text-cyan-300">
+                {attachedFiles.length} file siap dianalisis • Total{" "}
+                {formatAttachmentSize(totalSizeKb)} / maks. 18 MB
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setAttachedFiles([]);
+                  setUploadError(null);
+                }}
+                className="font-semibold text-slate-400 transition hover:text-rose-500"
+              >
+                Hapus semua
+              </button>
+            </>
+          ) : (
+            <span>
+              Dukung banyak file sekaligus: gambar, PDF, CSV, Excel, dokumen (maks. 10 file / 18 MB • drag &amp; drop)
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 }
