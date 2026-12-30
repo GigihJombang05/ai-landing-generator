@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (SmashArena Badminton Center)
+# PRD.md — Spesifikasi Hasil Akhir Produk (Kopi Senja)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,24 +8,24 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | SmashArena Badminton Center |
-| **Kategori Industri** | Booking Lapangan & Arena Olahraga |
-| **Tagline** | Revolusi Booking Lapangan Bulu Tangkis Tanpa Bentrok |
-| **Slug URL** | `smasharena-badminton-center` |
+| **Nama Brand / Produk** | Kopi Senja |
+| **Kategori Industri** | Kafe & Kedai Kopi Spesialti |
+| **Tagline** | Rasa Autentik di Setiap Tegukan Senja |
+| **Slug URL** | `kopi-senja` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
 | **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 31 Desember 2026 pukul 01.41.06 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=smasharena-badminton-center |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=smasharena-badminton-center&mode=live |
+| **Terakhir Disinkronkan** | 31 Desember 2026 pukul 01.44.59 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buatkan website penyewaan lapangan bulu tangkis dengan jadwal booking lapangan, pilihan tanggal dan slot jam, serta kode booking otomatis
-- **Masalah / Tantangan yang Diselesaikan:** Kesulitan mengelola jadwal booking secara manual sering menyebabkan bentrok jadwal, antrean panjang di kasir, dan hilangnya potensi pendapatan saat jam-jam sibuk.
-- **Target Pasar Utama:** Komunitas badminton lokal, klub latihan privat, pekerja kantoran yang rutin bermain di akhir pekan, dan penyelenggara turnamen amatir
-- **Tujuan & Konversi Utama:** Sistem booking real-time interaktif, pemilihan tanggal dan slot jam fleksibel, kalkulasi harga otomatis berdasarkan jam prime-time/reguler, serta generator kode booking otomatis via WhatsApp
+- **Prompt Acuan Klien:** Buatkan website kafe kopi dan matcha bernama Kopi Senja dengan katalog menu, keranjang belanja, dan checkout pesanan WhatsApp
+- **Masalah / Tantangan yang Diselesaikan:** Menjangkau pelanggan lokal lebih luas secara online, memudahkan pemesanan menu secara digital, serta meningkatkan penjualan langsung via WhatsApp tanpa ribet.
+- **Target Pasar Utama:** Anak muda, pekerja kantoran, dan pencinta kuliner kopi serta matcha di perkotaan yang menyukai suasana santai dan kepraktisan.
+- **Tujuan & Konversi Utama:** Katalog menu interaktif, fitur keranjang belanja, dan tombol checkout pesanan langsung ke WhatsApp.
 
 ---
 
@@ -33,35 +33,34 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 - **Palet Warna:** Hijau Matcha Organik (`matcha`) — Hangat, Natural & Artisanal
   - Primary: `#2F6B4F` | Secondary: `#5B8E70` | Accent: `#C89B54`
-- **Gaya Tata Letak & Tone:** `standard` — Energetik, Sporty, Profesional, Presisi
-- **Hero Badge:** Real-Time Court Reservation System
-- **Hero Headline:** Amankan Lapangan Impian Anda Tanpa Antre dan Bebas Bentrok
-- **Hero Subheadline:** Sistem booking real-time dengan pilihan slot jam fleksibel, kalkulasi otomatis prime-time, dan konfirmasi instan via WhatsApp.
-- **Metrik Social Proof:** **99.8%** (Akurasi Pencatatan Stok) • **3 Detik** (Proses Cetak Struk) • **Otomatis** (Rekap Laporan Harian)
-- **CTA WhatsApp Aktif:** `Booking Lapangan Sekarang` → `https://wa.me/6281234567890?text=Halo%20SmashArena%20Badminton%20Center%2C%20saya%20tertarik%20dengan%20sistem%20booking%20real-time%20interaktif%2C%20pemilihan%20tanggal%20dan%20slot%20jam%20fleksibel%2C%20kalkulasi%20harga%20otomatis%20berdasarkan%20jam%20prime-time%2Freguler%2C%20serta%20generator%20kode%20booking%20otomatis%20via%20whatsapp.%20Boleh%20minta%20informasi%20lengkapnya%3F`
+- **Gaya Tata Letak & Tone:** `standard` — Hangat, santai, dan estetik
+- **Hero Badge:** Specialty Coffee & Matcha Bar
+- **Hero Headline:** Nikmati Kopi dan Matcha Terbaik Langsung di Genggaman Anda
+- **Hero Subheadline:** Pesan menu favoritmu secara instan secara online dan nikmati kesegarannya tanpa perlu antre lama.
+- **Metrik Social Proof:** **4.9/5** (Rating Pelanggan Lokal) • **< 5 Mnt** (Siap Ambil Pre-Order) • **100%** (Bahan Premium Pilihan)
+- **CTA WhatsApp Aktif:** `Jelajahi Menu` → `https://wa.me/6281234567890?text=Halo%20Kopi%20Senja%2C%20saya%20tertarik%20dengan%20katalog%20menu%20interaktif%2C%20fitur%20keranjang%20belanja%2C%20dan%20tombol%20checkout%20pesanan%20langsung%20ke%20whatsapp.%20Boleh%20minta%20informasi%20lengkapnya%3F`
 
 ---
 
-## 4. Alur Bisnis Fungsional Produksi (`booking_schedule`)
+## 4. Alur Bisnis Fungsional Produksi (`catalog_cart`)
 
-- **Judul Modul:** Cek Jadwal & Booking Lapangan Bulu Tangkis
-- **Deskripsi Modul:** Pilih lapangan bulu tangkis, tanggal main, dan slot jam kosong secara real-time di SmashArena Badminton Center.
-- **Slot Jam Operasional:** `08:00 - 09:00`, `09:00 - 10:00`, `10:00 - 11:00`, `13:00 - 14:00`, `15:00 - 16:00`, `16:00 - 17:00`, `18:00 - 19:00`, `19:00 - 20:00`, `20:00 - 21:00`, `21:00 - 22:00`
+- **Judul Modul:** Pemesanan Menu & Keranjang Kopi Senja
+- **Deskripsi Modul:** Pilih menu favoritmu, atur jumlah di keranjang, dan kirim pesanan pre-order cepat langsung ke WhatsApp kasir.
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih Lapangan & Tanggal Main
-2. Pilih Slot Jam Tersedia
-3. Isi Nama & Nomor WhatsApp
-4. Terima Kode Booking Instan
+1. Pilih Menu Favorit
+2. Atur Jumlah di Keranjang
+3. Isi Nama & Catatan Pesanan
+4. Checkout & Kirim ke WhatsApp
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Court A - International Grade** | Karpet Vinyl Standar BWF | Rp 120.000 / jam | Tersedia |
-| 2 | **Court B - Standard Pro** | Karpet Vinyl Premium | Rp 95.000 / jam | Tersedia |
-| 3 | **Court C - Academy Arena** | Kayu Parquet + Vinyl | Rp 85.000 / jam | Tersedia |
-| 4 | **VIP Tournament Court (Court 1)** | Full Arena Eksklusif | Rp 175.000 / jam | Tersedia |
+| 1 | **Senja Matcha Latte** | Matcha Series | Rp 38.000 Cup | Tersedia |
+| 2 | **Kopi Susu Senja** | Coffee | Rp 28.000 Cup | Tersedia |
+| 3 | **Manual Brew V60** | Manual Brew | Rp 35.000 Cup | Tersedia |
+| 4 | **Croissant Butter Classic** | Pastry | Rp 25.000 Pcs | Tersedia |
 
 ---
 
@@ -70,8 +69,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 ### Section Aktif
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
-3. Modul Alur Bisnis Produksi (#layanan — booking_schedule)
-4. Tentang Kami / About (#about — Tentang SmashArena Badminton Center)
+3. Modul Alur Bisnis Produksi (#layanan — catalog_cart)
+4. Tentang Kami / About (#about — Tentang Kopi Senja)
 5. Tantangan & Solusi (#tentang)
 6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
 7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
@@ -79,10 +78,10 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Booking real-time interaktif** (Prioritas Utama) — Dirancang khusus di SmashArena Badminton Center untuk mendukung booking real-time interaktif secara cepat, rapi, dan nyaman bagi komunitas badminton lokal.
-2. **Pemilihan tanggal** (Siap Pakai) — Dirancang khusus di SmashArena Badminton Center untuk mendukung pemilihan tanggal secara cepat, rapi, dan nyaman bagi komunitas badminton lokal.
-3. **Kasir Cepat & Cetak Struk Instan** (3 Detik/Transaksi) — Antarmuka kasir ringan untuk melayani banyak transaksi harian tanpa antrean panjang.
-4. **Kontrol Stok Real-Time Anti Selisih** (Zero Selisih) — Peringatan stok menipis otomatis dan riwayat keluar-masuk barang yang transparan.
+1. **Katalog menu interaktif** (Prioritas Utama) — Dirancang khusus di Kopi Senja untuk mendukung katalog menu interaktif secara cepat, rapi, dan nyaman bagi anak muda.
+2. **Fitur keranjang belanja** (Siap Pakai) — Dirancang khusus di Kopi Senja untuk mendukung fitur keranjang belanja secara cepat, rapi, dan nyaman bagi anak muda.
+3. **Signature Artisanal Recipe** (Fresh Brewed) — Menggunakan bahan pilihan yang diseduh fresh per pesanan untuk menjaga aroma dan tekstur terbaik.
+4. **Express Pre-Order Tanpa Antre** (Hemat 15 Menit) — Pesan sebelum berangkat dan langsung ambil di kasir tanpa perlu menunggu lama di jam sibuk.
 
 ---
 
@@ -94,12 +93,12 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 7. Integrasi Backend PostgreSQL & Arsitektur Teknis
 
-- **Engine Arsitektur AI:** Gemini AI (`gemini-3.5-flash-lite`) • Visual Tone: **emerald prestige**
+- **Engine Arsitektur AI:** Gemini AI (`gemini-3.5-flash-lite`) • Visual Tone: **warm editorial**
 - **Spesifikasi Backend Website (`backendSpec`):**
-  - **Entity Type:** `booking`
-  - **Prefix Kode Transaksi:** `BKG-`
+  - **Entity Type:** `order`
+  - **Prefix Kode Transaksi:** `ORD-`
   - **API Endpoint Transaksi:** `https://terastech-api.vercel.app/api/orders`
-  - **Field Form Dinamis:** Nomor WhatsApp (`customer_phone`, `text`, wajib), Pilih Lapangan (`court_selection`, `select`, wajib), Tanggal Main (`booking_date`, `date`, wajib), Slot Jam (`time_slot`, `select`, wajib)
+  - **Field Form Dinamis:** Nomor WhatsApp (`customerphone`, `number`, wajib), Tipe Pesanan (`ordertype`, `select`, wajib), Catatan Tambahan (`note`, `textarea`)
 - **Frontend:** Next.js App Router + TypeScript + Tailwind CSS (Static Export: `output: 'export'`, `basePath: '/ai-landing-generator'`).
 - **Backend REST API:** `NEXT_PUBLIC_API_URL` (lokal `http://localhost:4000` atau production Vercel) terhubung ke PostgreSQL (`terastech_db`).
 - **Endpoint Aktif:**
