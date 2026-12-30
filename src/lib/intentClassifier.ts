@@ -39,9 +39,9 @@ const INTENT_RULES: Record<
     { pattern: /\b(rental\s+(?:motor|mobil|kendaraan|sepeda|truk|bus|hiace|elf|alat\s+berat)|sewa\s+(?:motor|mobil|kendaraan|sepeda|truk|bus|hiace|elf|alat\s+berat))\b/i, weight: 9 },
     { pattern: /\b(lepas\s+kunci|dengan\s+sopir|plus\s+driver|tanpa\s+sopir)\b/i, weight: 8 },
     { pattern: /\b(nmax|pcx|vario|scoopy|vespa|aerox|avanza|innova|brio|xpander|hiace|alphard|fortuner|pajero|veloz|calya|sigra)\b/i, weight: 6 },
-    { pattern: /\b(rental|sewa\s+harian|sewa\s+mingguan|sewa\s+bulanan|armada|kendaraan)\b/i, weight: 5 },
-    { pattern: /\b(sepeda\s+motor|motor\s+matic|matic|city\s*car|mpv|minibus|excavator|forklift|alat\s+berat)\b/i, weight: 4 },
-    { pattern: /\b(24\s*jam|helm\s+sni|antar\s+jemput\s+unit)\b/i, weight: 3 },
+    { pattern: /\b(rental\s+kendaraan|armada|kendaraan\s+sewa)\b/i, weight: 6 },
+    { pattern: /\b(sepeda\s+motor|motor\s+matic|matic|city\s*car|mpv|minibus|excavator|forklift|alat\s+berat)\b/i, weight: 5 },
+    { pattern: /\b(helm\s+sni|antar\s+jemput\s+unit)\b/i, weight: 3 },
   ],
   travel_wisata: [
     { pattern: /\b(umroh|umrah|haji|ppiu|manasik|muthawwif|makkah|mekkah|madinah)\b/i, weight: 9 },
@@ -62,6 +62,7 @@ const INTENT_RULES: Record<
     { pattern: /\b(barbershop|barber|pangkas\s+rambut|potong\s+rambut|salon\s+kecantikan)\b/i, weight: 8 },
     { pattern: /\b(lapangan\s+(?:badminton|bulu\s*tangkis|futsal|padel|mini\s+soccer)|bulu\s*tangkis|badminton|futsal|padel|\bgor\b)\b/i, weight: 8 },
     { pattern: /\b(bengkel|servis\s+(?:mobil|motor|ac|kulkas)|cuci\s+ac|ganti\s+oli|tune\s+up|sedot\s+wc|wedding\s+organizer|\bwo\b)\b/i, weight: 7 },
+    { pattern: /\b(kos(?:-?kosan)?|kost|indekos|kontrakan|rumah\s+kos|kamar\s+kos|apartemen|homestay|penginapan|guest\s*house|villa)\b/i, weight: 9 },
     { pattern: /\b(klinik|dokter|pasien|gigi|scaling|bleaching|behel|apotek|fisioterapi|terapi|spa|facial|skincare|estetika|kecantikan)\b/i, weight: 4 },
     { pattern: /\b(slot\s+jam|reservasi\s+jadwal|booking\s+jadwal|tanpa\s+antre|janji\s+temu|gym|fitness|pilates|yoga|survei\s+lokasi)\b/i, weight: 4 },
   ],
@@ -215,6 +216,19 @@ function resolveSubDomainDetails(
     }
 
     case "booking_schedule": {
+      if (
+        /(kos(?:-?kosan)?|kost|indekos|kontrakan|kamar\s+kos|apartemen|homestay|penginapan|guest\s*house|villa)/i.test(
+          lower
+        )
+      ) {
+        return {
+          domainCategory: "properti_event",
+          subDomain: "kos_penginapan",
+          domainLabel: "Kos-Kosan & Hunian Sewa",
+          businessFlowType: "booking_schedule",
+          appArchetype: "booking",
+        };
+      }
       if (
         /(bulu\s*tangkis|badminton|futsal|lapangan|padel|mini\s+soccer|\bgor\b|gym|fitness|pilates|yoga)/i.test(
           lower

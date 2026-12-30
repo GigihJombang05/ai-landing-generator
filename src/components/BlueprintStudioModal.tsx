@@ -39,10 +39,11 @@ import {
   type ConsultantHandoffPayload,
 } from "@/lib/aiClient";
 
-const STORAGE_KEY = "terastech_blueprint_studio_v1";
+const STORAGE_KEY = "terastech_blueprint_studio_v2";
 const MAX_CONCEPT_GENERATES = 3;
 
 type BlueprintStep = 1 | 2 | 3 | 4 | 5 | 6;
+type RetryActionType = "concept" | "flowchart" | "audit" | "analysis" | null;
 
 interface BlueprintSessionState {
   activeStep: BlueprintStep;
@@ -87,20 +88,20 @@ const STEP_META: Array<{
 
 const QUICK_STORY_STARTERS = [
   {
+    label: "Kos-Kosan & Hunian",
+    text: 'Saya punya usaha kos-kosan bernama "Kos Nyaman Asri". Saya ingin website yang menampilkan tipe kamar (AC, kipas, kamar mandi dalam), ketersediaan kamar kosong, fasilitas kos, form booking survei/sewa bulanan, cetak kwitansi PNG, dan tombol WhatsApp pemilik.',
+  },
+  {
     label: "Klinik & Apotek",
-    text: "Saya punya klinik kesehatan dan apotek. Saya ingin website dengan pendaftaran antrean pasien online per poli, katalog obat & resep apotek, keranjang beli obat, cetak kartu antrean & struk PNG, serta rekap harian.",
+    text: 'Saya punya klinik kesehatan & apotek bernama "Klinik Sehat Sentosa". Saya ingin website dengan pendaftaran antrean pasien online per poli, katalog obat apotek, keranjang beli obat, cetak kartu antrean & struk PNG, serta rekap harian.',
   },
   {
     label: "Kasir Resto + Dapur",
-    text: "Saya butuh aplikasi web kasir restoran dan layar dapur (KDS). Pelayan pilih nomor meja, pilih menu makanan/minuman, hitung subtotal + pajak, bayar QRIS/Tunai, cetak struk PNG, dan pesanan langsung muncul di tab Dapur.",
+    text: 'Saya butuh aplikasi web kasir restoran & layar dapur untuk "Warung Nusantara". Pelayan pilih nomor meja, pilih menu makanan/minuman, hitung subtotal + pajak, bayar QRIS/Tunai, cetak struk PNG, dan pesanan langsung muncul di tab Dapur.',
   },
   {
-    label: "Portal Pesantren / Kursus",
-    text: "Saya ingin membuat portal pendaftaran santri/peserta baru lengkap dengan profil lembaga, pilihan program & biaya, formulir pendaftaran online berkode unik, cek status pendaftaran, dan konfirmasi WhatsApp.",
-  },
-  {
-    label: "Percetakan & Custom Order",
-    text: "Usaha saya percetakan digital dan kemasan custom. Saya ingin kalkulator estimasi harga cetak (pilih produk, bahan, ukuran, jumlah), galeri hasil cetak, form pesan custom, dan cetak nota PNG.",
+    label: "Bengkel / Toko Kue / Gym",
+    text: 'Saya punya usaha bengkel servis motor & mobil bernama "Bengkel Prima Motor". Saya butuh website booking jadwal servis online, daftar paket ganti oli & tune-up, estimasi biaya, status antrean mekanik, dan bukti booking PNG.',
   },
 ];
 
@@ -144,7 +145,20 @@ function VisualConceptMockup({
 }: {
   concept: BlueprintVisualConcept;
 }) {
-  const { palette, heroPreview, navItems, sections } = concept;
+  const { palette, heroPreview, navItems, sections, features } = concept;
+  const heroHeadline = concept.heroTitle || heroPreview.headline;
+  const heroDescription = concept.heroDesc || heroPreview.subheadline;
+  const effectiveSections =
+    sections && sections.length > 0
+      ? sections
+      : [
+          {
+            title: `Fitur Utama ${concept.title}`,
+            subtitle: concept.subtitle,
+            layoutTag: "Modern Grid",
+            cards: features,
+          },
+        ];
   const mutedText = palette.isDark
     ? "rgba(226,232,240,0.72)"
     : "rgba(51,65,85,0.78)";
@@ -251,10 +265,10 @@ function VisualConceptMockup({
               {heroPreview.badge}
             </span>
             <h3 className="text-base font-extrabold leading-tight tracking-tight sm:text-lg">
-              {heroPreview.headline}
+              {heroHeadline}
             </h3>
             <p className="text-[11px] leading-relaxed" style={{ color: mutedText }}>
-              {heroPreview.subheadline}
+              {heroDescription}
             </p>
             <div className="flex flex-wrap gap-2 pt-1">
               <span
@@ -386,9 +400,68 @@ function VisualConceptMockup({
           </div>
         </div>
 
-        {/* Mockup Section Blueprints */}
+        {/* Mockup Section Blueprints (3-4 Fitur Utama + Sections dari JSON Gemini) */}
         <div className="mt-4 space-y-3">
-          {sections.map((sec, sIdx) => (
+          {features && features.length > 0 && (
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="text-xs font-extrabold">
+                    Fitur Utama — {concept.title}
+                  </div>
+                  {concept.subtitle && (
+                    <div className="text-[10px]" style={{ color: mutedText }}>
+                      {concept.subtitle}
+                    </div>
+                  )}
+                </div>
+                <span
+                  className="rounded-full px-2 py-0.5 text-[9px] font-bold"
+                  style={{
+                    backgroundColor: `${palette.secondary}1f`,
+                    color: palette.primary,
+                  }}
+                >
+                  {features.length} Fitur Inti
+                </span>
+              </div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {features.map((feat, fIdx) => (
+                  <div
+                    key={`${concept.id}-feat-${fIdx}`}
+                    className="rounded-xl p-3"
+                    style={{
+                      backgroundColor: palette.surface,
+                      border: `1px solid ${subtleBorder}`,
+                    }}
+                  >
+                    <div className="flex items-center justify-between gap-1.5">
+                      <span className="truncate text-[11px] font-bold">
+                        {feat.title}
+                      </span>
+                      <span
+                        className="shrink-0 rounded-md px-1.5 py-0.5 text-[8px] font-bold"
+                        style={{
+                          backgroundColor: `${palette.accent}20`,
+                          color: palette.accent,
+                        }}
+                      >
+                        {feat.meta}
+                      </span>
+                    </div>
+                    <p
+                      className="mt-1 line-clamp-2 text-[10px] leading-snug"
+                      style={{ color: mutedText }}
+                    >
+                      {feat.desc}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {effectiveSections.map((sec, sIdx) => (
             <div key={`${concept.id}-sec-${sIdx}`} className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -464,6 +537,7 @@ export function BlueprintStudioModal({
   const [isWorking, setIsWorking] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorNotice, setErrorNotice] = useState<string | null>(null);
+  const [retryAction, setRetryAction] = useState<RetryActionType>(null);
   const geminiGuard = useGeminiGuard();
 
   const isLocked = isWorking || isBusyExternal || geminiGuard.isLocked;
@@ -518,6 +592,7 @@ export function BlueprintStudioModal({
   const handleResetSession = () => {
     setSession(INITIAL_SESSION);
     setErrorNotice(null);
+    setRetryAction(null);
     setStatusMessage(null);
     if (typeof window !== "undefined") {
       try {
@@ -528,7 +603,7 @@ export function BlueprintStudioModal({
     }
   };
 
-  // Tahap 1 -> 2 & Tahap 2 Ganti Konsep (maks. 3x)
+  // Tahap 1 -> 2 & Tahap 2 Ganti Konsep (maks. 3x) — TIDAK memakai fallback bisnis palsu jika gagal!
   const handleGenerateConcept = async () => {
     const cleanStory = session.story.trim();
     if (!cleanStory || isLocked) return;
@@ -537,7 +612,8 @@ export function BlueprintStudioModal({
     const nextAttempt = session.conceptGenerateCount + 1;
     setIsWorking(true);
     setErrorNotice(null);
-    setStatusMessage(`Menyusun Konsep Visual #${nextAttempt} dari 3...`);
+    setRetryAction(null);
+    setStatusMessage(`Menyusun Konsep Visual #${nextAttempt} dari 3 sesuai bisnis Anda...`);
 
     try {
       const res = await generateBlueprintConceptWithAI({
@@ -546,20 +622,25 @@ export function BlueprintStudioModal({
         previousConceptTitles: session.concepts.map((c) => c.title),
       });
 
-      if (res.errorMessage) {
-        setErrorNotice(res.errorMessage);
+      if (!res.ok || !res.concept) {
+        setErrorNotice(
+          res.errorMessage ||
+            "Gagal membuat konsep visual dari Gemini API. Silakan coba lagi."
+        );
+        setRetryAction("concept");
+        return;
       }
 
+      const validConcept = res.concept;
       setSession((prev) => ({
         ...prev,
         activeStep: 2,
-        concepts: [...prev.concepts, res.concept].slice(0, MAX_CONCEPT_GENERATES),
-        selectedConceptId: res.concept.id,
+        concepts: [...prev.concepts, validConcept].slice(0, MAX_CONCEPT_GENERATES),
+        selectedConceptId: validConcept.id,
         conceptGenerateCount: Math.min(
           MAX_CONCEPT_GENERATES,
           prev.conceptGenerateCount + 1
         ),
-        // Reset downstream steps when a brand-new concept is generated
         flowchart: null,
         audit: null,
         finalAnalysis: null,
@@ -575,15 +656,21 @@ export function BlueprintStudioModal({
     if (!selectedConcept || isLocked) return;
     setIsWorking(true);
     setErrorNotice(null);
-    setStatusMessage("Merancang diagram Flowchart Mermaid.js...");
+    setRetryAction(null);
+    setStatusMessage(`Merancang diagram Flowchart Mermaid.js untuk ${selectedConcept.title}...`);
 
     try {
       const res = await generateBlueprintFlowchartWithAI({
         story: session.story,
         concept: selectedConcept,
       });
-      if (res.errorMessage) {
-        setErrorNotice(res.errorMessage);
+      if (!res.ok || !res.mermaidCode) {
+        setErrorNotice(
+          res.errorMessage ||
+            "Gagal membuat diagram flowchart dari Gemini API. Silakan coba lagi."
+        );
+        setRetryAction("flowchart");
+        return;
       }
       setSession((prev) => ({
         ...prev,
@@ -603,7 +690,8 @@ export function BlueprintStudioModal({
     if (!selectedConcept || !session.flowchart || isLocked) return;
     setIsWorking(true);
     setErrorNotice(null);
-    setStatusMessage("Mengaudit konsep visual & flowchart untuk mencari kekurangan...");
+    setRetryAction(null);
+    setStatusMessage(`Mengaudit konsep & flowchart ${selectedConcept.title}...`);
 
     try {
       const res = await generateBlueprintAuditWithAI({
@@ -611,8 +699,13 @@ export function BlueprintStudioModal({
         concept: selectedConcept,
         flowchart: session.flowchart,
       });
-      if (res.errorMessage) {
-        setErrorNotice(res.errorMessage);
+      if (!res.ok || res.questions.length === 0) {
+        setErrorNotice(
+          res.errorMessage ||
+            "Gagal menyusun audit & pertanyaan dari Gemini API. Silakan coba lagi."
+        );
+        setRetryAction("audit");
+        return;
       }
       setSession((prev) => ({
         ...prev,
@@ -634,7 +727,8 @@ export function BlueprintStudioModal({
     }
     setIsWorking(true);
     setErrorNotice(null);
-    setStatusMessage("Merangkum Analisa Akhir & Spesifikasi 3 Lapis...");
+    setRetryAction(null);
+    setStatusMessage(`Merangkum Analisa Akhir & Spesifikasi ${selectedConcept.title}...`);
 
     try {
       const res = await generateBlueprintFinalAnalysisWithAI({
@@ -645,8 +739,13 @@ export function BlueprintStudioModal({
         clientAnswers: session.auditAnswers,
         clientExtraNotes: session.auditNotes,
       });
-      if (res.errorMessage) {
-        setErrorNotice(res.errorMessage);
+      if (!res.ok || !res.executionPrompt) {
+        setErrorNotice(
+          res.errorMessage ||
+            "Gagal merangkum analisa akhir dari Gemini API. Silakan coba lagi."
+        );
+        setRetryAction("analysis");
+        return;
       }
       setSession((prev) => ({
         ...prev,
@@ -658,6 +757,14 @@ export function BlueprintStudioModal({
       setIsWorking(false);
       setStatusMessage(null);
     }
+  };
+
+  const handleRetryFailedStage = () => {
+    if (isLocked) return;
+    if (retryAction === "concept") void handleGenerateConcept();
+    else if (retryAction === "flowchart") void handleGenerateFlowchart();
+    else if (retryAction === "audit") void handleGenerateAudit();
+    else if (retryAction === "analysis") void handleGenerateFinalAnalysis();
   };
 
   // Tahap 6: Eksekusi Website Sekarang -> langsung jalankan 3-Agent Generator TerasTech!
@@ -792,23 +899,47 @@ export function BlueprintStudioModal({
             </div>
           )}
 
-          {/* Error / API Key Info Banner */}
+          {/* Clear Error Banner + Tombol Coba Lagi (TIDAK pernah fallback ke bisnis lain!) */}
           {errorNotice && (
-            <div className="flex flex-wrap items-start justify-between gap-2 rounded-2xl border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-100">
+            <div className="flex flex-wrap items-start justify-between gap-2.5 overflow-hidden break-words rounded-2xl border border-rose-500/45 bg-rose-500/12 px-4 py-3 text-xs text-rose-100">
               <div className="flex min-w-0 flex-1 items-start gap-2">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-                <span className="break-words">{errorNotice}</span>
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+                <div className="min-w-0 flex-1">
+                  <div className="font-bold text-rose-200">
+                    Gagal Memproses Tahap AI Blueprint Studio
+                  </div>
+                  <p className="mt-0.5 break-words [overflow-wrap:anywhere] text-rose-100/90">
+                    {errorNotice}
+                  </p>
+                </div>
               </div>
-              {!hasGeminiKey && onOpenAiSettings && (
-                <button
-                  type="button"
-                  onClick={onOpenAiSettings}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-amber-500/20 px-2.5 py-1 text-[11px] font-bold text-amber-100 hover:bg-amber-500/30"
-                >
-                  <KeyRound className="h-3.5 w-3.5" />
-                  <span>Atur API Key</span>
-                </button>
-              )}
+              <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                {retryAction && (
+                  <button
+                    type="button"
+                    disabled={isLocked}
+                    onClick={handleRetryFailedStage}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-rose-500 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" />
+                    <span>
+                      {geminiGuard.cooldownRemainingSec > 0
+                        ? `Tunggu ${geminiGuard.cooldownRemainingSec}d`
+                        : "Coba Lagi"}
+                    </span>
+                  </button>
+                )}
+                {!hasGeminiKey && onOpenAiSettings && (
+                  <button
+                    type="button"
+                    onClick={onOpenAiSettings}
+                    className="inline-flex items-center gap-1 rounded-lg bg-amber-500/25 px-2.5 py-1.5 text-[11px] font-bold text-amber-100 hover:bg-amber-500/35"
+                  >
+                    <KeyRound className="h-3.5 w-3.5" />
+                    <span>Atur API Key</span>
+                  </button>
+                )}
+              </div>
             </div>
           )}
 
