@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Kesegaran Alami & Kopi Pilihan dalam Setiap Tegukan |
 | **Slug URL** | `seduh-peras` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 2 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 10.07.18 |
+| **Total Revisi Final** | 3 revisi |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 10.08.55 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=seduh-peras |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=seduh-peras&mode=live |
 
@@ -92,14 +92,21 @@ Tampilannya segar, modern, perpaduan warna hijau daun, cokelat kopi, dan putih k
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[10.07]** "Fokus Revisi (Modal Gaya Struk Kasir Minimalis Sentuhan Premium):
+1. **[10.08]** "Fokus Revisi (Ganti Modal ke Komponen Stateless Terisolasi):
+- Ganti implementasi modal sukses pesanan Seduh & Peras menggunakan fungsi komponen terisolasi yang aman dari error string escape.
+- Pastikan modal tampil di tengah layar dengan background gelap transparan, menampilkan ringkasan item pesanan secara rapi, serta…
+- UI/UX: Desain pop-up minimalis bergaya struk kasir modern dengan aksen warna matcha (#10b981), padding optimal untuk…
+- Frontend: Mengganti manipulasi DOM manual dengan modul fungsi render terpisah yang mengembalikan elemen DOM valid untuk…
+- Backend: Validasi integritas data transaksi public.business_orders untuk memastikan data item pesanan dan total…
+- Lampiran visual: Screenshot 2026-12-30 100740.png (269 KB)" → Isolasi Modal Sukses Pesanan ke Komponen Stateless Terpisah; Validasi Backend public.business_orders; Desain Struk Kasir Modern Matcha Aksen
+2. **[10.07]** "Fokus Revisi (Modal Gaya Struk Kasir Minimalis Sentuhan Premium):
 - Ganti desain modal sukses pemesanan menjadi gaya struk kertas kasir klasik di tengah layar dengan animasi masuk scale-in.
 - Berikan tombol 'Cetak Struk' dan tombol 'Tutup' yang tersusun sejajar di bagian bawah modal, serta pastikan fungsi…
 - UI/UX: Gunakan layout flex-center dengan animasi framer-motion scale-in. Desain struk menggunakan background krem muda…
 - Frontend: Implementasikan fungsi printArea() untuk mencetak div struk secara spesifik tanpa mencetak elemen background web.…
 - Backend: Sinkronisasi status transaksi di public.business_orders dengan penambahan field print_status untuk…
 - Lampiran visual: Screenshot 2026-12-30 100545.png (178 KB)" → Desain modal sukses diganti menjadi struk kertas kasir minimalis krem dengan border putus-putus dan tipografi monospaced; Ditambahkan tombol aksi sejajar 'Cetak Struk' dan 'Tutup'; Implementasi fungsi khusus cetak struk via cetak area dan sinkronisasi print_status pada public.business_orders
-2. **[10.04]** "Fokus Revisi (Fix API & Database Transaction (Direct Checkout)):
+3. **[10.04]** "Fokus Revisi (Fix API & Database Transaction (Direct Checkout)):
 - Perbaiki koneksi backend website Seduh & Peras.
 - Implementasikan error handling fetch API saat tombol Selesaikan Pesanan diklik, simpan transaksi ke tabel public.business_orders…
 - UI/UX: Menambahkan indikator loading spinner pada tombol Selesaikan Pesanan dan modal sukses transaksi berukuran compact…
