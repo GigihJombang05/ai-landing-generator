@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (Kopi Senja)
+# PRD.md — Spesifikasi Hasil Akhir Produk (PrintCepat Dengan Form Spesifikasi Ukuran)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,59 +8,59 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | Kopi Senja |
-| **Kategori Industri** | Kafe & Kedai Kopi Spesialti |
-| **Tagline** | Rasa Autentik di Setiap Tegukan Senja |
-| **Slug URL** | `kopi-senja` |
+| **Nama Brand / Produk** | PrintCepat Dengan Form Spesifikasi Ukuran |
+| **Kategori Industri** | Percetakan & Kemasan Custom |
+| **Tagline** | Percetakan & Kemasan Custom • Mewah, Gelap & Eksekutif |
+| **Slug URL** | `printcepat-dengan-form-spesifikasi-ukuran` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 1 revisi |
-| **Terakhir Disinkronkan** | 31 Desember 2026 pukul 01.46.07 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-senja&mode=live |
+| **Total Revisi Final** | 0 revisi |
+| **Terakhir Disinkronkan** | 31 Desember 2026 pukul 01.51.46 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printcepat-dengan-form-spesifikasi-ukuran |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=printcepat-dengan-form-spesifikasi-ukuran&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buatkan website kafe kopi dan matcha bernama Kopi Senja dengan katalog menu, keranjang belanja, dan checkout pesanan WhatsApp
-- **Masalah / Tantangan yang Diselesaikan:** Menjangkau pelanggan lokal lebih luas secara online, memudahkan pemesanan menu secara digital, serta meningkatkan penjualan langsung via WhatsApp tanpa ribet.
-- **Target Pasar Utama:** Anak muda, pekerja kantoran, dan pencinta kuliner kopi serta matcha di perkotaan yang menyukai suasana santai dan kepraktisan.
-- **Tujuan & Konversi Utama:** Katalog menu interaktif, fitur keranjang belanja, dan tombol checkout pesanan langsung ke WhatsApp.
+- **Prompt Acuan Klien:** Buatkan website percetakan dan desain kemasan custom bernama PrintCepat dengan form spesifikasi ukuran, bahan, jumlah, dan estimasi harga otomatis
+- **Masalah / Tantangan yang Diselesaikan:** Klien kesulitan mendapatkan hasil desain dan cetak yang presisi, cepat, serta tepat deadline.
+- **Target Pasar Utama:** Pemilik UMKM, brand lokal, panitia event, dan perusahaan
+- **Tujuan & Konversi Utama:** Permintaan penawaran harga cepat dan pemesanan cetak online
 
 ---
 
 ## 3. Desain Visual & Copywriting Final
 
-- **Palet Warna:** Hijau Matcha Organik (`matcha`) — Hangat, Natural & Artisanal
-  - Primary: `#2F6B4F` | Secondary: `#5B8E70` | Accent: `#C89B54`
-- **Gaya Tata Letak & Tone:** `standard` — Hangat, santai, dan estetik
-- **Hero Badge:** Specialty Coffee & Matcha Bar
-- **Hero Headline:** Nikmati Kopi dan Matcha Terbaik Langsung di Genggaman Anda
-- **Hero Subheadline:** Pesan menu favoritmu secara instan secara online dan nikmati kesegarannya tanpa perlu antre lama.
-- **Metrik Social Proof:** **4.9/5** (Rating Pelanggan Lokal) • **< 5 Mnt** (Siap Ambil Pre-Order) • **100%** (Bahan Premium Pilihan)
-- **CTA WhatsApp Aktif:** `Jelajahi Menu` → `https://wa.me/6281234567890?text=Halo%20Kopi%20Senja%2C%20saya%20tertarik%20dengan%20katalog%20menu%20interaktif%2C%20fitur%20keranjang%20belanja%2C%20dan%20tombol%20checkout%20pesanan%20langsung%20ke%20whatsapp.%20Boleh%20minta%20informasi%20lengkapnya%3F`
+- **Palet Warna:** Obsidian Gold Luxury (`obsidian`) — Mewah, Gelap & Eksekutif
+  - Primary: `#D9A441` | Secondary: `#F5D07E` | Accent: `#38BDF8`
+- **Gaya Tata Letak & Tone:** `standard` — Tegas, Presisi & Berorientasi Kualitas Produksi
+- **Hero Badge:** Cetak Tajam • Kalkulator Harga Real-Time
+- **Hero Headline:** Cetak Kemasan, Stiker & Materi Promosi Presisi di PrintCepat Dengan Form Spesifikasi Ukuran
+- **Hero Subheadline:** Hitung estimasi biaya otomatis sesuai ukuran, bahan, finishing, dan qty untuk Pemilik UMKM, brand lokal, panitia event, dan perusahaan — kirim link file desain langsung di PrintCepat Dengan Form Spesifikasi Ukuran. Fokus solusi: Permintaan penawaran harga cepat dan pemesanan cetak online.
+- **Metrik Social Proof:** **24 Jam** (Opsi Produksi Kilat) • **HD Color** (Akurasi Warna Tajam) • **Diskon 15%** (Harga Grosir Qty Besar)
+- **CTA WhatsApp Aktif:** `Minta Penawaran via WA` → `https://wa.me/6281234567890?text=Halo%20PrintCepat%20Dengan%20Form%20Spesifikasi%20Ukuran%2C%20saya%20tertarik%20dengan%20permintaan%20penawaran%20harga%20cepat%20dan%20pemesanan%20cetak%20online.%20Boleh%20minta%20informasi%20lengkapnya%3F`
 
 ---
 
-## 4. Alur Bisnis Fungsional Produksi (`catalog_cart`)
+## 4. Alur Bisnis Fungsional Produksi (`custom_order`)
 
-- **Judul Modul:** Pemesanan Menu & Keranjang Kopi Senja
-- **Deskripsi Modul:** Pilih menu favoritmu, atur jumlah di keranjang, dan kirim pesanan pre-order cepat langsung ke WhatsApp kasir.
+- **Judul Modul:** Kalkulator Custom Order & Percetakan PrintCepat Dengan Form Spesifikasi Ukuran
+- **Deskripsi Modul:** Pilih jenis produk custom, atur ukuran, bahan, finishing, dan qty untuk melihat estimasi harga real-time lalu kirim spesifikasi & link desain Anda.
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih Menu Favorit
-2. Atur Jumlah di Keranjang
-3. Isi Nama & Catatan Pesanan
-4. Checkout & Kirim ke WhatsApp
+1. Pilih Produk & Spesifikasi Bahan
+2. Atur Ukuran, Finishing & Qty
+3. Cek Estimasi Harga Real-Time + Diskon Grosir
+4. Kirim Link File Desain & Konfirmasi Order via WA
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Senja Matcha Latte** | Matcha Series | Rp 38.000 Cup | Tersedia |
-| 2 | **Kopi Susu Senja** | Coffee | Rp 28.000 Cup | Tersedia |
-| 3 | **Manual Brew V60** | Manual Brew | Rp 35.000 Cup | Tersedia |
-| 4 | **Croissant Butter Classic** | Pastry | Rp 25.000 Pcs | Tersedia |
+| 1 | **Cetak Stiker Kemasan Vinyl / Chromo (Die-Cut)** | Label & Stiker | Rp 85.000 / 100 pcs | Estimasi 1 Hari • Cutting Presisi |
+| 2 | **Cetak Box Kemasan & Packaging Custom** | Kemasan Brand | Rp 390.000 / 100 pcs | Ivory 300gsm • Laminasi Doff/Glossy |
+| 3 | **Spanduk / Roll Banner / X-Banner HD** | Display Promosi | Rp 145.000 / set | Selesai 24 Jam • Warna Tajam |
+| 4 | **Cetak Brosur, Flyer & Kartu Nama Art Paper** | Cetak Komersial | Rp 175.000 / rim / paket | Art Paper 150–260gsm • Potong Rapi |
 
 ---
 
@@ -69,8 +69,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 ### Section Aktif
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
-3. Modul Alur Bisnis Produksi (#layanan — catalog_cart)
-4. Tentang Kami / About (#about — Tentang Kopi Senja)
+3. Modul Alur Bisnis Produksi (#layanan — custom_order)
+4. Tentang Kami / About (#about — Tentang PrintCepat Dengan Form Spesifikasi Ukuran)
 5. Tantangan & Solusi (#tentang)
 6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
 7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
@@ -78,27 +78,27 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Katalog menu interaktif** (Prioritas Utama) — Dirancang khusus di Kopi Senja untuk mendukung katalog menu interaktif secara cepat, rapi, dan nyaman bagi anak muda.
-2. **Fitur keranjang belanja** (Siap Pakai) — Dirancang khusus di Kopi Senja untuk mendukung fitur keranjang belanja secara cepat, rapi, dan nyaman bagi anak muda.
-3. **Signature Artisanal Recipe** (Fresh Brewed) — Menggunakan bahan pilihan yang diseduh fresh per pesanan untuk menjaga aroma dan tekstur terbaik.
-4. **Express Pre-Order Tanpa Antre** (Hemat 15 Menit) — Pesan sebelum berangkat dan langsung ambil di kasir tanpa perlu menunggu lama di jam sibuk.
+1. **Permintaan penawaran harga cepat** (Prioritas Utama) — Dirancang khusus di PrintCepat Dengan Form Spesifikasi Ukuran untuk mendukung permintaan penawaran harga cepat secara cepat, rapi, dan nyaman bagi pemilik umkm.
+2. **Pemesanan cetak online** (Siap Pakai) — Dirancang khusus di PrintCepat Dengan Form Spesifikasi Ukuran untuk mendukung pemesanan cetak online secara cepat, rapi, dan nyaman bagi pemilik umkm.
+3. **Kalkulator Harga & Diskon Grosir Otomatis** (Estimasi Instan) — Simulasikan biaya cetak atau produksi secara instan sebelum order tanpa perlu menunggu balasan admin.
+4. **Pilihan Bahan & Finishing Lengkap** (Spec Lengkap) — Tersedia bahan vinyl, chromo, ivory, art paper, laminasi doff/glossy, hingga die-cut presisi.
 
 ---
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[01.46]** "buatkan halaman keranjang nya jadi modal pop up tampil di tengah" → Ubah drawer keranjang menjadi modal pop-up tampil di tengah layar
+- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
 
 ---
 
 ## 7. Integrasi Backend PostgreSQL & Arsitektur Teknis
 
-- **Engine Arsitektur AI:** Gemini AI (`gemini-3.5-flash-lite`) • Visual Tone: **warm editorial**
+- **Engine Arsitektur AI:** Mode Lokal (`local-engine`) • Visual Tone: **Tegas, Presisi & Berorientasi Kualitas Produksi**
 - **Spesifikasi Backend Website (`backendSpec`):**
-  - **Entity Type:** `order`
-  - **Prefix Kode Transaksi:** `ORD-`
+  - **Entity Type:** `custom_quote`
+  - **Prefix Kode Transaksi:** `CQT-`
   - **API Endpoint Transaksi:** `https://terastech-api.vercel.app/api/orders`
-  - **Field Form Dinamis:** Nomor WhatsApp (`customerphone`, `number`, wajib), Tipe Pesanan (`ordertype`, `select`, wajib), Catatan Tambahan (`note`, `textarea`)
+  - **Field Form Dinamis:** Ukuran / Dimensi & Bahan (`spesifikasi_ukuran`, `text`, wajib), Jumlah / Qty (`jumlah_order`, `number`, wajib), Target Deadline (`target_deadline`, `date`)
 - **Frontend:** Next.js App Router + TypeScript + Tailwind CSS (Static Export: `output: 'export'`, `basePath: '/ai-landing-generator'`).
 - **Backend REST API:** `NEXT_PUBLIC_API_URL` (lokal `http://localhost:4000` atau production Vercel) terhubung ke PostgreSQL (`terastech_db`).
 - **Endpoint Aktif:**
