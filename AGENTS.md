@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 11.13.37 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 11.15.00 |
 | **Brand / Produk Klien** | Kos Nyaman Asri |
 | **Slug Proyek** | `kos-nyaman-asri` |
 | **Jenis Alur Bisnis** | Booking Jadwal & Slot Jam (`booking_schedule`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 5 revisi |
+| **Total Revisi** | 6 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri&mode=live |
 
@@ -53,7 +53,13 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (5)
+## 5. Riwayat Revisi Klien Terkini (6)
+
+### Revisi #6 — 11.15 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "hilangkan Transfer BCA dan Transfer Mandiri"
+- **Perubahan Diterapkan:**
+  - Menghapus Transfer BCA dan Transfer Mandiri dari opsi metode pembayaran
+  - Memperbarui fungsi updatePaymentInfo dan openBookingModal agar opsi transfer yang tersedia hanya BRI dan BSI
 
 ### Revisi #5 — 11.13 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "buatkan untuk Metode Pembayaran yaitu Transfer BRI (No Rekening BRI), Transfer BSI (No Rekening BSI), QRIS (Tampilkan gambar QRIS sementara dulu)"
