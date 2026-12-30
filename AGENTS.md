@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 10.18.16 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 10.20.51 |
 | **Brand / Produk Klien** | Seduh & Peras |
 | **Slug Proyek** | `seduh-peras` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 7 revisi |
+| **Total Revisi** | 8 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=seduh-peras |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=seduh-peras&mode=live |
 
@@ -58,7 +58,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (7)
+## 5. Riwayat Revisi Klien Terkini (8)
+
+### Revisi #8 — 10.20 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "buatkan ketika memasukkan keranjang ada pilihan seperti awal tadi"
+- **Perubahan Diterapkan:**
+  - Memperbaiki fungsi klik/tambah menu agar kembali menampilkan popup pilihan kustomisasi suhu, ukuran, dan gula seperti semula
 
 ### Revisi #7 — 10.18 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "Fokus Revisi (Unduh Struk Format PDF Menggunakan Native Print Dialog):
