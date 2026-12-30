@@ -9,12 +9,12 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | Field | Spesifikasi Final |
 | :--- | :--- |
 | **Nama Brand / Produk** | HealSmart Clinic |
-| **Kategori Industri** | Klinik Pratama & Apotek Terpadu |
-| **Tagline** | Layanan Kesehatan Modern & Pengelolaan Antrean Real-Time |
+| **Kategori Industri** | Klinik & Apotek Terpadu |
+| **Tagline** | Layanan Medis Modern & Terintegrasi untuk Kesehatan Keluarga |
 | **Slug URL** | `healsmart-clinic` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
 | **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 09.00.25 |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 09.10.27 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=healsmart-clinic |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=healsmart-clinic&mode=live |
 
@@ -28,9 +28,9 @@ Fitur yang saya butuhkan:
 2. Halaman apotek untuk memilih obat, menghitung total biaya obat + jasa dokter, lalu cetak nota/kwitansi.
 3. Halaman rekap untuk melihat total pasien hari ini, obat yang terjual, dan total pemasukan klinik.
 Tampilannya ingin bersih, modern, warna biru-hijau medis, dan enak dibuka dari laptop maupun HP.
-- **Masalah / Tantangan yang Diselesaikan:** Kesulitan mengelola antrean pasien secara efisien, pencatatan resep obat yang masih manual, serta rekapitulasi harian keuangan dan layanan medis yang sering terlambat.
-- **Target Pasar Utama:** Pasien umum, keluarga yang membutuhkan layanan dokter anak/gigi/umum, serta staf administrasi dan apotek klinik
-- **Tujuan & Konversi Utama:** Pendaftaran pasien baru dengan nomor antrean real-time, katalog obat apotek dengan kalkulator total biaya dan cetak nota, serta dashboard rekapitulasi harian pasien dan pemasukan
+- **Masalah / Tantangan yang Diselesaikan:** Mengelola pendaftaran pasien, antrean dokter, transaksi apotek, dan rekapitulasi harian secara manual yang memakan waktu dan rentan kesalahan pencatatan.
+- **Target Pasar Utama:** Pasien umum, orang tua pasien anak, serta tenaga medis dan staf administrasi klinik yang membutuhkan sistem operasional cepat dan transparan.
+- **Tujuan & Konversi Utama:** Form pendaftaran pasien baru dengan pemilihan poli dan nomor antrean otomatis, sistem kasir/apotek terintegrasi dengan jasa dokter dan cetak nota, serta dashboard rekapitulasi harian pemasukan dan obat terjual.
 
 ---
 
@@ -38,12 +38,12 @@ Tampilannya ingin bersih, modern, warna biru-hijau medis, dan enak dibuka dari l
 
 - **Palet Warna:** Biru Ocean Modern (`ocean`) — Bersih, Profesional & Terpercaya
   - Primary: `#0F62FE` | Secondary: `#0EA5E9` | Accent: `#14B8A6`
-- **Gaya Tata Letak & Tone:** `standard` — Profesional, Steril, Empatik, dan Cekatan
-- **Hero Badge:** Layanan Medis Terpadu & Apotek Modern
-- **Hero Headline:** Solusi Kesehatan Terpadu dengan Sistem Antrean Digital Real-Time
-- **Hero Subheadline:** Daftar pemeriksaan dokter dengan cepat, ambil nomor antrean instan, dan kelola resep obat dalam satu platform terintegrasi.
+- **Gaya Tata Letak & Tone:** `standard` — Profesional, Higienis, Terpercaya
+- **Hero Badge:** Layanan Kesehatan 24/7
+- **Hero Headline:** Solusi Pendaftaran Klinik & Apotek Digital Tanpa Antre Panjang
+- **Hero Subheadline:** Daftar poli, pilih dokter, dan ambil obat dengan sistem terintegrasi yang cepat dan transparan.
 - **Metrik Social Proof:** **12.000+** (Sesi Treatment Sukses) • **100%** (Produk Teruji BPOM) • **4.95/5** (Kepuasan Pasien)
-- **CTA WhatsApp Aktif:** `Daftar Antrean Pasien` → `https://wa.me/6281234567890?text=Halo%20HealSmart%20Clinic%2C%20saya%20tertarik%20dengan%20pendaftaran%20pasien%20baru%20dengan%20nomor%20antrean%20real-time%2C%20katalog%20obat%20apotek%20dengan%20kalkulator%20total%20biaya%20dan%20cetak%20nota%2C%20serta%20dashboard%20rekapitulasi%20harian%20pasien%20dan%20pemasukan.%20Boleh%20minta%20informasi%20lengkapnya%3F`
+- **CTA WhatsApp Aktif:** `Daftar Antrean Sekarang` → `https://wa.me/6281234567890?text=Halo%20HealSmart%20Clinic%2C%20saya%20tertarik%20dengan%20form%20pendaftaran%20pasien%20baru%20dengan%20pemilihan%20poli%20dan%20nomor%20antrean%20otomatis%2C%20sistem%20kasir%2Fapotek%20terintegrasi%20dengan%20jasa%20dokter%20dan%20cetak%20nota%2C%20serta%20dashboard%20rekapitulasi%20harian%20pemasukan%20dan%20obat%20terjual.%20Boleh%20minta%20informasi%20lengkapnya%3F`
 
 ---
 
@@ -63,10 +63,10 @@ Tampilannya ingin bersih, modern, warna biru-hijau medis, dan enak dibuka dari l
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Pemeriksaan Dokter Umum** | Layanan Medis | Rp 75.000 / sesi | Tersedia |
-| 2 | **Pemeriksaan Dokter Anak** | Layanan Medis | Rp 100.000 / sesi | Tersedia |
-| 3 | **Konsultasi & Perawatan Gigi** | Layanan Medis | Rp 125.000 / sesi | Tersedia |
-| 4 | **Paket Obat Resep & Racik** | Apotek | Rp 50.000 / resep | Tersedia |
+| 1 | **Konsultasi Dokter Umum** | Poli Umum | Rp 75.000 / sesi | Tersedia |
+| 2 | **Konsultasi Dokter Spesialis Anak** | Poli Anak | Rp 125.000 / sesi | Tersedia |
+| 3 | **Pemeriksaan & Perawatan Gigi** | Poli Gigi | Rp 150.000 / tindakan | Tersedia |
+| 4 | **Paket Obat & Vitamin Imun** | Apotek | Rp 55.000 / paket | Tersedia |
 
 ---
 
@@ -84,8 +84,8 @@ Tampilannya ingin bersih, modern, warna biru-hijau medis, dan enak dibuka dari l
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Pendaftaran pasien baru dengan nomor antrean real-ti** (Prioritas Utama) — Dirancang khusus di HealSmart Clinic untuk mendukung pendaftaran pasien baru dengan nomor antrean real-time secara cepat, rapi, dan nyaman bagi pasien umum.
-2. **Katalog obat apotek dengan kalkulator total biaya** (Siap Pakai) — Dirancang khusus di HealSmart Clinic untuk mendukung katalog obat apotek dengan kalkulator total biaya secara cepat, rapi, dan nyaman bagi pasien umum.
+1. **Form pendaftaran pasien baru dengan pemilihan poli** (Prioritas Utama) — Dirancang khusus di HealSmart Clinic untuk mendukung form pendaftaran pasien baru dengan pemilihan poli secara cepat, rapi, dan nyaman bagi pasien umum.
+2. **Nomor antrean otomatis** (Siap Pakai) — Dirancang khusus di HealSmart Clinic untuk mendukung nomor antrean otomatis secara cepat, rapi, dan nyaman bagi pasien umum.
 3. **Ditangani Dokter Tersertifikasi** (Medical Grade) — Setiap prosedur diawasi langsung oleh tim medis estetika berpengalaman sesuai standar klinis.
 4. **Personal Skin Mapping** (100% Personal) — Rekomendasi perawatan disesuaikan dengan jenis kulit sensitif, berjerawat, maupun anti-aging.
 
@@ -104,7 +104,7 @@ Tampilannya ingin bersih, modern, warna biru-hijau medis, dan enak dibuka dari l
   - **Entity Type:** `booking`
   - **Prefix Kode Transaksi:** `CQT-`
   - **API Endpoint Transaksi:** `https://terastech-api.vercel.app/api/orders`
-  - **Field Form Dinamis:** Usia (`customerage`, `number`, wajib), Nomor WhatsApp (`customerphone`, `text`, wajib), Pilih Dokter / Poli (`doctortype`, `select`, wajib), Keluhan Utama (`complaint`, `textarea`, wajib)
+  - **Field Form Dinamis:** Nama Lengkap Pasien (`patient_name`, `text`, wajib), Usia (`patient_age`, `number`, wajib), Nomor WhatsApp (`patient_phone`, `text`, wajib), Pilih Layanan Poli (`poli_choice`, `select`, wajib), Keluhan Kesehatan (`complaint`, `textarea`, wajib)
 - **Frontend:** Next.js App Router + TypeScript + Tailwind CSS (Static Export: `output: 'export'`, `basePath: '/ai-landing-generator'`).
 - **Backend REST API:** `NEXT_PUBLIC_API_URL` (lokal `http://localhost:4000` atau production Vercel) terhubung ke PostgreSQL (`terastech_db`).
 - **Endpoint Aktif:**
