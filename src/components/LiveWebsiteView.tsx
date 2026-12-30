@@ -120,10 +120,23 @@ export function LiveWebsiteView({
         | {
             type?: string;
             requestId?: string;
+            url?: string;
             payload?: Record<string, unknown>;
           }
         | undefined;
-      if (!data || data.type !== "TERASTECH_ORDER_SUBMIT" || !data.payload) {
+      if (!data) return;
+
+      // Relay pembukaan tautan eksternal (WhatsApp, Maps, Payment Gateway) di tab baru
+      // agar tidak pernah terblokir X-Frame-Options / ERR_BLOCKED_BY_RESPONSE di dalam iframe.
+      if (data.type === "TERASTECH_OPEN_EXTERNAL_URL" && typeof data.url === "string") {
+        const cleanUrl = data.url.trim();
+        if (/^https?:\/\//i.test(cleanUrl)) {
+          window.open(cleanUrl, "_blank", "noopener,noreferrer");
+        }
+        return;
+      }
+
+      if (data.type !== "TERASTECH_ORDER_SUBMIT" || !data.payload) {
         return;
       }
 
@@ -331,7 +344,7 @@ export function LiveWebsiteView({
             key={page.customAppUpdatedAt || page.seo?.slug || "custom-app"}
             srcDoc={preparedIframeHtml}
             title={page.brandName}
-            sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-downloads allow-popups"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox"
             className={`w-full border-0 bg-white ${iframeHeightClass}`}
           />
         </div>

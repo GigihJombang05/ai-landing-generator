@@ -1781,6 +1781,75 @@ export function prepareIframeHtml(
         ""
       );
 
+    // Amankan proyek lama yang masih memakai window.location.href = waUrl / location.assign(waUrl)
+    // agar tidak memuat api.whatsapp.com di dalam iframe (ERR_BLOCKED_BY_RESPONSE)
+    const hasBalancedParens = (expr: string): boolean => {
+      let depth = 0;
+      let quote: "'" | '"' | "`" | null = null;
+      for (let i = 0; i < expr.length; i += 1) {
+        const ch = expr[i];
+        const prev = i > 0 ? expr[i - 1] : "";
+        if (quote) {
+          if (ch === quote && prev !== "\\") quote = null;
+          continue;
+        }
+        if (ch === "'" || ch === '"' || ch === "`") {
+          quote = ch;
+        } else if (ch === "(") {
+          depth += 1;
+        } else if (ch === ")") {
+          depth -= 1;
+          if (depth < 0) return false;
+        }
+      }
+      return depth === 0 && quote === null;
+    };
+
+    html = html.replace(
+      /(<script\b[^>]*>)([\s\S]*?)(<\/script>)/gi,
+      (full, openTag: string, body: string, closeTag: string) => {
+        if (!/(?:wa\.me|whatsapp\.com|whatsappUrl|waUrl|waLink)/i.test(body)) {
+          return full;
+        }
+        let patchedBody = body.replace(
+          /(?:\bwindow\.)?\blocation\.href\s*=\s*([^\r\n;{}]+?(?:wa\.me|api\.whatsapp\.com|web\.whatsapp\.com|whatsappUrl|waUrl|waLink)[^\r\n;{}]*)/gi,
+          (m: string, expr: string) => {
+            const cleanExpr = expr.trim().replace(/;+$/, "");
+            return cleanExpr && hasBalancedParens(cleanExpr)
+              ? `window.__terastechOpenExternal(${cleanExpr})`
+              : m;
+          }
+        );
+        patchedBody = patchedBody.replace(
+          /(?:\bwindow\.)?\blocation\.(?:assign|replace)\s*\(([^\r\n;{}]+?(?:wa\.me|api\.whatsapp\.com|web\.whatsapp\.com|whatsappUrl|waUrl|waLink)[^\r\n;{}]*)\)/gi,
+          (m: string, expr: string) => {
+            const cleanExpr = expr.trim().replace(/;+$/, "");
+            return cleanExpr && hasBalancedParens(cleanExpr)
+              ? `window.__terastechOpenExternal(${cleanExpr})`
+              : m;
+          }
+        );
+        return `${openTag}${patchedBody}${closeTag}`;
+      }
+    );
+
+    html = html.replace(
+      /(\bonclick\s*=\s*")([^"]*(?:wa\.me|api\.whatsapp\.com|web\.whatsapp\.com|whatsappUrl|waUrl|waLink)[^"]*)"/gi,
+      (m: string, prefix: string, attrVal: string) => {
+        if (!/\blocation\.href\s*=/i.test(attrVal)) return m;
+        const patched = attrVal.replace(
+          /(?:\bwindow\.)?\blocation\.href\s*=\s*([^;"]+)/gi,
+          (sub: string, expr: string) => {
+            const cleanExpr = expr.trim();
+            return cleanExpr && hasBalancedParens(cleanExpr)
+              ? `window.__terastechOpenExternal(${cleanExpr})`
+              : sub;
+          }
+        );
+        return `${prefix}${patched}"`;
+      }
+    );
+
     // Pastikan ada penutup </body></html> yang valid jika belum ada
     if (!/<\/body>/i.test(html)) {
       if (/<\/html>/i.test(html)) {
@@ -1795,6 +1864,46 @@ export function prepareIframeHtml(
 <script data-terastech-nav-guard="true">
 (function () {
   try {
+    var EXTERNAL_WHATSAPP_RE = /(?:^https?:\\/\\/)?(?:wa\\.me|api\\.whatsapp\\.com|web\\.whatsapp\\.com|chat\\.whatsapp\\.com)\\b/i;
+
+    window.__terastechOpenExternal = function (rawUrl) {
+      try {
+        var url = String(rawUrl || '').trim();
+        if (!url) return false;
+        if (!/^(?:https?:|mailto:|tel:)/i.test(url)) {
+          if (EXTERNAL_WHATSAPP_RE.test(url)) {
+            url = 'https://' + url.replace(/^\\/+/, '');
+          }
+        }
+        var opened = window.open(url, '_blank', 'noopener,noreferrer');
+        if (!opened && window.parent && window.parent !== window && /^https?:/i.test(url)) {
+          try {
+            window.parent.postMessage({ type: 'TERASTECH_OPEN_EXTERNAL_URL', url: url }, '*');
+          } catch (postErr) {}
+        }
+        return true;
+      } catch (err) {
+        return false;
+      }
+    };
+
+    function enforceExternalBlankTargets(root) {
+      try {
+        var scope = root && root.querySelectorAll ? root : document;
+        var anchors = scope.querySelectorAll('a[href]');
+        for (var i = 0; i < anchors.length; i++) {
+          var a = anchors[i];
+          var href = (a.getAttribute('href') || '').trim();
+          if (/^https?:/i.test(href) || EXTERNAL_WHATSAPP_RE.test(href)) {
+            a.setAttribute('target', '_blank');
+            a.setAttribute('rel', 'noopener noreferrer');
+          }
+        }
+      } catch (err) {}
+    }
+
+    // Intercept klik di fase capture agar link WhatsApp / eksternal TIDAK PERNAH dirender di dalam iframe
+    // (mencegah ERR_BLOCKED_BY_RESPONSE / X-Frame-Options: DENY dari api.whatsapp.com & wa.me)
     document.addEventListener('click', function (e) {
       var targetEl = e.target && e.target.closest ? e.target.closest('a[href]') : null;
       if (!targetEl) return;
@@ -1825,12 +1934,17 @@ export function prepareIframeHtml(
         return;
       }
 
-      // 2. Link eksternal (WhatsApp, website luar, mailto, tel) -> buka di tab baru agar tidak menimpa iframe
-      if (/^(https?:|mailto:|tel:)/i.test(rawHref)) {
-        if (/^https?:/i.test(rawHref)) {
-          targetEl.setAttribute('target', '_blank');
-          targetEl.setAttribute('rel', 'noopener noreferrer');
-        }
+      // 2. Link WhatsApp & eksternal (wa.me, api.whatsapp.com, Maps, Payment Gateway, http/https) ->
+      // WAJIB cegah navigasi dalam iframe dan buka di tab baru!
+      if (/^https?:/i.test(rawHref) || EXTERNAL_WHATSAPP_RE.test(rawHref)) {
+        e.preventDefault();
+        targetEl.setAttribute('target', '_blank');
+        targetEl.setAttribute('rel', 'noopener noreferrer');
+        window.__terastechOpenExternal(rawHref);
+        return;
+      }
+
+      if (/^(mailto:|tel:)/i.test(rawHref)) {
         return;
       }
 
@@ -1839,7 +1953,22 @@ export function prepareIframeHtml(
         e.preventDefault();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
-    });
+    }, true);
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () {
+        enforceExternalBlankTargets(document);
+      });
+    } else {
+      enforceExternalBlankTargets(document);
+    }
+
+    if (typeof MutationObserver === 'function' && document.body) {
+      var extObserver = new MutationObserver(function () {
+        enforceExternalBlankTargets(document);
+      });
+      extObserver.observe(document.body, { childList: true, subtree: true });
+    }
 
     // Auto-Binding Fallback Navigasi SPA untuk [data-tab], [data-target], atau navbar href="#id"
     // HANYA bekerja jika handler asli aplikasi belum menampilkan panel target (tanpa mengganggu handler yang sudah hidup)
@@ -3693,6 +3822,7 @@ ATURAN WAJIB MODE SCRIPT_ONLY:
    - **Inisialisasi Aman di \`about:srcdoc\`:** Panggil fungsi render awal (\`init\`) dan \`if (window.lucide) lucide.createIcons();\` di akhir \`<script>\` menggunakan pola:
      \`document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();\`
    - **Fitur Cetak / Download Ramah \`iframe\`:** Untuk cetak struk/nota/kartu antrean/kwitansi, gunakan HTML5 \`<canvas>\` (atau \`window.downloadReceiptImage(elOrLines, filename)\`) untuk membuat & mengunduh file \`.png\` langsung ke perangkat (atau fallback aman ke \`window.print()\`). JANGAN pernah memanggil \`location.reload()\`.
+   - **Tautan WhatsApp & Eksternal Wajib Tab Baru (\`target="_blank"\`):** Semua link WhatsApp (utamakan format \`https://wa.me/628...?text=\${encodeURIComponent(pesan)}\`), Google Maps, dan payment gateway WAJIB menggunakan \`window.open(url, '_blank', 'noopener,noreferrer')\` atau tag \`<a href="..." target="_blank" rel="noopener noreferrer">\`. **DILARANG KERAS** memakai \`window.location.href = waUrl\`, \`location.assign(waUrl)\`, atau \`target="_self"\` agar tidak terkena \`ERR_BLOCKED_BY_RESPONSE\` di dalam \`iframe\`.
    - Pertahankan pemanggilan \`window.submitOrderToBackend(payload)\` saat checkout/booking/order.
 3. Tulis JavaScript seefisien mungkin (ringkas, tanpa komentar panjang, tanpa data dummy berlebih yang tidak diminta) agar seluruh \`<script>...</script>\` selesai dalam 1 kali respons.
 4. FORMAT OUTPUT KETAT:
@@ -3822,6 +3952,7 @@ ATURAN WAJIB:
    - **Inisialisasi Aman di \`about:srcdoc\`:** Panggil fungsi render awal (\`init\`) dan \`if (window.lucide) lucide.createIcons();\` di akhir \`<script>\` dengan pola:
      \`document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();\`
    - **Fitur Cetak / Download Ramah \`iframe\`:** Untuk cetak struk/nota/kartu antrean/kwitansi, gunakan HTML5 \`<canvas>\` (atau \`window.downloadReceiptImage(elOrLines, filename)\`) untuk membuat & mengunduh file \`.png\` langsung ke perangkat (atau fallback aman ke \`window.print()\`).
+   - **Tautan WhatsApp & Eksternal Wajib Tab Baru (\`target="_blank"\`):** Semua link WhatsApp (utamakan format \`https://wa.me/628...?text=\${encodeURIComponent(pesan)}\`), Google Maps, dan payment gateway **WAJIB** menggunakan tag \`<a href="..." target="_blank" rel="noopener noreferrer">\` atau \`window.open(url, '_blank', 'noopener,noreferrer')\`. **DILARANG KERAS** menggunakan \`window.location.href = waUrl\`, \`location.assign(waUrl)\`, atau \`target="_self"\` agar tidak terkena \`ERR_BLOCKED_BY_RESPONSE\` di dalam \`iframe\`.
 4. ${hasUploadedImage ? `Klien melampirkan gambar (${attachment!.name}). Analisis warna/gaya visual dari gambar tersebut; jika klien meminta memasang foto/logo yang di-upload ke website, gunakan string persis \`{{UPLOADED_IMAGE}}\` pada atribut src="\`{{UPLOADED_IMAGE}}\`" (JANGAN tulis base64 mentah).` : "Pertahankan gambar/placeholder `{{PRESERVED_DATA_IMG_...}}` atau URL gambar valid yang sudah ada."}
 5. FORMAT OUTPUT KETAT:
    Baris 1: <!-- TERASTECH_CHANGES: Perubahan 1 | Perubahan 2 | Perubahan 3 -->
@@ -6405,7 +6536,8 @@ ${curatedImagesList.map((u, idx) => `   ${idx + 1}. ${u}`).join("\n")}
    - **Inisialisasi Aman di \`about:srcdoc\` (WAJIB):** Buat fungsi \`init()\` yang langsung me-render seluruh data awal + memanggil \`if (window.lucide) lucide.createIcons();\`, lalu panggil di akhir \`<script>\` dengan pola persis:
      \`document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();\`
    - **Fitur Cetak / Download Ramah \`iframe\` (WAJIB):** Jika klien meminta fitur cetak struk, nota, kartu antrean, tiket, atau kwitansi, gunakan HTML5 \`<canvas>\` (atau panggil \`window.downloadReceiptImage(elOrLines, filename)\`) untuk membuat & mengunduh file \`.png\` langsung ke perangkat (atau fallback aman ke \`window.print()\`). DILARANG menggunakan \`location.reload()\` atau \`<iframe src="">\` di dalam kode website klien.
-   - Saat submit/checkout/booking/order, WAJIB panggil \`const res = await window.submitOrderToBackend({ customerName, customerPhone, itemName, totalAmount, tableNumber, paymentMethod, date, slotTime, cartItems, notes });\` lalu tampilkan modal/kartu konfirmasi berisi kode transaksi \`res.code\` dan tombol WhatsApp \`res.whatsappUrl\`.
+   - **Tautan WhatsApp & Eksternal Wajib Tab Baru (\`target="_blank"\` — WAJIB):** Semua link WhatsApp (\`https://wa.me/628...?text=\${encodeURIComponent(pesan)}\` atau \`https://api.whatsapp.com/send/...\`), Google Maps, dan payment gateway **WAJIB** menggunakan tag \`<a>\` dengan \`target="_blank" rel="noopener noreferrer"\` **ATAU** JavaScript \`window.open(url, '_blank', 'noopener,noreferrer')\`. **DILARANG KERAS** menggunakan \`window.location.href = waUrl\`, \`location.assign(waUrl)\`, atau \`target="_self"\` karena WhatsApp menolak rendering di dalam \`iframe\` (\`ERR_BLOCKED_BY_RESPONSE\`). Utamakan format URL \`https://wa.me/628...\` dengan \`encodeURIComponent(pesan)\`.
+   - Saat submit/checkout/booking/order, WAJIB panggil \`const res = await window.submitOrderToBackend({ customerName, customerPhone, itemName, totalAmount, tableNumber, paymentMethod, date, slotTime, cartItems, notes });\` lalu tampilkan modal/kartu konfirmasi berisi kode transaksi \`res.code\` dan tombol WhatsApp \`res.whatsappUrl\` (wajib \`target="_blank" rel="noopener noreferrer"\` atau \`window.open(res.whatsappUrl, '_blank', 'noopener,noreferrer')\`).
 6. **RESPONSIF PENUH & EFISIENSI KODE (ANTI-TERPOTONG TANPA MENGORBANKAN ESTETIKA):**
    - \`overflow-x-hidden\` pada \`<body>\`, grid adaptif (\`grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6\`), \`overflow-x-auto\` untuk tabel, dan menu hamburger mobile berfungsi penuh.
    - **PENTING:** Yang diringkas adalah **komentar panjang, spasi kosong berlebih, dan duplikasi logic JavaScript** — **BUKAN** kualitas class Tailwind, gradasi, shadow, micro-animation, maupun elemen visualnya!
