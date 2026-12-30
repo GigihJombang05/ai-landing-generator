@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 10.10.29 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 10.12.36 |
 | **Brand / Produk Klien** | Seduh & Peras |
 | **Slug Proyek** | `seduh-peras` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 4 revisi |
+| **Total Revisi** | 5 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=seduh-peras |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=seduh-peras&mode=live |
 
@@ -58,7 +58,21 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (4)
+## 5. Riwayat Revisi Klien Terkini (5)
+
+### Revisi #5 — 10.12 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "Fokus Revisi (Unduh Struk Otomatis via HTML2Canvas & PNG Download):
+- Update modal struk pesanan pada aplikasi Seduh & Peras dengan palet matcha.
+- Ubah tombol 'Simpan Struk' agar mengeksekusi fungsi html2canvas untuk merender elemen struk berlatar putih (#ffffff) menjadi…
+- UI/UX: Menambahkan indikator loading spinner pada tombol 'Simpan Struk' saat proses rendering gambar berlangsung, serta…
+- Frontend: Memasang script html2canvas pada event handler tombol dengan target div modal struk #receipt-card, menghasilkan…
+- Backend: Mencatat log unduhan transaksi pada tabel public.business_orders dengan update status download_count =…
+- Lampiran visual: Screenshot 2026-12-30 101121.png (120 KB)"
+- **Perubahan Diterapkan:**
+  - Integrasi html2canvas CDN
+  - Palet Matcha pada Modal Struk Pesanan
+  - Tombol Simpan Struk dengan Spinner Loading & Download PNG Berlatar Putih
+  - Pencatatan Log Download Count pada Tabel public.business_orders
 
 ### Revisi #4 — 10.10 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "ketika di klik Selesaikan Pesanan tidak muncul pop up seperti tadi"
