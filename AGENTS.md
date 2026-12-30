@@ -8,12 +8,12 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 13.11.49 |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 13.13.53 |
 | **Brand / Produk Klien** | PestaKita EO |
 | **Slug Proyek** | `pestakita-eo` |
 | **Jenis Alur Bisnis** | Spesifikasi Custom Order & Estimasi Harga (`custom_order`) |
 | **Status Publikasi** | Draft / Preview |
-| **Total Revisi** | 4 revisi |
+| **Total Revisi** | 5 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pestakita-eo |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=pestakita-eo&mode=live |
 
@@ -53,7 +53,15 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 ---
 
-## 5. Riwayat Revisi Klien Terkini (4)
+## 5. Riwayat Revisi Klien Terkini (5)
+
+### Revisi #5 — 13.13 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
+- **Instruksi Klien:** "di Booking Berhasil Disimpan
+Kode Transaksi: CQT-9648
+ubah tombol Unduh Surat Booking PDF jadi Unduh Surat Booking"
+- **Perubahan Diterapkan:**
+  - Ubah label tombol unduh surat booking di modal sukses & helper update
+  - Pastikan konsistensi fungsi unduh surat booking
 
 ### Revisi #4 — 13.11 (Mode Chat • Gemini AI (`gemini-3.5-flash-lite`))
 - **Instruksi Klien:** "hasil nya png, tapi gak papa cukup ubah nama tombol menjadi Unduh Surat Booking, PDF nya hilangkan"
