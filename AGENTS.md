@@ -8,49 +8,49 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 30 Desember 2026 pukul 09.42.57 |
-| **Brand / Produk Klien** | Dapur Manis |
-| **Slug Proyek** | `dapur-manis` |
+| **Terakhir Diperbarui** | 30 Desember 2026 pukul 09.45.51 |
+| **Brand / Produk Klien** | Kopi Titik Temu |
+| **Slug Proyek** | `kopi-titik-temu` |
 | **Jenis Alur Bisnis** | Katalog Produk & Keranjang Belanja (`catalog_cart`) |
 | **Status Publikasi** | Draft / Preview |
 | **Total Revisi** | 0 revisi |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=dapur-manis |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=dapur-manis&mode=live |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-titik-temu |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kopi-titik-temu&mode=live |
 
 ---
 
 ## 2. Prompt Asli Klien
 
-> Buatkan aplikasi web untuk toko kue dan roti pre-order saya bernama **Dapur Manis**.
+> Buatkan website untuk kedai kopi dan roastery saya bernama **Kopi Titik Temu**.
 > Fitur yang dibutuhkan:
-> 1. Katalog Kue: tampilkan menu Roti Sobek, Brownies Panggang, Kue Tart Ulang Tahun, Nastar, Donat Kentang, dan Snack Box dengan filter kategori dan pencarian.
-> 2. Keranjang & Pre-Order: pembeli bisa pilih beberapa kue, atur jumlah, tulis catatan (misalnya ucapan di kue tart), pilih tanggal pengambilan/pengiriman, metode bayar (Transfer/QRIS/COD), lalu unduh nota pesanan.
-> 3. Daftar Pesanan & Rekap: tabel pesanan masuk yang bisa diubah statusnya (Baru → Diproses → Siap Ambil → Selesai) beserta ringkasan omzet dan kue terlaris.
-> Tampilannya hangat, estetik, warna krem lembut dan cokelat karamel.
+> 1. Beranda & Menu Kafe: perkenalan singkat tentang biji kopi pilihan, daftar menu Espresso Based, Manual Brew, Non-Kopi, dan Makanan Ringan dengan harga yang jelas.
+> 2. Reservasi Meja & Pre-Order Kopi: pengunjung bisa pilih area duduk (Indoor/Outdoor/VIP), tanggal, jam, jumlah orang, sekaligus pesan minuman lebih awal agar tidak perlu antre. Setelah dikirim, muncul kartu bukti reservasi yang bisa diunduh.
+> 3. Kasir & Rekap Kedai: daftar reservasi & pesanan masuk yang bisa diubah statusnya, plus ringkasan total pengunjung dan pendapatan kedai hari ini.
+> Tampilannya hangat, estetik, modern minimalis dengan warna cokelat tua, krem susu, dan hitam elegan.
 
 ---
 
 ## 3. Konteks & Brief Bisnis Terstruktur
 
-- **Nama Brand / Produk:** Dapur Manis
-- **Tantangan Bisnis:** Kesulitan mengelola pesanan kue pre-order secara manual via chat WhatsApp, mulai dari pencatatan tanggal pengiriman, catatan khusus ucapan tart, hingga rekap omzet harian.
-- **Target Pasar:** Pecinta kuliner, ibu rumah tangga, dan masyarakat urban yang membutuhkan kue dan roti segar untuk acara keluarga, ulang tahun, arisan, maupun konsumsi harian.
-- **Kebutuhan / Alur Utama:** Katalog kue interaktif, sistem keranjang pre-order dengan pilihan tanggal pengiriman dan catatan khusus, metode pembayaran QRIS/Transfer/COD, serta panel rekap status pesanan untuk penjual.
-- **Nuansa & Warna:** Hangat dan estetik dengan dominasi warna krem lembut serta cokelat karamel khas toko roti.
+- **Nama Brand / Produk:** Kopi Titik Temu
+- **Tantangan Bisnis:** Kesulitan mengelola antrean pesanan, reservasi meja secara manual, serta pencatatan rekapitulasi omzet kedai harian.
+- **Target Pasar:** Penikmat kopi modern, pekerja remote, mahasiswa, dan komunitas urban yang mencari tempat nongkrong estetik serta efisiensi waktu pemesanan.
+- **Kebutuhan / Alur Utama:** Katalog menu interaktif, sistem reservasi meja dengan pilihan area (Indoor/Outdoor/VIP) dan pre-order minuman, kartu bukti reservasi digital, serta dashboard kasir untuk rekap pesanan dan pendapatan harian.
+- **Nuansa & Warna:** Hangat, estetik, dan modern minimalis dengan dominasi warna cokelat tua, krem susu, serta hitam elegan.
 
 ---
 
 ## 4. Alur Kerja & Instruksi Teknis 3 AI Agent
 
 ### 1. UI/UX Agent (Arsitek Visual & Copywriting)
-- **Fokus:** Menjaga keselarasan visual brand **Dapur Manis** dengan palet **Sunset Energetic** (`sunset` — Primary `#EA580C`, Secondary `#F59E0B`) dan nuansa *Hangat dan estetik dengan dominasi warna krem lembut serta cokelat karamel khas toko roti.*.
-- **Target Audiens:** Pecinta kuliner, ibu rumah tangga, dan masyarakat urban yang membutuhkan kue dan roti segar untuk acara keluarga, ulang tahun, arisan, maupun konsumsi harian..
-- **Keputusan Terakhir:** Design system "warm editorial" (#8D5B4C) & 2 section dinamis dirancang oleh gemini-3.5-flash-lite.
+- **Fokus:** Menjaga keselarasan visual brand **Kopi Titik Temu** dengan palet **Sunset Energetic** (`sunset` — Primary `#EA580C`, Secondary `#F59E0B`) dan nuansa *Hangat, estetik, dan modern minimalis dengan dominasi warna cokelat tua, krem susu, serta hitam elegan.*.
+- **Target Audiens:** Penikmat kopi modern, pekerja remote, mahasiswa, dan komunitas urban yang mencari tempat nongkrong estetik serta efisiensi waktu pemesanan..
+- **Keputusan Terakhir:** Design system "warm editorial" (#18181B) & 2 section dinamis dirancang oleh gemini-3.5-flash-lite.
 
 ### 2. Frontend Agent (Komponen Interaktif & Business Flow)
 - **Modul Fungsional Wajib:** Katalog Produk & Keranjang Belanja (`catalog_cart`)
 - **Instruksi Teknis:** Render katalog produk/menu dengan filter kategori & pencarian, keranjang belanja real-time (`+/-`), subtotal otomatis, opsi Ambil/Delivery, dan Invoice (`INV-...`) ke `/api/orders`.
-- **Status Implementasi:** Full customHtml interaktif (61 KB) berhasil dibangun oleh gemini-3.5-flash-lite untuk Dapur Manis.
+- **Status Implementasi:** Full customHtml interaktif (62 KB) berhasil dibangun oleh gemini-3.5-flash-lite untuk Kopi Titik Temu.
 
 ### 3. Backend Agent (PostgreSQL, Riwayat & Dokumentasi)
 - **Endpoint Sinkronisasi:** `POST /api/sites`, `GET /api/sites/:slug`, `DELETE /api/sites/:slug`, `POST/GET /api/orders`, `POST /api/payment-proofs`, `POST/GET /api/history`, serta auto-sync `POST /api/docs/agents` & `POST /api/docs/prd`.
