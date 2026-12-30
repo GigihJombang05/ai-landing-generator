@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Sistem POS Ritel Modern dengan Kontrol Shift dan Otorisasi Ketat |
 | **Slug URL** | `indomart-point-pos` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 1 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 23.36.25 |
+| **Total Revisi Final** | 2 revisi |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 23.40.56 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=indomart-point-pos |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=indomart-point-pos&mode=live |
 
@@ -87,7 +87,15 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[23.36]** "Fokus Revisi (Industrial Sharp Studio):
+1. **[23.40]** "Fokus Revisi (Pemisahan Role Dinamis berbasis Autentikasi Kasir &…):
+- Terapkan pemisahan menu dinamis sesuai role: Role Kasir menampilkan tab Beranda Kasir, Layanan PPOB, dan Shift & Laci (seperti…
+- Role Supervisor menampilkan tab Dashboard Toko, Katalog & Inventaris Stok, Promo & Tebus Murah, dan Riwayat & Laporan Keuangan…
+- Gunakan palet ocean dark mode dan integrasikan state router berbasis otentikasi role.
+- UI/UX: Membuat 2 layout terpisah: Layout Kasir dengan bilah atas (Beranda Kasir, Layanan PPOB, Shift & Laci) serta…
+- Frontend: Implementasi state manajemen role (auth.role === 'cashier' | 'supervisor') yang mengatur render komponen React…
+- Backend: Pembaruan endpoint PostgreSQL di /api/sites untuk menyimpan role-based configuration, pencatatan…
+lampiran referensi: Gemini_Gen…" → Implementasi Pemisahan Role Dinamis (Kasir vs Supervisor); Palet Ocean Dark Mode & Layout Terpisah; Integrasi State Router Auth Role & Sub-tab Dinamis Sesuai Referensi
+2. **[23.36]** "Fokus Revisi (Industrial Sharp Studio):
 - Terapkan gaya referensi Industrial Sharp Studio untuk IndoMart Point POS: gunakan tema warna merah crimson kontras tinggi dengan…
 - UI/UX: Gaya Industrial Sharp Studio: High-Contrast, komposisi Full-Bleed Banner, tipografi Space Grotesk + Mono.
 - Frontend: Selaraskan kartu layanan, tombol CTA, dan filter interaktif mengikuti gaya Industrial Sharp Studio secara…
