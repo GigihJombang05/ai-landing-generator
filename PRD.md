@@ -1,4 +1,4 @@
-# PRD.md — Spesifikasi Hasil Akhir Produk (Seduh & Peras)
+# PRD.md — Spesifikasi Hasil Akhir Produk (Kos Nyaman Asri)
 
 Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang selalu selaras dengan `AGENTS.md` dan diperbarui otomatis oleh **TerasTech — AI Landing Page Generator** setelah proses generate, revisi akhir, maupun publikasi selesai.
 
@@ -8,29 +8,24 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 | Field | Spesifikasi Final |
 | :--- | :--- |
-| **Nama Brand / Produk** | Seduh & Peras |
-| **Kategori Industri** | Kedai Kopi & Jus Segar |
-| **Tagline** | Kesegaran Alami & Kopi Pilihan dalam Setiap Tegukan |
-| **Slug URL** | `seduh-peras` |
+| **Nama Brand / Produk** | Kos Nyaman Asri |
+| **Kategori Industri** | Manajemen Kos & Kontrakan |
+| **Tagline** | Kelola Hunian Lebih Mudah, Transparan, dan Tepat Waktu |
+| **Slug URL** | `kos-nyaman-asri` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 8 revisi |
-| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 10.20.55 |
-| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=seduh-peras |
-| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=seduh-peras&mode=live |
+| **Total Revisi Final** | 0 revisi |
+| **Terakhir Disinkronkan** | 30 Desember 2026 pukul 10.58.23 |
+| **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri |
+| **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=kos-nyaman-asri&mode=live |
 
 ---
 
 ## 2. Tujuan Bisnis & Keselarasan dengan `AGENTS.md`
 
-- **Prompt Acuan Klien:** Buatkan aplikasi web untuk kedai kopi dan jus segar saya bernama **Seduh & Peras**.
-Fitur yang dibutuhkan:
-1. Katalog Menu & Filter: kategori Kopi (Kopi Susu Gula Aren, Americano, V60, Matcha Latte), Jus Segar (Jus Alpukat, Mangga, Jambu, Jeruk Peras), dan Snack/Pastry. Ada pencarian menu dan filter kategori.
-2. Kasir & Custom Minuman: pembeli bisa pilih minuman, tentukan suhu (Panas/Es), ukuran gelas (Reguler/Large), level gula (Normal/Less Sugar/No Sugar), topping, lalu masukkan ke keranjang. Hitung total otomatis, pilih metode bayar (Tunai/QRIS/Transfer), dan cetak/unduh struk pesanan.
-3. Antrean Barista & Rekap: daftar pesanan yang sedang dibuat dengan status (Antre → Diramu → Siap Ambil → Selesai) beserta ringkasan omzet harian dan menu paling laris.
-Tampilannya segar, modern, perpaduan warna hijau daun, cokelat kopi, dan putih krem.
-- **Masalah / Tantangan yang Diselesaikan:** Kedai kopi dan jus segar membutuhkan sistem digital terintegrasi untuk menangani katalog menu beragam, pemesanan kustom minuman, serta manajemen antrean barista dan rekap omzet harian secara efisien.
-- **Target Pasar Utama:** Pekerja kantoran, mahasiswa, dan pencinta gaya hidup sehat yang mencari variasi kopi kekinian dan jus buah segar dengan proses pemesanan yang cepat.
-- **Tujuan & Konversi Utama:** Katalog menu dengan filter kategori, sistem kasir dengan kustomisasi minuman (suhu, ukuran, level gula, topping), serta manajemen antrean barista dan rekap omzet harian.
+- **Prompt Acuan Klien:** Bangun aplikasi web Kos Nyaman Asri untuk manajemen 18 kamar kos & 3 kontrakan dengan gaya visual Modern Clean • Emerald Warm (#0D9488, #14B8A6, #F59E0B, font Plus Jakarta Sans/Inter). Fitur wajib: Direktori unit real-time, pencatatan sewa otomatis dengan jatuh tempo sesuai tanggal masuk masing-masing, tiket laporan kerusakan fasilitas, dan rekap keuangan bulanan all-in. Alur: 1. Direktori Kamar -> 2. Pemesanan & Pembayaran -> 3. Tiket Kerusakan -> 4. Rekap Keuangan. Dukung akses Pemilik dan Penghuni secara aman.
+- **Masalah / Tantangan yang Diselesaikan:** Mengelola 18 kamar kos dan 3 kontrakan secara manual sering menyebabkan keterlambatan pembayaran sewa sesuai tanggal masuk dan lambatnya penanganan tiket kerusakan fasilitas.
+- **Target Pasar Utama:** Pemilik properti kos serta para penghuni kos dan kontrakan yang membutuhkan transparansi tagihan serta kemudahan pelaporan fasilitas.
+- **Tujuan & Konversi Utama:** Direktori unit real-time, pencatatan sewa otomatis dengan jatuh tempo sesuai tanggal masuk, tiket laporan kerusakan fasilitas, rekap keuangan bulanan all-in, serta akses multi-peran aman untuk Pemilik dan Penghuni.
 
 ---
 
@@ -38,34 +33,35 @@ Tampilannya segar, modern, perpaduan warna hijau daun, cokelat kopi, dan putih k
 
 - **Palet Warna:** Hijau Matcha Organik (`matcha`) — Hangat, Natural & Artisanal
   - Primary: `#2F6B4F` | Secondary: `#5B8E70` | Accent: `#C89B54`
-- **Gaya Tata Letak & Tone:** `standard` — Segar, energik, dan modern
-- **Hero Badge:** 100% Buah Segar & Biji Kopi Lokal Pilihan
-- **Hero Headline:** Energikan Harimu dengan Kopi Autentik dan Jus Segar
-- **Hero Subheadline:** Pesan minuman favoritmu dengan kustomisasi suhu, gula, dan ukuran sesuai selera, nikmati kesegarannya tanpa antre.
-- **Metrik Social Proof:** **4.9/5** (Rating Pelanggan Lokal) • **< 5 Mnt** (Siap Ambil Pre-Order) • **100%** (Bahan Premium Pilihan)
-- **CTA WhatsApp Aktif:** `Pesan Menu Sekarang` → `https://wa.me/6281234567890?text=Halo%20Seduh%20%26%20Peras%2C%20saya%20tertarik%20dengan%20katalog%20menu%20dengan%20filter%20kategori%2C%20sistem%20kasir%20dengan%20kustomisasi%20minuman%20(suhu%2C%20ukuran%2C%20level%20gula%2C%20topping)%2C%20serta%20manajemen%20antrean%20barista%20dan%20rekap%20omzet%20harian.%20Boleh%20minta%20informasi%20lengkapnya%3F`
+- **Gaya Tata Letak & Tone:** `standard` — Profesional, Transparan, dan Terorganisir
+- **Hero Badge:** Manajemen Properti All-in-One
+- **Hero Headline:** Solusi Pintar Kelola Kamar Kos dan Kontrakan Tanpa Repot
+- **Hero Subheadline:** Pantau direktori unit real-time, otomatisasi tanggal jatuh tempo sewa, dan selesaikan tiket kerusakan dalam satu platform terintegrasi.
+- **Metrik Social Proof:** **100%** (Legalitas SHM Terjamin) • **5 Menit** (Akses Fasilitas Utama) • **500+** (Unit Terhuni & Terjual)
+- **CTA WhatsApp Aktif:** `Jelajahi Direktori Unit` → `https://wa.me/6281234567890?text=Halo%20Kos%20Nyaman%20Asri%2C%20saya%20tertarik%20dengan%20direktori%20unit%20real-time%2C%20pencatatan%20sewa%20otomatis%20dengan%20jatuh%20tempo%20sesuai%20tanggal%20masuk%2C%20tiket%20laporan%20kerusakan%20fasilitas%2C%20rekap%20keuangan%20bulanan%20all-in%2C%20serta%20akses%20multi-peran%20aman%20untuk%20pemilik%20dan%20penghuni.%20Boleh%20minta%20informasi%20lengkapnya%3F`
 
 ---
 
-## 4. Alur Bisnis Fungsional Produksi (`catalog_cart`)
+## 4. Alur Bisnis Fungsional Produksi (`booking_schedule`)
 
-- **Judul Modul:** Pilih Paket Sistem & Perangkat Seduh & Peras
-- **Deskripsi Modul:** Susun paket aplikasi kasir, perangkat printer, dan pelatihan tim sesuai skala usaha Anda.
+- **Judul Modul:** Jadwalkan Survei Lokasi & Cek Tipe Unit
+- **Deskripsi Modul:** Pilih tipe unit di Kos Nyaman Asri dan atur jadwal kunjungan langsung bersama konsultan resmi kami.
+- **Slot Jam Operasional:** `09:00`, `11:00`, `13:30`, `15:00`, `16:30`
 
 ### Langkah Alur Transaksi End-to-End
-1. Pilih Paket Aplikasi / Hardware
-2. Cek Estimasi Biaya di Keranjang
-3. Isi Nama Usaha & Jumlah Cabang
-4. Checkout & Jadwalkan Aktivasi via WA
+1. Pilih Tipe Unit / Cluster
+2. Pilih Tanggal & Jam Survei
+3. Isi Nama & Nomor WhatsApp
+4. Terima Konfirmasi Jadwal Survei
 
 ### Daftar Item Layanan / Paket / Produk & Harga Final
 
 | No | Nama Item | Kategori | Harga | Durasi / Kuota |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Kopi Susu Gula Aren Signature** | Kopi | Rp 28.000 / cup | Tersedia |
-| 2 | **Jus Alpukat Kerok Madu** | Jus Segar | Rp 32.000 / cup | Tersedia |
-| 3 | **Matcha Latte Creamy** | Kopi & Non-Kopi | Rp 30.000 / cup | Tersedia |
-| 4 | **Croissant Butter Klasik** | Snack & Pastry | Rp 22.000 / pcs | Tersedia |
+| 1 | **Kamar Kos Standar** | Kamar Kos | Rp 1.200.000 / bulan | Tersedia |
+| 2 | **Kamar Kos AC + Kamar Dalam** | Kamar Kos | Rp 1.750.000 / bulan | Tersedia |
+| 3 | **Kontrakan 1 Kamar Tidur** | Kontrakan | Rp 2.500.000 / bulan | Tersedia |
+| 4 | **Kontrakan 2 Kamar Tidur** | Kontrakan | Rp 3.800.000 / bulan | Tersedia |
 
 ---
 
@@ -74,8 +70,8 @@ Tampilannya segar, modern, perpaduan warna hijau daun, cokelat kopi, dan putih k
 ### Section Aktif
 1. Sticky Glassmorphism Navbar & Smooth Navigation
 2. Hero Section 2-Kolom Interaktif + Showcase Ketersediaan
-3. Modul Alur Bisnis Produksi (#layanan — catalog_cart)
-4. Tentang Kami / About (#about — Tentang Seduh & Peras)
+3. Modul Alur Bisnis Produksi (#layanan — booking_schedule)
+4. Tentang Kami / About (#about — Tentang Kos Nyaman Asri)
 5. Tantangan & Solusi (#tentang)
 6. Fitur Unggulan Bento Grid (#fitur — 4 kartu)
 7. Testimoni Editorial 5-Bintang (#testimoni — 2 ulasan)
@@ -83,45 +79,16 @@ Tampilannya segar, modern, perpaduan warna hijau daun, cokelat kopi, dan putih k
 9. Closing CTA Gradient (#cta) & Footer Klien Bersih
 
 ### Fitur & Keunggulan Utama
-1. **Katalog menu dengan filter kategori** (Prioritas Utama) — Dirancang khusus di Seduh & Peras untuk mendukung katalog menu dengan filter kategori secara cepat, rapi, dan nyaman bagi pekerja kantoran.
-2. **Sistem kasir dengan kustomisasi minuman (suhu** (Siap Pakai) — Dirancang khusus di Seduh & Peras untuk mendukung sistem kasir dengan kustomisasi minuman (suhu secara cepat, rapi, dan nyaman bagi pekerja kantoran.
-3. **Signature Artisanal Recipe** (Fresh Brewed) — Menggunakan bahan pilihan yang diseduh fresh per pesanan untuk menjaga aroma dan tekstur terbaik.
-4. **Express Pre-Order Tanpa Antre** (Hemat 15 Menit) — Pesan sebelum berangkat dan langsung ambil di kasir tanpa perlu menunggu lama di jam sibuk.
+1. **Direktori unit real-time** (Prioritas Utama) — Dirancang khusus di Kos Nyaman Asri untuk mendukung direktori unit real-time secara cepat, rapi, dan nyaman bagi pemilik properti kos serta para penghuni kos dan kontrakan yang membutuhkan transparansi tagihan serta kemudahan pelaporan fasilitas..
+2. **Pencatatan sewa otomatis dengan jatuh tempo sesuai t** (Siap Pakai) — Dirancang khusus di Kos Nyaman Asri untuk mendukung pencatatan sewa otomatis dengan jatuh tempo sesuai tanggal masuk secara cepat, rapi, dan nyaman bagi pemilik properti kos serta para penghuni kos dan kontrakan yang membutuhkan transparansi tagihan serta kemudahan pelaporan fasilitas..
+3. **Legalitas Aman & Transparan** (Verified SHM) — Dokumen kepemilikan lengkap dan jelas sehingga investasi maupun hunian Anda terasa tenang.
+4. **Desain Arsitektur Modern** (Modern Living) — Pencahayaan alami optimal, sirkulasi udara lega, dan material bangunan berkualitas tinggi.
 
 ---
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-1. **[10.20]** "buatkan ketika memasukkan keranjang ada pilihan seperti awal tadi" → Memperbaiki fungsi klik/tambah menu agar kembali menampilkan popup pilihan kustomisasi suhu, ukuran, dan gula seperti semula
-2. **[10.18]** "Fokus Revisi (Unduh Struk Format PDF Menggunakan Native Print Dialog):
-- Tambahkan fungsionalitas cetak dan simpan PDF instan pada modal struk Seduh & Peras.
-- Ketika tombol 'Simpan Struk' ditekan, aktifkan window.print() dengan CSS media query print terisolasi khusus untuk elemen struk,…
-- UI/UX: Menambahkan tombol sekunder 'Cetak / Simpan PDF' di samping tombol 'Tutup' dengan ikon printer dan styling warna…
-- Frontend: Mengimplementasikan script window.print() yang diiringi dengan injeksi tag <style> @media print { body * {…
-- Backend: Melakukan pencatatan parameter cetak struk ke dalam tabel audit PostgreSQL public.business_orders via…
-- Lampiran visual: Screenshot 2026-12-30 101121.png (120 KB)" → Menambahkan fungsionalitas cetak & simpan PDF instan dengan window.print() dan isolasi CSS @media print pada modal struk Seduh & Peras; Menambahkan tombol sekunder 'Cetak / Simpan PDF' berdampingan dengan tombol Tutup dengan ikon printer; Memcatat parameter cetak struk ke audit log PostgreSQL public.business_orders
-3. **[10.13]** "Fokus Revisi (Unduh Struk Format PDF Menggunakan Native Print Dialog):
-- Tambahkan fungsionalitas cetak dan simpan PDF instan pada modal struk Seduh & Peras.
-- Ketika tombol 'Simpan Struk' ditekan, aktifkan window.print() dengan CSS media query print terisolasi khusus untuk elemen struk,…
-- UI/UX: Menambahkan tombol sekunder 'Cetak / Simpan PDF' di samping tombol 'Tutup' dengan ikon printer dan styling warna…
-- Frontend: Mengimplementasikan script window.print() yang diiringi dengan injeksi tag <style> @media print { body * {…
-- Backend: Melakukan pencatatan parameter cetak struk ke dalam tabel audit PostgreSQL public.business_orders via…
-- Lampiran visual: Screenshot 2026-12-30 101121.png (120 KB)" → Gagal merevisi customHtml via gemini-3.5-flash-lite: Validasi sintaks JavaScript hasil revisi belum lolos setelah sambung otomatis (Tag <script> belum tertutup (kode JavaScript terpotong sebelum </script>).). Coba kirim instruksi yang lebih ringkas & spesifik untuk 1 bagian/fitur terlebih dahulu.. Silakan coba kirim ulang.
-4. **[10.12]** "Fokus Revisi (Unduh Struk Otomatis via HTML2Canvas & PNG Download):
-- Update modal struk pesanan pada aplikasi Seduh & Peras dengan palet matcha.
-- Ubah tombol 'Simpan Struk' agar mengeksekusi fungsi html2canvas untuk merender elemen struk berlatar putih (#ffffff) menjadi…
-- UI/UX: Menambahkan indikator loading spinner pada tombol 'Simpan Struk' saat proses rendering gambar berlangsung, serta…
-- Frontend: Memasang script html2canvas pada event handler tombol dengan target div modal struk #receipt-card, menghasilkan…
-- Backend: Mencatat log unduhan transaksi pada tabel public.business_orders dengan update status download_count =…
-- Lampiran visual: Screenshot 2026-12-30 101121.png (120 KB)" → Integrasi html2canvas CDN; Palet Matcha pada Modal Struk Pesanan; Tombol Simpan Struk dengan Spinner Loading & Download PNG Berlatar Putih; Pencatatan Log Download Count pada Tabel public.business_orders
-5. **[10.10]** "ketika di klik Selesaikan Pesanan tidak muncul pop up seperti tadi" → Perbaikan renderSuccessModalComponent agar popup struk berhasil muncul dengan ID dan fungsi event handler yang konsisten; Memperbaiki variabel grandTotal dan penutupan modal
-6. **[10.08]** "Fokus Revisi (Ganti Modal ke Komponen Stateless Terisolasi):
-- Ganti implementasi modal sukses pesanan Seduh & Peras menggunakan fungsi komponen terisolasi yang aman dari error string escape.
-- Pastikan modal tampil di tengah layar dengan background gelap transparan, menampilkan ringkasan item pesanan secara rapi, serta…
-- UI/UX: Desain pop-up minimalis bergaya struk kasir modern dengan aksen warna matcha (#10b981), padding optimal untuk…
-- Frontend: Mengganti manipulasi DOM manual dengan modul fungsi render terpisah yang mengembalikan elemen DOM valid untuk…
-- Backend: Validasi integritas data transaksi public.business_orders untuk memastikan data item pesanan dan total…
-- Lampiran visual: Screenshot 2026-12-30 100740.png (269 KB)" → Isolasi Modal Sukses Pesanan ke Komponen Stateless Terpisah; Validasi Backend public.business_orders; Desain Struk Kasir Modern Matcha Aksen
+- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
 
 ---
 
@@ -129,10 +96,10 @@ Tampilannya segar, modern, perpaduan warna hijau daun, cokelat kopi, dan putih k
 
 - **Engine Arsitektur AI:** Gemini AI (`gemini-3.5-flash-lite`) • Visual Tone: **emerald prestige**
 - **Spesifikasi Backend Website (`backendSpec`):**
-  - **Entity Type:** `order`
-  - **Prefix Kode Transaksi:** `ORD-`
+  - **Entity Type:** `booking`
+  - **Prefix Kode Transaksi:** `BKG-`
   - **API Endpoint Transaksi:** `https://terastech-api.vercel.app/api/orders`
-  - **Field Form Dinamis:** Nomor WhatsApp (`customer_phone`, `number`, wajib), Metode Pembayaran (`payment_method`, `select`, wajib)
+  - **Field Form Dinamis:** Nomor WhatsApp (`customerphone`, `text`, wajib), Pilihan Unit (`item`, `select`, wajib), Tanggal Masuk / Jatuh Tempo (`date`, `date`, wajib)
 - **Frontend:** Next.js App Router + TypeScript + Tailwind CSS (Static Export: `output: 'export'`, `basePath: '/ai-landing-generator'`).
 - **Backend REST API:** `NEXT_PUBLIC_API_URL` (lokal `http://localhost:4000` atau production Vercel) terhubung ke PostgreSQL (`terastech_db`).
 - **Endpoint Aktif:**
