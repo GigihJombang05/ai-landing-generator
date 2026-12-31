@@ -8,11 +8,11 @@ Dokumen ini **diperbarui secara otomatis ke file proyek** oleh **TerasTech — A
 
 | Atribut | Nilai |
 | :--- | :--- |
-| **Terakhir Diperbarui** | 31 Desember 2026 pukul 18.11.52 |
+| **Terakhir Diperbarui** | 31 Desember 2026 pukul 18.12.31 |
 | **Brand / Produk Klien** | NusaPustaka Digital |
 | **Slug Proyek** | `nusapustaka-digital` |
 | **Jenis Alur Bisnis** | Spesifikasi Custom Order & Estimasi Harga (`custom_order`) |
-| **Status Publikasi** | Draft / Preview |
+| **Status Publikasi** | Published (Siap Live) |
 | **Total Revisi** | 2 revisi |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=nusapustaka-digital |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=nusapustaka-digital&mode=live |
