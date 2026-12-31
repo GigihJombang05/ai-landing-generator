@@ -13,8 +13,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Tagline** | Executive Command Center untuk Sirkulasi Buku & Kontrol Perpustakaan Modern |
 | **Slug URL** | `nusapustaka-digital` |
 | **Status Publikasi** | Draft / Preview (Siap Revisi Akhir) |
-| **Total Revisi Final** | 0 revisi |
-| **Terakhir Disinkronkan** | 31 Desember 2026 pukul 18.09.34 |
+| **Total Revisi Final** | 2 revisi |
+| **Terakhir Disinkronkan** | 31 Desember 2026 pukul 18.11.55 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=nusapustaka-digital |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=nusapustaka-digital&mode=live |
 
@@ -87,7 +87,8 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 
 ## 6. Catatan Penyesuaian Terakhir (Sinkron dari `AGENTS.md`)
 
-- Menggunakan konfigurasi awal 3 AI Agent. Setiap revisi atau publikasi berikutnya akan otomatis memperbarui bagian ini mengikuti `AGENTS.md`.
+1. **[18.11]** "semua tombol tombol dalam website ini tidak berfungsi" → Perbaikan event handler global window dan sinkronisasi fungsionalitas tombol booking, kasir, admin, dan pencarian
+2. **[18.10]** "semua tombol dari website ini tidak berfungsi" → Gagal merevisi customHtml via gemini-3.5-flash-lite: Validasi sintaks JavaScript belum lolos setelah 0x sambung otomatis (Tag <script> belum tertutup (kode JavaScript terpotong sebelum </script>).). Coba kirim instruksi revisi yang lebih ringkas & spesifik untuk 1 bagian/fitur dulu.
 
 ---
 
