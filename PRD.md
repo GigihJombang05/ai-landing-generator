@@ -12,9 +12,9 @@ Dokumen ini merupakan **penyesuaian akhir (final product specification)** yang s
 | **Kategori Industri** | Sistem Informasi & Manajemen Perpustakaan |
 | **Tagline** | Executive Command Center untuk Sirkulasi Buku & Kontrol Perpustakaan Modern |
 | **Slug URL** | `nusapustaka-digital` |
-| **Status Publikasi** | Published (18.12) |
+| **Status Publikasi** | Published (18.33) |
 | **Total Revisi Final** | 2 revisi |
-| **Terakhir Disinkronkan** | 31 Desember 2026 pukul 18.12.31 |
+| **Terakhir Disinkronkan** | 31 Desember 2026 pukul 18.33.04 |
 | **URL Preview & Revisi** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=nusapustaka-digital |
 | **URL Website Asli (Live)** | https://gigihjombang05.github.io/ai-landing-generator/site/?id=nusapustaka-digital&mode=live |
 
